@@ -20,6 +20,8 @@ import { parentSlugFromColorVariant } from "../storefront/storefront-basics-colo
 import { staticPresentationPriceMinor } from "../lib/gstoreProductPrices";
 
 import {
+  GTA_VI_REWARD_CREDITS,
+  GTA_VI_REWARD_SLUG,
   isBasicsCompositeParentSlug,
   isPurchaseLockedProduct,
   isRetiredProductSlug,
@@ -94,7 +96,8 @@ function make(draft: Draft): Product {
     comingSoon || draft.price == null
       ? null
       : staticPresentationPriceMinor(draft.slug, draft.price);
-  const credits = comingSoon ? null : (draft.credits ?? null);
+  const credits =
+    comingSoon && draft.credits == null ? null : (draft.credits ?? null);
   const mode: PriceMode =
     price !== null && credits !== null
       ? "hybrid"
@@ -1070,6 +1073,23 @@ export const PRODUCTS: readonly Product[] = [
     popularity: 93,
     features: ["Credit redemption", "Ships after claim confirmation", "Limited allocation"],
     tags: ["hardware", "credits", "limited"],
+  }),
+  make({
+    slug: GTA_VI_REWARD_SLUG,
+    name: "GTA VI",
+    tagline: "Enter the world of Grand Theft Auto VI. An upcoming special reward for GVRZE explorers.",
+    description:
+      "Enter the world of Grand Theft Auto VI. An upcoming special reward for GVRZE explorers.",
+    category: "prizes",
+    price: null,
+    credits: GTA_VI_REWARD_CREDITS,
+    comingSoon: true,
+    rating: 4.9,
+    reviews: 0,
+    popularity: 88,
+    stock: "preorder",
+    features: [],
+    tags: ["game", "credits", "coming-soon"],
   }),
   make({
     slug: "boost-double-xp",

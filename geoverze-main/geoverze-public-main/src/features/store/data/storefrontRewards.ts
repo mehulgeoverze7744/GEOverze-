@@ -4,15 +4,17 @@
  * Badges, frames and boosts remain in PRODUCTS and store_products for
  * existing entitlements and direct links — they are not listed here.
  */
+import { isComingSoonRewardSlug } from "./catalogAvailability";
 import { productBySlug, type Product } from "./products";
 import { categoryById, type StoreCategory } from "./taxonomy";
 
-export const STOREFRONT_REWARD_SLUGS = ["iphone-duo", "ps5"] as const;
+export const STOREFRONT_REWARD_SLUGS = ["iphone-duo", "ps5", "gta-vi"] as const;
 
 /** Display order for the Gstore Claim with credits carousel. */
 export const STOREFRONT_REWARD_CAROUSEL_ORDER = [
   "ps5",
   "iphone-duo",
+  "gta-vi",
 ] as const satisfies readonly StorefrontRewardSlug[];
 
 export type StorefrontRewardSlug = (typeof STOREFRONT_REWARD_SLUGS)[number];
@@ -23,6 +25,22 @@ export type StorefrontRewardCategoryId = (typeof STOREFRONT_REWARD_CATEGORY_IDS)
 
 export function isStorefrontRewardSlug(slug: string): slug is StorefrontRewardSlug {
   return (STOREFRONT_REWARD_SLUGS as readonly string[]).includes(slug);
+}
+
+export function isComingSoonStorefrontReward(slug: string): boolean {
+  return isStorefrontRewardSlug(slug) && isComingSoonRewardSlug(slug);
+}
+
+/** Card title — short display name for the rewards grid. */
+export function storefrontRewardCardTitle(product: Pick<Product, "slug" | "name">): string {
+  if (product.slug === "gta-vi") return "GTA VI";
+  return product.name;
+}
+
+/** Product-page title. GTA VI uses the full game name on the PDP only. */
+export function storefrontRewardPageTitle(product: Pick<Product, "slug" | "name">): string {
+  if (product.slug === "gta-vi") return "Grand Theft Auto VI";
+  return product.name;
 }
 
 /** Listed rewards in the Claim with credits carousel order. */

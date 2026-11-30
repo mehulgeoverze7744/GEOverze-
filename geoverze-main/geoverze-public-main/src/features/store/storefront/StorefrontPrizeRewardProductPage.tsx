@@ -6,9 +6,11 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 import { OwnedBadge } from "../components/OwnedBadge";
+import { isComingSoonRewardSlug } from "../data/catalogAvailability";
 import { categoryLabel } from "../data/taxonomy";
 import type { Product } from "../data/products";
 import { rewardShelfImageForSlug } from "../data/productImages";
+import { storefrontRewardPageTitle } from "../data/storefrontRewards";
 import { useCreditPurchase } from "../hooks/useCreditPurchase";
 import { isProductOwned, useEntitlements } from "../hooks/useEntitlements";
 import type { StoreCatalogueProduct } from "../lib/mergeCatalogue";
@@ -24,20 +26,25 @@ type StorefrontPrizeRewardProductPageProps = {
   catalogueProduct?: StoreCatalogueProduct | undefined;
 };
 
-/** Light storefront PDP for listed prize rewards (PS5, iPhone Duo). Site footer comes from root layout only. */
+/** Light storefront PDP for listed prize rewards (PS5, iPhone Duo, GTA VI). Site footer comes from root layout only. */
 export function StorefrontPrizeRewardProductPage({
   product,
   catalogueProduct,
 }: StorefrontPrizeRewardProductPageProps) {
   const image = rewardShelfImageForSlug(product.slug);
+  const pageTitle = storefrontRewardPageTitle(product);
   const credits = product.credits ?? catalogueProduct?.credits ?? 0;
   const { balance, signedIn, authReady } = useStoreCreditsState();
   const entitlements = useEntitlements();
   const { purchase, isPurchasing } = useCreditPurchase();
   const owned = isProductOwned(entitlements, product.slug);
+  const comingSoon = product.comingSoon || isComingSoonRewardSlug(product.slug);
   const serverProductId = catalogueProduct?.serverProductId ?? null;
-  const purchasable = Boolean(catalogueProduct?.purchasable && serverProductId);
-  const affordable = signedIn && balance !== null && credits > 0 && balance >= credits;
+  const purchasable = Boolean(
+    !comingSoon && catalogueProduct?.purchasable && serverProductId,
+  );
+  const affordable =
+    !comingSoon && signedIn && balance !== null && credits > 0 && balance >= credits;
   const purchasing = isPurchasing(product.slug);
   const navigate = useNavigate();
   const [showInsufficient, setShowInsufficient] = useState(false);
@@ -50,7 +57,7 @@ export function StorefrontPrizeRewardProductPage({
   }, [affordable, balance, credits, signedIn]);
 
   const handleClaim = () => {
-    if (owned || purchasing) return;
+    if (comingSoon || owned || purchasing) return;
 
     if (!signedIn) {
       void navigate({ to: "/auth/login" });
@@ -112,7 +119,7 @@ export function StorefrontPrizeRewardProductPage({
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
-              <li className="text-black">{product.name}</li>
+              <li className="text-black">{pageTitle}</li>
             </ol>
           </nav>
 
@@ -145,7 +152,7 @@ export function StorefrontPrizeRewardProductPage({
                   className="mt-2 text-[28px] font-semibold leading-tight tracking-tight text-black md:text-[36px]"
                   style={{ fontFamily: "var(--sf-font-body)" }}
                 >
-                  {product.name}
+                  {pageTitle}
                 </h1>
                 {product.tagline ? (
                   <p className="mt-3 text-[15px] leading-relaxed text-[#555] md:text-base">
@@ -166,7 +173,9 @@ export function StorefrontPrizeRewardProductPage({
 
               <div className="space-y-2">
                 <p className="text-sm leading-relaxed text-[#555]">
-                  {!signedIn ? (
+                  {comingSoon ? (
+                    "This reward is coming soon and cannot be claimed yet."
+                  ) : !signedIn ? (
                     <>
                       <Link
                         to="/auth/login"
@@ -191,7 +200,11 @@ export function StorefrontPrizeRewardProductPage({
                 </p>
               </div>
 
-              {showInsufficient && signedIn && balance !== null && balance < credits ? (
+              {showInsufficient &&
+              !comingSoon &&
+              signedIn &&
+              balance !== null &&
+              balance < credits ? (
                 <RewardInsufficientCreditsNotice
                   requiredCredits={credits}
                   balanceCredits={balance}
@@ -199,7 +212,19 @@ export function StorefrontPrizeRewardProductPage({
               ) : null}
 
               <div className="pt-2 sm:pt-3">
-                {!signedIn ? (
+                {comingSoon ? (
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    className={cn(
+                      "inline-flex min-h-[48px] w-full max-w-[min(100%,16rem)] cursor-not-allowed items-center justify-center rounded-full border border-black bg-black px-8 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2",
+                      SF_UI_FONT,
+                    )}
+                  >
+                    COMING SOON
+                  </button>
+                ) : !signedIn ? (
                   <button
                     type="button"
                     onClick={() => void navigate({ to: "/auth/login" })}

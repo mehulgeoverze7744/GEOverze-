@@ -1,5 +1,7 @@
 import { supabase } from "@/lib/supabase/client";
 
+import { comingSoonRewardPurchaseMessage } from "../data/catalogAvailability";
+
 export type PlaceCreditOrderLine = {
   product_id: string;
   quantity: number;
@@ -107,7 +109,13 @@ function parsePlaceCreditOrderResult(data: unknown): PlaceCreditOrderResult {
 export async function placeCreditOrder(
   productId: string,
   quantity = 1,
+  productSlug?: string,
 ): Promise<PlaceCreditOrderResult> {
+  const comingSoonMessage = comingSoonRewardPurchaseMessage(productSlug);
+  if (comingSoonMessage) {
+    throw new CreditPurchaseError("inactive_product", comingSoonMessage);
+  }
+
   const lines: PlaceCreditOrderLine[] = [{ product_id: productId, quantity }];
   const idempotencyKey = createIdempotencyKey();
 

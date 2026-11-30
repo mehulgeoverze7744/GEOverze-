@@ -1,4 +1,8 @@
 import type { StoreProductRow } from "../data/fetchStoreProducts";
+import {
+  isCatalogueRewardPurchasable,
+  isComingSoonRewardSlug,
+} from "../data/catalogAvailability";
 import { productBySlug, type Product, type StockState } from "../data/products";
 import { isStorefrontRewardSlug, staticStorefrontRewardProducts } from "../data/storefrontRewards";
 
@@ -14,6 +18,8 @@ function stockFromServer(active: boolean, staticStock: StockState): StockState {
   if (!active) return "sold-out";
   return staticStock;
 }
+
+export { isCatalogueRewardPurchasable };
 
 /** Overlay server catalogue onto static presentation metadata (matched by slug). */
 export function mergeServerCatalogue(
@@ -47,22 +53,25 @@ export function mergeServerCatalogue(
         features: [],
         specs: [],
         tags: [],
-        comingSoon: false,
+        comingSoon: isComingSoonRewardSlug(row.slug),
         serverProductId: row.id,
-        purchasable: row.active && row.fulfillment_type === "digital",
+        purchasable: isCatalogueRewardPurchasable(row),
       };
     }
 
     return {
       ...presentation,
-      // iPhone Duo credit price is defined in the static catalogue (15,000).
+      // iPhone Duo / GTA VI credit prices are defined in the static catalogue.
       // Other rewards keep the server-authoritative credit_price.
-      credits: row.slug === "iphone-duo" ? presentation.credits : row.credit_price,
+      credits:
+        row.slug === "iphone-duo" || row.slug === "gta-vi"
+          ? presentation.credits
+          : row.credit_price,
       price: null,
       mode: "credits",
       stock: stockFromServer(row.active, presentation.stock),
       serverProductId: row.id,
-      purchasable: row.active && row.fulfillment_type === "digital",
+      purchasable: isCatalogueRewardPurchasable(row, presentation),
     };
   });
 }

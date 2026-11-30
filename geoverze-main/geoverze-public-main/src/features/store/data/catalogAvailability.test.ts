@@ -3,6 +3,10 @@ import { describe, it } from "node:test";
 
 import {
   ACCESSORIES_STICKER_SLUGS,
+  comingSoonRewardPurchaseMessage,
+  GTA_VI_REWARD_CREDITS,
+  isCatalogueRewardPurchasable,
+  isComingSoonRewardSlug,
   isLookbookProduct,
   isPurchaseLockedProduct,
   isRetiredProductSlug,
@@ -95,5 +99,50 @@ describe("Gstore catalog availability", () => {
     assert.equal(isSlugAvailableForSale("crystal-earth-globe", "accessories"), false);
     assert.equal(isSlugAvailableForSale("orbital-horizon-mug", "accessories"), false);
     assert.equal(isSlugAvailableForSale("cartographer-cap", "caps"), false);
+  });
+
+  it("keeps GTA VI listed but unclaimable until explicitly activated", () => {
+    assert.equal(isComingSoonRewardSlug("gta-vi"), true);
+    assert.equal(isComingSoonRewardSlug("ps5"), false);
+    assert.equal(isLookbookProduct({ slug: "gta-vi", category: "prizes", comingSoon: true }), false);
+    assert.equal(
+      isPurchaseLockedProduct({ slug: "gta-vi", category: "prizes", comingSoon: true }),
+      true,
+    );
+    assert.equal(isSlugAvailableForSale("gta-vi", "prizes"), false);
+    assert.equal(isPurchaseLockedProduct({ slug: "ps5", category: "prizes" }), false);
+    assert.equal(isPurchaseLockedProduct({ slug: "iphone-duo", category: "prizes" }), false);
+    assert.equal(isSlugAvailableForSale("ps5", "prizes"), true);
+    assert.equal(isSlugAvailableForSale("iphone-duo", "prizes"), true);
+    assert.equal(GTA_VI_REWARD_CREDITS, 3_000);
+    assert.equal(
+      comingSoonRewardPurchaseMessage("gta-vi"),
+      "This reward is coming soon and cannot be claimed yet.",
+    );
+    assert.equal(comingSoonRewardPurchaseMessage("ps5"), null);
+    assert.equal(
+      isCatalogueRewardPurchasable({
+        slug: "gta-vi",
+        active: true,
+        fulfillment_type: "digital",
+      }),
+      false,
+    );
+    assert.equal(
+      isCatalogueRewardPurchasable({
+        slug: "ps5",
+        active: true,
+        fulfillment_type: "digital",
+      }),
+      true,
+    );
+    assert.equal(
+      isCatalogueRewardPurchasable({
+        slug: "iphone-duo",
+        active: true,
+        fulfillment_type: "digital",
+      }),
+      true,
+    );
   });
 });

@@ -7,6 +7,7 @@ import { refreshProgression } from "@/lib/supabase/auth-sync";
 import { selectUser, useAuthStore } from "@/stores/authStore";
 import { useProgressionStore } from "@/stores/progressionStore";
 
+import { isComingSoonRewardSlug } from "../data/catalogAvailability";
 import { productBySlug } from "../data/products";
 import {
   CreditPurchaseError,
@@ -51,6 +52,13 @@ export function useCreditPurchase(): UseCreditPurchaseResult {
 
       if (purchasingSlug) return null;
 
+      if (isComingSoonRewardSlug(target.slug)) {
+        toast.error("Unavailable", {
+          description: "This reward is coming soon and cannot be claimed yet.",
+        });
+        return null;
+      }
+
       const requiredCredits = productBySlug(target.slug)?.credits;
       if (requiredCredits != null && requiredCredits > 0) {
         const balance = useProgressionStore.getState().player.credits;
@@ -65,7 +73,7 @@ export function useCreditPurchase(): UseCreditPurchaseResult {
       setPurchasingSlug(target.slug);
 
       try {
-        const result = await placeCreditOrder(target.serverProductId, 1);
+        const result = await placeCreditOrder(target.serverProductId, 1, target.slug);
 
         const player = useProgressionStore.getState().player;
         useProgressionStore.getState().setPlayer({

@@ -17,6 +17,7 @@ import orbitalHorizonMug from "@/assets/geostore/orbital-horizon-mug-studio-fron
 import polarBeanie from "@/assets/geostore/polar-beanie.jpg";
 import rewardAstronomerAvatar from "@/assets/geostore/reward-astronomer-avatar.jpg";
 import rewardDeepSpaceTheme from "@/assets/geostore/reward-deep-space-theme.jpg";
+import rewardGtaVi from "@/assets/geostore/reward-gta-vi.jpg";
 import rewardIphoneDuo from "@/assets/geostore/reward-iphone-duo.jpg";
 import rewardNavigatorAvatar from "@/assets/geostore/reward-navigator-avatar.jpg";
 import rewardPs5 from "@/assets/geostore/reward-ps5.jpg";
@@ -142,6 +143,11 @@ const PRODUCT_IMAGES: Readonly<Record<string, ProductImage>> = {
     src: hoodieExploreTheUnknown,
     alt: "GVRZE Explore The Unknown Hoodie — black hoodie with world map and compass artwork",
   },
+  "gta-vi": {
+    src: rewardGtaVi,
+    alt: "Grand Theft Auto VI — official Jason and Lucia rooftop artwork from Rockstar Games",
+    fillFrame: true,
+  },
 };
 
 /** Artwork for the Gstore Rewards shelf cards only. */
@@ -174,6 +180,12 @@ const REWARD_SHELF_IMAGES: Readonly<Record<string, ProductImage>> = {
   ps5: {
     src: rewardPs5,
     alt: "PS5 Black Edition — console and DualSense in a bronze-lit studio field",
+    fillFrame: true,
+  },
+  // Official Jason and Lucia rooftop key art from https://www.rockstargames.com/VI/media/artwork-wallpapers
+  "gta-vi": {
+    src: rewardGtaVi,
+    alt: "Grand Theft Auto VI — official Jason and Lucia rooftop artwork from Rockstar Games",
     fillFrame: true,
   },
 };

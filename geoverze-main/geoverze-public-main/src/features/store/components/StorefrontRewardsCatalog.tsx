@@ -56,9 +56,9 @@ function RewardStorefrontGrid({ products }: { products: readonly StoreCatalogueP
   if (listed.length === 0) return null;
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:max-w-4xl lg:grid-cols-2 lg:gap-8">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
       {listed.map((product) => (
-        <div key={product.slug} className="flex min-w-0">
+        <div key={product.slug} className="flex min-h-0 min-w-0 w-full">
           {renderCard(product)}
         </div>
       ))}
@@ -286,7 +286,7 @@ function RewardCategoryPicker({
           >
             {openGroup.category.label}
           </h3>
-          <div className="grid gap-6 sm:grid-cols-2 lg:max-w-3xl">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {openGroup.products.map(renderCard)}
           </div>
         </section>
@@ -307,7 +307,7 @@ function useStorefrontRewardCard(tone: "default" | "light" = "default", useStore
     const image = rewardShelfImageForSlug(product.slug);
 
     const claim = () => {
-      if (!product.purchasable || !product.serverProductId) return;
+      if (product.comingSoon || !product.purchasable || !product.serverProductId) return;
       void purchase({
         slug: product.slug,
         name: product.name,

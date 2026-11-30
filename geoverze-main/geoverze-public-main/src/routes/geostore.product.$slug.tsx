@@ -2,6 +2,12 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { ProductScreen } from "@/features/store/components/CatalogueScreens";
 import { isBasicsCompositeParentSlug } from "@/features/store/data/catalogAvailability";
+import { rewardShelfImageForSlug } from "@/features/store/data/productImages";
+import { productBySlug } from "@/features/store/data/products";
+import {
+  isStorefrontRewardSlug,
+  storefrontRewardPageTitle,
+} from "@/features/store/data/storefrontRewards";
 import { basicsParentPdpRedirectSlug } from "@/features/store/storefront/storefront-basics-color-variants";
 import {
   STOREFRONT_TEE_SLUG_ALIASES,
@@ -10,6 +16,29 @@ import {
 
 /** Build product-specific SEO meta when the slug is known at route-eval time. */
 function buildProductMeta(slug: string) {
+  const reward = productBySlug(slug);
+  if (reward && isStorefrontRewardSlug(slug)) {
+    const title = `${storefrontRewardPageTitle(reward)} — Gstore | GVRZE`;
+    const description = (reward.description || reward.tagline).slice(0, 160);
+    const image = rewardShelfImageForSlug(slug)?.src;
+    return [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      ...(image
+        ? [
+            { property: "og:image", content: image },
+            { name: "twitter:image", content: image },
+          ]
+        : []),
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
+    ];
+  }
+
   const tee = storefrontTeeById(slug);
   if (tee) {
     const title = `${tee.name} — Gstore | GVRZE`;

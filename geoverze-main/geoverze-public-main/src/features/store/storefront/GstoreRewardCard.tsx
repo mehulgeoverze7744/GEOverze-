@@ -4,8 +4,10 @@ import { Coins } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { OwnedBadge } from "../components/OwnedBadge";
+import { isComingSoonRewardSlug } from "../data/catalogAvailability";
 import { categoryLabel } from "../data/taxonomy";
 import type { ProductImage } from "../data/productImages";
+import { storefrontRewardCardTitle } from "../data/storefrontRewards";
 import type { StoreCatalogueProduct } from "../lib/mergeCatalogue";
 import { SF_UI_FONT } from "./storefront-ui";
 
@@ -26,7 +28,9 @@ export function GstoreRewardCard({
   className,
 }: GstoreRewardCardProps) {
   const credits = product.credits ?? 0;
-  const claimLabel = owned ? "In your library" : "Claim";
+  const comingSoon = product.comingSoon || isComingSoonRewardSlug(product.slug);
+  const cardTitle = storefrontRewardCardTitle(product);
+  const claimLabel = owned ? "In your library" : comingSoon ? "COMING SOON" : "Claim";
 
   return (
     <article
@@ -40,7 +44,7 @@ export function GstoreRewardCard({
         to="/geostore/product/$slug"
         params={{ slug: product.slug }}
         className="flex min-h-0 flex-1 flex-col text-left no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black/30"
-        aria-label={`${product.name} — ${credits.toLocaleString("en-IN")} credits. View reward details.`}
+        aria-label={`${cardTitle} — ${credits.toLocaleString("en-IN")} credits. ${comingSoon ? "Coming soon. " : ""}View reward details.`}
       >
         <div className="gvrze-reward-card__image-wrap relative aspect-[4/3] w-full overflow-hidden bg-[#e8e8e8]">
           {image ? (
@@ -71,7 +75,7 @@ export function GstoreRewardCard({
               className="mt-1.5 text-[17px] font-semibold leading-snug tracking-tight text-black sm:text-[18px]"
               style={{ fontFamily: "var(--sf-font-body)" }}
             >
-              {product.name}
+              {cardTitle}
             </h3>
             {product.tagline ? (
               <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[#555] sm:text-sm">
@@ -87,7 +91,7 @@ export function GstoreRewardCard({
                 {credits.toLocaleString("en-IN")} credits
               </p>
             </div>
-            {affordable && !owned ? (
+            {affordable && !owned && !comingSoon ? (
               <p className="mt-1.5 text-[12px] text-[#666]">
                 You have enough credits to claim this reward.
               </p>
@@ -96,12 +100,15 @@ export function GstoreRewardCard({
 
           <div className="mt-6 flex shrink-0 justify-center sm:mt-7">
             <span
+              aria-disabled={comingSoon || owned || undefined}
               className={cn(
                 "inline-flex min-h-[44px] w-[min(100%,13.75rem)] items-center justify-center rounded-full border px-6 text-[13px] font-semibold sm:text-sm",
                 SF_UI_FONT,
                 owned
                   ? "border-[#e5e7eb] bg-[#f5f5f5] text-[#888]"
-                  : "border-black bg-black text-white group-hover:bg-[#1a1a1a]",
+                  : comingSoon
+                    ? "cursor-not-allowed border-black bg-black text-white"
+                    : "border-black bg-black text-white group-hover:bg-[#1a1a1a]",
               )}
             >
               {claimLabel}

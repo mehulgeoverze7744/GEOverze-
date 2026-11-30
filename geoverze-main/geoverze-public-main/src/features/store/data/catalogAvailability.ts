@@ -16,6 +16,32 @@ export function isBasicsCompositeParentSlug(slug: string): boolean {
   return BASICS_PARENT_SLUG_SET.has(slug);
 }
 
+/**
+ * Listed storefront prizes that must stay unclaimable until we flip this
+ * set (and the matching store_products.availability metadata) explicitly.
+ */
+export const GTA_VI_REWARD_SLUG = "gta-vi";
+export const GTA_VI_REWARD_CREDITS = 3_000;
+export const COMING_SOON_REWARD_SLUGS = new Set([GTA_VI_REWARD_SLUG]);
+
+export function isComingSoonRewardSlug(slug: string): boolean {
+  return COMING_SOON_REWARD_SLUGS.has(slug);
+}
+
+/** Server + presentation gate for place_credit_order. Coming-soon prizes stay unpurchasable. */
+export function isCatalogueRewardPurchasable(
+  row: { slug: string; active: boolean; fulfillment_type: string },
+  presentation?: { comingSoon?: boolean } | null,
+): boolean {
+  if (isComingSoonRewardSlug(row.slug) || presentation?.comingSoon) return false;
+  return row.active && row.fulfillment_type === "digital";
+}
+
+export function comingSoonRewardPurchaseMessage(slug?: string): string | null {
+  if (!slug || !isComingSoonRewardSlug(slug)) return null;
+  return "This reward is coming soon and cannot be claimed yet.";
+}
+
 /** Permanently removed from the live Gstore — no listings, search, or PDPs. */
 export const RETIRED_PRODUCT_SLUGS = new Set([
   "flag-sticker-pack",
@@ -132,6 +158,7 @@ export function isLookbookProduct(product: {
   comingSoon?: boolean;
 }): boolean {
   if (isRetiredProductSlug(product.slug)) return false;
+  if (isComingSoonRewardSlug(product.slug)) return false;
   if (isShopableStickerSlug(product.slug) || product.category === "stickers") {
     return Boolean(product.comingSoon);
   }
@@ -148,6 +175,7 @@ export function isPurchaseLockedProduct(product: {
   return (
     isRetiredProductSlug(product.slug) ||
     isStorefrontUnlistedSlug(product.slug) ||
+    isComingSoonRewardSlug(product.slug) ||
     isLookbookProduct(product)
   );
 }
@@ -162,6 +190,7 @@ export function isPurchaseLockedProduct(product: {
 export function isSlugAvailableForSale(slug: string, priceCategory?: string): boolean {
   if (isRetiredProductSlug(slug)) return false;
   if (isStorefrontUnlistedSlug(slug)) return false;
+  if (isComingSoonRewardSlug(slug)) return false;
   if (isShopableStickerSlug(slug)) return true;
   if (LOOKBOOK_PRODUCT_SLUGS.has(slug)) return false;
   if (priceCategory && isLookbookCategory(priceCategory)) return false;
@@ -171,6 +200,7 @@ export function isSlugAvailableForSale(slug: string, priceCategory?: string): bo
 export function isCartLinePurchaseLocked(line: { slug: string; category: string }): boolean {
   if (isRetiredProductSlug(line.slug)) return true;
   if (isStorefrontUnlistedSlug(line.slug)) return true;
+  if (isComingSoonRewardSlug(line.slug)) return true;
   if (isShopableStickerSlug(line.slug)) return false;
   if (LOOKBOOK_PRODUCT_SLUGS.has(line.slug)) return true;
   return isLookbookCategory(line.category);
