@@ -1,9 +1,12 @@
+import { Link } from "@tanstack/react-router";
 import { Bell, Check, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { PageShell } from "@/components/layout/PageShell";
 import { SectionContainer } from "@/components/shared/SectionContainer";
-import { dayLabel, notificationSeeds, relativeTime } from "@/features/profile/data/notifications";
+import { markUserAppNotificationRead } from "@/lib/notifications/userAppNotifications";
+import { dayLabel, relativeTime } from "@/features/profile/data/notifications";
+import { useAuthStore } from "@/stores/authStore";
 import { cn } from "@/lib/utils";
 import {
   selectUnreadCount,
@@ -29,7 +32,7 @@ function emojiFor(item: Notification) {
 /** Notification centre grouped by day, with read/dismiss controls. */
 export function NotificationsPage() {
   const items = useNotificationsStore((s) => s.items);
-  const seed = useNotificationsStore((s) => s.seed);
+  const signedIn = useAuthStore((s) => s.status === "signed-in");
   const markRead = useNotificationsStore((s) => s.markRead);
   const markAllRead = useNotificationsStore((s) => s.markAllRead);
   const dismiss = useNotificationsStore((s) => s.dismiss);
@@ -37,9 +40,10 @@ export function NotificationsPage() {
   const unread = useNotificationsStore(selectUnreadCount);
   const [filter, setFilter] = useState<"all" | "unread">("all");
 
-  useEffect(() => {
-    seed(notificationSeeds());
-  }, [seed]);
+  function markReadWithSync(id: string, source?: Notification["source"]) {
+    markRead(id);
+    if (source === "supabase") void markUserAppNotificationRead(id);
+  }
 
   const groups = useMemo(() => {
     const visible = (filter === "unread" ? items.filter((item) => !item.readAt) : items)
@@ -65,7 +69,9 @@ export function NotificationsPage() {
           </div>
           <p className="nc-title">Everything worth knowing</p>
           <p className="nc-lede">
-            Achievements, expeditions, community activity and system notices.
+            {signedIn
+              ? "Reward milestones, store activity, and platform notices — synced to your account."
+              : "Sign in to sync reward alerts and store activity to your account."}
           </p>
         </header>
 
@@ -142,13 +148,22 @@ export function NotificationsPage() {
                               </time>
                             </div>
                             {item.body ? <p className="nc-copy">{item.body}</p> : null}
+                            {item.href ? (
+                              <Link
+                                to={item.href}
+                                className="nc-read mt-2 inline-block"
+                                onClick={() => markReadWithSync(item.id, item.source)}
+                              >
+                                Open
+                              </Link>
+                            ) : null}
                             {unreadItem ? (
                               <div className="nc-meta">
                                 <span className="nc-new">New</span>
                                 <button
                                   type="button"
                                   className="nc-read"
-                                  onClick={() => markRead(item.id)}
+                                  onClick={() => markReadWithSync(item.id, item.source)}
                                 >
                                   Mark as read
                                 </button>

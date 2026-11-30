@@ -3,11 +3,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
+import { SmartRewardsAlertsPanel } from "@/features/admin/components/SmartRewardsAlertsPanel";
 import { supabase } from "@/lib/supabase/client";
 import { selectUser, useAuthStore } from "@/stores/authStore";
 import type { Json } from "@/lib/supabase/database.types";
 
-type TabId = "members" | "library" | "quizzes" | "challenges" | "entitlements";
+type TabId = "members" | "library" | "quizzes" | "challenges" | "entitlements" | "smart-rewards";
 
 type MemberRow = {
   id: string;
@@ -64,6 +65,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "quizzes", label: "Quiz access" },
   { id: "challenges", label: "Challenges" },
   { id: "entitlements", label: "Plan entitlements" },
+  { id: "smart-rewards", label: "Smart Rewards Alerts" },
 ];
 
 type PlanEntitlementDefaults = {
@@ -519,6 +521,8 @@ export function MembershipAdminScreen() {
           </form>
         </section>
       ) : null}
+
+      {tab === "smart-rewards" ? <SmartRewardsAlertsPanel /> : null}
 
       {tab === "entitlements" ? (
         <EntitlementsPanel />

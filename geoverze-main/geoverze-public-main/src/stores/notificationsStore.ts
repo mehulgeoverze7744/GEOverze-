@@ -24,6 +24,9 @@ export type Notification = {
   /** Epoch ms. */
   createdAt: number;
   readAt?: number;
+  /** In-app route (e.g. reward PDP). */
+  href?: string;
+  source?: "local" | "supabase";
 };
 
 type NotificationsState = {
@@ -43,6 +46,9 @@ type NotificationsState = {
   markAllRead: () => void;
   dismiss: (id: string) => void;
   clear: () => void;
+  /** Replace in-memory list with authoritative Supabase rows. */
+  replaceFromServer: (items: Notification[]) => void;
+  upsertServer: (item: Notification) => void;
 };
 
 function persistPrefs(userId: string | null, prefs: PersistedNotificationPrefs) {
@@ -161,6 +167,18 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
       };
       persistPrefs(state.userId, prefs);
       return { prefs, items: [] };
+    }),
+  replaceFromServer: (items) =>
+    set((state) => {
+      const dismissed = new Set(state.prefs.dismissedIds);
+      const visible = items.filter((item) => !dismissed.has(item.id));
+      return { items: visible, seeded: true };
+    }),
+  upsertServer: (item) =>
+    set((state) => {
+      if (state.prefs.dismissedIds.includes(item.id)) return state;
+      const without = state.items.filter((n) => n.id !== item.id);
+      return { items: [item, ...without].sort((a, b) => b.createdAt - a.createdAt) };
     }),
 }));
 

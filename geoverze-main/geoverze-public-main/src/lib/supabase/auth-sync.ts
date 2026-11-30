@@ -42,7 +42,10 @@ import {
   resetLibrarySubscriptionTierTracking,
   syncLibraryQueryScope,
 } from "@/features/library/lib/library-query-scope";
-import { notificationSeeds } from "@/features/profile/data/notifications";
+import {
+  hydrateUserAppNotifications,
+  subscribeUserAppNotifications,
+} from "@/lib/notifications/userAppNotifications";
 import {
   PROFILE_LOAD_ERROR,
   canonicalProfileFromRow,
@@ -68,6 +71,7 @@ let initialized = false;
 let appQueryClient: QueryClient | null = null;
 let hydrateToken = 0;
 let inFlightUserId: string | null = null;
+let notificationRealtimeCleanup: (() => void) | null = null;
 
 /**
  * Best-effort progression hydration. Fetches user_progression and seeds
@@ -262,9 +266,14 @@ async function hydrateProfileAndRole(user: User, event: string) {
 }
 
 function syncNotifications(userId: string | null) {
-  const { syncForUser, seed } = useNotificationsStore.getState();
+  const { syncForUser } = useNotificationsStore.getState();
+  notificationRealtimeCleanup?.();
+  notificationRealtimeCleanup = null;
   syncForUser(userId);
-  if (userId) seed(notificationSeeds());
+  if (userId) {
+    void hydrateUserAppNotifications(userId);
+    notificationRealtimeCleanup = subscribeUserAppNotifications(userId);
+  }
 }
 
 function storeAuthScope(userId: string | null | undefined) {
@@ -413,7 +422,11 @@ export function initAuthSync(queryClient?: QueryClient) {
 
   return () => {
     authRefs = Math.max(0, authRefs - 1);
-    if (authRefs === 0) stopAuthListener();
+    if (authRefs === 0) {
+      stopAuthListener();
+      notificationRealtimeCleanup?.();
+      notificationRealtimeCleanup = null;
+    }
   };
 }
 

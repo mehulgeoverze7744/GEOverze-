@@ -42,14 +42,17 @@ export function GstoreRewardCard({
         className="flex min-h-0 flex-1 flex-col text-left no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black/30"
         aria-label={`${product.name} — ${credits.toLocaleString("en-IN")} credits. View reward details.`}
       >
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f3f3f3] transition-colors group-hover:bg-[#ececec]">
+        <div className="gvrze-reward-card__image-wrap relative aspect-[4/3] w-full overflow-hidden bg-[#e8e8e8]">
           {image ? (
             <img
               src={image.src}
               alt={image.alt}
               loading="lazy"
               decoding="async"
-              className="absolute inset-0 h-full w-full object-contain object-center p-3 transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transform-none sm:p-4"
+              style={
+                image.objectPosition ? { objectPosition: image.objectPosition } : undefined
+              }
+              className="gvrze-reward-card__image absolute inset-0 block h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transform-none"
             />
           ) : null}
           {owned ? (

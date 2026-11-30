@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Bell, BellRing } from "lucide-react";
 
 import { GeoDropdown } from "@/components/shared/GeoDropdown";
+import { markUserAppNotificationRead } from "@/lib/notifications/userAppNotifications";
 import { useNotificationsStore } from "@/stores/notificationsStore";
 
 import "./notifications-dropdown.css";
@@ -50,20 +51,45 @@ export function NotificationBell() {
         </div>
       ) : (
         <div className="gvrze-notifications-menu__list max-h-80 overflow-y-auto">
-          {items.slice(0, 6).map((item) => (
-            <div
-              key={item.id}
-              className="gvrze-notifications-menu__item px-3 py-2.5"
-              data-unread={item.readAt ? undefined : "true"}
-            >
-              <p className="gvrze-notifications-menu__title text-sm">{item.title}</p>
-              {item.body ? (
-                <p className="gvrze-notifications-menu__body mt-1 text-xs leading-relaxed">
-                  {item.body}
-                </p>
-              ) : null}
-            </div>
-          ))}
+          {items.slice(0, 6).map((item) => {
+            const openNotification = () => {
+              useNotificationsStore.getState().markRead(item.id);
+              if (item.source === "supabase") {
+                void markUserAppNotificationRead(item.id);
+              }
+            };
+            const inner = (
+              <>
+                <p className="gvrze-notifications-menu__title text-sm">{item.title}</p>
+                {item.body ? (
+                  <p className="gvrze-notifications-menu__body mt-1 text-xs leading-relaxed">
+                    {item.body}
+                  </p>
+                ) : null}
+              </>
+            );
+            return item.href ? (
+              <Link
+                key={item.id}
+                to={item.href}
+                onClick={openNotification}
+                className="gvrze-notifications-menu__item block px-3 py-2.5 no-underline"
+                data-unread={item.readAt ? undefined : "true"}
+              >
+                {inner}
+              </Link>
+            ) : (
+              <button
+                key={item.id}
+                type="button"
+                onClick={openNotification}
+                className="gvrze-notifications-menu__item w-full px-3 py-2.5 text-left"
+                data-unread={item.readAt ? undefined : "true"}
+              >
+                {inner}
+              </button>
+            );
+          })}
           <div className="gvrze-notifications-menu__actions mt-1 flex items-center justify-between gap-2 border-t pt-2">
             <Link
               to="/notifications"

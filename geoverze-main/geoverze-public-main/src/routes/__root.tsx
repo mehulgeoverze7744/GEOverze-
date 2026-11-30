@@ -19,6 +19,7 @@ import { UniverseBackground } from "@/components/layout/UniverseBackground";
 import { GeoButton } from "@/components/shared/GeoButton";
 import { OfflineNotice } from "@/components/shared/OfflineNotice";
 import { Toaster } from "@/components/ui/sonner";
+import { RewardUnlockPopupHost } from "@/features/rewards/hooks/useRewardUnlockPopupQueue";
 
 import { NotFoundPage } from "@/features/errors";
 import { site } from "@/config/site";
@@ -169,6 +170,7 @@ function RootComponent() {
           {isAuthRoute ? null : <Footer />}
         </div>
         <OfflineNotice />
+        <RewardUnlockPopupHost />
         <Toaster />
       </ThemeProvider>
     </QueryClientProvider>
