@@ -7,23 +7,12 @@
 import { productBySlug, type Product } from "./products";
 import { categoryById, type StoreCategory } from "./taxonomy";
 
-export const STOREFRONT_REWARD_SLUGS = [
-  "iphone-duo",
-  "ps5",
-  "theme-deep-space",
-  "theme-sandstone",
-  "avatar-navigator",
-  "avatar-astronomer",
-] as const;
+export const STOREFRONT_REWARD_SLUGS = ["iphone-duo", "ps5"] as const;
 
 /** Display order for the Gstore Claim with credits carousel. */
 export const STOREFRONT_REWARD_CAROUSEL_ORDER = [
   "ps5",
   "iphone-duo",
-  "theme-deep-space",
-  "theme-sandstone",
-  "avatar-astronomer",
-  "avatar-navigator",
 ] as const satisfies readonly StorefrontRewardSlug[];
 
 export type StorefrontRewardSlug = (typeof STOREFRONT_REWARD_SLUGS)[number];

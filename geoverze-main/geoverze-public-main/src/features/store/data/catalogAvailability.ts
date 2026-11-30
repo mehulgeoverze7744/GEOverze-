@@ -26,6 +26,10 @@ export const RETIRED_PRODUCT_SLUGS = new Set([
   "beyond-the-horizon",
   "the-atlas-archive",
   "the-cartographers-collection",
+  "theme-deep-space",
+  "theme-sandstone",
+  "avatar-navigator",
+  "avatar-astronomer",
 ]);
 
 /**

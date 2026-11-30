@@ -42,6 +42,8 @@ import {
   type SFGalleryImage,
   type SFRelatedProduct,
 } from "../storefront/StorefrontProductPage";
+import { StorefrontPrizeRewardProductPage } from "../storefront/StorefrontPrizeRewardProductPage";
+import { isStorefrontRewardSlug } from "../data/storefrontRewards";
 import { StorefrontCategoryPage } from "../storefront/StorefrontCategoryPage";
 import { gstoreDeliveryEstimateLabel } from "../lib/gstoreProductPrices";
 import { INDIA_SHIPPING_SHORT } from "@/lib/shipping/indiaShipping";
@@ -952,6 +954,18 @@ export function ProductScreen() {
   const storefrontTee = storefrontTeeById(slug);
   if (storefrontTee) {
     return <StorefrontTeeProductPage tee={storefrontTee} />;
+  }
+
+  if (isStorefrontRewardSlug(slug)) {
+    const rewardProduct = catalogueProduct ?? product ?? resolveStoreProduct(slug);
+    if (rewardProduct) {
+      return (
+        <StorefrontPrizeRewardProductPage
+          product={rewardProduct}
+          catalogueProduct={catalogueProduct}
+        />
+      );
+    }
   }
 
   if (product?.category === "stickers" && !isPurchaseLocked(product)) {

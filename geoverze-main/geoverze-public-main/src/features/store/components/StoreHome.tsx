@@ -150,7 +150,10 @@ export function StoreHome() {
               linkLabel="All rewards"
               layout="scroll"
             >
-              <StorefrontRewardsCatalog presentation="carousel" products={rewardProducts} />
+              <StorefrontRewardsCatalog
+                presentation="carousel"
+                products={rewardProducts}
+              />
             </ProductRail>
 
             {recent.length > 0 ? (

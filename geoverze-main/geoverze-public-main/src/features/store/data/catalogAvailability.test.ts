@@ -19,7 +19,9 @@ describe("Gstore catalog availability", () => {
     assert.equal(isRetiredProductSlug("midnight-black-tshirt"), true);
     assert.equal(isRetiredProductSlug("vintage-expedition-sticker-collection"), true);
     assert.equal(isRetiredProductSlug("the-cartographers-collection"), true);
-    assert.equal(RETIRED_PRODUCT_SLUGS.size, 8);
+    assert.equal(isRetiredProductSlug("theme-deep-space"), true);
+    assert.equal(isRetiredProductSlug("avatar-navigator"), true);
+    assert.equal(RETIRED_PRODUCT_SLUGS.size, 12);
     assert.equal(isPurchaseLockedProduct({ slug: "flag-sticker-pack", category: "stickers" }), true);
     assert.equal(isSlugAvailableForSale("flag-sticker-pack", "accessories"), false);
     assert.equal(isSlugAvailableForSale("vintage-expedition-sticker-collection", "accessories"), false);

@@ -1,13 +1,9 @@
 /** Slugs seeded in production store_products (credit-only digital rewards). */
 export const PRODUCTION_REWARD_SLUGS = [
-  "avatar-navigator",
-  "avatar-astronomer",
   "badge-continental-sweep",
   "badge-streak-keeper",
   "frame-bronze-meridian",
   "frame-obsidian-edge",
-  "theme-deep-space",
-  "theme-sandstone",
   "boost-double-xp",
 ] as const;
 

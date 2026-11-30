@@ -2,6 +2,7 @@ import { type ReactNode, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { GstoreRewardCard } from "../storefront/GstoreRewardCard";
 import { ProductCard } from "./ProductCard";
 import { rewardShelfImageForSlug } from "../data/productImages";
 import {
@@ -15,7 +16,7 @@ import { useStoreActions } from "../lib/useStoreActions";
 import { useStoreCredits } from "../lib/useStoreCredits";
 import type { StoreCatalogueProduct } from "../lib/mergeCatalogue";
 
-export type StorefrontRewardsPresentation = "shelf" | "categories" | "carousel";
+export type StorefrontRewardsPresentation = "shelf" | "categories" | "carousel" | "storefront";
 
 /** Grouped Special Rewards / Themes / Avatars used on Gstore and Profile. */
 export function StorefrontRewardsCatalog({
@@ -30,7 +31,11 @@ export function StorefrontRewardsCatalog({
   tone?: "default" | "light";
 }) {
   if (presentation === "carousel") {
-    return <RewardCarousel tone={tone} products={products} />;
+    return <RewardCarousel tone={tone} products={products} useStorefrontCard />;
+  }
+
+  if (presentation === "storefront") {
+    return <RewardStorefrontGrid products={products} />;
   }
 
   const groups = groupStorefrontRewards(products);
@@ -44,14 +49,33 @@ export function StorefrontRewardsCatalog({
   return <RewardShelf tone={tone} className={className} groups={groups} />;
 }
 
+function RewardStorefrontGrid({ products }: { products: readonly StoreCatalogueProduct[] }) {
+  const renderCard = useStorefrontRewardCard("light", true);
+  const listed = listStorefrontRewards(products);
+
+  if (listed.length === 0) return null;
+
+  return (
+    <div className="grid gap-6 sm:grid-cols-2 lg:max-w-4xl lg:grid-cols-2 lg:gap-8">
+      {listed.map((product) => (
+        <div key={product.slug} className="flex min-w-0">
+          {renderCard(product)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function RewardCarousel({
   products,
   tone = "default",
+  useStorefrontCard = true,
 }: {
   products: readonly StoreCatalogueProduct[];
   tone?: "default" | "light";
+  useStorefrontCard?: boolean;
 }) {
-  const renderCard = useStorefrontRewardCard(tone);
+  const renderCard = useStorefrontRewardCard(tone, useStorefrontCard);
   const listed = listStorefrontRewards(products);
 
   if (listed.length === 0) return null;
@@ -271,7 +295,7 @@ function RewardCategoryPicker({
   );
 }
 
-function useStorefrontRewardCard(tone: "default" | "light" = "default") {
+function useStorefrontRewardCard(tone: "default" | "light" = "default", useStorefrontCard = false) {
   const { wishlistToggle, wishlist } = useStoreActions();
   const balance = useStoreCredits();
   const entitlements = useEntitlements();
@@ -280,6 +304,30 @@ function useStorefrontRewardCard(tone: "default" | "light" = "default") {
   return (product: StoreCatalogueProduct): ReactNode => {
     const owned = isProductOwned(entitlements, product.slug);
     const affordable = balance !== null && product.credits !== null && product.credits <= balance;
+    const image = rewardShelfImageForSlug(product.slug);
+
+    const claim = () => {
+      if (!product.purchasable || !product.serverProductId) return;
+      void purchase({
+        slug: product.slug,
+        name: product.name,
+        serverProductId: product.serverProductId,
+      });
+    };
+
+    if (useStorefrontCard) {
+      return (
+        <GstoreRewardCard
+          key={product.slug}
+          product={product}
+          image={image}
+          owned={owned}
+          affordable={affordable}
+          saved={wishlist.includes(product.slug)}
+          onToggleWishlist={wishlistToggle}
+        />
+      );
+    }
 
     return (
       <ProductCard
@@ -289,18 +337,11 @@ function useStorefrontRewardCard(tone: "default" | "light" = "default") {
         owned={owned}
         affordable={affordable}
         purchasing={isPurchasing(product.slug)}
-        image={rewardShelfImageForSlug(product.slug)}
+        image={image}
         equalizeHeight
         tone={tone}
         onToggleWishlist={wishlistToggle}
-        onAdd={() => {
-          if (!product.purchasable || !product.serverProductId) return;
-          void purchase({
-            slug: product.slug,
-            name: product.name,
-            serverProductId: product.serverProductId,
-          });
-        }}
+        onAdd={claim}
       />
     );
   };

@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { Coins, Gift, Heart, Package, ShoppingBag } from "lucide-react";
 
 import { PageShell } from "@/components/layout/PageShell";
+import { cn } from "@/lib/utils";
 import {
   AnimatedSection,
   EmptyState,
@@ -18,6 +19,8 @@ import {
 // whenever #gvrze-storefront is in the DOM, so both switch out cleanly.
 import "../storefront/storefront.css";
 import { StorefrontNav } from "../storefront/StorefrontNav";
+import { StorefrontFooter } from "../storefront/StorefrontFooter";
+import { SF_SHELL, SF_UI_FONT } from "../storefront/storefront-ui";
 import { useCartStore } from "@/stores/cartStore";
 import { useStoreStore } from "@/stores/storeStore";
 
@@ -319,37 +322,75 @@ export function RewardsScreen() {
   const { balance, signedIn, authReady } = useStoreCreditsState();
   const { rewardProducts, loading: catalogueLoading, error: catalogueError } = useStoreCatalogue();
 
-  const balanceLabel = !authReady
-    ? "…"
-    : signedIn
-      ? String(balance ?? 0)
-      : "Sign in to view balance";
+  const balanceDisplay =
+    !authReady || balance === null ? "…" : balance.toLocaleString("en-IN");
 
   return (
-    <PageShell>
-      <PageHeader
-        eyebrow="Gstore"
-        title="Redeem with credits"
-        description={
-          signedIn
-            ? `You have ${balanceLabel} credits to spend on the rewards below.`
-            : "Sign in to view your balance and claim digital rewards."
-        }
-        breadcrumb={crumbs("Rewards")}
-      />
-      <SectionContainer size="wide">
-        {catalogueError ? (
-          <p className="mb-6 text-sm text-foreground/50">{catalogueError}</p>
-        ) : null}
-        {catalogueLoading && rewardProducts.length === 0 ? (
-          <EmptyState icon={Gift} title="Loading rewards…" />
-        ) : rewardProducts.length === 0 ? (
-          <EmptyState icon={Gift} title="No rewards available" />
-        ) : (
-          <StorefrontRewardsCatalog products={rewardProducts} />
-        )}
-      </SectionContainer>
-    </PageShell>
+    <div id="gvrze-storefront" className="gvrze-storefront-rewards">
+      <StorefrontNav variant="solid" />
+
+      <main className="min-h-screen bg-[#f5f5f5]">
+        <div className={cn(SF_SHELL, "pb-12 pt-6 md:pb-16 md:pt-10")}>
+          <header className="mb-8 md:mb-10">
+            <p
+              className={cn(
+                "text-[11px] font-medium uppercase tracking-[0.22em] text-[#666]",
+                SF_UI_FONT,
+              )}
+            >
+              Gstore
+            </p>
+            <h1
+              className="mt-2 text-[26px] font-semibold tracking-tight text-black md:text-[40px]"
+              style={{ fontFamily: "var(--sf-font-body)" }}
+            >
+              Redeem with credits
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#555] md:text-base">
+              {signedIn
+                ? "Use your GVRZE credits to claim special rewards. Credits are earned through play, quizzes and community activity."
+                : "Sign in to view your balance and claim rewards with credits."}
+            </p>
+
+            <div
+              className={cn(
+                "mt-5 inline-flex items-center gap-2.5 rounded-full border border-[#e0e0e0] bg-white px-4 py-2.5 shadow-[0_10px_24px_-16px_rgb(0_0_0_/_0.35)]",
+                SF_UI_FONT,
+              )}
+            >
+              <Coins className="h-4 w-4 shrink-0 text-[#8EB8D4]" strokeWidth={1.75} aria-hidden />
+              <span className="text-[12px] font-medium uppercase tracking-[0.12em] text-[#666]">
+                Your balance
+              </span>
+              <span className="text-[15px] font-bold tabular-nums text-black md:text-base">
+                {signedIn ? balanceDisplay : "—"}
+              </span>
+            </div>
+          </header>
+
+          {catalogueError ? (
+            <p className="mb-6 text-sm text-[#666]">{catalogueError}</p>
+          ) : null}
+
+          {catalogueLoading && rewardProducts.length === 0 ? (
+            <div className="py-16 text-center">
+              <Gift className="mx-auto h-8 w-8 text-[#999]" strokeWidth={1.5} aria-hidden />
+              <p className="mt-4 text-sm text-[#666]">Loading rewards…</p>
+            </div>
+          ) : rewardProducts.length === 0 ? (
+            <div className="py-16 text-center">
+              <Gift className="mx-auto h-8 w-8 text-[#999]" strokeWidth={1.5} aria-hidden />
+              <p className="mt-4 text-sm font-medium text-black">No rewards available</p>
+              <p className="mt-1 text-sm text-[#666]">Check back soon for new prizes.</p>
+            </div>
+          ) : (
+            <StorefrontRewardsCatalog presentation="storefront" products={rewardProducts} />
+          )}
+        </div>
+      </main>
+
+      <StorefrontFooter />
+    </div>
   );
 }
 

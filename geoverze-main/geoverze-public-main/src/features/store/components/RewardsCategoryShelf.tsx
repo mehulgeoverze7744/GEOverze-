@@ -8,8 +8,7 @@ export function RewardsCategoryShelf({ className }: { className?: string | undef
   return (
     <StorefrontRewardsCatalog
       className={className}
-      presentation="categories"
-      tone="light"
+      presentation="storefront"
       products={rewardProducts}
     />
   );
