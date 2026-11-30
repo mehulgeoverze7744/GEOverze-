@@ -9,6 +9,7 @@ import {
   getRemainingQuizzes,
   parseUserMembership,
   quotaExceededKind,
+  resolvePricingCurrentPlanTier,
 } from "./membership.ts";
 import { isPlayModeOpen } from "../../dashboard/lib/playAccess.ts";
 import type { SubscriptionPlanRow } from "../data/fetchSubscriptionCatalog.ts";
@@ -112,4 +113,46 @@ test("quota error messages are classified without exposing attack steps", () => 
   assert.equal(quotaExceededKind("QUOTA_EXCEEDED:solo"), "solo");
   assert.equal(quotaExceededKind("QUIZ_LOCKED:pro"), "locked");
   assert.equal(quotaExceededKind("network down"), null);
+});
+
+test("resolvePricingCurrentPlanTier maps membership snapshot to pricing cards", () => {
+  assert.equal(
+    resolvePricingCurrentPlanTier({ signedIn: false, membershipLoading: false, membership: null }),
+    "explorer",
+  );
+  assert.equal(
+    resolvePricingCurrentPlanTier({ signedIn: true, membershipLoading: true, membership: null }),
+    null,
+  );
+
+  const pro = parseUserMembership({
+    user_id: "u1",
+    tier: "pro",
+    plan_name: "Pro",
+    status: "active",
+    cancel_at_period_end: true,
+    quiz_usage: {},
+  });
+  assert.ok(pro);
+  assert.equal(
+    resolvePricingCurrentPlanTier({ signedIn: true, membershipLoading: false, membership: pro }),
+    "pro",
+  );
+
+  const explorer = parseUserMembership({
+    user_id: "u1",
+    tier: "explorer",
+    plan_name: "Explorer",
+    status: "active",
+    quiz_usage: {},
+  });
+  assert.ok(explorer);
+  assert.equal(
+    resolvePricingCurrentPlanTier({
+      signedIn: true,
+      membershipLoading: false,
+      membership: explorer,
+    }),
+    "explorer",
+  );
 });

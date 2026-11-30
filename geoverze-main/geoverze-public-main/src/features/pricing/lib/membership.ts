@@ -236,6 +236,21 @@ export function quotaExceededKind(message: string | null | undefined): "solo" | 
   return null;
 }
 
+/**
+ * Tier for the pricing page “Current plan” badge.
+ * Authoritative when `membership` comes from `get_my_membership` (not checkout UI).
+ * Returns null while a signed-in user's membership is still loading.
+ */
+export function resolvePricingCurrentPlanTier(input: {
+  signedIn: boolean;
+  membershipLoading: boolean;
+  membership: UserMembership | null;
+}): TierId | null {
+  if (!input.signedIn) return "explorer";
+  if (input.membershipLoading) return null;
+  return input.membership?.tier ?? "explorer";
+}
+
 export function explorerMembershipFallback(): Omit<UserMembership, "userId"> & { userId: string | null } {
   return {
     userId: null,

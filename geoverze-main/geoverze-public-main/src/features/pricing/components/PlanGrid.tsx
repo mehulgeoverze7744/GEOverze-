@@ -2,7 +2,7 @@ import { AnimatedSection } from "@/components/shared/AnimatedSection";
 import { GlassCard } from "@/components/shared/GlassCard";
 import { SectionContainer } from "@/components/shared/SectionContainer";
 
-import type { BillingCycle, PricingPlan } from "../data/plans";
+import type { BillingCycle, PricingPlan, TierId } from "../data/plans";
 import { PlanCard } from "./PlanCard";
 import { PlanCardStack } from "./PlanCardStack";
 
@@ -12,11 +12,14 @@ export function PlanGrid({
   plans,
   loading = false,
   error = null,
+  currentPlanTier = null,
 }: {
   cycle: BillingCycle;
   plans: PricingPlan[];
   loading?: boolean;
   error?: string | null;
+  /** From get_my_membership; null while loading for signed-in users. */
+  currentPlanTier?: TierId | null;
 }) {
   return (
     <section
@@ -52,12 +55,16 @@ export function PlanGrid({
             <div className="pricing-tiers-grid hidden sm:grid">
               {plans.map((plan, i) => (
                 <AnimatedSection key={plan.id} delay={i * 90} className="h-full min-w-0">
-                  <PlanCard plan={plan} cycle={cycle} />
+                  <PlanCard
+                    plan={plan}
+                    cycle={cycle}
+                    isCurrentPlan={currentPlanTier !== null && plan.id === currentPlanTier}
+                  />
                 </AnimatedSection>
               ))}
             </div>
             <div className="sm:hidden">
-              <PlanCardStack cycle={cycle} plans={plans} />
+              <PlanCardStack cycle={cycle} plans={plans} currentPlanTier={currentPlanTier} />
             </div>
           </>
         ) : null}

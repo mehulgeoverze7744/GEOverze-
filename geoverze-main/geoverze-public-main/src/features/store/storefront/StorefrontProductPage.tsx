@@ -32,8 +32,9 @@ import { SizeGuideDialog } from "./SizeGuideDialog";
 import { StorefrontNav } from "./StorefrontNav";
 import { StorefrontProductImage } from "./StorefrontProductImage";
 import {
-  APPAREL_SIZE_ORDER,
+  APPAREL_SELECTABLE_SIZES,
   TSHIRT_SELECTABLE_SIZES,
+  apparelSizesFrom,
   isSelectableTshirtSize,
   tshirtSizesFrom,
 } from "./sizeGuide";
@@ -103,7 +104,7 @@ export type StorefrontProductPageProps = {
   enableColorSelector?: boolean;
   /** Locked default colour label for cart and checkout when there is no picker. */
   defaultColourLabel?: string;
-  /** Available size labels. T-shirts default to S / M / L / XL. */
+  /** Available size labels. Apparel defaults to S–XXL. */
   sizes?: string[];
   /** Hide the apparel size row (stickers, desk objects). */
   hideSizes?: boolean;
@@ -116,6 +117,8 @@ export type StorefrontProductPageProps = {
   related?: SFRelatedProduct[];
   /** Category slug used in the breadcrumb. Defaults to "tshirts". */
   categorySlug?: string;
+  /** PRIME vs BASIC — selects the T-shirt measurement chart in the size guide. */
+  tshirtCollectionLine?: "prime" | "basics";
   /** Lookbook preview — blurred gallery, disabled purchase, wishlist still works. */
   comingSoon?: boolean;
   /** Exclusive colourway badge on the main gallery image. */
@@ -130,7 +133,7 @@ export type StorefrontProductPageProps = {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const DEFAULT_SIZES = [...APPAREL_SIZE_ORDER];
+const DEFAULT_SIZES = [...APPAREL_SELECTABLE_SIZES];
 
 /** Ignore tiny taps; require a mostly-horizontal gesture so page scroll still works. */
 const GALLERY_SWIPE_PX = 48;
@@ -372,6 +375,7 @@ export function StorefrontProductPage({
   washcare,
   related = [],
   categorySlug = "tshirts",
+  tshirtCollectionLine,
   comingSoon = false,
   specialColour = false,
   careTabLabel = "Washcare",
@@ -415,7 +419,7 @@ export function StorefrontProductPage({
     hybridInrMinor !== null &&
     hybridInrMinor > 0;
   const selectableSizes =
-    categorySlug === "tshirts" ? tshirtSizesFrom(sizes) : sizes;
+    categorySlug === "tshirts" ? tshirtSizesFrom(sizes) : apparelSizesFrom(sizes);
 
   useEffect(() => {
     setSelectedImageIdx(0);
@@ -576,7 +580,7 @@ export function StorefrontProductPage({
       return false;
     }
     if (categorySlug === "tshirts" && !isSelectableTshirtSize(selectedSize)) {
-      toast.error("Please choose S, M, L or XL.");
+      toast.error("Please choose S, M, L, XL or XXL.");
       return false;
     }
     return true;
@@ -865,7 +869,7 @@ export function StorefrontProductPage({
                   <div
                     className={cn(
                       "sfpp-size-row mt-2.5 flex w-full min-w-0 max-w-full gap-2",
-                      categorySlug === "tshirts"
+                      categorySlug === "tshirts" || categorySlug === "hoodies"
                         ? "flex-nowrap gap-1.5 sm:flex-wrap"
                         : "flex-wrap",
                     )}
@@ -875,7 +879,9 @@ export function StorefrontProductPage({
                         key={s}
                         label={s}
                         selected={selectedSize === s}
-                        compactMobile={categorySlug === "tshirts"}
+                        compactMobile={
+                          categorySlug === "tshirts" || categorySlug === "hoodies"
+                        }
                         onClick={() => setSelectedSize(s)}
                       />
                     ))}
@@ -1019,6 +1025,9 @@ export function StorefrontProductPage({
           onOpenChange={setSizeGuideOpen}
           sizes={selectableSizes}
           categorySlug={categorySlug}
+          tshirtCollectionLine={
+            categorySlug === "tshirts" ? (tshirtCollectionLine ?? "prime") : undefined
+          }
         />
       )}
     </div>
@@ -1029,6 +1038,7 @@ export function StorefrontProductPage({
 
 import {
   relatedStorefrontTees,
+  storefrontTeeCollectionLine,
   teeDefaultGallery,
   teeHasSpecialColourBadge,
   teeShowsColorSelector,
@@ -1077,6 +1087,7 @@ export function StorefrontTeeProductPage({ tee }: { tee: StorefrontTeeProduct })
         tone: r.tone,
       }))}
       categorySlug="tshirts"
+      tshirtCollectionLine={storefrontTeeCollectionLine(tee.id)}
       sizes={[...TSHIRT_SELECTABLE_SIZES]}
       showQuantity
       specialColour={tee.specialColour === true}

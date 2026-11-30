@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 
 import { cn } from "@/lib/utils";
 
-import type { BillingCycle, PricingPlan } from "../data/plans";
+import type { BillingCycle, PricingPlan, TierId } from "../data/plans";
 import { PlanCard } from "./PlanCard";
 
 const PEEK = 44;
@@ -24,9 +24,11 @@ function signedOffset(index: number, active: number, count: number) {
 export function PlanCardStack({
   cycle,
   plans,
+  currentPlanTier = null,
 }: {
   cycle: BillingCycle;
   plans: PricingPlan[];
+  currentPlanTier?: TierId | null;
 }) {
   const count = plans.length;
   const featuredIndex = plans.findIndex((plan) => plan.featured);
@@ -203,7 +205,11 @@ export function PlanCardStack({
               if (!isFront) goTo(index);
             }}
           >
-            <PlanCard plan={plan} cycle={cycle} />
+            <PlanCard
+              plan={plan}
+              cycle={cycle}
+              isCurrentPlan={currentPlanTier !== null && plan.id === currentPlanTier}
+            />
           </div>
         );
       })}

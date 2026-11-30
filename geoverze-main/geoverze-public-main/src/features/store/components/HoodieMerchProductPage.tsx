@@ -43,9 +43,9 @@ import { credits as formatCredits, money } from "../lib/format";
 import { useStoreActions } from "../lib/useStoreActions";
 import { GvrzeProDiscountBadge } from "../storefront/GvrzeProDiscountBadge";
 
-type Size = "S" | "M" | "L" | "XXL";
+type Size = "S" | "M" | "L" | "XL" | "XXL";
 
-const SIZES: Size[] = ["S", "M", "L", "XXL"];
+const SIZES: Size[] = ["S", "M", "L", "XL", "XXL"];
 
 const TRUST_ITEMS = [
   { icon: Shield, label: "Secure checkout" },
@@ -292,7 +292,7 @@ export const HoodieMerchProductPage = memo(function HoodieMerchProductPage({
                       .map((color) => color.label)
                       .join(", ")}
                   </li>
-                  <li>Sizes S, M, L, XXL</li>
+                  <li>Sizes S, M, L, XL, XXL</li>
                   <li>
                     Price {money(product.price)} or {formatCredits(product.credits)} when checkout
                     opens
@@ -483,7 +483,7 @@ export const HoodieMerchProductPage = memo(function HoodieMerchProductPage({
         open={sizeGuideOpen}
         onOpenChange={setSizeGuideOpen}
         title="Size Guide"
-        description="This hoodie is offered in S, M, L and XXL. A full measurement chart will be published when fulfilment opens."
+        description="This hoodie is offered in S, M, L, XL and XXL. A full measurement chart will be published when fulfilment opens."
       >
         <ul className="mt-2 space-y-1.5 text-sm text-foreground/65">
           {SIZES.map((size) => (

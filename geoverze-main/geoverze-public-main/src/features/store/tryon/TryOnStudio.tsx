@@ -37,7 +37,7 @@ import {
 } from "./tryOnProducts";
 
 const DEFAULT_SLUG = "cherry-blossom-tshirt";
-const STUDIO_SIZES = ["S", "M", "L", "XL"] as const;
+const STUDIO_SIZES = ["S", "M", "L", "XL", "XXL"] as const;
 
 type StudioMode = "page" | "overlay";
 

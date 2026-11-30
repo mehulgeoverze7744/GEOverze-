@@ -374,6 +374,7 @@
       0 1px 0 rgb(255 255 255 / 0.7) inset;
   }
 
+  .pricing-card-stack__item:not(.pricing-card-stack__item--front) .pricing-plan-card-action,
   .pricing-card-stack__item:not(.pricing-card-stack__item--front) .pricing-plan-card a,
   .pricing-card-stack__item:not(.pricing-card-stack__item--front) .pricing-plan-card button {
     pointer-events: none;

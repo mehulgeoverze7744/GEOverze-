@@ -37,7 +37,7 @@ export const TRY_ON_CATEGORY_LABELS: Record<TryOnCategoryId, string> = {
   sweatshirts: "Sweatshirts",
 };
 
-export const TRY_ON_SIZES = ["S", "M", "L", "XL"] as const;
+export const TRY_ON_SIZES = ["S", "M", "L", "XL", "XXL"] as const;
 
 export type TryOnImageLayout = "single" | "diptych";
 
@@ -97,7 +97,7 @@ const SIGNATURE_SWATCH: Record<string, TryOnColor> = {
   },
 };
 
-const DEFAULT_SIZES = ["S", "M", "L", "XL"] as const;
+const DEFAULT_SIZES = ["S", "M", "L", "XL", "XXL"] as const;
 
 function merchCategoryToTryOn(category: MerchCategory): TryOnCategoryId {
   return category === "hoodie" ? "hoodies" : "tshirts";

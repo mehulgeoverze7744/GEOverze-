@@ -4,10 +4,14 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import {
+  formatInches,
   rowsForSizes,
   sizeGuideKindForCategory,
   sizeGuideTitle,
+  TSHIRT_SIZE_GUIDE_SUBTITLE,
+  tshirtSizeGuideForCollection,
   type SizeGuideKind,
+  type TshirtCollectionLine,
 } from "./sizeGuide";
 
 type SizeGuideDialogProps = {
@@ -16,6 +20,8 @@ type SizeGuideDialogProps = {
   sizes: readonly string[];
   categorySlug?: string;
   kind?: SizeGuideKind;
+  /** PRIME vs BASIC Series — drives which T-shirt measurement chart loads. */
+  tshirtCollectionLine?: TshirtCollectionLine;
 };
 
 export function SizeGuideDialog({
@@ -24,9 +30,14 @@ export function SizeGuideDialog({
   sizes,
   categorySlug = "tshirts",
   kind,
+  tshirtCollectionLine,
 }: SizeGuideDialogProps) {
   const resolvedKind = kind ?? sizeGuideKindForCategory(categorySlug);
-  const rows = rowsForSizes(sizes);
+  const isTshirtGuide = resolvedKind === "tshirts";
+  const measurementRows = isTshirtGuide
+    ? tshirtSizeGuideForCollection(tshirtCollectionLine)
+    : null;
+  const legacyRows = !isTshirtGuide ? rowsForSizes(sizes) : null;
 
   useEffect(() => {
     if (!open) return;
@@ -66,10 +77,15 @@ export function SizeGuideDialog({
             >
               {sizeGuideTitle(resolvedKind)}
             </h2>
-            <p className="mt-1 text-[12px] leading-relaxed text-[#555]">
-              Size mapping for GVRZE apparel. A factory measurement chart is not
-              published in the catalogue yet — this is a fit reference only.
-            </p>
+            {isTshirtGuide ? (
+              <p className="mt-1 text-[12px] leading-relaxed text-[#555]">
+                {TSHIRT_SIZE_GUIDE_SUBTITLE}
+              </p>
+            ) : (
+              <p className="mt-1 text-[12px] leading-relaxed text-[#555]">
+                Size mapping for GVRZE apparel.
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -82,28 +98,49 @@ export function SizeGuideDialog({
         </div>
 
         <div className="overflow-y-auto px-5 py-4 sm:px-6">
-          <table className="w-full border-collapse text-left text-[13px]">
-            <thead>
-              <tr className="border-b border-black/10 text-[11px] uppercase tracking-[0.16em] text-[#888]">
-                <th className="py-2 pr-3 font-semibold">Size</th>
-                <th className="py-2 pr-3 font-semibold">Fit</th>
-                <th className="py-2 font-semibold">Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.size} className="border-b border-black/6">
-                  <td className="py-3 pr-3 font-semibold text-black">{row.size}</td>
-                  <td className="py-3 pr-3 text-[#333]">{row.fit}</td>
-                  <td className={cn("py-3 text-[#555]")}>{row.note}</td>
+          {measurementRows ? (
+            <table className="w-full border-collapse text-left text-[13px]">
+              <thead>
+                <tr className="border-b border-black/10 text-[11px] uppercase tracking-[0.16em] text-[#888]">
+                  <th className="py-2 pr-3 font-semibold">Size</th>
+                  <th className="py-2 pr-3 font-semibold">Chest</th>
+                  <th className="py-2 font-semibold">Length</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="mt-4 text-[12px] leading-relaxed text-[#666]">
-            Choose the size you usually wear. If you are between sizes, size up
-            for a relaxed streetwear fit.
-          </p>
+              </thead>
+              <tbody>
+                {measurementRows.map((row) => (
+                  <tr key={row.size} className="border-b border-black/6">
+                    <td className="py-3 pr-3 font-semibold text-black">{row.size}</td>
+                    <td className={cn("py-3 pr-3 tabular-nums text-[#333]")}>
+                      {formatInches(row.chestInches)}
+                    </td>
+                    <td className={cn("py-3 tabular-nums text-[#333]")}>
+                      {formatInches(row.lengthInches)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <table className="w-full border-collapse text-left text-[13px]">
+              <thead>
+                <tr className="border-b border-black/10 text-[11px] uppercase tracking-[0.16em] text-[#888]">
+                  <th className="py-2 pr-3 font-semibold">Size</th>
+                  <th className="py-2 pr-3 font-semibold">Fit</th>
+                  <th className="py-2 font-semibold">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {legacyRows?.map((row) => (
+                  <tr key={row.size} className="border-b border-black/6">
+                    <td className="py-3 pr-3 font-semibold text-black">{row.size}</td>
+                    <td className="py-3 pr-3 text-[#333]">{row.fit}</td>
+                    <td className={cn("py-3 text-[#555]")}>{row.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
     </div>

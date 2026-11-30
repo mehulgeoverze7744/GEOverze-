@@ -2,7 +2,9 @@ import { useState } from "react";
 
 import { PageShell } from "@/components/layout/PageShell";
 
+import { useMyMembership } from "../hooks/useMyMembership";
 import { usePricingCatalog } from "../hooks/usePricingCatalog";
+import { resolvePricingCurrentPlanTier } from "../lib/membership";
 import type { BillingCycle } from "../data/plans";
 import { BenefitGrid } from "./BenefitGrid";
 import { ComparisonTable } from "./ComparisonTable";
@@ -18,11 +20,23 @@ import "../styles/pricing-page-light.css";
 export function PricingPage() {
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
   const { plans, comparisonGroups, loading, error } = usePricingCatalog();
+  const { membership, loading: membershipLoading, signedIn } = useMyMembership();
+  const currentPlanTier = resolvePricingCurrentPlanTier({
+    signedIn,
+    membershipLoading,
+    membership,
+  });
 
   return (
     <PageShell className="pricing-page">
       <PricingHero cycle={cycle} onCycleChange={setCycle} />
-      <PlanGrid cycle={cycle} plans={plans} loading={loading} error={error} />
+      <PlanGrid
+        cycle={cycle}
+        plans={plans}
+        loading={loading}
+        error={error}
+        currentPlanTier={currentPlanTier}
+      />
       <BenefitGrid />
       <WhyUpgrade />
       <ComparisonTable

@@ -282,6 +282,72 @@ body:has(#gvrze-pricing-page) footer a:hover {
   color: #111111 !important;
 }
 
+#gvrze-pricing-page .pricing-plan-card-action {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#gvrze-pricing-page .pricing-plan-card-action:focus-visible .pricing-plan-card--selectable {
+  box-shadow:
+    var(--pr-shadow, 0 18px 40px -18px rgb(17 25 39 / 0.35)),
+    0 0 0 2px rgb(17 17 17 / 0.12),
+    0 0 0 4px rgb(17 17 17 / 0.06);
+}
+
+#gvrze-pricing-page .pricing-plan-card-action:active .pricing-plan-card--selectable:not(.pricing-plan-card--featured) {
+  transform: translateY(0) scale(0.996);
+}
+
+#gvrze-pricing-page .pricing-plan-card--selectable.pricing-plan-card--featured {
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+#gvrze-pricing-page .pricing-plan-card-action:hover .pricing-plan-card--selectable.pricing-plan-card--featured {
+  border-color: #111111 !important;
+}
+
+#gvrze-pricing-page .pricing-plan-card__badge-row {
+  min-height: 0;
+}
+
+#gvrze-pricing-page .pricing-plan-card__current-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: 9999px;
+  border: 1px solid rgb(17 17 17 / 0.12);
+  background: rgb(17 17 17 / 0.04);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: rgb(17 17 17 / 0.62);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 399px) {
+  #gvrze-pricing-page .pricing-plan-card__badge-row {
+    flex-wrap: wrap;
+  }
+
+  #gvrze-pricing-page .pricing-plan-card__current-badge {
+    white-space: normal;
+    text-align: left;
+  }
+}
+
+#gvrze-pricing-page .pricing-plan-card--featured .pricing-plan-card__current-badge {
+  border-color: rgb(255 255 255 / 0.28);
+  background: rgb(255 255 255 / 0.14);
+  color: rgb(255 255 255 / 0.92);
+}
+
 #gvrze-pricing-page .pricing-plan-card--featured .text-foreground\/65,
 #gvrze-pricing-page .pricing-plan-card--featured .text-foreground\/60,
 #gvrze-pricing-page .pricing-plan-card--featured .text-foreground\/55,

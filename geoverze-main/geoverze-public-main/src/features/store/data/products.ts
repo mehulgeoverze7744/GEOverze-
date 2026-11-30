@@ -140,12 +140,12 @@ function make(draft: Draft): Product {
 
 const APPAREL_SIZES: ProductOption = {
   label: "Size",
-  values: ["XS", "S", "M", "L", "XL", "XXL"],
+  values: ["S", "M", "L", "XL", "XXL"],
 };
 
 const TSHIRT_SIZES: ProductOption = {
   label: "Size",
-  values: ["S", "M", "L", "XL"],
+  values: ["S", "M", "L", "XL", "XXL"],
 };
 
 const APPAREL_COLOURS: ProductOption = {
