@@ -29,6 +29,8 @@ export type EditorialItem = {
   previewDisabled?: boolean;
   /** Letterbox the photo instead of cropping — used for sticker sheets. */
   imageContain?: boolean;
+  /** Optional focal point for catalogue `object-cover` crops (e.g. model back shots). */
+  imageObjectPosition?: string;
   /** Exclusive colourway badge on the image (BLOOM). */
   specialColour?: boolean;
 };
@@ -66,6 +68,11 @@ export function EditorialCard({ item, onAdd, className }: EditorialCardProps) {
             alt={item.alt}
             loading="lazy"
             decoding="async"
+            style={
+              !item.imageContain && item.imageObjectPosition
+                ? { objectPosition: item.imageObjectPosition }
+                : undefined
+            }
             className={cn(
               "absolute inset-0 h-full w-full",
               item.imageContain ? "object-contain object-center p-2 sm:p-3" : "object-cover",

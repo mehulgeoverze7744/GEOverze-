@@ -7,6 +7,14 @@
  * public surface (browse, search, related, PDPs, checkout).
  */
 import type { StoreCategoryId } from "./taxonomy";
+import { BASICS_MULTI_COLOR_PARENT_SLUGS } from "../storefront/storefront-basics-color-variants.ts";
+
+const BASICS_PARENT_SLUG_SET = new Set<string>(BASICS_MULTI_COLOR_PARENT_SLUGS);
+
+/** Composite BASICS parent SKUs — unlisted; colour variants are sold separately. */
+export function isBasicsCompositeParentSlug(slug: string): boolean {
+  return BASICS_PARENT_SLUG_SET.has(slug);
+}
 
 /** Permanently removed from the live Gstore — no listings, search, or PDPs. */
 export const RETIRED_PRODUCT_SLUGS = new Set([

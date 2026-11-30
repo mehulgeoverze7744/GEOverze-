@@ -34,6 +34,7 @@ export type FulfillmentRow = {
   length_cm: number | null;
   breadth_cm: number | null;
   height_cm: number | null;
+  hsn_code?: string | null;
 };
 
 export type PhysicalProductFlag = {

@@ -6,7 +6,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { scheduleShipmentLifecycleNotification } from "../notifications/shipmentCommerceNotifications.server.ts";
 
+import { aggregatePackageFromOrderLines } from "./gstorePackageAggregate.ts";
 import { createGstoreShipmentIfEligible } from "./gstoreShipmentOrchestrator.server.ts";
+import { extractShiprocketTrackingUrl } from "./shiprocketTrackingExtract.server.ts";
+import { mapShiprocketStatusToShipmentStatus } from "./shiprocketWebhookProcess.server.ts";
 import {
   assignAwb,
   checkServiceability,
@@ -49,16 +52,21 @@ async function loadOrderForServiceability(client: SupabaseClient, orderId: strin
     .eq("id", orderId)
     .maybeSingle();
   if (!order) return null;
-  const slugs =
-    (order as { gstore_order_items?: Array<{ product_slug: string }> }).gstore_order_items?.map(
-      (i) => i.product_slug,
-    ) ?? [];
+  const items =
+    (order as { gstore_order_items?: Array<{ product_slug: string; quantity: number }> })
+      .gstore_order_items ?? [];
+  const slugs = items.map((i) => i.product_slug);
   const { data: fulfillment } = await client
     .from("gstore_product_fulfillment")
-    .select("weight_g")
+    .select(
+      "product_slug, requires_shipping, logistics_ready, weight_g, length_cm, breadth_cm, height_cm",
+    )
     .in("product_slug", slugs.length ? slugs : ["__none__"]);
-  const weightG = (fulfillment ?? []).reduce((sum, row) => sum + Number(row.weight_g ?? 0), 0);
-  return { order, weightKg: Math.max(weightG / 1000, 0.1) };
+  const fulfillmentBySlug = new Map(
+    (fulfillment ?? []).map((row) => [row.product_slug, row as import("./shipmentEligibility.ts").FulfillmentRow]),
+  );
+  const pack = aggregatePackageFromOrderLines(items, fulfillmentBySlug);
+  return { order, weightKg: Math.max(pack.weightG / 1000, 0.1) };
 }
 
 export async function executeGstoreShipmentAdminAction(
@@ -147,11 +155,13 @@ export async function executeGstoreShipmentAdminAction(
     }
     const raw = assigned.raw as Record<string, unknown>;
     const awb = raw["awb_code"] != null ? String(raw["awb_code"]) : raw["awb"] != null ? String(raw["awb"]) : null;
+    const trackingUrl = extractShiprocketTrackingUrl(raw) ?? shipment.tracking_url ?? null;
     await client
       .from("gstore_shipments")
       .update({
         shipment_status: "awb_assigned",
         awb,
+        tracking_url: trackingUrl,
         courier_name: raw["courier_name"] != null ? String(raw["courier_name"]) : shipment.courier_name,
         courier_id: raw["courier_company_id"] != null ? String(raw["courier_company_id"]) : shipment.courier_id,
         raw_last_payload: raw,
@@ -196,11 +206,15 @@ export async function executeGstoreShipmentAdminAction(
         : trackingData["current_status"] != null
           ? String(trackingData["current_status"])
           : null;
+    const mapped = mapShiprocketStatusToShipmentStatus(trackStatus ?? undefined);
+    const trackingUrl = extractShiprocketTrackingUrl(raw) ?? shipment.tracking_url ?? null;
     await client
       .from("gstore_shipments")
       .update({
         raw_last_payload: raw,
         last_tracking_event: trackStatus,
+        ...(mapped ? { shipment_status: mapped } : {}),
+        ...(trackingUrl ? { tracking_url: trackingUrl } : {}),
       })
       .eq("id", shipment.id);
     return { ok: true, code: "tracking_refreshed", detail: raw };
@@ -242,10 +256,11 @@ async function runFullCreatePipeline(
     .eq("id", orderId)
     .maybeSingle();
   if (orderRow?.shipping_pincode) {
+    const svcCtx = await loadOrderForServiceability(client, orderId);
     const svc = await checkServiceability({
       pickupPincode,
       deliveryPincode: String(orderRow.shipping_pincode),
-      weightKg: 0.5,
+      weightKg: svcCtx?.weightKg ?? 0.5,
       cod: false,
     });
     if (!svc.ok) {
@@ -268,12 +283,14 @@ async function runFullCreatePipeline(
 
   const awbRaw = awb.raw as Record<string, unknown>;
   const awbCode = awbRaw["awb_code"] != null ? String(awbRaw["awb_code"]) : null;
+  const pipelineTrackingUrl = extractShiprocketTrackingUrl(awbRaw);
   await client
     .from("gstore_shipments")
     .update({
       shipment_status: "awb_assigned",
       awb: awbCode,
       courier_name: awbRaw["courier_name"] != null ? String(awbRaw["courier_name"]) : null,
+      ...(pipelineTrackingUrl ? { tracking_url: pipelineTrackingUrl } : {}),
       raw_last_payload: awbRaw,
       last_error: null,
     })

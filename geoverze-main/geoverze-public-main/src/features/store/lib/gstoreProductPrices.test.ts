@@ -29,7 +29,23 @@ const PRIME_SIGNATURE_SLUGS = [
   "eclipse",
 ] as const;
 
-const BASICS_SIGNATURE_SLUGS = ["vanta", "monogram", "earthform", "flux", "vertical"] as const;
+const BASICS_SIGNATURE_SLUGS = [
+  "vanta",
+  "monogram",
+  "earthform",
+  "flux",
+  "vertical",
+  "vanta-midnight",
+  "vanta-sage",
+  "monogram-starlight",
+  "monogram-espresso",
+  "earthform-obsidian",
+  "earthform-umber",
+  "flux-crimson",
+  "flux-obsidian",
+  "vertical-bordeaux",
+  "vertical-pacific-teal",
+] as const;
 
 test("PRIME storefront tees are ₹2,999 GST-inclusive", () => {
   for (const slug of PRIME_SIGNATURE_SLUGS) {

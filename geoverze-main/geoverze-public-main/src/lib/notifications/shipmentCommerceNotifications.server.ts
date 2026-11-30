@@ -83,7 +83,11 @@ export async function notifyShipmentLifecycle(
   if (!email) return;
 
   const origin = siteOrigin();
-  const tracking = shipment.tracking_url ?? (shipment.awb ? `${origin}/geostore/orders` : origin);
+  const carrierTracking =
+    shipment.tracking_url?.trim() && /^https?:\/\//i.test(shipment.tracking_url.trim())
+      ? shipment.tracking_url.trim()
+      : null;
+  const orderPage = `${origin}/geostore/order/${order.id}`;
   const subjectByKind: Record<string, string> = {
     gstore_shipment_created: `GVRZE order ${order.order_number} — shipment created`,
     gstore_shipment_picked_up: `GVRZE order ${order.order_number} — picked up`,
@@ -98,7 +102,7 @@ export async function notifyShipmentLifecycle(
     `Update for GVRZE order ${order.order_number}: ${shipmentStatus.replace(/_/g, " ")}.`,
     shipment.awb ? `AWB: ${shipment.awb}` : "",
     shipment.courier_name ? `Courier: ${shipment.courier_name}` : "",
-    `Track: ${tracking}`,
+    carrierTracking ? `Track: ${carrierTracking}` : `View order: ${orderPage}`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -109,10 +113,15 @@ export async function notifyShipmentLifecycle(
     ${escapeHtmlForEmail(shipmentStatus.replace(/_/g, " "))}.</p>
     ${shipment.awb ? `<p>AWB: ${escapeHtmlForEmail(shipment.awb)}</p>` : ""}
   ${shipment.courier_name ? `<p>Courier: ${escapeHtmlForEmail(shipment.courier_name)}</p>` : ""}
-    <p><a href="${tracking}">View tracking</a></p>
+    ${
+      carrierTracking
+        ? `<p><a href="${carrierTracking}">Track shipment</a></p>`
+        : `<p><a href="${orderPage}">View order status</a></p>`
+    }
   `;
 
-  await deliverCommerceNotice(client, kind, shipmentId, "email", () =>
+  const ledgerSourceId = `${shipmentId}:${shipmentStatus}`;
+  await deliverCommerceNotice(client, kind, ledgerSourceId, "email", () =>
     sendResendEmail({
       to: email,
       subject: subjectByKind[kind] ?? `GVRZE order ${order.order_number}`,

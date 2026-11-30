@@ -162,6 +162,7 @@ function productToEditorial(p: Product): EditorialItem {
     alt: img?.alt ?? p.name,
     comingSoon,
     imageContain: p.category === "stickers",
+    imageObjectPosition: img?.objectPosition,
     specialColour: teeHasSpecialColourBadge(p.slug),
   };
 }

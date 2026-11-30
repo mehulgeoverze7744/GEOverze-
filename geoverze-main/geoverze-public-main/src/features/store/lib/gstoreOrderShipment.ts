@@ -30,12 +30,48 @@ function isPaid(paymentStatus: string): boolean {
   return paymentStatus === "paid";
 }
 
-const PRE_SHIP_STATUSES = new Set([
-  "pending",
-  "created",
-  "awb_assigned",
-  "pickup_scheduled",
-]);
+const CUSTOMER_STATUS_COPY: Record<string, { headline: string; detail: string }> = {
+  pending: {
+    headline: "Preparing your order",
+    detail: "We've confirmed payment and are preparing your package for shipment.",
+  },
+  created: {
+    headline: "Shipment booked",
+    detail: "Your order is registered with our courier partner.",
+  },
+  awb_assigned: {
+    headline: "AWB assigned",
+    detail: "Your carrier AWB is assigned. Tracking will appear when the carrier publishes a link.",
+  },
+  pickup_scheduled: {
+    headline: "Pickup scheduled",
+    detail: "Courier pickup has been scheduled for your package.",
+  },
+  picked_up: {
+    headline: "Picked up",
+    detail: "Your package has been picked up by the courier.",
+  },
+  in_transit: {
+    headline: "In transit",
+    detail: "Your package is on the way.",
+  },
+  out_for_delivery: {
+    headline: "Out for delivery",
+    detail: "Your package is out for delivery today.",
+  },
+  delivered: {
+    headline: "Delivered",
+    detail: "Your order has been delivered.",
+  },
+  exception: {
+    headline: "Delivery exception",
+    detail: "There's an update on your shipment. We'll email you with details.",
+  },
+  cancelled: {
+    headline: "Shipment cancelled",
+    detail: "This shipment was cancelled. Contact support if you need help.",
+  },
+};
 
 export function buildGstoreShippingCustomerView(input: {
   payment_status: string;
@@ -94,10 +130,11 @@ export function buildGstoreShippingCustomerView(input: {
     };
   }
 
-  if (shipmentStatus && PRE_SHIP_STATUSES.has(shipmentStatus)) {
+  if (shipmentStatus && CUSTOMER_STATUS_COPY[shipmentStatus]) {
+    const copy = CUSTOMER_STATUS_COPY[shipmentStatus];
     return {
-      headline: "Preparing your order",
-      detail: "Your shipment is being prepared with our courier partner.",
+      headline: copy.headline,
+      detail: courierName ? `${copy.detail} Courier: ${courierName}.` : copy.detail,
       trackingUrl: null,
       awbLabel,
       courierName,

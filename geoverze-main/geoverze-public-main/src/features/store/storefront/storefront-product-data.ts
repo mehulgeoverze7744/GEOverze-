@@ -12,6 +12,11 @@ import {
   gstoreTeeCreditsForCollection,
   gstoreTeePriceMinorForCollection,
 } from "../lib/gstoreProductPrices.ts";
+import {
+  buildCatalogStorefrontTees,
+  BASICS_MULTI_COLOR_PARENT_SLUGS,
+  parentSlugFromColorVariant,
+} from "./storefront-basics-color-variants.ts";
 
 const BASE = "/assets/gvrze-storefront/best-sellers";
 const CB_BASE = `${BASE}/cherry-blossom`;
@@ -139,7 +144,8 @@ const HIGHLIGHTS_STANDARD = [
   "Versatile Streetwear — pairs easily with denim, cargo pants, or joggers.",
 ];
 
-export const STOREFRONT_TEES: readonly StorefrontTeeProduct[] = [
+/** Authoritative tee definitions (includes composite BASICS parents). */
+export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
   {
     id: "cherry-blossom-tshirt",
     name: "BLOOM",
@@ -553,8 +559,8 @@ export const STOREFRONT_TEES: readonly StorefrontTeeProduct[] = [
         label: "Midnight",
         hex: "#1a2744",
         image: {
-          src: `${VN_BASE}/vanta-midnight-front-model.png`,
-          alt: "GVRZE VANTA in Midnight — front model view",
+          src: `${VN_BASE}/vanta-midnight-back-angled.png`,
+          alt: "GVRZE VANTA in Midnight — back angled product view with explorer back print",
         },
         gallery: [
           {
@@ -580,8 +586,8 @@ export const STOREFRONT_TEES: readonly StorefrontTeeProduct[] = [
         label: "Sage",
         hex: "#8f9b86",
         image: {
-          src: `${VN_BASE}/vanta-sage-front-model.png`,
-          alt: "GVRZE VANTA in Sage — front model view",
+          src: `${VN_BASE}/vanta-sage-back-model.png`,
+          alt: "GVRZE VANTA in Sage — model back view with blurred GVRZE graphic",
         },
         gallery: [
           {
@@ -652,8 +658,8 @@ export const STOREFRONT_TEES: readonly StorefrontTeeProduct[] = [
         label: "Starlight",
         hex: "#ebe6dc",
         image: {
-          src: `${MG_BASE}/monogram-starlight-front.png`,
-          alt: "GVRZE MONOGRAM in Starlight — front product view",
+          src: `${MG_BASE}/monogram-starlight-back-graphic.png`,
+          alt: "GVRZE MONOGRAM in Starlight — back product view with cream GVRZE monogram typography",
         },
         gallery: [
           {
@@ -675,8 +681,8 @@ export const STOREFRONT_TEES: readonly StorefrontTeeProduct[] = [
         label: "Espresso",
         hex: "#4a3224",
         image: {
-          src: `${MG_BASE}/monogram-espresso-front.png`,
-          alt: "GVRZE MONOGRAM in Espresso — front product view",
+          src: `${MG_BASE}/monogram-espresso-back-model.png`,
+          alt: "GVRZE MONOGRAM in Espresso — model wearing the back design",
         },
         gallery: [
           {
@@ -743,8 +749,8 @@ export const STOREFRONT_TEES: readonly StorefrontTeeProduct[] = [
         label: "Obsidian",
         hex: "#2c2c30",
         image: {
-          src: `${EF_BASE}/earthform-obsidian-front.png`,
-          alt: "GVRZE EARTHFORM in Obsidian — front flat-lay",
+          src: `${EF_BASE}/earthform-obsidian-back-graphic.png`,
+          alt: "GVRZE EARTHFORM in Obsidian — back view with KNOW EARTH, THINK GLOBAL graphic",
         },
         gallery: [
           {
@@ -766,8 +772,8 @@ export const STOREFRONT_TEES: readonly StorefrontTeeProduct[] = [
         label: "Umber",
         hex: "#5c3d2e",
         image: {
-          src: `${EF_BASE}/earthform-umber-front.png`,
-          alt: "GVRZE EARTHFORM in Umber — front flat-lay",
+          src: `${EF_BASE}/earthform-umber-back-model.png`,
+          alt: "GVRZE EARTHFORM in Umber — model wearing the back design",
         },
         gallery: [
           {
@@ -834,8 +840,8 @@ export const STOREFRONT_TEES: readonly StorefrontTeeProduct[] = [
         label: "Crimson",
         hex: "#b42333",
         image: {
-          src: `${FX_BASE}/flux-crimson-front.jpg`,
-          alt: "GVRZE FLUX in Crimson — front flat-lay",
+          src: `${FX_BASE}/flux-crimson-back-model.jpg`,
+          alt: "GVRZE FLUX in Crimson — model wearing the back design",
         },
         gallery: [
           {
@@ -925,8 +931,8 @@ export const STOREFRONT_TEES: readonly StorefrontTeeProduct[] = [
         label: "Bordeaux",
         hex: "#5c2030",
         image: {
-          src: `${VT_BASE}/vertical-bordeaux-front.jpg`,
-          alt: "GVRZE VERTICAL in Bordeaux — front product view",
+          src: `${VT_BASE}/vertical-bordeaux-back-model.png`,
+          alt: "GVRZE VERTICAL in Bordeaux — model wearing the back design",
         },
         gallery: [
           {
@@ -948,8 +954,8 @@ export const STOREFRONT_TEES: readonly StorefrontTeeProduct[] = [
         label: "Pacific Teal",
         hex: "#1e4d5c",
         image: {
-          src: `${VT_BASE}/vertical-pacific-teal-front.png`,
-          alt: "GVRZE VERTICAL in Pacific Teal — front product view",
+          src: `${VT_BASE}/vertical-pacific-teal-back-graphic.png`,
+          alt: "GVRZE VERTICAL in Pacific Teal — back view with vertical GVRZE typography",
         },
         gallery: [
           {
@@ -984,7 +990,20 @@ export const STOREFRONT_TEES: readonly StorefrontTeeProduct[] = [
   },
 ];
 
-const BY_ID = new Map(STOREFRONT_TEES.map((p) => [p.id, p]));
+/** Live storefront catalogue — one product per BASICS colour variant. */
+export const STOREFRONT_TEES: readonly StorefrontTeeProduct[] = buildCatalogStorefrontTees(
+  STOREFRONT_TEE_SOURCE,
+);
+
+const SOURCE_BY_ID = new Map(STOREFRONT_TEE_SOURCE.map((p) => [p.id, p]));
+
+const BY_ID = new Map<string, StorefrontTeeProduct>([
+  ...STOREFRONT_TEES.map((p) => [p.id, p] as const),
+  ...BASICS_MULTI_COLOR_PARENT_SLUGS.map((id) => {
+    const parent = SOURCE_BY_ID.get(id);
+    return parent ? ([id, parent] as const) : undefined;
+  }).filter((entry): entry is readonly [string, StorefrontTeeProduct] => entry !== undefined),
+]);
 
 /**
  * Retired storefront slugs that still resolve to the live product.
@@ -1026,7 +1045,11 @@ export function teeDefaultGallery(tee: StorefrontTeeProduct): { src: string; alt
 
 /** Returns related storefront tees for a given product id. */
 export function storefrontTeeCollectionLine(id: string): "prime" | "basics" {
-  return storefrontTeeById(id)?.collectionLine === "basics" ? "basics" : "prime";
+  const tee = storefrontTeeById(id);
+  if (tee?.collectionLine === "basics") return "basics";
+  const parent = parentSlugFromColorVariant(id);
+  if (parent && SOURCE_BY_ID.get(parent)?.collectionLine === "basics") return "basics";
+  return "prime";
 }
 
 export function relatedStorefrontTees(

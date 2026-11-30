@@ -8,6 +8,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { scheduleShipmentLifecycleNotification } from "../notifications/shipmentCommerceNotifications.server.ts";
 
 import { isActiveShipmentStatus } from "./shipmentEligibility.ts";
+import { extractShiprocketTrackingUrl, normalizedCarrierTrackingUrl } from "./shiprocketTrackingExtract.server.ts";
 import {
   primaryTrackingStatus,
   resolveShipmentLookup,
@@ -164,6 +165,13 @@ export async function applyTrackingUpdateToShipment(
     const d = new Date(envelope.etd);
     if (!Number.isNaN(d.getTime())) patch["estimated_delivery_date"] = d.toISOString().slice(0, 10);
   }
+  const webhookTracking =
+    normalizedCarrierTrackingUrl(
+      typeof envelope === "object" && envelope && "tracking_url" in envelope
+        ? String((envelope as { tracking_url?: string }).tracking_url ?? "")
+        : "",
+    ) ?? extractShiprocketTrackingUrl(envelope);
+  if (webhookTracking) patch["tracking_url"] = webhookTracking;
 
   const { error: updateErr } = await client.from("gstore_shipments").update(patch).eq("id", shipmentId);
   if (updateErr) {

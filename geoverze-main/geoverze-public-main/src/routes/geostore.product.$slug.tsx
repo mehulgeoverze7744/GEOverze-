@@ -1,6 +1,8 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { ProductScreen } from "@/features/store/components/CatalogueScreens";
+import { isBasicsCompositeParentSlug } from "@/features/store/data/catalogAvailability";
+import { basicsParentPdpRedirectSlug } from "@/features/store/storefront/storefront-basics-color-variants";
 import {
   STOREFRONT_TEE_SLUG_ALIASES,
   storefrontTeeById,
@@ -48,6 +50,19 @@ export const Route = createFileRoute("/geostore/product/$slug")({
         params: { slug: canonical },
         replace: true,
       });
+    }
+    if (isBasicsCompositeParentSlug(params.slug)) {
+      const parent = storefrontTeeById(params.slug);
+      if (parent) {
+        const variantSlug = basicsParentPdpRedirectSlug(params.slug, parent);
+        if (variantSlug) {
+          throw redirect({
+            to: "/geostore/product/$slug",
+            params: { slug: variantSlug },
+            replace: true,
+          });
+        }
+      }
     }
   },
   head: ({ params }) => ({

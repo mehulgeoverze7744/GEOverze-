@@ -44,6 +44,20 @@ export function getStickerCreditPrice(slug: string): number | null {
   return GSTORE_STICKER_CREDITS;
 }
 
+/** One purchasable SKU per BASICS colour (must precede signature tee slug set). */
+export const GSTORE_BASICS_COLOR_VARIANT_SLUGS = [
+  "vanta-midnight",
+  "vanta-sage",
+  "monogram-starlight",
+  "monogram-espresso",
+  "earthform-obsidian",
+  "earthform-umber",
+  "flux-crimson",
+  "flux-obsidian",
+  "vertical-bordeaux",
+  "vertical-pacific-teal",
+] as const;
+
 /** Live storefront signature tees that support INR + credits checkout. */
 export const GSTORE_SIGNATURE_TEE_SLUGS: ReadonlySet<string> = new Set([
   "cherry-blossom-tshirt",
@@ -58,6 +72,7 @@ export const GSTORE_SIGNATURE_TEE_SLUGS: ReadonlySet<string> = new Set([
   "earthform",
   "flux",
   "vertical",
+  ...GSTORE_BASICS_COLOR_VARIANT_SLUGS,
 ]);
 
 /**
@@ -84,8 +99,8 @@ export const GSTORE_STANDARD_TEE_PRICE_MINOR = GSTORE_BASICS_TEE_PRICE_MINOR;
 /** @deprecated Use collection-specific constants. */
 export const GSTORE_STANDARD_TEE_CREDITS = GSTORE_BASICS_TEE_CREDITS;
 
-/** Storefront slugs under T-Shirts → BASICS. */
-export const GSTORE_BASICS_TEE_SLUGS: ReadonlySet<string> = new Set([
+/** Parent design slugs under T-Shirts → BASICS (composite + legacy orders). */
+export const GSTORE_BASICS_TEE_DESIGN_SLUGS: ReadonlySet<string> = new Set([
   "vanta",
   "monogram",
   "earthform",
@@ -93,8 +108,27 @@ export const GSTORE_BASICS_TEE_SLUGS: ReadonlySet<string> = new Set([
   "vertical",
 ]);
 
+/** @deprecated Use GSTORE_BASICS_TEE_DESIGN_SLUGS or GSTORE_BASICS_TEE_ALL_SLUGS. */
+export const GSTORE_BASICS_TEE_SLUGS = GSTORE_BASICS_TEE_DESIGN_SLUGS;
+
+export const GSTORE_BASICS_TEE_ALL_SLUGS: ReadonlySet<string> = new Set([
+  ...GSTORE_BASICS_TEE_DESIGN_SLUGS,
+  ...GSTORE_BASICS_COLOR_VARIANT_SLUGS,
+]);
+
+function basicsParentSlugFromVariant(slug: string): string | undefined {
+  for (const parent of GSTORE_BASICS_TEE_DESIGN_SLUGS) {
+    if (slug.startsWith(`${parent}-`) && slug.length > parent.length + 1) {
+      return parent;
+    }
+  }
+  return undefined;
+}
+
 export function storefrontTeeCollectionFromSlug(slug: string): "prime" | "basics" {
-  return GSTORE_BASICS_TEE_SLUGS.has(slug) ? "basics" : "prime";
+  if (GSTORE_BASICS_TEE_ALL_SLUGS.has(slug)) return "basics";
+  if (basicsParentSlugFromVariant(slug)) return "basics";
+  return "prime";
 }
 
 export function gstoreTeePriceMinorForCollection(line: "prime" | "basics"): number {
@@ -227,6 +261,76 @@ export const GSTORE_PRODUCT_PRICES: Record<string, GstoreProductPrice> = {
   vertical: {
     slug: "vertical",
     name: "VERTICAL",
+    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    physical: true,
+    category: "tshirts",
+  },
+  "vanta-midnight": {
+    slug: "vanta-midnight",
+    name: "VANTA — Midnight",
+    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    physical: true,
+    category: "tshirts",
+  },
+  "vanta-sage": {
+    slug: "vanta-sage",
+    name: "VANTA — Sage",
+    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    physical: true,
+    category: "tshirts",
+  },
+  "monogram-starlight": {
+    slug: "monogram-starlight",
+    name: "MONOGRAM — Starlight",
+    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    physical: true,
+    category: "tshirts",
+  },
+  "monogram-espresso": {
+    slug: "monogram-espresso",
+    name: "MONOGRAM — Espresso",
+    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    physical: true,
+    category: "tshirts",
+  },
+  "earthform-obsidian": {
+    slug: "earthform-obsidian",
+    name: "EARTHFORM — Obsidian",
+    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    physical: true,
+    category: "tshirts",
+  },
+  "earthform-umber": {
+    slug: "earthform-umber",
+    name: "EARTHFORM — Umber",
+    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    physical: true,
+    category: "tshirts",
+  },
+  "flux-crimson": {
+    slug: "flux-crimson",
+    name: "FLUX — Crimson",
+    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    physical: true,
+    category: "tshirts",
+  },
+  "flux-obsidian": {
+    slug: "flux-obsidian",
+    name: "FLUX — Obsidian",
+    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    physical: true,
+    category: "tshirts",
+  },
+  "vertical-bordeaux": {
+    slug: "vertical-bordeaux",
+    name: "VERTICAL — Bordeaux",
+    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    physical: true,
+    category: "tshirts",
+  },
+  "vertical-pacific-teal": {
+    slug: "vertical-pacific-teal",
+    name: "VERTICAL — Pacific Teal",
     priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
     physical: true,
     category: "tshirts",

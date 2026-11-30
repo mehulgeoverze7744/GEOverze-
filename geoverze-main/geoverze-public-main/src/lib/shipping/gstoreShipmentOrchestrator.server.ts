@@ -7,6 +7,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { GSTORE_PRODUCT_PRICES } from "../../features/store/lib/gstoreProductPrices.ts";
 
+import { aggregatePackageFromOrderLines } from "./gstorePackageAggregate.ts";
 import {
   evaluateShipmentEligibility,
   isActiveShipmentStatus,
@@ -37,25 +38,6 @@ function physicalBySlugMap(): Map<string, boolean> {
     map.set(slug, row.physical);
   }
   return map;
-}
-
-function aggregateDimensions(rows: FulfillmentRow[]): {
-  weightG: number;
-  lengthCm: number;
-  breadthCm: number;
-  heightCm: number;
-} {
-  let weightG = 0;
-  let maxL = 0;
-  let maxB = 0;
-  let sumH = 0;
-  for (const row of rows) {
-    weightG += Number(row.weight_g ?? 0);
-    maxL = Math.max(maxL, Number(row.length_cm ?? 0));
-    maxB = Math.max(maxB, Number(row.breadth_cm ?? 0));
-    sumH += Number(row.height_cm ?? 0);
-  }
-  return { weightG, lengthCm: maxL, breadthCm: maxB, heightCm: sumH || 10 };
 }
 
 export async function createGstoreShipmentIfEligible(orderId: string): Promise<ShipmentOrchestrationResult> {
@@ -90,7 +72,9 @@ export async function createGstoreShipmentIfEligible(orderId: string): Promise<S
   const slugs = (order.gstore_order_items ?? []).map((i: { product_slug: string }) => i.product_slug);
   const { data: fulfillmentRows } = await client
     .from("gstore_product_fulfillment")
-    .select("product_slug, requires_shipping, logistics_ready, weight_g, length_cm, breadth_cm, height_cm")
+    .select(
+      "product_slug, requires_shipping, logistics_ready, weight_g, length_cm, breadth_cm, height_cm, hsn_code",
+    )
     .in("product_slug", slugs.length ? slugs : ["__none__"]);
 
   const fulfillmentBySlug = new Map<string, FulfillmentRow>();
@@ -140,17 +124,28 @@ export async function createGstoreShipmentIfEligible(orderId: string): Promise<S
     return { outcome: "eligible_pending", shipmentId };
   }
 
-  const physicalRows = (fulfillmentRows ?? []).filter((r) => r.requires_shipping) as FulfillmentRow[];
-  const dims = aggregateDimensions(physicalRows);
+  const orderItems = (order.gstore_order_items ?? []) as Array<{
+    product_slug: string;
+    product_name: string;
+    sku: string;
+    quantity: number;
+    unit_price_minor: number;
+  }>;
+  const dims = aggregatePackageFromOrderLines(
+    orderItems.map((i) => ({ product_slug: i.product_slug, quantity: i.quantity })),
+    fulfillmentBySlug,
+  );
 
-  const lines = (order.gstore_order_items ?? []).map(
-    (i: { product_name: string; sku: string; quantity: number; unit_price_minor: number }) => ({
+  const lines = orderItems.map((i) => {
+    const hsn = fulfillmentBySlug.get(i.product_slug)?.hsn_code?.trim();
+    return {
       name: i.product_name,
       sku: i.sku || "gvrze-item",
       units: i.quantity,
       selling_price: Math.round(Number(i.unit_price_minor) / 100),
-    }),
-  );
+      ...(hsn ? { hsn } : {}),
+    };
+  });
 
   const apiInput: CreateShipmentOrderInput = {
     gstoreOrderId: orderId,

@@ -200,23 +200,23 @@ function QuantityStepper({
   onIncrease: () => void;
 }) {
   return (
-    <div className="sfpp-qty-stepper mt-2.5 inline-flex max-w-full items-center gap-1.5 rounded-[22px] border border-[#d8dee6] bg-white px-2 py-0.5 sm:gap-3 sm:rounded-[26px] sm:px-3 sm:py-1.5">
+    <div className="sfpp-qty-stepper mt-2 inline-flex max-w-full items-center rounded-full border border-[#d8dee6] bg-white">
       <button
         type="button"
         aria-label="Decrease quantity"
         onClick={onDecrease}
-        className="flex h-9 w-9 shrink-0 items-center justify-center text-[15px] leading-none text-[#555] transition-colors hover:text-black sm:h-7 sm:w-7 sm:text-[16px]"
+        className="sfpp-qty-btn flex shrink-0 items-center justify-center leading-none text-[#555] transition-colors hover:text-black"
       >
         −
       </button>
-      <span className="w-5 text-center text-[13px] font-medium tabular-nums text-black sm:w-6 sm:text-sm">
+      <span className="sfpp-qty-value text-center font-medium tabular-nums text-black">
         {quantity}
       </span>
       <button
         type="button"
         aria-label="Increase quantity"
         onClick={onIncrease}
-        className="flex h-9 w-9 shrink-0 items-center justify-center text-[15px] leading-none text-[#555] transition-colors hover:text-black sm:h-7 sm:w-7 sm:text-[16px]"
+        className="sfpp-qty-btn flex shrink-0 items-center justify-center leading-none text-[#555] transition-colors hover:text-black"
       >
         +
       </button>
@@ -391,6 +391,7 @@ export function StorefrontProductPage({
   const { balance, signedIn, authReady } = useStoreCreditsState();
   const [activeTab, setActiveTab] = useState<Tab>("description");
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const leftColRef = useRef<HTMLDivElement>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
   const gallerySurfaceRef = useRef<HTMLDivElement>(null);
   const gallerySwipeStart = useRef<{ x: number; y: number } | null>(null);
@@ -463,6 +464,43 @@ export function StorefrontProductPage({
     );
     activeThumb?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
   }, [selectedImageIdx]);
+
+  /** Desktop/tablet: cap the thumb column to the hero image card height for vertical scroll. */
+  useLayoutEffect(() => {
+    const root = leftColRef.current;
+    const hero = gallerySurfaceRef.current;
+    if (!root) return;
+
+    const sync = () => {
+      if (galleryCount < 2) {
+        root.style.removeProperty("--sfpp-hero-h");
+        return;
+      }
+      if (!window.matchMedia("(min-width: 640px)").matches || !hero) {
+        root.style.removeProperty("--sfpp-hero-h");
+        return;
+      }
+      const height = Math.round(hero.getBoundingClientRect().height);
+      if (height > 0) root.style.setProperty("--sfpp-hero-h", `${height}px`);
+    };
+
+    sync();
+    if (!hero) return undefined;
+
+    const ro = new ResizeObserver(sync);
+    ro.observe(hero);
+    const mq = window.matchMedia("(min-width: 640px)");
+    const onMq = () => sync();
+    mq.addEventListener("change", onMq);
+    window.addEventListener("resize", sync);
+
+    return () => {
+      ro.disconnect();
+      mq.removeEventListener("change", onMq);
+      window.removeEventListener("resize", sync);
+      root.style.removeProperty("--sfpp-hero-h");
+    };
+  }, [galleryCount, mainImage.src, galleryImageFit, galleryAspectClassName, slug]);
 
   function goToGalleryImage(index: number) {
     const count = galleryCountRef.current;
@@ -626,12 +664,12 @@ export function StorefrontProductPage({
           className={`${SF_SHELL} sfpp-product-grid grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-10`}
         >
           {/* ── Left: Gallery ──────────────────────────────────────────────── */}
-          <div className="sfpp-left-col flex min-w-0 w-full flex-col gap-4 sm:flex-row">
+          <div ref={leftColRef} className="sfpp-left-col flex min-w-0 w-full flex-col gap-4 sm:flex-row">
             {/* Vertical thumbnail strip (desktop: col, mobile: row at bottom) */}
             {galleryImages.length > 1 && (
               <div
                 ref={thumbsRef}
-                className="sfpp-thumbs order-2 flex gap-2 sm:order-1 sm:flex-col sm:gap-2.5"
+                className="sfpp-thumbs order-2 flex min-h-0 gap-2 sm:order-1 sm:flex-col sm:gap-2.5"
               >
                 {galleryImages.map((img, i) => (
                   <button
@@ -703,7 +741,7 @@ export function StorefrontProductPage({
                   fit={galleryImageFit}
                   surfaceClassName={gallerySurfaceClassName}
                   className={cn(
-                    "h-auto w-full max-w-full",
+                    "sfpp-gallery-hero h-auto w-full max-w-full",
                     galleryAspectClassName,
                     galleryImageFit === "contain" && "sfpp-sticker-sheet-image",
                   )}
@@ -801,6 +839,15 @@ export function StorefrontProductPage({
                 </div>
               ) : null}
 
+              {!colorPickerColors && defaultColourLabel && !comingSoon ? (
+                <div className="mt-5">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-[#555]">
+                    Colour:{" "}
+                    <span className="normal-case text-black">{defaultColourLabel}</span>
+                  </p>
+                </div>
+              ) : null}
+
               {hideSizes || comingSoon ? null : (
                 <div className="mt-5">
                   <div className="flex items-center justify-between gap-3">
@@ -837,7 +884,7 @@ export function StorefrontProductPage({
               )}
 
               {!comingSoon ? (
-                <div className="mt-5">
+                <div className="sfpp-qty-block mt-4">
                   <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-[#555]">
                     Quantity
                   </p>

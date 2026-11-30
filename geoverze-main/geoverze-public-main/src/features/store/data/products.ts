@@ -11,13 +11,16 @@ import {
   canonicalStorefrontTeeSlug,
   storefrontTeeCredits,
   storefrontTeePriceMinor,
+  STOREFRONT_TEE_SOURCE,
   STOREFRONT_TEES,
   type StorefrontTeeProduct,
 } from "../storefront/storefront-product-data";
+import { parentSlugFromColorVariant } from "../storefront/storefront-basics-color-variants.ts";
 
 import { staticPresentationPriceMinor } from "../lib/gstoreProductPrices";
 
 import {
+  isBasicsCompositeParentSlug,
   isPurchaseLockedProduct,
   isRetiredProductSlug,
   isStorefrontUnlistedSlug,
@@ -153,7 +156,11 @@ const APPAREL_COLOURS: ProductOption = {
 export { LISTING_HIDDEN_PRODUCT_SLUGS };
 
 export function isProductListed(product: Pick<Product, "slug">): boolean {
-  return !isStorefrontUnlistedSlug(product.slug) && !isRetiredProductSlug(product.slug);
+  return (
+    !isStorefrontUnlistedSlug(product.slug) &&
+    !isRetiredProductSlug(product.slug) &&
+    !isBasicsCompositeParentSlug(product.slug)
+  );
 }
 
 export function isPurchaseLocked(
@@ -180,8 +187,12 @@ const STOREFRONT_TEE_RANK: Record<
   vertical: { popularity: 80, reviews: 1, rating: 4.9, bestSeller: false },
 };
 
+function rankKeyForTeeSlug(slug: string): string {
+  return parentSlugFromColorVariant(slug) ?? slug;
+}
+
 function storefrontTeeDraft(tee: StorefrontTeeProduct): Draft {
-  const rank = STOREFRONT_TEE_RANK[tee.id];
+  const rank = STOREFRONT_TEE_RANK[rankKeyForTeeSlug(tee.id)];
   const colourValues =
     tee.enableColorSelector && (tee.colors?.length ?? 0) > 1
       ? (tee.colors?.map((color) => color.label) ?? [])
@@ -212,6 +223,10 @@ export const PRODUCTS: readonly Product[] = [
   // Storefront signature tees — sourced from STOREFRONT_TEES so browse,
   // search, and category shelves stay in sync with product detail pages.
   ...STOREFRONT_TEES.map((tee) => make(storefrontTeeDraft(tee))),
+  // Composite BASICS parents — unlisted; kept for legacy carts and orders.
+  ...STOREFRONT_TEE_SOURCE.filter((tee) => isBasicsCompositeParentSlug(tee.id)).map((tee) =>
+    make(storefrontTeeDraft(tee)),
+  ),
 
   make({
     slug: everyPointHoodieMerch?.id ?? "hoodie-every-point-has-a-story",
