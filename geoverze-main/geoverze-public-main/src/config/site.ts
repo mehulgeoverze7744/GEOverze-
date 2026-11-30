@@ -43,23 +43,14 @@ export const mainNav: NavItem[] = [
 
 export const footerNav: { title: string; items: NavItem[] }[] = [
   {
-    title: "Platform",
+    title: "Quicklinks",
     items: [
       { label: "Let's Play", to: "/play" },
       { label: "GVRZE Library", to: "/geolibrary" },
       { label: "Gstore", to: "/geostore" },
-      { label: "Leaderboard", to: "/leaderboard", comingSoon: true },
       { label: "Community", to: "/community" },
-    ],
-  },
-  {
-    title: "Resources",
-    items: [
       { label: "Pricing", to: "/pricing" },
-      { label: "Settings/Support", to: "/settings" },
-      { label: "Profile", to: "/profile" },
-      { label: "Sign In", to: "/auth/login" },
-      { label: "Create Account", to: "/auth/signup" },
+      { label: "Leaderboard", to: "/leaderboard", comingSoon: true },
     ],
   },
   {

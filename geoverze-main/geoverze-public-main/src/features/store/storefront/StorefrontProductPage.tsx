@@ -800,6 +800,7 @@ export function StorefrontProductPage({
                   <StorefrontProductPriceRow
                     priceLabel={formatDualPriceShort(hybridInrMinor, hybridCreditPrice)}
                     showProBadge
+                    showSecureCheckout={categorySlug === "tshirts"}
                   />
                   <ProductPaymentSelector
                     method={paymentMethod}
