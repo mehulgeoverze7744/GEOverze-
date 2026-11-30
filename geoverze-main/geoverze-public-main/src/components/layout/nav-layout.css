@@ -1,0 +1,24 @@
+/*
+ * Site navigation layout contract
+ *
+ * The global Navbar is sticky (in document flow) with a fixed height of
+ * --nav-height. Page sections should not add --nav-height to padding-top;
+ * use --space-section-sm or route-specific rhythm instead.
+ *
+ * Secondary sticky bars (quiz headers, etc.) still use top: var(--nav-height)
+ * so they pin beneath the site header while scrolling.
+ */
+
+.gvrze-site-header {
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  width: 100%;
+  height: var(--nav-height);
+  overflow: hidden;
+}
+
+.gvrze-site-header .gvrze-home-wordmark {
+  max-height: calc(var(--nav-height) - 1.75rem);
+  width: auto;
+}

@@ -35,8 +35,9 @@ export const whyCarouselCards: HomeFeature[] = [
   {
     title: "GStore",
     description: "Explore GVRZE merchandise, collections and rewards.",
-    imageSrc: "/assets/home/pages/gstore.jpg",
-    imageAlt: "Geography apparel and a world-map mug in a bright studio",
+    imageSrc: "/assets/home/pages/gstore-streetwear.jpg",
+    imageAlt: "Folded GVRZE ECLIPSE, BLOOM, TERRA and ORBIT t-shirts in a studio",
+    imagePosition: "center 42%",
     to: "/geostore",
   },
   {
@@ -63,8 +64,9 @@ export const whyCarouselCards: HomeFeature[] = [
   {
     title: "Profile Dashboard",
     description: "Track your progress, quiz history, rewards, bookmarks and achievements.",
-    imageSrc: "/assets/home/pages/dashboard.jpg",
-    imageAlt: "Laptop on a white desk showing a light progress dashboard",
+    imageSrc: "/assets/home/pages/dashboard-explorer.jpg",
+    imageAlt: "Laptop on a white desk showing the GVRZE explorer profile dashboard",
+    imagePosition: "center 48%",
     to: "/dashboard",
   },
 ];

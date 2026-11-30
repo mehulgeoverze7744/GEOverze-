@@ -26,7 +26,7 @@ export function ReplayPage() {
   if (!match) {
     return (
       <PageShell>
-        <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)] text-center">
+        <SectionContainer className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)] text-center">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Replay unavailable
           </h1>
@@ -60,7 +60,7 @@ export function ReplayPage() {
     <PageShell>
       <SectionContainer
         size="wide"
-        className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]"
+        className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]"
       >
         <AnimatedSection>
           <Link

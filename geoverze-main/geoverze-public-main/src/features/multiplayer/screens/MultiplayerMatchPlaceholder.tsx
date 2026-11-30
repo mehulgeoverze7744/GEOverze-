@@ -18,7 +18,7 @@ export function MultiplayerMatchPlaceholder({ state, roomCode }: MultiplayerMatc
 
   return (
     <PageShell>
-      <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]">
+      <SectionContainer className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]">
         <div className="game-surface mx-auto max-w-lg rounded-2xl p-8 text-center">
           <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-bronze/30 bg-bronze/10 text-bronze-glow">
             <Users className="h-6 w-6" strokeWidth={1.8} aria-hidden />

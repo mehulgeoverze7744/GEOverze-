@@ -1,5 +1,5 @@
 .bookmarks-page {
-  padding-top: calc(var(--nav-height) + var(--space-section-sm));
+  padding-top: var(--space-section-sm);
   padding-bottom: var(--space-section-md);
 }
 

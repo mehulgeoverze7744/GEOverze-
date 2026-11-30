@@ -601,7 +601,7 @@
     min-height: clamp(460px, 62vh, 720px);
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     isolation: isolate;
   }
 

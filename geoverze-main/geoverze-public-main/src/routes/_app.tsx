@@ -49,7 +49,7 @@ function AccountArea() {
     return (
       <AccountChrome>
         <PageShell>
-          <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))]">
+          <SectionContainer className="pt-[var(--space-section-sm)]">
             <div aria-busy="true" aria-live="polite">
               <SkeletonBlock variant="card" />
             </div>

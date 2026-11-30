@@ -82,7 +82,7 @@ export function ImposterGameScreen({
 
       <SectionContainer
         size="default"
-        className="pt-[calc(var(--nav-height)+1rem)] pb-8 space-y-5"
+        className="pt-4 pb-8 space-y-5"
       >
         {/* Header */}
         <ImpGameHeader room={room} participantCount={participants.length} />

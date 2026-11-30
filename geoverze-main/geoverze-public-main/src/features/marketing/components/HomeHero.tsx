@@ -6,7 +6,15 @@ import { useScrollProgress } from "@/components/geoverze/useScrollProgress";
 import "./home-hero.css";
 import { skyLayer } from "@/components/layout/skyLayer";
 import { GeoButton, Modal } from "@/components/shared";
+import { geoButtonVariants } from "@/components/shared/geoButtonVariants";
+import { site } from "@/config/site";
 import { RewardsCard } from "@/features/marketing/components/hero/RewardsCard";
+import {
+  HOME_LETS_PLAY_TO,
+  openHomeDemoVideo,
+  readConfiguredHomeDemoVideoUrl,
+} from "@/features/marketing/lib/homeHeroCtas";
+import { cn } from "@/lib/utils";
 import { hasWebGLSupport } from "@/lib/webgl";
 
 /** The 3D scene is the only heavy chunk in the app and stays lazily loaded. */
@@ -208,9 +216,13 @@ export function HomeHero() {
 
     const set = (node: HTMLDivElement | null, value: number, shift: number) => {
       if (!node) return;
+      const active = value > 0.6;
       node.style.opacity = String(clamp01(value));
       node.style.transform = `translate3d(0, ${shift}px, 0)`;
-      node.style.pointerEvents = value > 0.6 ? "auto" : "none";
+      node.style.pointerEvents = active ? "auto" : "none";
+      node.querySelectorAll<HTMLElement>("[data-hero-cta-row]").forEach((row) => {
+        row.style.pointerEvents = active ? "auto" : "none";
+      });
     };
 
     const a = 1 - clamp01((p - 0.12) / 0.12);
@@ -254,39 +266,48 @@ export function HomeHero() {
     </>
   );
 
+  const handleWatchDemo = () => {
+    const url = readConfiguredHomeDemoVideoUrl(site.demoVideoUrl);
+    if (url) {
+      openHomeDemoVideo(url);
+      return;
+    }
+    setDemoOpen(true);
+  };
+
+  const letsPlayClass = (extra = "") =>
+    cn(
+      geoButtonVariants({ variant: "solid", size: "lg" }),
+      "home-hero-cta relative z-20 w-full px-8 font-bold uppercase tracking-[0.2em]",
+      extra,
+    );
+
   const afterGlobeCtas = (
-    <div className="home-hero-after-globe">
-      <GeoButton
-        asChild
-        variant="solid"
-        size="lg"
-        className="home-hero-cta home-hero-after-globe__primary w-full px-8 font-bold uppercase tracking-[0.2em]"
+    <div className="home-hero-after-globe" data-hero-cta-row>
+      <Link
+        to={HOME_LETS_PLAY_TO}
+        className={cn(
+          letsPlayClass("home-hero-after-globe__primary"),
+          "flex flex-col items-center leading-none font-cta text-[1.37rem]",
+        )}
       >
-        <Link
-          to="/play"
-          className="flex flex-col items-center leading-none font-cta text-[1.37rem]"
-        >
-          <span>LET'S PLAY</span>
-        </Link>
-      </GeoButton>
-      <GeoButton
-        asChild
-        variant="solid"
-        size="lg"
-        className="home-hero-cta home-hero-after-globe__primary w-full px-8 font-bold uppercase tracking-[0.2em]"
+        <span>LET'S PLAY</span>
+      </Link>
+      <Link
+        to="/geostore"
+        className={cn(
+          letsPlayClass("home-hero-after-globe__primary"),
+          "flex flex-col items-center leading-none font-cta text-[1.37rem]",
+        )}
       >
-        <Link
-          to="/geostore"
-          className="flex flex-col items-center leading-none font-cta text-[1.37rem]"
-        >
-          <span>GSTORE</span>
-        </Link>
-      </GeoButton>
+        <span>GSTORE</span>
+      </Link>
       <GeoButton
+        type="button"
         variant="solid"
         size="lg"
-        onClick={() => setDemoOpen(true)}
-        className="home-hero-cta home-hero-after-globe__secondary font-bold uppercase tracking-[0.2em]"
+        onClick={handleWatchDemo}
+        className="home-hero-cta home-hero-after-globe__secondary relative z-20 font-bold uppercase tracking-[0.2em]"
       >
         <span className="font-cta">WATCH DEMO</span>
       </GeoButton>
@@ -295,7 +316,11 @@ export function HomeHero() {
 
   return (
     <>
-    <section ref={sectionRef} id="home-hero" className="relative h-dvh w-full overflow-hidden">
+    <section
+      ref={sectionRef}
+      id="home-hero"
+      className="relative min-h-[calc(100dvh-var(--nav-height))] w-full overflow-hidden"
+    >
       {/* soft bronze bloom behind the globe */}
       <div
         aria-hidden
@@ -327,33 +352,28 @@ export function HomeHero() {
           Explore. Play. Create. Earn. From thrilling geography challenges to exclusive fashion
           rewards and creative experiences, your world of discovery starts here.
         </p>
-        <div className="home-hero-intro-ctas pointer-events-auto mt-6 hidden w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap md:mt-7 md:flex">
-          <GeoButton
-            asChild
-            variant="solid"
-            size="lg"
-            className="home-hero-cta w-full px-8 font-bold uppercase tracking-[0.2em] sm:w-auto sm:min-w-36 sm:px-10"
+        <div
+          data-hero-cta-row
+          className="home-hero-intro-ctas pointer-events-auto relative z-20 mt-6 hidden w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap md:mt-7 md:flex"
+        >
+          <Link
+            to={HOME_LETS_PLAY_TO}
+            className={cn(
+              letsPlayClass("sm:w-auto sm:min-w-36 sm:px-10"),
+              "flex flex-col items-center leading-none font-cta text-[1.37rem]",
+            )}
           >
-            <Link
-              to="/play"
-              className="flex flex-col items-center leading-none font-cta text-[1.37rem]"
-            >
-              <span>LET'S PLAY</span>
-            </Link>
-          </GeoButton>
-          <GeoButton
-            asChild
-            variant="solid"
-            size="lg"
-            className="home-hero-cta w-full px-8 font-bold uppercase tracking-[0.2em] sm:w-auto sm:min-w-36 sm:px-10"
+            <span>LET'S PLAY</span>
+          </Link>
+          <Link
+            to="/geostore"
+            className={cn(
+              letsPlayClass("sm:w-auto sm:min-w-36 sm:px-10"),
+              "flex flex-col items-center leading-none font-cta text-[1.37rem]",
+            )}
           >
-            <Link
-              to="/geostore"
-              className="flex flex-col items-center leading-none font-cta text-[1.37rem]"
-            >
-              <span>Gstore</span>
-            </Link>
-          </GeoButton>
+            <span>Gstore</span>
+          </Link>
         </div>
       </div>
 
@@ -387,25 +407,25 @@ export function HomeHero() {
         {/* Desktop/tablet only — phones already have LET'S PLAY / GSTORE / WATCH DEMO
             in afterGlobeCtas. Rendering these again overlays the globe as duplicates. */}
         {!isPhone ? (
-          <div className="mt-7 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap">
-            <GeoButton
-              asChild
-              variant="solid"
-              size="lg"
-              className="home-hero-cta w-full px-8 font-bold uppercase tracking-[0.2em] sm:w-auto sm:min-w-36 sm:px-10"
+          <div
+            data-hero-cta-row
+            className="relative z-20 mt-7 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap"
+          >
+            <Link
+              to={HOME_LETS_PLAY_TO}
+              className={cn(
+                letsPlayClass("sm:w-auto sm:min-w-36 sm:px-10"),
+                "flex flex-col items-center leading-none font-cta text-[1.37rem]",
+              )}
             >
-              <Link
-                to="/play"
-                className="flex flex-col items-center leading-none font-cta text-[1.37rem]"
-              >
-                <span>LET'S PLAY</span>
-              </Link>
-            </GeoButton>
+              <span>LET'S PLAY</span>
+            </Link>
             <GeoButton
+              type="button"
               variant="solid"
               size="lg"
-              onClick={() => setDemoOpen(true)}
-              className="home-hero-cta w-full px-8 font-bold uppercase tracking-[0.2em] sm:w-auto sm:min-w-36 sm:px-10"
+              onClick={handleWatchDemo}
+              className="home-hero-cta relative z-20 w-full px-8 font-bold uppercase tracking-[0.2em] sm:w-auto sm:min-w-36 sm:px-10"
             >
               <span className="font-cta text-[0.7rem]">Watch Demo</span>
             </GeoButton>

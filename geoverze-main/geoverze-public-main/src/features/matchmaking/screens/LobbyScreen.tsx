@@ -132,7 +132,7 @@ export function LobbyScreen() {
     <PageShell>
       <SectionContainer
         size="wide"
-        className="play-lobby-room pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]"
+        className="play-lobby-room pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]"
       >
         <AnimatedSection className="min-w-0">
           <Link

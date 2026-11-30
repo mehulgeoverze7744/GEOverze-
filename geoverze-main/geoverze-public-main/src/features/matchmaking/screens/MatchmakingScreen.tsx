@@ -51,7 +51,7 @@ export function MatchmakingScreen() {
 
   return (
     <PageShell>
-      <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]">
+      <SectionContainer className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]">
         <AnimatedSection className="mx-auto max-w-3xl text-center">
           <MetaChip tone="bronze">
             <Radar className="h-3 w-3" strokeWidth={2.2} aria-hidden />

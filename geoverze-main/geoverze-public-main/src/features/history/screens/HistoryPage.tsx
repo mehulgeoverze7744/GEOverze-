@@ -55,7 +55,7 @@ export function HistoryPage() {
     <PageShell>
       <SectionContainer
         size="wide"
-        className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]"
+        className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]"
       >
         <PageHeader
           eyebrow="Your record"

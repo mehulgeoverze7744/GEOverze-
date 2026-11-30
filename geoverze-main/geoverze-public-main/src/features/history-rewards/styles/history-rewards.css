@@ -9,7 +9,7 @@
   --hr-ink: #111111;
   --hr-muted: #667085;
   --hr-accent: #3d6d8f;
-  padding-top: calc(var(--nav-height) + var(--space-section-sm));
+  padding-top: var(--space-section-sm);
   padding-bottom: var(--space-section-md);
   color: var(--hr-ink);
 }

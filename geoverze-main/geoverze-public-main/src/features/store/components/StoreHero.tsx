@@ -47,7 +47,7 @@ export function StoreHero({
       {/* Content */}
       <SectionContainer
         size="wide"
-        className="geostore-hero__content relative z-10 flex min-h-0 flex-1 flex-col justify-start pb-16 pt-[calc(var(--nav-height)+2.75rem)] sm:pb-20 sm:pt-[calc(var(--nav-height)+3.25rem)]"
+        className="geostore-hero__content relative z-10 flex min-h-0 flex-1 flex-col justify-start pb-16 pt-[2.75rem] sm:pb-20 sm:pt-[3.25rem]"
       >
         {/* Eyebrow stays pinned; copy group moves independently */}
         <p className="geostore-hero__eyebrow">Gstore</p>

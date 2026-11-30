@@ -15,7 +15,7 @@ export function PricingHero({
   onCycleChange: (cycle: BillingCycle) => void;
 }) {
   return (
-    <header className="pricing-hero pt-[calc(var(--nav-height)+1.25rem)] pb-6 md:pb-8">
+    <header className="pricing-hero pt-5 pb-6 md:pb-8">
       <SectionContainer size="wide" className="min-w-0">
         <Breadcrumb
           items={[{ label: "Home", to: "/" }, { label: "Pricing" }]}

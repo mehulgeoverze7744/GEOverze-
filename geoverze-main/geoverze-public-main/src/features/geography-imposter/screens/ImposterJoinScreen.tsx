@@ -39,7 +39,7 @@ export function ImposterJoinScreen() {
     <PageShell>
       <SectionContainer
         size="narrow"
-        className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]"
+        className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]"
       >
         <AnimatedSection>
           <Link

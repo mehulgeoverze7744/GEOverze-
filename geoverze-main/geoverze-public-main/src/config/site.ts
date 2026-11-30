@@ -20,6 +20,11 @@ export const site = {
   legacyDomains: ["geoverze.com", "www.geoverze.com"] as const,
   description:
     "GVRZE is a cinematic geography universe — play, learn and collect your way across the planet.",
+  /**
+   * Homepage Watch Demo destination. Leave empty until the official video is live.
+   * Build-time override: VITE_GVRZE_DEMO_VIDEO_URL (YouTube URL only).
+   */
+  demoVideoUrl: "",
 } as const;
 
 import type { LinkProps } from "@tanstack/react-router";

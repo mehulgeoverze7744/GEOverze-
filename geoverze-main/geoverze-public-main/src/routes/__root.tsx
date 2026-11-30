@@ -161,7 +161,7 @@ function RootComponent() {
         >
           Skip to content
         </a>
-        <div className="relative flex min-h-dvh flex-col overflow-x-clip">
+        <div className="relative flex min-h-dvh flex-col">
           {isAuthRoute ? null : <Navbar />}
           <main id="main" className="flex-1">
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}

@@ -41,7 +41,7 @@ export function CreditHistoryPage() {
   if (authReady && !signedIn) {
     return (
       <PageShell>
-        <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]">
+        <SectionContainer className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]">
           <AnimatedSection className="mx-auto max-w-xl text-center">
             <MetaChip tone="bronze">
               <Lock className="h-3 w-3" strokeWidth={2.2} aria-hidden />
@@ -71,7 +71,7 @@ export function CreditHistoryPage() {
 
   return (
     <PageShell>
-      <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))]">
+      <SectionContainer className="pt-[var(--space-section-sm)]">
         <AnimatedSection>
           <p className="eyebrow">Credit history</p>
           <h1 className="mt-4 text-[clamp(2rem,4.4vw,3.2rem)] font-semibold leading-[1.05] tracking-tight text-foreground">

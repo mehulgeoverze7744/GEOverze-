@@ -127,7 +127,7 @@ export function CommunityLayout() {
         <div className="relative">
           <SectionContainer
             size="wide"
-            className="pt-[calc(var(--nav-height)+var(--space-section-sm))]"
+            className="pt-[var(--space-section-sm)]"
           >
             <div className="grid items-start gap-5 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_300px] xl:gap-6">
               <aside className="hidden min-w-0 lg:sticky lg:top-[calc(var(--nav-height)+1.25rem)] lg:block lg:self-start">

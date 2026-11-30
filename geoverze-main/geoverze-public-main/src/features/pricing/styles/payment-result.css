@@ -21,7 +21,7 @@ body:has(#gvrze-payment-result) header {
 
 #gvrze-payment-result {
   min-height: 100dvh;
-  padding-top: calc(var(--nav-height, 4rem) + 2.5rem);
+  padding-top: 2.5rem;
   padding-bottom: 4rem;
   display: flex;
   align-items: flex-start;
@@ -281,7 +281,7 @@ body:has(#gvrze-payment-result) header {
 
 @media (max-width: 640px) {
   #gvrze-payment-result {
-    padding-top: calc(var(--nav-height, 4rem) + 1.25rem);
+    padding-top: 1.25rem;
     padding-bottom: 2.5rem;
   }
 

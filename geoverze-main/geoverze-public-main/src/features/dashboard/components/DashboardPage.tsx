@@ -21,7 +21,7 @@ export function DashboardPage() {
       <div className="dashboard-layout">
         <SectionContainer
           size="dashboard"
-          className="dashboard-order-hero pt-[calc(var(--nav-height)+var(--space-section-sm))]"
+          className="dashboard-order-hero pt-[var(--space-section-sm)]"
         >
           <AnimatedSection>
             <DashboardHero />

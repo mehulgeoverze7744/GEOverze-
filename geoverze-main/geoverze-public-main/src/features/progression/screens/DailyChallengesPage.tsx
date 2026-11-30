@@ -26,7 +26,7 @@ export function DailyChallengesPage() {
 
   return (
     <PageShell>
-      <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))]">
+      <SectionContainer className="pt-[var(--space-section-sm)]">
         <AnimatedSection>
           <p className="eyebrow inline-flex items-center gap-2">
             {locked ? (

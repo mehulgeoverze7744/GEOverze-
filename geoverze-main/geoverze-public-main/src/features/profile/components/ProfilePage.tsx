@@ -23,7 +23,7 @@ export function ProfilePage() {
 
   return (
     <PageShell>
-      <SectionContainer className="min-w-0 pt-[calc(var(--nav-height)+var(--space-section-sm))]">
+      <SectionContainer className="min-w-0 pt-[var(--space-section-sm)]">
         <AnimatedSection className="overflow-x-clip">
           <section className="profile-hero" aria-label="Profile">
             <div className="profile-hero-bg" aria-hidden="true" />

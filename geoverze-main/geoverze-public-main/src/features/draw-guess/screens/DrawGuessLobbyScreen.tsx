@@ -87,7 +87,7 @@ export function DrawGuessLobbyScreen({
   if (error || !state) {
     return (
       <PageShell>
-        <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))]">
+        <SectionContainer className="pt-[var(--space-section-sm)]">
           <div className="game-surface rounded-2xl p-7 text-center">
             <h1 className="text-xl font-semibold text-foreground">Room unavailable</h1>
             <p className="mt-2 text-[0.9rem] text-foreground/60">
@@ -117,7 +117,7 @@ export function DrawGuessLobbyScreen({
     <PageShell>
       <SectionContainer
         size="wide"
-        className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]"
+        className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]"
       >
         <AnimatedSection>
           <Link

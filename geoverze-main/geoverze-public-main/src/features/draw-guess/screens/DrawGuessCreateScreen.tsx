@@ -175,7 +175,7 @@ export function DrawGuessCreateScreen() {
     <PageShell>
       <SectionContainer
         size="wide"
-        className="pt-[calc(var(--nav-height)+1.5rem)] pb-[var(--space-section-sm)]"
+        className="pt-6 pb-[var(--space-section-sm)]"
       >
         <AnimatedSection>
           <Link

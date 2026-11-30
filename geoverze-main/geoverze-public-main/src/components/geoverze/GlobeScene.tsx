@@ -152,7 +152,8 @@ export default function GlobeScene({ progress }: { progress: RefObject<number> }
   return (
     <div ref={host} aria-hidden className="absolute inset-0 z-[1]">
       <Canvas
-        className="!absolute inset-0"
+        className="!absolute inset-0 pointer-events-none"
+        style={{ pointerEvents: "none" }}
         dpr={[1, 2]}
         frameloop={active ? "always" : "never"}
         gl={{

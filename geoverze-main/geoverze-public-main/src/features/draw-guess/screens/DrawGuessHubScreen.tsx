@@ -14,7 +14,7 @@ export function DrawGuessHubScreen() {
   if (!signedIn) {
     return (
       <PageShell>
-        <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]">
+        <SectionContainer className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]">
           <AnimatedSection className="mx-auto max-w-xl overflow-hidden rounded-2xl border border-bronze/15">
             <SessionHero thumbnail={thumbnailForGameType("draw-guess")} className="h-36" />
           </AnimatedSection>
@@ -46,7 +46,7 @@ export function DrawGuessHubScreen() {
 
   return (
     <PageShell>
-      <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]">
+      <SectionContainer className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]">
         <AnimatedSection className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-bronze/15">
           <SessionHero thumbnail={thumbnailForGameType("draw-guess")} className="h-40 sm:h-52" />
         </AnimatedSection>

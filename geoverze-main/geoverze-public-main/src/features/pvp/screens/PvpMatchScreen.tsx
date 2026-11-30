@@ -179,7 +179,7 @@ export function PvpMatchScreen({
   if (!roomId || !set || !state) {
     return (
       <PageShell>
-        <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))]">
+        <SectionContainer className="pt-[var(--space-section-sm)]">
           <div className="game-surface rounded-2xl p-7 text-center">
             <h1 className="text-xl font-semibold text-foreground">Match unavailable</h1>
             <p className="mt-2 text-[0.9rem] text-foreground/60">
@@ -226,7 +226,7 @@ export function PvpMatchScreen({
   if (youSubmitted && !roomCompleted) {
     return (
       <PageShell>
-        <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))]">
+        <SectionContainer className="pt-[var(--space-section-sm)]">
           <div className="game-surface mx-auto max-w-lg rounded-2xl p-8 text-center">
             <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-bronze/30 bg-bronze/10 text-bronze-glow">
               <Swords className="h-6 w-6" strokeWidth={1.8} aria-hidden />
@@ -260,7 +260,7 @@ export function PvpMatchScreen({
   if (submitError) {
     return (
       <PageShell>
-        <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))]">
+        <SectionContainer className="pt-[var(--space-section-sm)]">
           <div className="game-surface mx-auto max-w-lg rounded-2xl p-8 text-center">
             <h1 className="text-xl font-semibold text-foreground">Submission failed</h1>
             <p className="mt-2 text-[0.9rem] text-foreground/60">{submitError}</p>

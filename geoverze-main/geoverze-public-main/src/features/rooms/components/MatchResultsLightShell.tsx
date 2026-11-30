@@ -22,7 +22,7 @@ export function MatchResultsLightPage({
 }) {
   return (
     <div className={cn("min-h-[100dvh]", C.page, className)}>
-      <div className="mx-auto w-full max-w-3xl px-4 pb-12 pt-[calc(var(--nav-height)+1.5rem)] sm:px-6">
+      <div className="mx-auto w-full max-w-3xl px-4 pb-12 pt-6 sm:px-6">
         {children}
       </div>
     </div>

@@ -22,7 +22,7 @@ export function PlayHero({ onRandom }: { onRandom: () => void }) {
   ] as const;
 
   return (
-    <section className="pt-[calc(var(--nav-height)+2.5rem)] pb-[var(--space-section-sm)]">
+    <section className="pt-10 pb-[var(--space-section-sm)]">
       <SectionContainer size="wide">
         <p className="eyebrow">Quiz hub</p>
         <h1 className="mt-3 font-black leading-[1] tracking-tight text-foreground text-[clamp(2.4rem,6vw,4.2rem)]">

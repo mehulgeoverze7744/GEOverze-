@@ -156,7 +156,7 @@ export const HoodieMerchProductPage = memo(function HoodieMerchProductPage({
     <PageShell>
       <SectionContainer
         size="wide"
-        className="pt-[calc(var(--nav-height)+1.25rem)] pb-[var(--space-section-sm)]"
+        className="pt-5 pb-[var(--space-section-sm)]"
       >
         <nav
           aria-label="Breadcrumb"

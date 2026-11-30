@@ -7,7 +7,7 @@ div.ct {
   --ct-ice: #eaf1f7;
   position: relative;
   max-width: 64rem;
-  padding-top: calc(var(--nav-height) + 1.6rem);
+  padding-top: 1.6rem;
   padding-bottom: var(--space-section-md);
 }
 
@@ -304,7 +304,7 @@ div.ct > * {
 @media (max-width: 760px) {
   div.ct {
     padding-inline: 1rem;
-    padding-top: calc(var(--nav-height) + 1.2rem);
+    padding-top: 1.2rem;
   }
 
   .ct-layout {

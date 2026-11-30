@@ -27,6 +27,7 @@ import { signOut } from "@/lib/supabase/auth-sync";
 import { selectIsSignedIn, useAuthStore } from "@/stores/authStore";
 
 import "./account-dropdown.css";
+import "./nav-layout.css";
 
 const accountItemClass =
   "text-[#171717] hover:bg-white/40 hover:text-[#171717] focus:bg-white/40 focus:text-[#171717] data-[highlighted]:bg-white/40 data-[highlighted]:text-[#171717] [&_svg]:text-[#171717]";
@@ -118,6 +119,7 @@ export function Navbar() {
   return (
     <header
       ref={headerRef}
+      className="gvrze-site-header group sticky top-0 z-50 h-[var(--nav-height)] shrink-0 w-full border-b border-transparent transition-all motion-base data-[scrolled=true]:glass-panel data-[scrolled=true]:rounded-none data-[scrolled=true]:shadow-[var(--shadow-float)]"
       data-scrolled="false"
       data-surface={
         isHome
@@ -140,7 +142,6 @@ export function Navbar() {
                           ? "studio"
                           : "light"
       }
-      className="group fixed inset-x-0 top-0 z-50 h-[var(--nav-height)] border-b border-transparent transition-all motion-base data-[scrolled=true]:glass-panel data-[scrolled=true]:rounded-none data-[scrolled=true]:shadow-[var(--shadow-float)]"
     >
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 md:gap-6 px-6 md:px-10">
         <Link

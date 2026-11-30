@@ -37,7 +37,7 @@ export function CollectionDetailPage() {
   if (!collection) {
     return (
       <PageShell>
-        <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))]">
+        <SectionContainer className="pt-[var(--space-section-sm)]">
           <EmptyState
             title="Collection not found"
             description="That curated route has moved or was never published."
@@ -55,7 +55,7 @@ export function CollectionDetailPage() {
   if (error) {
     return (
       <PageShell>
-        <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))]">
+        <SectionContainer className="pt-[var(--space-section-sm)]">
           <EmptyState
             title="Could not load quizzes for this collection"
             description={error}
@@ -76,7 +76,7 @@ export function CollectionDetailPage() {
     <PageShell>
       <SectionContainer
         size="wide"
-        className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]"
+        className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]"
       >
         <AnimatedSection>
           <Link

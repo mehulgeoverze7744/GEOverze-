@@ -918,7 +918,7 @@ export function GstoreCheckoutScreen() {
      *   - Forces light background on the checkout content area, overriding
      *     the dark site theme for this route only.
      *   - Does NOT affect the global site nav, footer, or any other route.
-     *   - pt-[var(--nav-height)]: offsets the fixed GVRZE navbar (4.75 rem)
+     *   - pt-0: offsets the fixed GVRZE navbar (4.75 rem)
      *     so the checkout sub-header appears directly below the navbar, not
      *     hidden beneath it.  Every other page applies the same offset.
      */

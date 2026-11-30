@@ -56,7 +56,7 @@ export function SearchPage() {
       <PageShell>
         <SectionContainer
           size="wide"
-          className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]"
+          className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]"
         >
           <EmptyState
             title="Could not load the quiz catalog"
@@ -76,7 +76,7 @@ export function SearchPage() {
     <PageShell>
       <SectionContainer
         size="wide"
-        className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]"
+        className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]"
       >
         <AnimatedSection>
           <p className="eyebrow">{emojiFun ? "Emoji & Fun" : "Search"}</p>
@@ -161,7 +161,7 @@ export function SearchPageSkeleton() {
     <PageShell>
       <SectionContainer
         size="wide"
-        className="pt-[calc(var(--nav-height)+var(--space-section-sm))]"
+        className="pt-[var(--space-section-sm)]"
       >
         <SkeletonBlock className="h-10 w-64" />
         <SkeletonBlock className="mt-6 h-16 w-full" />

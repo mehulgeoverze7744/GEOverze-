@@ -77,7 +77,7 @@ export function ImposterLobbyScreen({
   if (error || !state) {
     return (
       <PageShell>
-        <SectionContainer size="narrow" className="pt-[calc(var(--nav-height)+2rem)] text-center">
+        <SectionContainer size="narrow" className="pt-8 text-center">
           <p className="text-foreground/60">{error ?? "Room not found"}</p>
           <Link to="/play/imposter" className="mt-4 inline-block text-bronze hover:underline">
             ← Back
@@ -93,7 +93,7 @@ export function ImposterLobbyScreen({
     <PageShell>
       <SectionContainer
         size="narrow"
-        className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]"
+        className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]"
       >
         <AnimatedSection>
           <Link

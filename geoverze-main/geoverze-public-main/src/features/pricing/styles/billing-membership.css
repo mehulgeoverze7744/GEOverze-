@@ -47,7 +47,7 @@ div.bm {
   --bm-radius-sm: 1rem;
   position: relative;
   max-width: 68rem;
-  padding-top: calc(var(--nav-height) + 1.75rem);
+  padding-top: 1.75rem;
   padding-bottom: var(--space-section-md);
   background: transparent;
 }
@@ -1264,7 +1264,7 @@ div.bm > * {
 
 @media (max-width: 560px) {
   div.bm {
-    padding-top: calc(var(--nav-height) + 1.25rem);
+    padding-top: 1.25rem;
     padding-left: 1rem;
     padding-right: 1rem;
   }

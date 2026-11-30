@@ -16,7 +16,7 @@ export function RewardsPage() {
 
   return (
     <PageShell>
-      <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))]">
+      <SectionContainer className="pt-[var(--space-section-sm)]">
         <AnimatedSection>
           <p className="eyebrow">Rewards</p>
           <h1 className="mt-4 text-[clamp(2rem,4.4vw,3.2rem)] font-semibold leading-[1.05] tracking-tight text-foreground">

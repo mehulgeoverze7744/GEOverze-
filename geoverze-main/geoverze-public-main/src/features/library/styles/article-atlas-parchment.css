@@ -35,7 +35,7 @@
 .article-atlas-parchment__article-main {
   position: relative;
   z-index: 2;
-  padding-top: calc(var(--nav-height) + 1.25rem);
+  padding-top: 1.25rem;
 }
 
 .article-atlas-parchment__inner {

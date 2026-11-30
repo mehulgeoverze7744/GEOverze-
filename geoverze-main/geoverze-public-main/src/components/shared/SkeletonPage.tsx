@@ -10,7 +10,7 @@ import { SkeletonBlock } from "./SkeletonBlock";
 export function SkeletonPage({ stats = 4, cards = 6 }: { stats?: number; cards?: number }) {
   return (
     <PageShell>
-      <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))]">
+      <SectionContainer className="pt-[var(--space-section-sm)]">
         <div
           className="rounded-3xl border border-bronze/12 bg-charcoal/40 p-7 sm:p-9"
           role="status"

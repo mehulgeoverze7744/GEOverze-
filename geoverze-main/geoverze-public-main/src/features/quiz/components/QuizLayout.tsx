@@ -23,9 +23,8 @@ export function QuizLayout({
     <div
       className={cn(
         "min-h-dvh min-w-0 pb-24",
-        // Site navbar is `position: fixed` and out of flow. Always clear it so
-        // quiz results, review, lobby and play screens start below the bar.
-        "pt-[var(--nav-height)]",
+        // Site navbar is sticky and in document flow; no extra top padding needed.
+        "pt-0",
       )}
     >
       {header}

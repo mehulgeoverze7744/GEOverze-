@@ -18,7 +18,7 @@ export function LibraryHero({ bookmarkCount }: LibraryHeroProps) {
       {/* Soft left veil only — keeps the photograph bright and the copy readable. */}
       <div className="geolibrary-hero__overlay" aria-hidden />
 
-      <SectionContainer className="relative z-10 flex h-full flex-col justify-center pb-16 pt-[calc(var(--nav-height)+2.5rem)] sm:pb-20 sm:pt-[calc(var(--nav-height)+3rem)]">
+      <SectionContainer className="relative z-10 flex min-h-[inherit] flex-col justify-start pb-16 pt-10 sm:pb-20 sm:pt-12">
         <p className="geolibrary-hero__eyebrow">GVRZE Library</p>
 
         <h1 className="geolibrary-hero__title">

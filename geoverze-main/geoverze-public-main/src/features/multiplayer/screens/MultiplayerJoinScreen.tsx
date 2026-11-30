@@ -37,7 +37,7 @@ export function MultiplayerJoinScreen() {
 
   return (
     <PageShell>
-      <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]">
+      <SectionContainer className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]">
         <AnimatedSection className="mx-auto max-w-xl">
           <Link
             to="/play/multiplayer"

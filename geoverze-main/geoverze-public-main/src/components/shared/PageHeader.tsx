@@ -20,7 +20,7 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-12">
+    <header className="pt-[var(--space-section-sm)] pb-12">
       <SectionContainer>
         {breadcrumb ? <Breadcrumb items={breadcrumb} className="mb-8" /> : null}
         <AnimatedSection>

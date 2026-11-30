@@ -54,7 +54,7 @@ export function ArticleScreen() {
 
   if (loading || !authReady) {
     return (
-      <SectionContainer className="pt-[calc(var(--nav-height)+1.25rem)] pb-12">
+      <SectionContainer className="pt-5 pb-12">
         <p className="text-sm text-foreground/50">Loading entry…</p>
       </SectionContainer>
     );
@@ -62,7 +62,7 @@ export function ArticleScreen() {
 
   if (error) {
     return (
-      <SectionContainer className="pt-[calc(var(--nav-height)+1.25rem)] pb-12">
+      <SectionContainer className="pt-5 pb-12">
         <EmptyState title="Could not load this entry" description={error} />
       </SectionContainer>
     );

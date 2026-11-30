@@ -25,7 +25,7 @@ export function MultiplayerHubScreen() {
   if (!signedIn) {
     return (
       <PageShell>
-        <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]">
+        <SectionContainer className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]">
           <AnimatedSection className="mx-auto max-w-xl text-center">
             <MetaChip tone="bronze">
               <Lock className="h-3 w-3" strokeWidth={2.2} aria-hidden />
@@ -54,7 +54,7 @@ export function MultiplayerHubScreen() {
 
   return (
     <PageShell>
-      <SectionContainer className="pt-[calc(var(--nav-height)+var(--space-section-sm))] pb-[var(--space-section-sm)]">
+      <SectionContainer className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]">
         <AnimatedSection className="mx-auto max-w-3xl text-center">
           <MetaChip tone="bronze">
             <Users className="h-3 w-3" strokeWidth={2.2} aria-hidden />

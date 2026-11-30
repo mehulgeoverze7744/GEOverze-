@@ -115,7 +115,7 @@ body:has(#gvrze-checkout) header[data-scrolled="true"] {
 /* ── Layout ──────────────────────────────────────────────────────────────── */
 #gvrze-checkout {
   min-height: 100dvh;
-  padding-top: calc(var(--nav-height, 4rem) + 2rem);
+  padding-top: 2rem;
   padding-bottom: 5rem;
 }
 
@@ -801,7 +801,7 @@ body:has(#gvrze-checkout) header[data-scrolled="true"] {
 
 @media (max-width: 480px) {
   #gvrze-checkout {
-    padding-top: calc(var(--nav-height, 3.5rem) + 1.25rem);
+    padding-top: 1.25rem;
   }
 
   .checkout-form-card,

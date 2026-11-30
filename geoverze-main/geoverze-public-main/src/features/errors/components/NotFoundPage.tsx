@@ -16,7 +16,7 @@ export function NotFoundPage() {
   return (
     <div id="gvrze-light">
       <PageShell>
-        <section className="flex min-h-[calc(100vh-var(--nav-height))] items-center pt-[calc(var(--nav-height)+3rem)] pb-[var(--space-section-sm)]">
+        <section className="flex min-h-[calc(100vh-var(--nav-height))] items-center pt-12 pb-[var(--space-section-sm)]">
           <SectionContainer>
             <AnimatedSection>
               <GlassCard strong className="overflow-hidden p-10 text-center md:p-16">

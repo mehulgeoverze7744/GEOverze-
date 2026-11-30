@@ -7,7 +7,7 @@ div.nc {
   --nc-icon: #333333;
   position: relative;
   max-width: 66rem;
-  padding-top: calc(var(--nav-height) + 2.25rem);
+  padding-top: 2.25rem;
   padding-bottom: var(--space-section-md);
 }
 
@@ -453,7 +453,7 @@ div.nc > * {
 
 @media (max-width: 720px) {
   div.nc {
-    padding-top: calc(var(--nav-height) + 1.5rem);
+    padding-top: 1.5rem;
   }
 
   .nc-card {
