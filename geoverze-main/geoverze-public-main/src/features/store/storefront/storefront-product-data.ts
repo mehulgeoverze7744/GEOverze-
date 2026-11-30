@@ -32,9 +32,6 @@ const EF_BASE = `${BASE}/earthform`;
 const FX_BASE = `${BASE}/flux`;
 const VT_BASE = `${BASE}/vertical`;
 
-/** FLUX Obsidian gallery filenames — assets not yet in repo; see `flux/OBSIDIAN-ASSETS-PENDING.txt`. */
-export const FLUX_OBSIDIAN_ASSETS_PENDING = true as const;
-
 /**
  * A single colour variant for a storefront tee.
  * Maps to `SFColorOption` in `StorefrontProductPage.tsx`.
@@ -863,21 +860,21 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
         label: "Obsidian",
         hex: "#2c2c30",
         image: {
-          src: `${FX_BASE}/flux-obsidian-front.jpg`,
-          alt: "GVRZE FLUX in Obsidian — front flat-lay (assets pending)",
+          src: `${FX_BASE}/flux-obsidian-back-model.jpg`,
+          alt: "GVRZE FLUX in Obsidian — model wearing the back design",
         },
         gallery: [
           {
             src: `${FX_BASE}/flux-obsidian-front.jpg`,
-            alt: "Obsidian — front flat-lay product image (assets pending)",
+            alt: "Obsidian — front flat-lay product image",
           },
           {
             src: `${FX_BASE}/flux-obsidian-back-graphic.jpg`,
-            alt: "Obsidian — back flat-lay with GVRZE artwork (assets pending)",
+            alt: "Obsidian — back flat-lay with GVRZE artwork",
           },
           {
             src: `${FX_BASE}/flux-obsidian-back-model.jpg`,
-            alt: "Obsidian — model wearing the back design (assets pending)",
+            alt: "Obsidian — model wearing the back design",
           },
         ],
       },

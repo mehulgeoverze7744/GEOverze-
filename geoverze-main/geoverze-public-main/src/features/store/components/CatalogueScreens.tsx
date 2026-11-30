@@ -71,14 +71,7 @@ import {
   relatedProducts,
   type Product,
 } from "../data/products";
-import {
-  PRICE_BANDS,
-  STORE_CATEGORIES,
-  STORE_SORTS,
-  categoryById,
-  isComingSoonCategory,
-  type StoreSortId,
-} from "../data/taxonomy";
+import { STORE_CATEGORIES, categoryById, isComingSoonCategory } from "../data/taxonomy";
 import { filterProducts, sortProducts } from "../lib/filter";
 import { defaultOptions } from "../lib/cart";
 import { money } from "../lib/format";
@@ -239,34 +232,81 @@ function useCardFactory(
   };
 }
 
-const BROWSE_COLOURS = Array.from(
-  new Set(
-    BROWSE_PRODUCTS.flatMap(
-      (product) =>
-        product.options.find((option) => option.label === "Colour" || option.label === "Color")
-          ?.values ?? [],
-    ),
-  ),
-).sort();
+const BROWSE_SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL"] as const;
 
-const BROWSE_SIZES = Array.from(
-  new Set(
-    BROWSE_PRODUCTS.flatMap(
-      (product) => product.options.find((option) => option.label === "Size")?.values ?? [],
-    ),
-  ),
+const BROWSE_SIZES = BROWSE_SIZE_ORDER.filter((size) =>
+  BROWSE_PRODUCTS.some((product) => {
+    const values = product.options.find((option) => option.label === "Size")?.values ?? [];
+    return values.includes(size);
+  }),
 );
+
+function BrowseFilterChoices({
+  category,
+  setCategory,
+  size,
+  setSize,
+  resultsCount,
+  onClear,
+}: {
+  category: string;
+  setCategory: (value: string) => void;
+  size: string;
+  setSize: (value: string) => void;
+  resultsCount: number;
+  onClear: () => void;
+}) {
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <LightChipRow
+          label="Category"
+          options={[
+            ALL,
+            ...STORE_CATEGORIES.filter((c) => BROWSE_CATEGORY_IDS.has(c.id)).map((c) => ({
+              id: c.id,
+              label: c.label,
+            })),
+          ]}
+          value={category}
+          onChange={setCategory}
+        />
+        <LightChipRow
+          label="Size"
+          options={[ALL, ...BROWSE_SIZES.map((value) => ({ id: value, label: value }))]}
+          value={size}
+          onChange={setSize}
+        />
+      </div>
+      <div className="mt-4 flex items-center justify-between">
+        <p
+          className="text-[11px] font-semibold uppercase tracking-[0.22em] text-black/40"
+          aria-live="polite"
+          style={{ fontFamily: "var(--sf-font-ui)" }}
+        >
+          {resultsCount} {resultsCount === 1 ? "item" : "items"}
+        </p>
+        <button
+          type="button"
+          onClick={onClear}
+          className="text-[12px] text-black/50 underline underline-offset-2 transition-colors hover:text-black"
+          style={{ fontFamily: "var(--sf-font-ui)" }}
+        >
+          Clear filters
+        </button>
+      </div>
+    </>
+  );
+}
 
 /** Faceted catalogue browse — editorial storefront layout. */
 export function StoreBrowse() {
   const { addProduct } = useStoreActions();
 
   const [category, setCategory] = useState("all");
-  const [price, setPrice] = useState("all");
-  const [color, setColor] = useState("all");
   const [size, setSize] = useState("all");
-  const [sort, setSort] = useState<StoreSortId>("popular");
   const [query, setQuery] = useState("");
+  const [desktopFiltersOpen, setDesktopFiltersOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const results = useMemo(() => {
@@ -274,28 +314,22 @@ export function StoreBrowse() {
       filterProducts(BROWSE_PRODUCTS, {
         group: "all",
         category,
-        price,
+        price: "all",
         credits: "all",
         availability: "all",
         query,
         balance: null,
       }),
-      sort,
+      "popular",
     );
     return base.filter((product) => {
-      if (color !== "all") {
-        const values =
-          product.options.find((option) => option.label === "Colour" || option.label === "Color")
-            ?.values ?? [];
-        if (values.length > 0 && !values.includes(color)) return false;
-      }
       if (size !== "all") {
         const values = product.options.find((option) => option.label === "Size")?.values ?? [];
         if (values.length > 0 && !values.includes(size)) return false;
       }
       return true;
     });
-  }, [category, price, query, sort, color, size]);
+  }, [category, query, size]);
 
   /** Convert browse results to EditorialItem (prefer merch image if available). */
   const editorialItems: EditorialItem[] = results.map((product) => {
@@ -325,73 +359,66 @@ export function StoreBrowse() {
 
   function clearFilters() {
     setCategory("all");
-    setPrice("all");
-    setColor("all");
     setSize("all");
     setQuery("");
   }
 
-  const activeFilterCount = [category, price, color, size].filter((value) => value !== "all").length
-    + (query.trim() ? 1 : 0);
+  const activeFilterCount = [category, size].filter((value) => value !== "all").length;
 
   /* Key resets StorefrontCategoryPage pagination whenever filters change. */
-  const filterKey = [category, price, color, size, query, sort].join("|");
+  const filterKey = [category, size, query].join("|");
 
-  const filterFields = (
-    <>
-      <label className="block">
-        <span
-          className="block text-[11px] font-semibold uppercase tracking-[0.22em] text-black/40"
+  const searchInput = (
+    <input
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
+      placeholder="Hoodie, capitals, globe…"
+      aria-label="Search products"
+      className="h-11 w-full min-w-0 rounded-xl border border-black/10 bg-white px-4 text-sm text-black placeholder:text-black/35 focus:border-black/30 focus:outline-none focus:ring-2 focus:ring-black/8"
+    />
+  );
+
+  const controls = (
+    <div className="mb-6 md:mb-8">
+      <div className="flex items-center gap-2">
+        <label className="min-w-0 flex-1">
+          <span className="sr-only">Search products</span>
+          {searchInput}
+        </label>
+        <button
+          type="button"
+          onClick={() => setDesktopFiltersOpen((open) => !open)}
+          aria-expanded={desktopFiltersOpen}
+          aria-controls="browse-filter-panel"
+          aria-label={
+            activeFilterCount > 0
+              ? `Filter products, ${activeFilterCount} active`
+              : "Filter products"
+          }
+          className={cn(
+            "hidden h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-colors md:inline-flex",
+            desktopFiltersOpen
+              ? "border-black bg-black text-white"
+              : "border-black/10 bg-white text-black hover:border-black/25 hover:bg-black/[0.03]",
+          )}
           style={{ fontFamily: "var(--sf-font-ui)" }}
         >
-          Search
-        </span>
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Hoodie, capitals, globe…"
-          className="mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-black placeholder:text-black/35 focus:border-black/30 focus:outline-none focus:ring-2 focus:ring-black/8"
-        />
-      </label>
-      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-        <LightChipRow
-          label="Category"
-          options={[
-            ALL,
-            ...STORE_CATEGORIES.filter((c) => BROWSE_CATEGORY_IDS.has(c.id)).map((c) => ({
-              id: c.id,
-              label: c.label,
-            })),
-          ]}
-          value={category}
-          onChange={setCategory}
-        />
-        <LightChipRow
-          label="Colour"
-          options={[ALL, ...BROWSE_COLOURS.map((value) => ({ id: value, label: value }))]}
-          value={color}
-          onChange={setColor}
-        />
-        <LightChipRow
-          label="Size"
-          options={[ALL, ...BROWSE_SIZES.map((value) => ({ id: value, label: value }))]}
-          value={size}
-          onChange={setSize}
-        />
-        <LightChipRow
-          label="Price"
-          options={[ALL, ...PRICE_BANDS.map((b) => ({ id: b.id, label: b.label }))]}
-          value={price}
-          onChange={setPrice}
-        />
-        <LightChipRow
-          label="Sort"
-          options={STORE_SORTS.map((s) => ({ id: s.id, label: s.label }))}
-          value={sort}
-          onChange={(v) => setSort(v as StoreSortId)}
-        />
+          <SlidersHorizontal className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+          Filter
+          {activeFilterCount > 0 ? (
+            <span
+              className={cn(
+                "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px]",
+                desktopFiltersOpen ? "bg-white text-black" : "bg-black text-white",
+              )}
+            >
+              {activeFilterCount}
+            </span>
+          ) : null}
+        </button>
       </div>
-      <div className="mt-4 flex items-center justify-between">
+
+      <div className="mt-3 flex items-center justify-between md:mt-4">
         <p
           className="text-[11px] font-semibold uppercase tracking-[0.22em] text-black/40"
           aria-live="polite"
@@ -399,19 +426,51 @@ export function StoreBrowse() {
         >
           {results.length} {results.length === 1 ? "item" : "items"}
         </p>
-        <button
-          type="button"
-          onClick={clearFilters}
-          className="text-[12px] text-black/50 underline underline-offset-2 hover:text-black transition-colors"
-          style={{ fontFamily: "var(--sf-font-ui)" }}
-        >
-          Clear filters
-        </button>
+        {category !== "all" || size !== "all" || query.trim() ? (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="text-[12px] text-black/50 underline underline-offset-2 transition-colors hover:text-black md:hidden"
+            style={{ fontFamily: "var(--sf-font-ui)" }}
+          >
+            Clear filters
+          </button>
+        ) : null}
       </div>
-    </>
-  );
 
-  const controls = <div className="mb-8 hidden rounded-2xl border border-black/8 bg-white/90 p-4 shadow-sm md:block md:p-5">{filterFields}</div>;
+      {desktopFiltersOpen ? (
+        <div
+          id="browse-filter-panel"
+          className="mt-4 hidden rounded-2xl border border-black/8 bg-white/90 p-4 shadow-sm md:block md:p-5"
+        >
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <p
+              className="text-[11px] font-semibold uppercase tracking-[0.22em] text-black/40"
+              style={{ fontFamily: "var(--sf-font-ui)" }}
+            >
+              Filters
+            </p>
+            <button
+              type="button"
+              onClick={() => setDesktopFiltersOpen(false)}
+              className="text-[12px] text-black/50 underline underline-offset-2 transition-colors hover:text-black"
+              style={{ fontFamily: "var(--sf-font-ui)" }}
+            >
+              Close
+            </button>
+          </div>
+          <BrowseFilterChoices
+            category={category}
+            setCategory={setCategory}
+            size={size}
+            setSize={setSize}
+            resultsCount={results.length}
+            onClear={clearFilters}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
 
   return (
     <StorefrontCategoryPage
@@ -426,8 +485,11 @@ export function StoreBrowse() {
           <button
             type="button"
             onClick={() => setMobileFiltersOpen(true)}
-            aria-label={activeFilterCount > 0 ? `Open filters, ${activeFilterCount} active` : "Open filters"}
+            aria-label={
+              activeFilterCount > 0 ? `Open filters, ${activeFilterCount} active` : "Open filters"
+            }
             className="fixed right-[max(1rem,env(safe-area-inset-right))] top-[calc(4.75rem+env(safe-area-inset-top))] z-30 inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-white/95 px-4 text-[13px] font-semibold text-black shadow-[0_8px_24px_rgb(0_0_0/0.12)] backdrop-blur-md md:hidden"
+            style={{ fontFamily: "var(--sf-font-ui)" }}
           >
             <SlidersHorizontal className="h-4 w-4" strokeWidth={1.8} />
             Filter
@@ -440,20 +502,28 @@ export function StoreBrowse() {
           <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
             <SheetContent
               side="bottom"
-              className="max-h-[min(86dvh,720px)] overflow-y-auto rounded-t-[22px] bg-white p-0"
+              className="max-h-[min(86dvh,720px)] overflow-y-auto rounded-t-[22px] bg-white p-0 md:hidden"
             >
               <SheetHeader className="px-5 pb-2 pt-5 text-left">
                 <SheetTitle>Filters</SheetTitle>
                 <SheetDescription className="sr-only">
-                  Filter Gstore products by category, colour, size, and price.
+                  Filter Gstore products by category and size.
                 </SheetDescription>
               </SheetHeader>
               <div className="px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-                {filterFields}
+                <BrowseFilterChoices
+                  category={category}
+                  setCategory={setCategory}
+                  size={size}
+                  setSize={setSize}
+                  resultsCount={results.length}
+                  onClear={clearFilters}
+                />
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(false)}
                   className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-full bg-black text-[13px] font-semibold text-white"
+                  style={{ fontFamily: "var(--sf-font-ui)" }}
                 >
                   Show {results.length} {results.length === 1 ? "item" : "items"}
                 </button>

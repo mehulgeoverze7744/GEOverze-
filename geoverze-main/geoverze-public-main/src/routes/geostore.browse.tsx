@@ -8,12 +8,12 @@ export const Route = createFileRoute("/geostore/browse")({
       { title: "Browse — Gstore | GVRZE" },
       {
         name: "description",
-        content: "Filter the full Gstore catalogue by category, price and credits.",
+        content: "Search and filter the full Gstore catalogue by category and size.",
       },
       { property: "og:title", content: "Browse — Gstore | GVRZE" },
       {
         property: "og:description",
-        content: "Filter the full Gstore catalogue by category, price and credits.",
+        content: "Search and filter the full Gstore catalogue by category and size.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
