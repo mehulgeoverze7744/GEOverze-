@@ -202,9 +202,11 @@
   text-transform: uppercase;
 }
 
-.pricing-plan-card__frost {
-  grid-column: 1;
-  grid-row: 1 / -1;
+@media (min-width: 1280px) {
+  .pricing-plan-card__frost {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
 }
 
 /* ── Mobile App Switcher stack (phones only; tablet/desktop keep the grid) ── */
@@ -273,7 +275,8 @@
     flex-direction: column;
     width: 100%;
     height: 100%;
-    min-height: 100%;
+    min-height: 0;
+    max-height: 100%;
     padding: 1.6rem 1.45rem 1.4rem !important;
     border-radius: 1.15rem;
     box-shadow:
@@ -329,8 +332,8 @@
   }
 
   .pricing-card-stack .pricing-plan-card__spacer {
-    flex: 1 1 auto;
-    min-height: 1.15rem;
+    flex: 0 0 auto;
+    min-height: 0;
     margin-top: 1.15rem !important;
   }
 
@@ -338,7 +341,7 @@
     flex-shrink: 0;
     justify-content: flex-start;
     gap: 0.4rem;
-    margin-top: 0;
+    margin-top: auto;
     min-height: 3.9rem;
   }
 

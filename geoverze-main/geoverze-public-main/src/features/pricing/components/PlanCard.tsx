@@ -140,7 +140,7 @@ export const PlanCard = memo(function PlanCard({
       {locked ? (
         <div
           aria-hidden
-          className="pricing-plan-card__frost pointer-events-none absolute inset-0 z-[2] rounded-[inherit] bg-charcoal/16 backdrop-blur-[1.5px]"
+          className="pricing-plan-card__frost pointer-events-none absolute inset-0 z-[2] rounded-[inherit] bg-charcoal/10 sm:backdrop-blur-[0.5px] backdrop-blur-0"
         />
       ) : null}
   </>
@@ -155,15 +155,17 @@ export const PlanCard = memo(function PlanCard({
 
   if (!linkAction) {
     return (
-      <GlassCard
-        strong={plan.featured}
-        interactive={false}
-        data-tier={plan.id}
-        className={cardClassName}
-        aria-disabled
-      >
-        {cardInner}
-      </GlassCard>
+      <div className="pricing-plan-card-action block h-full min-h-0 w-full min-w-0">
+        <GlassCard
+          strong={plan.featured}
+          interactive={false}
+          data-tier={plan.id}
+          className={cardClassName}
+          aria-disabled
+        >
+          {cardInner}
+        </GlassCard>
+      </div>
     );
   }
 

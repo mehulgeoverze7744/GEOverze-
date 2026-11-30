@@ -10,7 +10,7 @@ const SCALE_STEP = 0.04;
 const SWIPE_THRESHOLD = 40;
 const AXIS_LOCK = 10;
 const MIN_STACK_CARD_HEIGHT = 80;
-const MAX_STACK_CARD_HEIGHT = 1600;
+const MAX_STACK_CARD_HEIGHT = 920;
 
 function signedOffset(index: number, active: number, count: number) {
   let delta = index - active;
@@ -65,14 +65,29 @@ export function PlanCardStack({
 
           node.style.height = "auto";
           card.style.setProperty("height", "auto", "important");
-          card.style.minHeight = "0";
+          card.style.setProperty("min-height", "0", "important");
+          card.style.setProperty("max-height", "none", "important");
 
-          const natural = Math.max(card.scrollHeight, card.getBoundingClientRect().height);
+          const spacers = card.querySelectorAll<HTMLElement>(".pricing-plan-card__spacer");
+          const spacerFlex: string[] = [];
+          spacers.forEach((spacer, index) => {
+            spacerFlex[index] = spacer.style.flex;
+            spacer.style.flex = "0 0 auto";
+          });
+
+          const natural = card.scrollHeight;
+
+          spacers.forEach((spacer, index) => {
+            if (spacerFlex[index]) spacer.style.flex = spacerFlex[index];
+            else spacer.style.removeProperty("flex");
+          });
 
           node.style.height = previousItemHeight;
           if (previousCardHeight) card.style.height = previousCardHeight;
           else card.style.removeProperty("height");
-          card.style.minHeight = previousCardMinHeight;
+          if (previousCardMinHeight) card.style.minHeight = previousCardMinHeight;
+          else card.style.removeProperty("min-height");
+          card.style.removeProperty("max-height");
 
           return natural;
         }),

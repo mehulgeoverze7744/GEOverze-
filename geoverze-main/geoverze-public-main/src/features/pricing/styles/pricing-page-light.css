@@ -492,16 +492,39 @@ body:has(#gvrze-pricing-page) footer a:hover {
   color: var(--pr-ink);
 }
 
+/* Pro plan CTA — dark fill, pure white label (card link uses a <span>, not button/a). */
+#gvrze-pricing-page .pricing-plan-card--featured .pricing-plan-card__cta > span.bg-bronze\/15,
 #gvrze-pricing-page .pricing-plan-card--featured button.bg-bronze\/15,
 #gvrze-pricing-page .pricing-plan-card--featured a.bg-bronze\/15 {
-  background-color: #ffffff !important;
-  border-color: #ffffff !important;
-  color: #111111 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  background-image: none !important;
+  background-color: var(--pr-ink) !important;
+  border-color: var(--pr-ink) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+  filter: none !important;
+  font-weight: 600;
+  letter-spacing: var(--tracking-button);
 }
 
+#gvrze-pricing-page .pricing-plan-card-action:hover .pricing-plan-card--featured .pricing-plan-card__cta > span.bg-bronze\/15,
 #gvrze-pricing-page .pricing-plan-card--featured button.bg-bronze\/15:hover,
 #gvrze-pricing-page .pricing-plan-card--featured a.bg-bronze\/15:hover {
-  background-color: #f4f6f8 !important;
+  background-color: #252525 !important;
+  border-color: #252525 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+#gvrze-pricing-page .pricing-plan-card-action:focus-visible .pricing-plan-card--featured .pricing-plan-card__cta > span.bg-bronze\/15,
+#gvrze-pricing-page .pricing-plan-card-action:active .pricing-plan-card--featured .pricing-plan-card__cta > span.bg-bronze\/15 {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
 }
 
 @media (max-width: 639px) {
@@ -527,6 +550,20 @@ body:has(#gvrze-pricing-page) footer a:hover {
   #gvrze-pricing-page .pricing-card-stack .pricing-plan-card--featured {
     background: var(--pr-pro) !important;
     border-color: var(--pr-pro) !important;
+  }
+
+  #gvrze-pricing-page .pricing-card-stack__item--front .pricing-plan-card--locked .pricing-plan-card__frost {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgb(244 246 248 / 0.18);
+  }
+
+  #gvrze-pricing-page .pricing-card-stack__item--front .pricing-plan-card--locked {
+    pointer-events: auto;
+  }
+
+  #gvrze-pricing-page .pricing-card-stack__item--front .pricing-plan-card--locked .pricing-plan-card__cta button {
+    pointer-events: none;
   }
 }
 
