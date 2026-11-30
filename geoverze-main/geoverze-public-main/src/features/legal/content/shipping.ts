@@ -1,14 +1,6 @@
 import { legalConfig } from "../legal-config";
 import type { LegalSection } from "../types";
 
-const processing = legalConfig.processingTime
-  ? `Current processing estimate: ${legalConfig.processingTime}.`
-  : "An order-processing time has not been confirmed. No number of days is promised on this page.";
-
-const delivery = legalConfig.deliveryEstimate
-  ? `Current delivery estimate: ${legalConfig.deliveryEstimate}.`
-  : "A delivery range has not been confirmed. This page does not state a delivery guarantee.";
-
 export const shippingSections: LegalSection[] = [
   {
     id: "scope",
@@ -16,11 +8,25 @@ export const shippingSections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "This policy is for physical products offered in Gstore, including merchandise shown in the catalogue such as T-shirts, hoodies, caps, mugs, stickers, and globes.",
+        text: "This Shipping Policy applies to physical products sold through Gstore on gvrze.com, including apparel, accessories, and other merchandise that requires courier delivery.",
       },
       {
         kind: "p",
-        text: "Quiz access, library content, membership plans, credits, and other digital features are not physically shipped. Merchandise checkout is not connected to a payment provider or a courier in the current build. A checkout preview on your device is not confirmation that an order will be packed or shipped.",
+        text: "Digital goods, membership access, library content, credits, and quiz play are not physically shipped. Their terms are in the Terms of Service and related policies.",
+      },
+    ],
+  },
+  {
+    id: "availability",
+    title: "Shipping availability — India only",
+    blocks: [
+      {
+        kind: "p",
+        text: "GVRZE currently delivers within India only. International shipping is not available at this time.",
+      },
+      {
+        kind: "p",
+        text: "Whether we can deliver to your address depends on your PIN code, the courier’s serviceability, and operational conditions at the time of shipment. Checkout displays India as the delivery country and requires a valid Indian delivery address.",
       },
     ],
   },
@@ -30,21 +36,15 @@ export const shippingSections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "A physical order is processed only after payment has succeeded and the order is accepted. Processing time is the time after that acceptance and before the parcel is handed to a carrier. Transit time starts after that handoff and is separate.",
+        text: "A physical order is processed after successful payment and order acceptance. Processing is the period between acceptance and handover of the parcel to a courier. Transit time begins after that handover.",
       },
       {
         kind: "p",
-        text: processing,
+        text: "Shipment creation, courier pickup, and dispatch are subject to product availability, warehouse operations, and courier capacity. Order and shipment status can be viewed through your order confirmation, order lookup (where provided), and account order history.",
       },
-    ],
-  },
-  {
-    id: "locations",
-    title: "Shipping locations",
-    blocks: [
       {
         kind: "p",
-        text: "Serviceable locations will be confirmed at checkout when checkout can actually accept an order. This policy does not promise delivery to every part of India, and it does not promise international shipping. A preview label in the unfinished checkout is not a coverage commitment.",
+        text: "We do not guarantee a fixed number of processing days on this page. Any delivery estimate shown in checkout or on a product page is an estimate only, not a guaranteed delivery date.",
       },
     ],
   },
@@ -54,49 +54,43 @@ export const shippingSections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "Any shipping charge, tax, or other fee that applies to an order will be shown before you pay. This page does not set a flat fee, a free-shipping threshold, or a tax rate. Figures that appear only inside an unfinished local preview are not prices.",
+        text: "Shipping charges, if any, are shown in Gstore checkout before you pay. Standard delivery may be shown as free for eligible physical orders under the rates configured in the store; express delivery may carry a separate surcharge in INR. GST on merchandise is handled as described at checkout (prices are GST-inclusive where stated).",
+      },
+      {
+        kind: "p",
+        text: "Do not rely on informal marketing copy for shipping fees. The checkout breakdown before payment is the authoritative display for your order.",
       },
     ],
   },
   {
-    id: "delivery",
-    title: "Estimated delivery",
+    id: "shiprocket",
+    title: "Shiprocket fulfilment and tracking",
     blocks: [
       {
         kind: "p",
-        text: delivery,
+        text: "GVRZE uses Shiprocket for shipping fulfilment and tracking on physical Gstore orders when a shipment is created. Typical lifecycle stages include shipment creation, courier assignment, AWB generation, pickup, in-transit updates, out-for-delivery, delivered status, delayed movement, failed delivery attempts, and Return to Origin (RTO) where the courier cannot complete delivery.",
       },
       {
         kind: "p",
-        text: "When an estimate is published, it can still change because of the destination, the carrier, weather, public holidays, customs where a cross-border shipment is actually offered, or other events outside a normal handover. An estimate is not a guaranteed delivery date.",
-      },
-    ],
-  },
-  {
-    id: "tracking",
-    title: "Order tracking",
-    blocks: [
-      {
-        kind: "p",
-        text: "Tracking will be shared when the fulfilment process actually provides a tracking reference. The current store preview can display a locally generated reference. That reference is not a live carrier tracking number.",
+        text: "When available, tracking information and status updates are shown on your order. Tracking depends on the courier sharing events with Shiprocket and on network delays outside our control.",
       },
       {
         kind: "p",
-        text: `If a real shipment is late or has no tracking, write to ${legalConfig.supportEmail} with the order details you were given. The website contact form does not deliver that message.`,
+        text: "Delivery timing depends on destination PIN code, courier serviceability, weather, holidays, and operational conditions. Estimates in the product or checkout are not binding guarantees.",
       },
     ],
   },
   {
     id: "addresses",
-    title: "Incorrect addresses and failed deliveries",
+    title: "Address accuracy and failed delivery",
     blocks: [
       {
         kind: "p",
-        text: "You are responsible for the delivery details you submit. If those details are incomplete or wrong, the carrier may be unable to deliver.",
+        text: "You are responsible for accurate delivery details: recipient name, address lines, city, state, and PIN code, and a reachable mobile number. Incorrect or incomplete details can cause delay, failed delivery, RTO, or extra charges where the law allows passing reasonable costs to the customer.",
       },
       {
         kind: "p",
-        text: "If you notice a mistake before the order is handed to a carrier, contact support as soon as you can and we will say whether a correction is still possible. After handoff, a correction depends on the carrier. A failed attempt or a return to sender can require a new shipment. Any extra charge will be told to you before it is taken, and only where the law allows it. A seller-side addressing error is not treated as your cost where the law puts that cost on the seller.",
+        text: "If you spot an error before the parcel is handed to the courier, contact support immediately with your order number. After handover, corrections depend on the courier. Failed delivery or RTO may require a replacement shipment or another step under the Refund & Replacement Policy and applicable law.",
       },
     ],
   },
@@ -106,7 +100,7 @@ export const shippingSections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "If packaging or the product is visibly damaged in transit, photograph the outer packaging, the product, and any label you can read. Report it under the Refund and Replacement Policy. Keep the packaging where you reasonably can.",
+        text: "If packaging or the product is visibly damaged in transit, photograph the outer packaging, the shipping label, the damaged product, and any visible tampering. Email the evidence to support@gvrze.com and follow the Refund & Replacement Policy. Keep the packaging where you reasonably can until the claim is reviewed.",
       },
     ],
   },
@@ -116,7 +110,17 @@ export const shippingSections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: `If a shipment that was actually dispatched looks lost or unreasonably delayed, email ${legalConfig.supportEmail} with the order information you have. GVRZE will check the fulfilment record and the carrier information that exists for that order, then tell you what remedy is available under the Refund and Replacement Policy and applicable law.`,
+        text: `If a dispatched shipment appears lost or unreasonably delayed, email ${legalConfig.supportEmail} with your order number. We review fulfilment and courier records and tell you what remedy may apply under the Refund & Replacement Policy and applicable law.`,
+      },
+    ],
+  },
+  {
+    id: "cod",
+    title: "Cash on Delivery",
+    blocks: [
+      {
+        kind: "p",
+        text: "Cash on Delivery (COD) is not available today. Checkout may display COD as coming soon. Gstore orders currently require prepaid payment through Razorpay when payments are enabled.",
       },
     ],
   },
@@ -126,7 +130,7 @@ export const shippingSections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: `Shipping questions go to ${legalConfig.supportEmail}. ${legalConfig.supportPhone ? `Telephone: ${legalConfig.supportPhone}.` : "No support telephone number is published."}`,
+        text: `Shipping questions and complaints: ${legalConfig.supportEmail}. ${legalConfig.supportPhone ? `Phone: ${legalConfig.supportPhone}.` : "No customer-support telephone number is published on the website."}`,
       },
     ],
   },

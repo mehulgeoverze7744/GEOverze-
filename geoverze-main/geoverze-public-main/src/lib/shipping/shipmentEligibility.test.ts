@@ -99,6 +99,31 @@ test("pincode validation accepts six-digit India pincodes", () => {
   assert.equal(isValidIndiaPincode("11000"), false);
 });
 
+test("non-India shipping country blocks shipment creation", () => {
+  const result = evaluateShipmentEligibility({
+    order: { ...paidOrder, shipping_country: "United States" },
+    lines: [{ product_slug: "tee-slug", quantity: 1 }],
+    physicalBySlug: physicalMap,
+    fulfillmentBySlug: new Map([
+      [
+        "tee-slug",
+        {
+          product_slug: "tee-slug",
+          requires_shipping: true,
+          logistics_ready: true,
+          weight_g: 200,
+          length_cm: 20,
+          breadth_cm: 15,
+          height_cm: 3,
+        },
+      ],
+    ]),
+    hasActiveShipment: false,
+  });
+  assert.equal(result.eligible, false);
+  if (!result.eligible) assert.equal(result.code, "unsupported_country");
+});
+
 test("orderRequiresPhysicalFulfillment respects catalog flags", () => {
   const map = new Map([
     ["digital", false],

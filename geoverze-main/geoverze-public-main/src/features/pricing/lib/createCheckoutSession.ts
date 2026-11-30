@@ -21,8 +21,6 @@ export type CheckoutBillingDetails = {
   state: string;
   pincode: string;
   country?: string;
-  /** Optional GSTIN for B2B GST invoices. */
-  gstin?: string;
 };
 
 export type CheckoutSessionRequest = {
@@ -30,7 +28,7 @@ export type CheckoutSessionRequest = {
   billing_interval: BillingCycle;
   /** Optional promo/coupon code entered by the user. */
   coupon_code?: string;
-  /** Billing address and optional GSTIN for the invoice. */
+  /** Billing address for the invoice. */
   billing_details: CheckoutBillingDetails;
 };
 

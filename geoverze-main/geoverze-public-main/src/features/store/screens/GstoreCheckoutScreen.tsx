@@ -99,6 +99,7 @@ import { resolveGstoreCreditPrice } from "../lib/gstoreProductPrices";
 import { useStoreCreditsState } from "../lib/useStoreCredits";
 import { refreshProgression } from "@/lib/supabase/auth-sync";
 import { useProgressionStore } from "@/stores/progressionStore";
+import { INDIA_SHIPPING_ONLY_MESSAGE } from "@/lib/shipping/indiaShipping";
 
 // ── India-specific validation helpers ────────────────────────────────────────
 
@@ -1174,7 +1175,7 @@ export function GstoreCheckoutScreen() {
               <span className="w-6 h-6 rounded-full bg-[#111827] text-white text-xs flex items-center justify-center font-bold flex-shrink-0">2</span>
               Shipping Address
             </h2>
-            <p className="text-[#6B7280] text-xs mb-5 ml-8">🇮🇳 India only — we currently ship within India</p>
+            <p className="text-[#6B7280] text-xs mb-5 ml-8">{INDIA_SHIPPING_ONLY_MESSAGE}</p>
 
             <div className="space-y-4">
               <div>

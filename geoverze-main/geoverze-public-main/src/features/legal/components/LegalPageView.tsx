@@ -45,9 +45,9 @@ export function LegalPageView({
             <div className="gvrze-info-doc">
               <p className="gvrze-info-doc__meta">Last updated {legalConfig.lastUpdated}</p>
               <p className="gvrze-info-doc__lede mt-4">
-                This is a working draft for review. It describes the service as built today. Anything
-                marked as not yet confirmed is not a promise, a fee, or a delivery commitment.
-                Mandatory rights under applicable law are not removed by this page.
+                This policy describes how GVRZE operates on gvrze.com. Delivery times, prices, and
+                features are shown in the product before you pay or use them. Nothing here removes
+                mandatory rights under applicable Indian law.
               </p>
               <p className="gvrze-info-doc__lede mt-4">{entityLine()}</p>
 

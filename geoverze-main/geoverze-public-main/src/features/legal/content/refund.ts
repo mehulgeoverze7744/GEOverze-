@@ -8,55 +8,98 @@ export const refundSections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "Gstore products are not eligible for a return or refund only because you changed your mind, dislike the item, or ordered the wrong size, colour, or variant. That rule is subject to applicable consumer law. It does not let GVRZE refuse a remedy that the law requires.",
+        text: "GVRZE does not offer refunds or returns for change of mind, personal preference, or because you ordered the wrong size, colour, or variant. Refunds are not automatic. Every claim is reviewed.",
+      },
+      {
+        kind: "p",
+        text: "This rule does not remove remedies that applicable Indian consumer law requires, including for defective products, incorrect products, materially misdescribed products, or non-delivery where the law provides a remedy.",
       },
     ],
   },
   {
     id: "eligible-cases",
-    title: "When a remedy can be requested",
+    title: "When a remedy may be available",
     blocks: [
       {
         kind: "p",
-        text: "Contact support if any of the following happens on an order that was actually accepted and supplied:",
+        text: "After a paid Gstore order is accepted and supplied, you may contact support if:",
       },
       {
         kind: "list",
         items: [
           "The product arrives physically damaged.",
           "The product has a manufacturing defect.",
-          "The product is materially different from the description you ordered.",
+          "The product is materially different from what you ordered.",
           "You received a different product from the one you ordered.",
-          "The product was not delivered, where a refund or another remedy is required by law.",
+          "The product was not delivered where applicable law provides a remedy.",
         ],
       },
     ],
   },
   {
-    id: "reporting",
-    title: "Reporting a problem",
+    id: "damaged-claims",
+    title: "Damaged product claims",
     blocks: [
       {
         kind: "p",
-        text: `Please write to ${legalConfig.supportEmail} within ${legalConfig.defectReportWindow}. That window is proposed and still needs business confirmation. It is a request so visible problems can be checked quickly. It does not remove a right you have if a defect could not reasonably have been seen immediately, or if the law gives you a longer period.`,
+        text: `If you receive a damaged product, email ${legalConfig.supportEmail} with the subject line: DAMAGE CLAIM — GVRZE ORDER #[Your Order ID]. Include:`,
+      },
+      {
+        kind: "list",
+        items: [
+          "Your Gstore order ID or order number.",
+          "The email address and mobile number used on the order.",
+          "A clear description of the damage.",
+          "Photographs of the damaged product.",
+          "Photographs of the outer packaging and shipping label.",
+          "An unboxing video if you have one.",
+        ],
       },
       {
         kind: "p",
-        text: "Include the order information you were given, a short description of the problem, and photographs or video that show the issue. Keep the packaging where you reasonably can. The website contact form does not deliver this report.",
+        text: `Please report visible transit damage within ${legalConfig.defectReportWindow} so we can raise courier disputes in time. This request helps operations; it does not limit statutory consumer rights that apply for longer periods or latent defects.`,
+      },
+      {
+        kind: "p",
+        text: "Preserve the original packaging until support tells you otherwise.",
       },
     ],
   },
   {
-    id: "resolution",
-    title: "How a report is resolved",
+    id: "verification",
+    title: "Verification and resolution",
     blocks: [
       {
         kind: "p",
-        text: "A report is reviewed against the order and the evidence you send. Nothing on this page is an automatic refund or an automatic replacement before that review.",
+        text: "GVRZE will verify the order, review your photographs and evidence, check shipment and delivery records, and may review information with the fulfilment or courier partner where necessary. Submitting a claim does not guarantee an automatic refund or replacement.",
       },
       {
         kind: "p",
-        text: "Where the issue is confirmed, and depending on the facts and applicable law, the resolution can be a replacement of the affected product, a refund, or another lawful resolution you and GVRZE agree. Statutory rights, including rights under Indian consumer law where they apply, remain available.",
+        text: "If a claim is verified and eligible under this policy and applicable law, we may offer a replacement of the affected product, a refund to the original payment method when supported, or another remedy the law requires.",
+      },
+    ],
+  },
+  {
+    id: "legal-exceptions",
+    title: "Mandatory consumer rights",
+    blocks: [
+      {
+        kind: "p",
+        text: "Nothing in this policy is intended to override non-waivable rights under the Consumer Protection Act, 2019, the Consumer Protection (E-Commerce) Rules, 2020 (as amended), or other applicable Indian law. We do not refuse lawful remedies for defective, incorrect, or misdescribed goods.",
+      },
+    ],
+  },
+  {
+    id: "shipping-disputes",
+    title: "Courier disputes and evidence",
+    blocks: [
+      {
+        kind: "p",
+        text: "Transit damage and delivery disputes often require shipment evidence (photographs, packaging, label, and delivery timing). Our courier partner’s published guidance may refer to investigation windows for merchant claims (for example, a 72-hour investigation period in Shiprocket support materials). We use those operational timelines internally; they are not a promise that every customer claim is paid automatically.",
+      },
+      {
+        kind: "p",
+        text: "We do not represent that every shipment has Shiprocket Secure or other cargo insurance unless that coverage is confirmed for the specific shipment.",
       },
     ],
   },
@@ -66,11 +109,7 @@ export const refundSections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "For a verified defective, damaged, or incorrect product, GVRZE will arrange the return or reimburse reasonable return shipping where that is appropriate under the agreed resolution and applicable law. You should not have to pay the return cost of a verified seller-side error where the law puts that cost on the seller.",
-      },
-      {
-        kind: "p",
-        text: "Do not send a product back before support confirms the next step, unless the law requires you to do something sooner. An unannounced return can be difficult to match to an order.",
+        text: "For a verified defective, damaged, or incorrect product, GVRZE will arrange return collection or reimburse reasonable return shipping where appropriate under the agreed resolution and applicable law. Do not send a product back before support confirms the next step unless the law requires otherwise.",
       },
     ],
   },
@@ -80,35 +119,29 @@ export const refundSections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "An approved refund is generally sent back through the original payment method when that method supports it. Paid checkout is not connected today, so there is no live refund rail to describe beyond that intention. The time a bank or payment provider takes is outside a fixed promise on this page. No refund deadline in a set number of days is stated here.",
+        text: "Approved refunds are generally sent through the original payment method when Razorpay or the bank supports it. Processing time depends on the payment provider and your bank. We do not guarantee a fixed number of days on this page.",
       },
       {
         kind: "p",
-        text: "Shipping charges and other fees on a verified defective, damaged, incorrect, or undelivered order are handled according to the circumstances and applicable law. They are not automatically kept, and they are not automatically refunded in every case.",
-      },
-    ],
-  },
-  {
-    id: "non-returnable",
-    title: "Change of mind",
-    blocks: [
-      {
-        kind: "p",
-        text: "A change of mind, a preference about fit or colour, or an order for the wrong variant is not a return reason under this policy. That does not apply to goods that are defective, damaged, incorrect, materially misdescribed, or otherwise returnable because the law says so.",
+        text: "Shipping charges and fees on defective, damaged, incorrect, or undelivered orders are handled according to the facts and applicable law. They are not automatically kept or automatically refunded in every case.",
       },
     ],
   },
   {
     id: "digital",
-    title: "Digital access, subscriptions, and credits",
+    title: "Memberships, credits, and digital services",
     blocks: [
       {
         kind: "p",
-        text: "Quiz access, library content, subscription time, and credits follow the service terms and applicable law. This policy does not promise a refund of unused subscription time, unused credits, or digital content. It also does not say that every digital purchase is non-refundable where the law requires a remedy.",
+        text: "This policy focuses on physical Gstore merchandise. Membership billing, subscription renewal, cancellation at period end, and credit balances are governed by the Terms of Service and the membership flows in the product (including Razorpay when configured).",
       },
       {
         kind: "p",
-        text: "Paid plan checkout is not connected, so a membership is not currently being billed. If you are charged in error, charged twice, or charged without authorisation once billing exists, email support with the details you have. Credits are gameplay or promotional units inside GVRZE. They are not cash and are not withdrawn as money.",
+        text: "Credits are platform units, not cash. Unused subscription time or credits are not automatically refundable unless applicable law or a published programme rule requires otherwise.",
+      },
+      {
+        kind: "p",
+        text: "If you believe you were charged in error for membership, charged twice, or charged without authorisation, email support with transaction references from Razorpay or your bank.",
       },
     ],
   },
@@ -118,7 +151,7 @@ export const refundSections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: `Send a claim to ${legalConfig.supportEmail} with your order or account details and what you are asking for. If a claim is not resolved, you can still use the dispute routes that applicable law gives you, including consumer remedies that cannot be waived. This policy does not choose an exclusive court.`,
+        text: `Refund and replacement requests: ${legalConfig.supportEmail}. If a claim is not resolved, you retain dispute routes and forums applicable law provides, including consumer remedies that cannot be waived. This policy does not select an exclusive court.`,
       },
     ],
   },

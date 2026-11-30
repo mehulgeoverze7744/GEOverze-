@@ -1,6 +1,7 @@
 /**
  * Shipping zones and method rates for GVRZE commerce.
- * Gstore checkout uses gstoreProductPrices.computeShippingMinor for India physical orders.
+ * Gstore checkout uses gstoreProductPrices.computeShippingMinor for India physical orders only.
+ * Non-India zones remain disabled and are not offered to customers.
  */
 
 export type CountryCode = "IN" | "US" | "GB" | string;
@@ -72,12 +73,12 @@ export const SHIPPING_ZONES: Record<string, ShippingZone> = {
     countries:   ["US"],
     currency:    "USD",
     enabled:     false,
-    disabledReason: "Pending international shipping carrier contracts and customs handling setup",
+    disabledReason: "International shipping is not available. GVRZE currently delivers within India only.",
     methods: [
       {
         id:                "standard_intl",
-        label:             "Standard International",
-        note:              "14–21 business days",
+        label:             "Not offered",
+        note:              "India-only shipping",
         priceMinor:        1500,
         trackable:         true,
         estimatedDaysMin:  14,
@@ -88,7 +89,7 @@ export const SHIPPING_ZONES: Record<string, ShippingZone> = {
     freeShippingThresholdMinor: 0,
     supportsPhysical:  true,
     supportsDigital:   true,
-    operationsNotes:   "Customs duties paid by recipient (DDP vs DDU TBD).",
+    operationsNotes:   "Zone disabled — India-only shipping policy.",
   },
 
   europe: {
@@ -97,12 +98,12 @@ export const SHIPPING_ZONES: Record<string, ShippingZone> = {
     countries:   ["GB"],
     currency:    "GBP",
     enabled:     false,
-    disabledReason: "Pending international shipping setup",
+    disabledReason: "International shipping is not available. GVRZE currently delivers within India only.",
     methods: [
       {
         id:                "standard_eu",
-        label:             "Standard International",
-        note:              "10–14 business days",
+        label:             "Not offered",
+        note:              "India-only shipping",
         priceMinor:        1200,
         trackable:         true,
         estimatedDaysMin:  10,
@@ -113,7 +114,7 @@ export const SHIPPING_ZONES: Record<string, ShippingZone> = {
     freeShippingThresholdMinor: 0,
     supportsPhysical:  true,
     supportsDigital:   true,
-    operationsNotes:   "Post-Brexit customs implications for UK.",
+    operationsNotes:   "Zone disabled — India-only shipping policy.",
   },
 };
 

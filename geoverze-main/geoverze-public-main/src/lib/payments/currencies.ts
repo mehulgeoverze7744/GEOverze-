@@ -75,7 +75,7 @@ export const CURRENCY_REGISTRY: Record<CurrencyCode, CurrencyDefinition> = {
   //   1. Gateway support verified
   //   2. Tax implications reviewed
   //   3. Currency-specific product prices added
-  //   4. International shipping configured
+  //   4. India-only Gstore shipping policy confirmed
 
   USD: {
     code:            "USD",

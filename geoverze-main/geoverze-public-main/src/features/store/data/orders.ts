@@ -66,7 +66,7 @@ export const SEED_ORDERS: readonly Order[] = [
     ],
     total: 9_000,
     credits: 0,
-    shipping: "Tracked worldwide",
+    shipping: "Tracked delivery (India)",
     tracking: "GVX-8871-2290",
   },
   {

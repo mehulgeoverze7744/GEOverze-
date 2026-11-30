@@ -6,7 +6,7 @@ import { legalHead } from "@/features/legal/legal-head";
 
 const title = "Shipping Policy";
 const description =
-  "How physical Gstore orders will be processed and shipped once a paid order is accepted. No delivery promise is made.";
+  "India-only Gstore delivery, processing, charges, Shiprocket tracking, and address responsibilities.";
 
 export const Route = createFileRoute("/shipping-policy")({
   head: () => legalHead(title, description, "/shipping-policy"),
@@ -18,7 +18,7 @@ function ShippingPolicyPage() {
     <LegalPageView
       path="/shipping-policy"
       title={title}
-      description="Rules for physical Gstore merchandise. Digital access is not shipped, and no delivery time is confirmed."
+      description="Physical Gstore orders: India-only shipping, processing, courier fulfilment, and tracking."
       sections={shippingSections}
     />
   );

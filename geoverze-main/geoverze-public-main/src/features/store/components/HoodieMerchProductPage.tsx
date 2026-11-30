@@ -308,8 +308,9 @@ export const HoodieMerchProductPage = memo(function HoodieMerchProductPage({
               </AccordionRow>
               <AccordionRow title="Shipping" icon={Truck}>
                 <p>
-                  Physical fulfilment is not live yet. Shipping options and delivery windows will be
-                  listed here when this hoodie becomes available to order.
+                  GVRZE currently delivers within India only. International shipping is not available at
+                  this time. Shipping charges and delivery estimates are shown at Gstore checkout before
+                  you pay. See our Shipping Policy for full details.
                 </p>
               </AccordionRow>
             </div>

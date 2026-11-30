@@ -120,7 +120,6 @@ type BillingDetails = {
   city: string;
   state: string;
   pincode: string;
-  gstin: string;
 };
 
 const EMPTY_BILLING: BillingDetails = {
@@ -130,7 +129,6 @@ const EMPTY_BILLING: BillingDetails = {
   city: "",
   state: "",
   pincode: "",
-  gstin: "",
 };
 
 function validateBilling(d: BillingDetails): Partial<Record<keyof BillingDetails, string>> {
@@ -143,13 +141,6 @@ function validateBilling(d: BillingDetails): Partial<Record<keyof BillingDetails
     errors.pincode = "PIN code is required";
   } else if (!/^\d{6}$/.test(d.pincode.trim())) {
     errors.pincode = "Enter a valid 6-digit PIN code";
-  }
-  if (d.gstin.trim()) {
-    if (!/^\d{2}[A-Z]{5}\d{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(
-      d.gstin.trim().toUpperCase(),
-    )) {
-      errors.gstin = "Enter a valid GSTIN (e.g. 29ABCDE1234F1Z5)";
-    }
   }
   return errors;
 }
@@ -427,7 +418,6 @@ export function CheckoutScreen() {
           state: billingDetails.state.trim(),
           pincode: billingDetails.pincode.trim(),
           ...(billingDetails.line2.trim() ? { line2: billingDetails.line2.trim() } : {}),
-          ...(billingDetails.gstin.trim() ? { gstin: billingDetails.gstin.trim().toUpperCase() } : {}),
         },
       });
 
@@ -473,7 +463,6 @@ export function CheckoutScreen() {
           internal_subscription_id: session.subscription_id,
           plan_tier: plan.id,
           billing_interval: cycle,
-          gstin: billingDetails.gstin.trim().toUpperCase() || "",
         },
         theme: { color: "#1e3a5f" },
         handler: (response: unknown) => {
@@ -874,7 +863,7 @@ export function CheckoutScreen() {
                     aria-expanded={showBillingAddress}
                     onClick={() => setShowBillingAddress((v) => !v)}
                   >
-                    <span>Billing address &amp; GST details</span>
+                    <span>Billing address</span>
                     <span className="checkout-billing-toggle__required">Required</span>
                     {showBillingAddress
                       ? <ChevronUp size={15} strokeWidth={1.8} aria-hidden />
@@ -909,22 +898,12 @@ export function CheckoutScreen() {
                         value={billingDetails.pincode}
                         {...(billingErrors.pincode ? { error: billingErrors.pincode } : {})}
                         onChange={(e) => handleBillingChange("pincode", e.target.value.replace(/\D/g, ""))} />
-                      <div className="checkout-gstin-section">
-                        <GeoInput id="billing-gstin" label="GSTIN (optional — for business invoices)"
-                          placeholder="29ABCDE1234F1Z5" maxLength={15}
-                          value={billingDetails.gstin}
-                          {...(billingErrors.gstin ? { error: billingErrors.gstin } : {})}
-                          onChange={(e) => handleBillingChange("gstin", e.target.value.toUpperCase())} />
-                        <p className="checkout-gstin-note">
-                          Provide your GSTIN to receive a B2B GST invoice. Leave blank for a standard consumer receipt.
-                        </p>
-                      </div>
                     </div>
                   ) : (
                     <p className="checkout-billing-collapsed-hint">
                       {Object.keys(billingErrors).length > 0
                         ? "⚠ Billing details required — please expand and complete."
-                        : "Expand to add your billing address and optional GSTIN."}
+                        : "Expand to add your billing address."}
                     </p>
                   )}
                 </div>

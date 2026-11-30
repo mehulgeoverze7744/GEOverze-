@@ -5,7 +5,7 @@ export const pricingFaq: FaqItem[] = [
     id: "how",
     question: "How do subscriptions work?",
     answer:
-      "Membership is a recurring plan billed monthly or annually. Annual plans cost the equivalent of ten months. Nothing is billable today — GVRZE is in development and every plan below describes intent, not a live checkout.",
+      "Membership is a recurring plan billed monthly or annually through checkout when payments are enabled. Annual plans cost the equivalent of ten months. Prices, GST, and totals are shown before you pay.",
   },
   {
     id: "upgrade",
@@ -35,6 +35,6 @@ export const pricingFaq: FaqItem[] = [
     id: "payments",
     question: "Which payment methods will be supported?",
     answer:
-      "Cards, UPI, net banking, wallets and international cards are planned at launch, with more providers to follow. The interface is already built; the processing is not connected.",
+      "Membership and Gstore checkout use Razorpay when it is configured, including cards, UPI, and net banking as offered by Razorpay in your session. Test mode may apply in non-production environments.",
   },
 ];

@@ -25,9 +25,21 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
+import {
+  INDIA_SHIPPING_ONLY_MESSAGE,
+  isIndiaShippingDestination,
+} from "@/lib/shipping/indiaShipping";
 import { isSlugAvailableForSale } from "../data/catalogAvailability";
 import { assertRateLimit } from "@/lib/payments/paymentRateLimit";
 import { isMockPaymentsExplicit, readRazorpayKeyId } from "@/lib/payments/razorpayEnv";
+
+const GstoreShippingCountrySchema = z
+  .string()
+  .min(1)
+  .max(100)
+  .optional()
+  .default("India")
+  .refine(isIndiaShippingDestination, { message: INDIA_SHIPPING_ONLY_MESSAGE });
 import {
   getProductPrice,
   computeShippingMinor,
@@ -245,7 +257,7 @@ const CreateOrderSchema = z.object({
     shippingCity:    z.string().min(1).max(100),
     shippingState:   z.string().min(1).max(100),
     shippingPincode: z.string().min(4).max(10),
-    shippingCountry: z.string().min(1).max(100).optional().default("India"),
+    shippingCountry: GstoreShippingCountrySchema,
     deliveryNotes:   z.string().max(500).optional().default(""),
     shippingMethod:  z.enum(["standard", "express"]).optional().default("standard"),
   }),
@@ -879,7 +891,7 @@ const GuestOrderSchema = z.object({
     shippingCity:    z.string().min(1).max(100),
     shippingState:   z.string().min(1).max(100),
     shippingPincode: z.string().min(4).max(10),
-    shippingCountry: z.string().min(1).max(100).optional().default("India"),
+    shippingCountry: GstoreShippingCountrySchema,
     deliveryNotes:   z.string().max(500).optional().default(""),
     shippingMethod:  z.enum(["standard", "express"]).optional().default("standard"),
   }),

@@ -595,20 +595,6 @@ body:has(#gvrze-checkout) header[data-scrolled="true"] {
   background: #f7fafc;
 }
 
-/* ── GSTIN section ───────────────────────────────────────────────────────── */
-.checkout-gstin-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.checkout-gstin-note {
-  font-size: 0.72rem;
-  line-height: 1.5;
-  color: #94a3b8;
-  margin: 0;
-}
-
 /* GeoInput label overrides inside checkout (keep labels light and readable) */
 #gvrze-checkout label {
   color: #64748b !important;

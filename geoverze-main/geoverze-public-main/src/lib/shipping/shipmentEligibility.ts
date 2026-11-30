@@ -3,6 +3,8 @@
  * Used by the orchestrator and unit tests — no I/O.
  */
 
+import { isIndiaShippingDestination } from "./indiaShipping.ts";
+
 export type ShipmentAddress = {
   shipping_pincode: string;
   shipping_line1: string;
@@ -46,6 +48,7 @@ export type EligibilityFailureCode =
   | "unpaid"
   | "order_terminal"
   | "invalid_pincode"
+  | "unsupported_country"
   | "missing_address"
   | "not_physical"
   | "missing_fulfillment_row"
@@ -89,6 +92,9 @@ export function evaluateShipmentEligibility(input: {
   }
   if (!order.shipping_line1?.trim() || !order.shipping_city?.trim() || !order.shipping_state?.trim()) {
     return { eligible: false, code: "missing_address" };
+  }
+  if (!isIndiaShippingDestination(order.shipping_country ?? "")) {
+    return { eligible: false, code: "unsupported_country" };
   }
   if (!isValidIndiaPincode(order.shipping_pincode ?? "")) {
     return { eligible: false, code: "invalid_pincode" };

@@ -130,7 +130,7 @@ function make(draft: Draft): Product {
     features: draft.features ?? [
       "Designed in-house by the GVRZE studio",
       "Bronze foil emblem",
-      "Ships worldwide",
+      "Ships within India",
     ],
     specs: draft.specs ?? [],
     tags: draft.tags ?? [],

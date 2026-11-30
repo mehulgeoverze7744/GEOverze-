@@ -8,15 +8,11 @@ export const privacySections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "GVRZE is a geography learning service. Depending on what is open in the product, it includes quizzes, a library, community spaces, profiles, credits and rewards, membership plans, and a store for merchandise.",
+        text: `GVRZE (“we”, “us”) operates gvrze.com, a geography learning platform with quizzes, the GVRZE Library, community features, membership plans, credits and rewards, and Gstore merchandise. This Privacy Policy explains how we collect, use, store, and share personal information when you visit the site, create an account, play, purchase, or contact us.`,
       },
       {
         kind: "p",
-        text: "This policy explains how information is handled when you visit the site, create an account, play, use the library or community, or look at the store. It applies to visitors, registered users, quiz participants, and people who browse or attempt to buy physical merchandise. Paid subscriptions and paid store checkout are not connected to a payment provider in the current build, so this policy does not describe a live card payment as if one were already taking place.",
-      },
-      {
-        kind: "p",
-        text: "It is a working draft for review. It is not a certification, and it does not appoint a privacy officer.",
+        text: "It applies to visitors, registered users, membership subscribers, Gstore customers, and anyone who emails support. By using GVRZE you acknowledge this policy. Where the law requires separate consent, we will seek it.",
       },
     ],
   },
@@ -26,46 +22,33 @@ export const privacySections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "What is collected depends on what you use. The current account flow can collect a first name, last name, username, email address, password, and country when you register. Authentication is handled by Supabase. Email and password sign-in is implemented. Google sign-in is offered through Google OAuth when that provider is enabled on the authentication service; it can receive the name, email address, and profile photo Google shares for the account. Apple sign-in is not connected. Password reset and email verification routes exist.",
-      },
-      {
-        kind: "p",
-        text: "If you use the learning features, the service can store quiz activity needed to run a round, including attempts, scores, progress, achievements, and credits. An age step asks whether you are 18 or older and stores that answer as an adult or minor bracket. It does not ask for a date of birth. Library use can include views, likes, and bookmarks. Community features can include posts and related profile activity you choose to submit.",
-      },
-      {
-        kind: "p",
-        text: "Membership plans are listed from the product catalogue. A billing screen can show a membership record when one exists. Paid checkout is not connected, and GVRZE does not collect or store full payment-card numbers. If a payment provider is connected later, card details should be handled by that provider, not typed into GVRZE's own database.",
-      },
-      {
-        kind: "p",
-        text: "The store shows physical merchandise, including T-shirts, hoodies, caps, mugs, stickers, and globes, and it has cart and checkout screens. Merchandise checkout is not live. A local preview can assemble an order on the device, including a delivery method, but that preview is not a courier booking and does not mean a payment was taken. When a real order is accepted, the details needed to fulfil it — such as a delivery address and contact number — would be collected for that order.",
+        text: "What we collect depends on what you use. We collect only what is reasonably needed to operate the feature you choose.",
       },
       {
         kind: "list",
         items: [
-          "Support messages sent to the published email address.",
-          "The on-site contact form and newsletter field do not deliver messages today. A newsletter checkbox appears at signup but is not sent to the account record.",
-          "Technical data needed to run the site, such as the browser session kept by the authentication client in local storage, and preferences stored in your browser.",
-          "An optional analytics preference exists in settings and defaults to off. No third-party analytics product is connected in this build.",
+          "Account: name, username, email address, password (stored through our authentication provider), country, profile fields you add, and age bracket where the product asks whether you are 18 or older.",
+          "Authentication: sign-in events, session identifiers, and, if you use Google sign-in when enabled, information Google shares with us (such as name, email address, and profile image) through Google OAuth.",
+          "Platform activity: quiz attempts, scores, streaks, achievements, progress, credits and credit transactions, leaderboard-related data, library views, likes and bookmarks, and community posts or interactions you submit.",
+          "Membership: plan tier, billing interval, subscription status, renewal and cancellation flags, and payment references returned by our payment provider (not full card numbers).",
+          "Gstore: customer name, email address, mobile number, delivery name and address, city, state, PIN code, country (India), product selections (including size and colour), order numbers, amounts, payment status, shipment status, courier references, and AWB/tracking information when available.",
+          "Support: information you include in emails to support@gvrze.com.",
+          "Technical: browser and device data needed to deliver pages, security logs, and preferences stored in your browser (including sign-in state via Supabase client storage).",
         ],
       },
     ],
   },
   {
-    id: "how-we-use-information",
+    id: "how-we-use",
     title: "How we use information",
     blocks: [
       {
         kind: "p",
-        text: "Information is used to create and secure accounts, operate quizzes and scoring, show progress, run the library and community features you use, apply the age bracket to prize-based modes, and show the plan and credit rules published in the product.",
+        text: "We use information to provide and improve the service, including to authenticate you, run quizzes and multiplayer modes, record progress and achievements, operate credits and rewards, enforce plan entitlements, process membership billing when enabled, create and fulfil Gstore orders, send transactional messages, prevent abuse and fraud, respond to support requests, and comply with law.",
       },
       {
         kind: "p",
-        text: "It is also used to investigate abuse, cheating, or fraud, to keep the service secure, to respond to support requests that actually reach us, and to meet legal duties. Personalisation is limited to what the product already does, such as progress, preferences, and content tied to your account. We do not describe a separate advertising profile.",
-      },
-      {
-        kind: "p",
-        text: "Order details would be used to fulfil a physical order only once a real paid order exists. Credits and rewards are used to operate those programmes under the rules shown in the product. Credits are not treated as cash.",
+        text: "We do not use your personal information for third-party advertising profiles. Optional analytics preference exists in settings and is off by default; turning it on does not by itself connect a separate advertising network unless we later describe one on this page.",
       },
     ],
   },
@@ -75,47 +58,50 @@ export const privacySections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "Account and application data is processed through Supabase, which provides authentication and the database used by this service. Infrastructure that hosts the website may also process technical data needed to deliver pages.",
+        text: "We use trusted providers to run GVRZE. They process information only as needed for their role:",
+      },
+      {
+        kind: "list",
+        items: [
+          "Supabase — authentication, database, and application storage for account and platform data.",
+          "Google — OAuth sign-in when that provider is enabled on the authentication service.",
+          "Razorpay — payment processing for Gstore orders and membership checkout when Razorpay is configured (including order and subscription identifiers and payment status). Full card numbers, UPI credentials, and net-banking credentials are handled by Razorpay; we do not store them in our own database.",
+          "Shiprocket — shipping fulfilment, courier assignment, AWB generation, and shipment tracking for physical Gstore orders when a shipment is created.",
+          "Resend — transactional email (such as order and shipment updates) when Resend is configured with an API key.",
+          "Website hosting and infrastructure — delivery of the site and related technical logs.",
+        ],
       },
       {
         kind: "p",
-        text: "No payment processor is connected. The codebase names Stripe and Razorpay only as possible future billing seams, with no live price identifiers. No shipping carrier, analytics vendor, or email-marketing platform is connected. Support email uses the address published on the contact page. If a provider is added later, this page should name it only after it is actually in use.",
-      },
-      {
-        kind: "p",
-        text: "We may disclose information if the law requires it, or if it is necessary to investigate abuse, protect users, or establish or defend a legal claim. We do not sell personal information.",
+        text: "We may disclose information if required by law, to protect users and the service, to investigate abuse, or to establish or defend legal claims. We do not sell personal information.",
       },
     ],
   },
   {
     id: "cookies",
-    title: "Cookies and similar technologies",
+    title: "Cookies and local storage",
     blocks: [
       {
         kind: "p",
-        text: "Sign-in state is kept by the Supabase client in browser local storage, not by a separate cookie banner. Some display preferences are also stored in the browser so they survive a refresh. These are functional. They are required for an account session and for the preferences you set.",
+        text: "Sign-in state and some preferences are stored in browser local storage through the Supabase client so your session can persist across page loads. These are functional, not advertising cookies.",
       },
       {
         kind: "p",
-        text: "Optional analytics is a local setting and is off unless you turn it on. Turning it on does not, by itself, start a third-party analytics tool, because none is connected. There is no separate advertising cookie.",
-      },
-      {
-        kind: "p",
-        text: "You can clear site data in your browser. Clearing it will sign you out and remove locally stored preferences. Browser controls vary by browser.",
+        text: "You can clear site data in your browser settings. Clearing it will sign you out and remove locally stored preferences.",
       },
     ],
   },
   {
     id: "retention-security",
-    title: "Data retention and security",
+    title: "Retention and security",
     blocks: [
       {
         kind: "p",
-        text: "Account, gameplay, library, and community records are kept while they are needed to operate the feature, to secure the service, and to meet legal or accounting duties. There is no published self-serve retention schedule with a fixed number of days.",
+        text: "We keep information while your account is active and as needed to operate features, meet legal or accounting duties, resolve disputes, and prevent fraud. We do not publish a fixed retention schedule for every data type.",
       },
       {
         kind: "p",
-        text: "Access to the database is restricted by the application's authentication and row-level rules. No method of storage is perfectly secure. We do not promise that unauthorised access can never happen.",
+        text: "Access to application data is restricted through authentication and database rules. No method of transmission or storage is completely secure. We work to protect information but cannot guarantee that unauthorised access will never occur.",
       },
     ],
   },
@@ -125,49 +111,59 @@ export const privacySections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: `You can ask to access, correct, or delete personal information, or to raise another privacy right that applies to you, by emailing ${legalConfig.privacyEmail}. The contact form on the website does not deliver those requests.`,
+        text: `You may request access, correction, or deletion of personal information, or raise another privacy right available to you under applicable law, by emailing ${legalConfig.privacyEmail}. Describe your request clearly so we can verify your account.`,
       },
       {
         kind: "p",
-        text: "There is no in-product account-deletion button. A deletion request is handled from the support email. Some records may be kept where the law, accounting, fraud prevention, security, or an unresolved dispute requires it. Deleting an account does not automatically undo content that other people have already lawfully received, such as a community post that was public.",
+        text: "There may not be an in-product delete-account control for every data type. We handle deletion requests through support. Some records may be retained where law, accounting, fraud prevention, security, or an unresolved dispute requires it. Deleting an account does not remove content that others have already received lawfully, such as a public community post.",
       },
       {
         kind: "p",
-        text: "You can also correct profile details that the product lets you edit, and you can withhold optional information that a screen does not require.",
+        text: "You can correct profile fields the product lets you edit. You may decline optional information that a screen does not require.",
+      },
+    ],
+  },
+  {
+    id: "grievances",
+    title: "Privacy grievances",
+    blocks: [
+      {
+        kind: "p",
+        text: `If you believe we have processed your personal information inconsistently with this policy or applicable law, contact ${legalConfig.privacyEmail} with “Privacy grievance” in the subject line. We will acknowledge genuine grievances and work to resolve them within a reasonable time. Applicable law may provide additional rights and forums, including under the Digital Personal Data Protection Act, 2023 and rules when in force.`,
       },
     ],
   },
   {
     id: "children",
-    title: "Children's privacy",
+    title: "Children’s privacy",
     blocks: [
       {
         kind: "p",
-        text: "Prize-based competitive modes are limited to people who are 18 or older. Creating an account does not require an 18+ confirmation step. Educational quizzes, progress, and the library remain available without that confirmation. The product does not set a separate minimum age below 18 for creating an account, and this page does not invent one.",
+        text: "Prize-based competitive modes are limited to users who confirm they are 18 or older. Educational quizzes, the library, and much of the platform remain available without that confirmation. We do not routinely collect a full date of birth at registration.",
       },
       {
         kind: "p",
-        text: "Existing accounts may already have an age bracket stored from an earlier onboarding step; the product does not collect a full date of birth. If a parent or guardian believes an account should be restricted or removed, they can write to the support email. Where the law requires deletion or restriction, that request will be handled accordingly. This is not a statement that the service has been certified for children.",
+        text: `A parent or guardian who believes a child’s account should be restricted or removed may write to ${legalConfig.supportEmail}. Where the law requires deletion or restriction, we handle the request accordingly.`,
       },
     ],
   },
   {
     id: "international",
-    title: "International processing",
+    title: "Processing outside India",
     blocks: [
       {
         kind: "p",
-        text: "Supabase and the infrastructure that serves the website may process information in the regions where those services are hosted. Those regions can be outside your own. Where the law requires a particular safeguard for a transfer, that safeguard has to be in place before the transfer is relied on. This draft does not name a transfer mechanism that has not been confirmed.",
+        text: "Supabase, Razorpay, Shiprocket, Resend, Google, and hosting providers may process information in India and in other countries where their infrastructure runs. Where the law requires a safeguard for cross-border processing, we rely on the provider arrangements and legal mechanisms applicable to those services.",
       },
     ],
   },
   {
     id: "updates-contact",
-    title: "Updates and contact",
+    title: "Changes and contact",
     blocks: [
       {
         kind: "p",
-        text: `Material changes will be posted on this page with a new “last updated” date. Continued use after that date is subject to the updated draft and to any consent the law requires. Privacy questions can be sent to ${legalConfig.privacyEmail}.`,
+        text: `We post material changes on this page with an updated “Last updated” date. Continued use after changes may be subject to the updated policy and any consent the law requires. Privacy questions: ${legalConfig.privacyEmail}.`,
       },
     ],
   },

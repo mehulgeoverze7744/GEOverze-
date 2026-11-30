@@ -6,7 +6,7 @@ import { legalHead } from "@/features/legal/legal-head";
 
 const title = "Privacy Policy";
 const description =
-  "How GVRZE handles account, quiz, library, community, and store information, including what is not collected today.";
+  "How GVRZE collects and uses account, quiz, membership, Gstore, and support information, and which providers process it.";
 
 export const Route = createFileRoute("/privacy-policy")({
   head: () => legalHead(title, description, "/privacy-policy"),

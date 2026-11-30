@@ -150,7 +150,7 @@ function MemberDiscountHint() {
   );
 }
 
-const DEFAULT_SHIPPING = `Orders are dispatched within 1–2 business days of payment confirmation. Delivery takes 5–7 business days across India. International shipping is available in select regions (10–15 business days).
+const DEFAULT_SHIPPING = `Orders are dispatched within 1–2 business days of payment confirmation. Delivery takes 5–7 business days across India. We currently deliver across India only. International shipping is not available at this time.
 
 Free shipping on orders above Rs. 3,999. Tracking details are sent via email once your order is packed.`;
 

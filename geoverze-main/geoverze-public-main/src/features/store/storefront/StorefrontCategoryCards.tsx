@@ -42,17 +42,7 @@ function CategoryCard({
 }
 
 /** The three GStore shop-by-category tiles. */
-export function StorefrontCategoryCards({
-  className,
-  accessoriesComingSoon = false,
-}: {
-  className?: string;
-  /**
-   * Homepage Wear Your Co-ordinates only: blur the Accessories tile, stamp
-   * COMING SOON, and keep the category browse route (no product purchase).
-   */
-  accessoriesComingSoon?: boolean;
-}) {
+export function StorefrontCategoryCards({ className }: { className?: string }) {
   return (
     <div className={cn("grid grid-cols-1 gap-[10px] sm:grid-cols-2 lg:grid-cols-3", className)}>
       <CategoryCard id="tshirts" name="Tees">
@@ -105,43 +95,26 @@ export function StorefrontCategoryCards({
 
       <CategoryCard
         id="accessories"
-        name={accessoriesComingSoon ? "Accessories, coming soon" : "Accessories"}
-        className={cn(
-          "sm:col-span-2 sm:aspect-[876/347] lg:col-span-1 lg:aspect-[438/347]",
-          accessoriesComingSoon && "sf-category-card--accessories-soon",
-        )}
+        name="Accessories"
+        className="sm:col-span-2 sm:aspect-[876/347] lg:col-span-1 lg:aspect-[438/347]"
       >
-        {(soon) => (
+        {() => (
           <>
             <img
               src={SF_ASSETS.categoryAccessories.src}
               width={SF_ASSETS.categoryAccessories.width}
               height={SF_ASSETS.categoryAccessories.height}
-              alt=""
-              aria-hidden="true"
+              alt="GVRZE accessories — sticker packs and desk pieces on a stylised display"
               loading="lazy"
               decoding="async"
-              className={cn(
-                "absolute inset-0 h-full w-full object-cover",
-                accessoriesComingSoon &&
-                  "scale-[1.14] blur-[12px] transition-none",
-              )}
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover/cat:scale-[1.03] motion-reduce:transition-none"
             />
             <span
-              aria-hidden="true"
-              className={
-                accessoriesComingSoon
-                  ? "absolute inset-0 bg-[rgb(12_14_18/0.34)]"
-                  : "absolute inset-0 bg-[rgba(196,196,196,0.11)] backdrop-blur-[21px]"
-              }
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[rgb(8_10_14/0.28)]"
             />
-            <span className="sf-category-card__label-wrap absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
+            <span className="sf-category-card__label-wrap pointer-events-none absolute inset-0 z-[1] flex items-center justify-center px-4 text-center">
               <span className={LABEL}>ACCESSORIES</span>
-              {soon || accessoriesComingSoon ? (
-                <span className="sf-category-card__label--soon text-[clamp(0.78rem,1.4vw,1.05rem)] font-bold uppercase tracking-[0.28em] text-white">
-                  COMING SOON
-                </span>
-              ) : null}
             </span>
           </>
         )}

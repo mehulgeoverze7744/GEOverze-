@@ -8,7 +8,7 @@
  *   - Supported payment methods per country
  *   - Address field requirements per country
  *   - Tax behavior per country
- *   - International shipping eligibility
+ *   - India-only Gstore shipping (international destinations disabled)
  *
  * HOW TO ENABLE A NEW COUNTRY:
  *   1. Add/verify its entry in COUNTRY_CONFIGS below.
@@ -161,7 +161,7 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     enabled:              false,
     disabledReason:       "Pending international expansion approval",
     shippingEnabled:      false,
-    shippingDisabledReason: "Pending international shipping setup",
+    shippingDisabledReason: "GVRZE currently delivers within India only. International shipping is not available.",
     subscriptionsEnabled: false,
   },
 
@@ -192,7 +192,7 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     enabled:              false,
     disabledReason:       "Pending international expansion approval",
     shippingEnabled:      false,
-    shippingDisabledReason: "Pending international shipping setup",
+    shippingDisabledReason: "GVRZE currently delivers within India only. International shipping is not available.",
     subscriptionsEnabled: false,
   },
 
@@ -222,7 +222,7 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     enabled:              false,
     disabledReason:       "Pending international expansion approval",
     shippingEnabled:      false,
-    shippingDisabledReason: "Pending international shipping setup",
+    shippingDisabledReason: "GVRZE currently delivers within India only. International shipping is not available.",
     subscriptionsEnabled: false,
   },
 
@@ -252,7 +252,7 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     enabled:              false,
     disabledReason:       "Pending international expansion approval",
     shippingEnabled:      false,
-    shippingDisabledReason: "Pending international shipping setup",
+    shippingDisabledReason: "GVRZE currently delivers within India only. International shipping is not available.",
     subscriptionsEnabled: false,
   },
 };

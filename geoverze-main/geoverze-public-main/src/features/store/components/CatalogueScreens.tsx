@@ -43,6 +43,10 @@ import {
   type SFRelatedProduct,
 } from "../storefront/StorefrontProductPage";
 import { StorefrontCategoryPage } from "../storefront/StorefrontCategoryPage";
+import { gstoreDeliveryEstimateLabel } from "../lib/gstoreProductPrices";
+import { INDIA_SHIPPING_SHORT } from "@/lib/shipping/indiaShipping";
+
+const GSTORE_PHYSICAL_SHIPPING_NOTE = `${INDIA_SHIPPING_SHORT} · ${gstoreDeliveryEstimateLabel("standard")}`;
 import { type EditorialItem } from "../storefront/EditorialCard";
 import { ProductCard } from "./ProductCard";
 import { ProductGallery } from "./ProductGallery";
@@ -1187,7 +1191,7 @@ export function ProductScreen() {
                       </h3>
                       <p className="mt-2 inline-flex items-center gap-2 text-[0.66rem] uppercase tracking-[0.16em] text-foreground/50">
                         <Truck className="h-3.5 w-3.5" />
-                        Ships worldwide in 4 – 12 days
+                        {GSTORE_PHYSICAL_SHIPPING_NOTE}
                       </p>
                     </div>
                   )}
@@ -1221,7 +1225,7 @@ export function ProductScreen() {
                     <p className="inline-flex items-center gap-2 border-t border-bronze/10 pt-6 text-[0.66rem] uppercase tracking-[0.16em] text-foreground/50">
                       <Truck className="h-3.5 w-3.5" />
                       {product.group === "merch"
-                        ? "Ships worldwide in 4 – 12 days"
+                        ? GSTORE_PHYSICAL_SHIPPING_NOTE
                         : "Instant delivery"}
                     </p>
                   )}

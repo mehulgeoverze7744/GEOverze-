@@ -47,7 +47,7 @@ const BASICS_SIGNATURE_SLUGS = [
   "vertical-pacific-teal",
 ] as const;
 
-test("PRIME storefront tees are ₹2,999 GST-inclusive", () => {
+test("PRIME storefront tees are ₹1,699 GST-inclusive", () => {
   for (const slug of PRIME_SIGNATURE_SLUGS) {
     const tee = getProductPrice(slug);
     assert.ok(tee, slug);
@@ -57,7 +57,7 @@ test("PRIME storefront tees are ₹2,999 GST-inclusive", () => {
   }
 });
 
-test("BASICS storefront tees are ₹2,699 GST-inclusive", () => {
+test("BASICS storefront tees are ₹999 GST-inclusive", () => {
   for (const slug of BASICS_SIGNATURE_SLUGS) {
     const tee = getProductPrice(slug);
     assert.ok(tee, slug);

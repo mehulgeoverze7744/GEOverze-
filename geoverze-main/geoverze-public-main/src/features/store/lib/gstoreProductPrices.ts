@@ -8,7 +8,7 @@
  * All prices are in INR minor units (paise). ₹1 = 100 paise.
  *
  * Graphic T-shirt MRPs are GST-inclusive and split by collection line:
- * PRIME — ₹2,999 / 499 credits; BASICS — ₹2,699 / 449 credits.
+ * PRIME — ₹1,699 / 499 credits; BASICS — ₹999 / 399 credits.
  *
  * HOW TO ADD A NEW PRODUCT:
  *   1. Add the slug → priceMinor entry here.
@@ -17,12 +17,12 @@
  */
 
 /** PRIME collection tees — GST-inclusive MRP. */
-export const GSTORE_PRIME_TEE_PRICE_MINOR = 299_900; // ₹2,999
+export const GSTORE_PRIME_TEE_PRICE_MINOR = 169_900; // ₹1,699
 export const GSTORE_PRIME_TEE_CREDITS = 499;
 
 /** BASICS collection tees — GST-inclusive MRP. */
-export const GSTORE_BASICS_TEE_PRICE_MINOR = 269_900; // ₹2,699
-export const GSTORE_BASICS_TEE_CREDITS = 449;
+export const GSTORE_BASICS_TEE_PRICE_MINOR = 99_900; // ₹999
+export const GSTORE_BASICS_TEE_CREDITS = 399;
 
 /** Live sticker collections — flat MRP / alternate credits price. */
 export const GSTORE_STICKER_PRICE_MINOR = 15_000; // ₹150
@@ -141,8 +141,8 @@ export function gstoreTeeCreditsForCollection(line: "prime" | "basics"): number 
 
 export function storefrontTeePriceLabelForCollection(line: "prime" | "basics"): string {
   return line === "basics"
-    ? `Rs. 2,699 or ${GSTORE_BASICS_TEE_CREDITS} credits`
-    : `Rs. 2,999 or ${GSTORE_PRIME_TEE_CREDITS} credits`;
+    ? `Rs. 999 or ${GSTORE_BASICS_TEE_CREDITS} credits`
+    : `Rs. 1,699 or ${GSTORE_PRIME_TEE_CREDITS} credits`;
 }
 
 export type GstoreProductPrice = {
@@ -580,7 +580,7 @@ export function computeShippingMinor(
  * NOT be added on top of the product price.
  *
  * Formula:  GST_included = Inclusive_Price × Rate / (100 + Rate)
- * Example:  ₹2,699 × 18 / 118 = ₹411.66  (extracted, not added)
+ * Example:  ₹999 × 18 / 118 = ₹152.39  (extracted, not added)
  *
  * Order total = Subtotal (inclusive) + Shipping  ← GST already in Subtotal
  *
