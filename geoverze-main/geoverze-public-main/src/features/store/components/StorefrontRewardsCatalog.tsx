@@ -323,8 +323,6 @@ function useStorefrontRewardCard(tone: "default" | "light" = "default", useStore
           image={image}
           owned={owned}
           affordable={affordable}
-          saved={wishlist.includes(product.slug)}
-          onToggleWishlist={wishlistToggle}
         />
       );
     }

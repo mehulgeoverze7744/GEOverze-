@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Coins, Heart } from "lucide-react";
+import { Coins } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -14,19 +14,15 @@ type GstoreRewardCardProps = {
   image?: ProductImage | undefined;
   owned?: boolean;
   affordable?: boolean;
-  saved?: boolean;
-  onToggleWishlist?: (slug: string) => void;
   className?: string;
 };
 
-/** Credit-only reward tile — entire surface links to the reward PDP; wishlist is isolated. */
+/** Credit-only reward tile — entire surface links to the reward PDP. */
 export function GstoreRewardCard({
   product,
   image,
   owned = false,
   affordable = false,
-  saved = false,
-  onToggleWishlist,
   className,
 }: GstoreRewardCardProps) {
   const credits = product.credits ?? 0;
@@ -40,24 +36,6 @@ export function GstoreRewardCard({
         className,
       )}
     >
-      {onToggleWishlist ? (
-        <button
-          type="button"
-          onClick={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            onToggleWishlist(product.slug);
-          }}
-          aria-pressed={saved}
-          aria-label={
-            saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`
-          }
-          className="pointer-events-auto absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e5e7eb] bg-white text-[#111111] shadow-sm transition-colors hover:bg-[#f5f5f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25 focus-visible:ring-offset-2"
-        >
-          <Heart className={cn("h-4 w-4", saved && "fill-current")} strokeWidth={1.6} aria-hidden />
-        </button>
-      ) : null}
-
       <Link
         to="/geostore/product/$slug"
         params={{ slug: product.slug }}

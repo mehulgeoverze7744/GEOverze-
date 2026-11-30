@@ -51,12 +51,12 @@ export function useCreditPurchase(): UseCreditPurchaseResult {
 
       if (purchasingSlug) return null;
 
-      if (target.slug === "iphone-duo") {
-        const required = productBySlug("iphone-duo")?.credits ?? 15_000;
+      const requiredCredits = productBySlug(target.slug)?.credits;
+      if (requiredCredits != null && requiredCredits > 0) {
         const balance = useProgressionStore.getState().player.credits;
-        if (balance < required) {
+        if (balance < requiredCredits) {
           toast.error("Not enough credits", {
-            description: "You do not have enough credits for this reward.",
+            description: `You need ${requiredCredits.toLocaleString("en-IN")} credits but have ${balance.toLocaleString("en-IN")}.`,
           });
           return null;
         }

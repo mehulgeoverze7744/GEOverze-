@@ -1,5 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Coins, Loader2, ShoppingBag } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
@@ -12,6 +13,7 @@ import { useCreditPurchase } from "../hooks/useCreditPurchase";
 import { isProductOwned, useEntitlements } from "../hooks/useEntitlements";
 import type { StoreCatalogueProduct } from "../lib/mergeCatalogue";
 import { useStoreCreditsState } from "../lib/useStoreCredits";
+import { RewardInsufficientCreditsNotice } from "./RewardInsufficientCreditsNotice";
 import { StorefrontFooter } from "./StorefrontFooter";
 import { StorefrontNav } from "./StorefrontNav";
 import { SF_SHELL, SF_UI_FONT } from "./storefront-ui";
@@ -38,12 +40,32 @@ export function StorefrontPrizeRewardProductPage({
   const purchasable = Boolean(catalogueProduct?.purchasable && serverProductId);
   const affordable = signedIn && balance !== null && credits > 0 && balance >= credits;
   const purchasing = isPurchasing(product.slug);
+  const navigate = useNavigate();
+  const [showInsufficient, setShowInsufficient] = useState(false);
 
   const balanceLabel =
     !authReady || balance === null ? "…" : balance.toLocaleString("en-IN");
 
+  useEffect(() => {
+    if (affordable) setShowInsufficient(false);
+  }, [affordable, balance, credits, signedIn]);
+
   const handleClaim = () => {
     if (owned || purchasing) return;
+
+    if (!signedIn) {
+      void navigate({ to: "/auth/login" });
+      return;
+    }
+
+    if (balance === null) return;
+
+    if (credits > 0 && balance < credits) {
+      setShowInsufficient(true);
+      return;
+    }
+
+    setShowInsufficient(false);
 
     if (!serverProductId) {
       toast.error("Reward unavailable", {
@@ -170,33 +192,53 @@ export function StorefrontPrizeRewardProductPage({
                 </p>
               </div>
 
+              {showInsufficient && signedIn && balance !== null && balance < credits ? (
+                <RewardInsufficientCreditsNotice
+                  requiredCredits={credits}
+                  balanceCredits={balance}
+                />
+              ) : null}
+
               <div className="pt-2 sm:pt-3">
-                <button
-                  type="button"
-                  disabled={owned || purchasing}
-                  onClick={handleClaim}
-                  className={cn(
-                    "inline-flex min-h-[48px] w-full max-w-[min(100%,16rem)] items-center justify-center gap-2 rounded-full border px-8 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2",
-                    SF_UI_FONT,
-                    owned
-                      ? "cursor-default border-[#e5e7eb] bg-[#f5f5f5] text-[#888]"
-                      : "border-black bg-black text-white hover:bg-[#1a1a1a]",
-                  )}
-                >
-                  {purchasing ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                      Claiming…
-                    </>
-                  ) : owned ? (
-                    "In your library"
-                  ) : (
-                    <>
-                      <ShoppingBag className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
-                      Claim
-                    </>
-                  )}
-                </button>
+                {!signedIn ? (
+                  <button
+                    type="button"
+                    onClick={() => void navigate({ to: "/auth/login" })}
+                    className={cn(
+                      "inline-flex min-h-[48px] w-full max-w-[min(100%,16rem)] items-center justify-center rounded-full border border-black bg-black px-8 text-sm font-semibold text-white transition-colors hover:bg-[#1a1a1a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2",
+                      SF_UI_FONT,
+                    )}
+                  >
+                    Sign in to claim
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={owned || purchasing || !authReady}
+                    onClick={handleClaim}
+                    className={cn(
+                      "inline-flex min-h-[48px] w-full max-w-[min(100%,16rem)] items-center justify-center gap-2 rounded-full border px-8 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2",
+                      SF_UI_FONT,
+                      owned
+                        ? "cursor-default border-[#e5e7eb] bg-[#f5f5f5] text-[#888]"
+                        : "border-black bg-black text-white hover:bg-[#1a1a1a]",
+                    )}
+                  >
+                    {purchasing ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                        Claiming…
+                      </>
+                    ) : owned ? (
+                      "In your library"
+                    ) : (
+                      <>
+                        <ShoppingBag className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
+                        Claim
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
 
               {description ? (
