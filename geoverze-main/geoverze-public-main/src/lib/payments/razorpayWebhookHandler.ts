@@ -124,16 +124,36 @@ export async function handleRazorpayWebhookRequest(request: Request): Promise<Re
         p_period_key: null,
       });
       if (
-        subRefs.internalSubscriptionId &&
-        (eventType === "subscription.activated" ||
-          eventType === "subscription.charged" ||
-          eventType === "payment.captured" ||
-          eventType === "order.paid")
+        subRefs.internalSubscriptionId ||
+        rzpSub
       ) {
-        const { schedulePaidSubscriptionNotifications } =
-          await import("@/lib/notifications/commerceNotifications.server");
-        schedulePaidSubscriptionNotifications(subRefs.internalSubscriptionId);
+        const { scheduleMembershipEmailFromVerifiedEvent } =
+          await import("@/lib/notifications/membershipEmails.server");
+        scheduleMembershipEmailFromVerifiedEvent({
+          providerEvent: eventType,
+          subscriptionId: subRefs.internalSubscriptionId,
+          providerSubscriptionId: rzpSub,
+          providerPaymentId: subRefs.rzpPaymentId,
+          checkout: subRefs.checkout,
+          failureDetail: subRefs.failureDetail,
+        });
       }
+    }
+
+    if (
+      eventType === "payment.failed" &&
+      (isMembershipOrderWebhook(envelope) || subRefs.rzpSubscriptionId || subRefs.internalSubscriptionId)
+    ) {
+      const { scheduleMembershipEmailFromVerifiedEvent } =
+        await import("@/lib/notifications/membershipEmails.server");
+      scheduleMembershipEmailFromVerifiedEvent({
+        providerEvent: "payment.failed",
+        subscriptionId: subRefs.internalSubscriptionId,
+        providerSubscriptionId: subRefs.rzpSubscriptionId,
+        providerPaymentId: subRefs.rzpPaymentId,
+        checkout: subRefs.checkout,
+        failureDetail: subRefs.failureDetail,
+      });
     }
 
     if (claimed?.id) {

@@ -516,10 +516,15 @@ export const verifyRazorpaySubscriptionFn = createServerFn({ method: "POST" })
       }
 
       if ((refreshed?.status ?? "") === "active" || (refreshed?.status ?? "") === "trialing") {
-        const { schedulePaidSubscriptionNotifications } = await import(
-          "@/lib/notifications/commerceNotifications.server"
+        const { scheduleMembershipEmailFromVerifiedEvent } = await import(
+          "@/lib/notifications/membershipEmails.server"
         );
-        schedulePaidSubscriptionNotifications(upgradePay.subscription_id);
+        scheduleMembershipEmailFromVerifiedEvent({
+          providerEvent: "membership.upgrade",
+          subscriptionId: upgradePay.subscription_id,
+          providerPaymentId: data.rzp_payment_id,
+          checkout: "membership_upgrade",
+        });
       }
 
       return {
@@ -588,10 +593,14 @@ export const verifyRazorpaySubscriptionFn = createServerFn({ method: "POST" })
 
     const activated = (refreshed?.status ?? subRow.status) === "active";
     if (activated) {
-      const { schedulePaidSubscriptionNotifications } = await import(
-        "@/lib/notifications/commerceNotifications.server"
+      const { scheduleMembershipEmailFromVerifiedEvent } = await import(
+        "@/lib/notifications/membershipEmails.server"
       );
-      schedulePaidSubscriptionNotifications(data.subscription_id);
+      scheduleMembershipEmailFromVerifiedEvent({
+        providerEvent: "subscription.activated",
+        subscriptionId: data.subscription_id,
+        providerPaymentId: data.rzp_payment_id,
+      });
     }
 
     return {

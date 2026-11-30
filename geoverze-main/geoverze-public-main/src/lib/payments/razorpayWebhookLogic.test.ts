@@ -105,6 +105,25 @@ test("extractSubscriptionWebhookRefs reads internal_subscription_id notes", () =
   assert.equal(refs.rzpSubscriptionId, "sub_1");
   assert.equal(refs.internalSubscriptionId, "uuid-sub");
   assert.equal(refs.rzpPaymentId, "pay_sub");
+  assert.equal(refs.failureDetail, null);
+});
+
+test("extractSubscriptionWebhookRefs sanitizes payment failure detail", () => {
+  const refs = extractSubscriptionWebhookRefs({
+    event: "payment.failed",
+    payload: {
+      payment: {
+        entity: {
+          id: "pay_fail",
+          subscription_id: "sub_1",
+          error_description: "  Insufficient funds on the instrument  ",
+          notes: { checkout: "membership", internal_subscription_id: "uuid-sub" },
+        },
+      },
+    },
+  });
+  assert.equal(refs.failureDetail, "Insufficient funds on the instrument");
+  assert.equal(refs.checkout, "membership");
 });
 
 test("extractSubscriptionWebhookRefs maps membership order.paid to the order id", () => {

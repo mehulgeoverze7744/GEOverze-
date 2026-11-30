@@ -58,6 +58,11 @@ export default {
           await import("./lib/payments/razorpayWebhookHandler");
         return handleRazorpayWebhookRequest(request);
       }
+      if (request.method === "POST" && pathname === "/api/webhooks/resend") {
+        const { handleResendWebhookRequest } =
+          await import("./lib/notifications/resendWebhookHandler.server");
+        return handleResendWebhookRequest(request);
+      }
       // Paths must match CARRIER_WEBHOOK_PATHNAMES in shiprocketWebhookHttpHandler.server.ts
       if (
         request.method === "POST" &&

@@ -3,12 +3,20 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
+import { MembershipEmailDeliveryPanel } from "@/features/admin/components/MembershipEmailDeliveryPanel";
 import { SmartRewardsAlertsPanel } from "@/features/admin/components/SmartRewardsAlertsPanel";
 import { supabase } from "@/lib/supabase/client";
 import { selectUser, useAuthStore } from "@/stores/authStore";
 import type { Json } from "@/lib/supabase/database.types";
 
-type TabId = "members" | "library" | "quizzes" | "challenges" | "entitlements" | "smart-rewards";
+type TabId =
+  | "members"
+  | "library"
+  | "quizzes"
+  | "challenges"
+  | "entitlements"
+  | "smart-rewards"
+  | "emails";
 
 type MemberRow = {
   id: string;
@@ -66,6 +74,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "challenges", label: "Challenges" },
   { id: "entitlements", label: "Plan entitlements" },
   { id: "smart-rewards", label: "Smart Rewards Alerts" },
+  { id: "emails", label: "Membership emails" },
 ];
 
 type PlanEntitlementDefaults = {
@@ -220,7 +229,7 @@ export function MembershipAdminScreen() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Membership admin</h1>
           <p className="mt-1 text-sm text-foreground/55">
-            Members, Library access, challenges and plan entitlements. Changes are audited.
+            Members, Library access, challenges, plan entitlements and membership email delivery. Changes are audited.
           </p>
         </div>
         <div className="flex gap-2">
@@ -523,6 +532,7 @@ export function MembershipAdminScreen() {
       ) : null}
 
       {tab === "smart-rewards" ? <SmartRewardsAlertsPanel /> : null}
+      {tab === "emails" ? <MembershipEmailDeliveryPanel /> : null}
 
       {tab === "entitlements" ? (
         <EntitlementsPanel />

@@ -1,6 +1,10 @@
 /**
  * Unified Razorpay webhook — Gstore orders + memberships.
  *
+ * Production membership emails are sent from the app route
+ * POST /api/webhooks/razorpay after this (or the Node handler) verifies the
+ * signature and updates Supabase. Do not add a second Razorpay webhook URL.
+ *
  * Deploy:
  *   npx supabase functions deploy razorpay-webhook --project-ref hcxifkgzugxqijttmpzc
  *

@@ -149,11 +149,20 @@ export const confirmMockPaymentFn = createServerFn({ method: "POST" })
     });
 
     if (error) throw new Error(error.message ?? "confirm_mock_subscription RPC failed.");
+    const { scheduleMembershipEmailFromVerifiedEvent } = await import(
+      "@/lib/notifications/membershipEmails.server"
+    );
     if (data.outcome === "success") {
-      const { schedulePaidSubscriptionNotifications } = await import(
-        "@/lib/notifications/commerceNotifications.server"
-      );
-      schedulePaidSubscriptionNotifications(data.subscription_id);
+      scheduleMembershipEmailFromVerifiedEvent({
+        providerEvent: "mock.success",
+        subscriptionId: data.subscription_id,
+      });
+    } else if (data.outcome === "failed") {
+      scheduleMembershipEmailFromVerifiedEvent({
+        providerEvent: "mock.failed",
+        subscriptionId: data.subscription_id,
+        failureDetail: "The mock payment was marked unsuccessful.",
+      });
     }
     return (result as ConfirmMockPaymentResult) ?? { success: false };
   });
@@ -199,7 +208,17 @@ export const scheduleCancelMockSubscriptionFn = createServerFn({ method: "POST" 
       console.error("[scheduleCancelMockSubscription] RPC error:", msg);
       throw new Error(msg);
     }
-    return (result as ScheduleCancelMockResult) ?? { ok: false };
+    const parsed = (result as ScheduleCancelMockResult) ?? { ok: false };
+    if (parsed.ok) {
+      const { scheduleMembershipEmailFromVerifiedEvent } = await import(
+        "@/lib/notifications/membershipEmails.server"
+      );
+      scheduleMembershipEmailFromVerifiedEvent({
+        providerEvent: "mock.schedule_cancel",
+        subscriptionId: data.subscription_id,
+      });
+    }
+    return parsed;
   });
 
 
@@ -339,7 +358,25 @@ export const confirmMockUpgradeFn = createServerFn({ method: "POST" })
     });
 
     if (error) throw new Error(error.message ?? "confirm_mock_upgrade RPC failed.");
-    return (result as ConfirmMockUpgradeResult) ?? { success: false };
+    const parsed = (result as ConfirmMockUpgradeResult) ?? { success: false };
+    const { scheduleMembershipEmailFromVerifiedEvent } = await import(
+      "@/lib/notifications/membershipEmails.server"
+    );
+    if (data.outcome === "success" && parsed.success) {
+      scheduleMembershipEmailFromVerifiedEvent({
+        providerEvent: "mock.upgrade",
+        subscriptionId: undefined,
+        providerPaymentId: data.upgrade_payment_id,
+        checkout: "membership_upgrade",
+      });
+    } else if (data.outcome === "failed") {
+      scheduleMembershipEmailFromVerifiedEvent({
+        providerEvent: "mock.failed",
+        providerPaymentId: data.upgrade_payment_id,
+        failureDetail: "The upgrade payment was marked unsuccessful.",
+      });
+    }
+    return parsed;
   });
 
 
@@ -364,5 +401,15 @@ export const cancelMockSubscriptionFn = createServerFn({ method: "POST" })
     });
 
     if (error) throw new Error(error.message ?? "cancel_mock_subscription RPC failed.");
-    return (result as CancelMockPaymentResult) ?? { success: false };
+    const parsed = (result as CancelMockPaymentResult) ?? { success: false };
+    if (parsed.success) {
+      const { scheduleMembershipEmailFromVerifiedEvent } = await import(
+        "@/lib/notifications/membershipEmails.server"
+      );
+      scheduleMembershipEmailFromVerifiedEvent({
+        providerEvent: "mock.cancelled",
+        subscriptionId: data.subscription_id,
+      });
+    }
+    return parsed;
   });

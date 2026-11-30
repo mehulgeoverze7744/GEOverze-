@@ -33,6 +33,7 @@ export type SubscriptionWebhookRefs = {
   status: string | null;
   checkout: string | null;
   upgradePaymentId: string | null;
+  failureDetail: string | null;
 };
 
 export function shouldSkipProcessedWebhook(existing: {
@@ -137,7 +138,16 @@ export function extractSubscriptionWebhookRefs(
     status: asString(sub["status"]),
     checkout: asString(notes["checkout"]),
     upgradePaymentId: asString(notes["upgrade_payment_id"]),
+    failureDetail: safePaymentFailureDetail(
+      payment["error_description"] ?? payment["error_reason"] ?? payment["error_code"],
+    ),
   };
+}
+
+export function safePaymentFailureDetail(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim().replace(/\s+/g, " ").slice(0, 160);
+  return trimmed || null;
 }
 
 export const RAZORPAY_GSTORE_EVENTS = new Set([
