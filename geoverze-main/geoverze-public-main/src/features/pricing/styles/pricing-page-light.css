@@ -389,7 +389,34 @@ body:has(#gvrze-pricing-page) footer a:hover {
 }
 
 #gvrze-pricing-page .pricing-plan-card__badge-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+  align-items: start;
+  column-gap: clamp(0.75rem, 2.8vw, 1.35rem);
+  row-gap: 0.5rem;
   min-height: 0;
+}
+
+#gvrze-pricing-page .pricing-plan-card__badge-slot {
+  min-width: 0;
+}
+
+#gvrze-pricing-page .pricing-plan-card__badge-slot--current {
+  justify-self: start;
+  max-width: 100%;
+}
+
+#gvrze-pricing-page .pricing-plan-card__badge-slot--promo {
+  justify-self: end;
+  max-width: min(100%, 12.5rem);
+}
+
+#gvrze-pricing-page .pricing-plan-card__badge-slot--promo .pricing-plan-card__badge {
+  margin-left: auto;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+  word-break: break-word;
 }
 
 #gvrze-pricing-page .pricing-plan-card__current-badge {
@@ -410,14 +437,31 @@ body:has(#gvrze-pricing-page) footer a:hover {
   white-space: nowrap;
 }
 
-@media (max-width: 399px) {
-  #gvrze-pricing-page .pricing-plan-card__badge-row {
-    flex-wrap: wrap;
+@media (max-width: 480px) {
+  #gvrze-pricing-page
+    .pricing-plan-card__badge-row:has(.pricing-plan-card__current-badge):has(.pricing-plan-card__badge) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   #gvrze-pricing-page .pricing-plan-card__current-badge {
     white-space: normal;
     text-align: left;
+  }
+}
+
+@media (max-width: 380px) {
+  #gvrze-pricing-page
+    .pricing-plan-card__badge-row:has(.pricing-plan-card__current-badge):has(.pricing-plan-card__badge) {
+    grid-template-columns: 1fr;
+  }
+
+  #gvrze-pricing-page .pricing-plan-card__badge-slot--promo {
+    justify-self: start;
+    max-width: 100%;
+  }
+
+  #gvrze-pricing-page .pricing-plan-card__badge-slot--promo .pricing-plan-card__badge {
+    margin-left: 0;
   }
 }
 

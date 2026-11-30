@@ -44,17 +44,23 @@ export const PlanCard = memo(function PlanCard({
   const cardInner = (
   <>
       {isCurrentPlan || plan.badge ? (
-        <div className="pricing-plan-card__badge-row mb-3 flex w-full min-w-0 items-start justify-between gap-x-3 gap-y-2 sm:mb-3.5">
-          <div className="min-w-0 flex-1 self-start">
+        <div
+          className="pricing-plan-card__badge-row mb-3 w-full min-w-0 sm:mb-3.5"
+          role="group"
+          aria-label="Plan status"
+        >
+          <div className="pricing-plan-card__badge-slot pricing-plan-card__badge-slot--current">
             {isCurrentPlan ? (
               <span className="pricing-plan-card__current-badge">Current plan</span>
             ) : null}
           </div>
-          {plan.badge ? (
-            <AnimatedBadge className="pricing-plan-card__badge relative right-auto top-auto z-[1] shrink-0">
-              {plan.badge}
-            </AnimatedBadge>
-          ) : null}
+          <div className="pricing-plan-card__badge-slot pricing-plan-card__badge-slot--promo">
+            {plan.badge ? (
+              <AnimatedBadge className="pricing-plan-card__badge relative right-auto top-auto z-[1] max-w-full">
+                {plan.badge}
+              </AnimatedBadge>
+            ) : null}
+          </div>
         </div>
       ) : null}
 
