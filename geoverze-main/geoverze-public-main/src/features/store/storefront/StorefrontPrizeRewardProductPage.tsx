@@ -14,7 +14,6 @@ import { isProductOwned, useEntitlements } from "../hooks/useEntitlements";
 import type { StoreCatalogueProduct } from "../lib/mergeCatalogue";
 import { useStoreCreditsState } from "../lib/useStoreCredits";
 import { RewardInsufficientCreditsNotice } from "./RewardInsufficientCreditsNotice";
-import { StorefrontFooter } from "./StorefrontFooter";
 import { StorefrontNav } from "./StorefrontNav";
 import { SF_SHELL, SF_UI_FONT } from "./storefront-ui";
 
@@ -25,7 +24,7 @@ type StorefrontPrizeRewardProductPageProps = {
   catalogueProduct?: StoreCatalogueProduct | undefined;
 };
 
-/** Light storefront PDP for listed prize rewards (PS5, iPhone Duo). */
+/** Light storefront PDP for listed prize rewards (PS5, iPhone Duo). Site footer comes from root layout only. */
 export function StorefrontPrizeRewardProductPage({
   product,
   catalogueProduct,
@@ -263,8 +262,6 @@ export function StorefrontPrizeRewardProductPage({
           </div>
         </div>
       </main>
-
-      <StorefrontFooter />
     </div>
   );
 }

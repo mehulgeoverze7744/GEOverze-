@@ -4,16 +4,6 @@
  * also used on the GMake product page.
  */
 
-body:has(#gvrze-tryon-studio) footer:not(.gvrze-storefront-footer),
-body:has(#gvrze-gmake-product) footer:not(.gvrze-storefront-footer) {
-  display: none !important;
-  visibility: hidden !important;
-  height: 0 !important;
-  overflow: hidden !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
 #gvrze-tryon-studio {
   --tryon-ink: #111111;
   --tryon-muted: #6b6b6b;

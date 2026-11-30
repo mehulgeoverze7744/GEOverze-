@@ -764,22 +764,28 @@ export function StorefrontProductPage({
                   <p className={`text-[10px] uppercase tracking-[0.2em] text-[#888] ${SF_UI_FONT}`}>
                     {categoryLabel}
                   </p>
-                  <div className="mt-1 flex items-start gap-2">
-                    <h1 className="min-w-0 text-[20px] font-semibold leading-tight text-black sm:text-[22px]">
+                  {categorySlug === "tshirts" ? (
+                    <h1 className="mt-1 min-w-0 text-[20px] font-semibold leading-tight text-black sm:text-[22px]">
                       {name}
                     </h1>
-                    {comingSoon ? null : (
-                      <button
-                        type="button"
-                        onClick={handleAddToCart}
-                        aria-label={`Add ${name} to cart`}
-                        title="Add to cart"
-                        className="mt-0.5 inline-flex h-[29px] w-[39px] shrink-0 items-center justify-center rounded-[8px] border border-black/10 bg-white text-black transition-colors hover:bg-black hover:text-white"
-                      >
-                        <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
-                      </button>
-                    )}
-                  </div>
+                  ) : (
+                    <div className="mt-1 flex items-start gap-2">
+                      <h1 className="min-w-0 text-[20px] font-semibold leading-tight text-black sm:text-[22px]">
+                        {name}
+                      </h1>
+                      {comingSoon ? null : (
+                        <button
+                          type="button"
+                          onClick={handleAddToCart}
+                          aria-label={`Add ${name} to cart`}
+                          title="Add to cart"
+                          className="mt-0.5 inline-flex h-[29px] w-[39px] shrink-0 items-center justify-center rounded-[8px] border border-black/10 bg-white text-black transition-colors hover:bg-black hover:text-white"
+                        >
+                          <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <button
                   type="button"

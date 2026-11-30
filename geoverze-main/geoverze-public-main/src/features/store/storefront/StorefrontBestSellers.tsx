@@ -202,13 +202,13 @@ export function StorefrontBestSellers() {
         <div className="flex items-center justify-between gap-3 sm:gap-4">
           <h2
             id="sf-best-sellers"
-            className={`min-w-0 text-[18px] font-semibold text-black md:text-[20px] ${SF_UI_FONT}`}
+            className={`min-w-0 text-[18px] font-semibold leading-none text-black md:text-[20px] ${SF_UI_FONT}`}
           >
             Best Sellers
           </h2>
           <ExploreMoreLink variant="compact" />
         </div>
-        <ul className="mt-[clamp(20px,3.2vw,46px)] grid grid-cols-2 gap-x-3 gap-y-9 lg:grid-cols-4">
+        <ul className="mt-[clamp(12px,1.75vw,22px)] grid grid-cols-2 gap-x-3 gap-y-9 lg:grid-cols-4">
           {BEST_SELLERS.map((item) => (
             <BestSellerCard key={item.name} item={item} />
           ))}

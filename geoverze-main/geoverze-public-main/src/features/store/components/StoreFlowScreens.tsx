@@ -19,7 +19,6 @@ import {
 // whenever #gvrze-storefront is in the DOM, so both switch out cleanly.
 import "../storefront/storefront.css";
 import { StorefrontNav } from "../storefront/StorefrontNav";
-import { StorefrontFooter } from "../storefront/StorefrontFooter";
 import { SF_SHELL, SF_UI_FONT } from "../storefront/storefront-ui";
 import { useCartStore } from "@/stores/cartStore";
 import { useStoreStore } from "@/stores/storeStore";
@@ -388,8 +387,6 @@ export function RewardsScreen() {
           )}
         </div>
       </main>
-
-      <StorefrontFooter />
     </div>
   );
 }

@@ -25,7 +25,6 @@ import {
   type GmakeLibraryDesign,
 } from "../gmake/gmakeDesignLibrary";
 import { computeShippingMinor, getProductPrice } from "../lib/gstoreProductPrices";
-import { StorefrontFooter } from "../storefront/StorefrontFooter";
 import { StorefrontNav } from "../storefront/StorefrontNav";
 import { TryOnModelPreview } from "./TryOnModelPreview";
 import { fileToTryOnPayload } from "./tryOnImage";
@@ -461,7 +460,6 @@ export function TryOnStudio({
           </section>
         </div>
 
-        {mode === "page" ? <StorefrontFooter /> : null}
       </div>
 
       {GMAKE_CUSTOMIZATION_ENABLED && approvalOpen ? (

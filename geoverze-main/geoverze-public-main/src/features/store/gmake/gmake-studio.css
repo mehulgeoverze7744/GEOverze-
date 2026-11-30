@@ -3,11 +3,6 @@
  * Scoped to #gvrze-gmake-product so store homepage styles stay untouched.
  */
 
-body:has(#gvrze-gmake-product) footer:not(.gvrze-storefront-footer),
-body:has(#gvrze-tryon-studio) footer.mt-auto {
-  display: none !important;
-}
-
 .gmake-rainbow {
   display: flex;
   width: 100%;

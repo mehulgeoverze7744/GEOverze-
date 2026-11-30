@@ -15,7 +15,6 @@ import { toast } from "sonner";
 import { useStoreStore } from "@/stores/storeStore";
 
 import { getProductPrice } from "../lib/gstoreProductPrices";
-import { StorefrontFooter } from "../storefront/StorefrontFooter";
 import { StorefrontNav } from "../storefront/StorefrontNav";
 import { GvrzeProDiscountBadge } from "../storefront/GvrzeProDiscountBadge";
 import { SF_SHELL } from "../storefront/storefront-ui";
@@ -184,8 +183,6 @@ export function GMakeStudioProductPage({ tee }: { tee: StorefrontTeeProduct }) {
             </div>
           </section>
         </main>
-
-        <StorefrontFooter />
       </div>
     </div>
   );
