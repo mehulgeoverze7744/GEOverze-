@@ -7,17 +7,20 @@ import { type EditorialItem } from "./EditorialCard";
 import { StorefrontCategoryGrid } from "./StorefrontCategoryGrid";
 import { StorefrontNav } from "./StorefrontNav";
 import { SF_SHELL } from "./storefront-ui";
+import { useStorefrontGridColumns } from "./useStorefrontGridColumns";
 
 function CollectionSection({
   title,
   description,
   items,
   onAdd,
+  columns,
 }: {
   title: string;
   description: string;
   items: EditorialItem[];
   onAdd?: (item: EditorialItem) => void;
+  columns: number;
 }) {
   if (items.length === 0) return null;
 
@@ -34,7 +37,11 @@ function CollectionSection({
         <p className="text-sm text-black/55">{description}</p>
       </div>
       <div className="mt-5">
-        <StorefrontCategoryGrid items={items} onAdd={(item) => onAdd?.(item)} />
+        <StorefrontCategoryGrid
+          items={items}
+          onAdd={(item) => onAdd?.(item)}
+          columns={columns}
+        />
       </div>
     </section>
   );
@@ -49,6 +56,8 @@ export function StorefrontTshirtCollectionsPage({
   basicsItems: EditorialItem[];
   onAdd?: (item: EditorialItem) => void;
 }) {
+  const columns = useStorefrontGridColumns();
+
   return (
     <div id="gvrze-storefront">
       <StorefrontNav variant="solid" />
@@ -72,6 +81,7 @@ export function StorefrontTshirtCollectionsPage({
             description="Signature graphic tees from the GVRZE collection."
             items={primeItems}
             onAdd={onAdd}
+            columns={columns}
           />
 
           <CollectionSection
@@ -79,6 +89,7 @@ export function StorefrontTshirtCollectionsPage({
             description="Essential silhouettes with minimal fronts and statement backs."
             items={basicsItems}
             onAdd={onAdd}
+            columns={columns}
           />
         </div>
       </main>

@@ -11,7 +11,7 @@
  */
 import "./storefront.css";
 
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -20,8 +20,8 @@ import { StorefrontNav } from "./StorefrontNav";
 import { SF_SHELL } from "./storefront-ui";
 import { StorefrontCategoryGrid } from "./StorefrontCategoryGrid";
 import { type EditorialItem } from "./EditorialCard";
-
-const PER_PAGE = 9;
+import { storefrontProductsPerPage } from "./storefrontGridLayout";
+import { useStorefrontGridColumns } from "./useStorefrontGridColumns";
 
 /* ─── Pagination ──────────────────────────────────────────────────────────── */
 
@@ -115,9 +115,25 @@ export function StorefrontCategoryPage({
   controls,
   floatingAction,
 }: StorefrontCategoryPageProps) {
+  const columns = useStorefrontGridColumns();
+  const perPage = storefrontProductsPerPage(columns);
   const [page, setPage] = useState(1);
-  const totalPages = Math.max(1, Math.ceil(items.length / PER_PAGE));
-  const pageItems = items.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+  const totalPages = Math.max(1, Math.ceil(items.length / perPage));
+  const pageItems = useMemo(
+    () => items.slice((page - 1) * perPage, page * perPage),
+    [items, page, perPage],
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [items.length]);
+
+  useEffect(() => {
+    if (page > totalPages) {
+      setPage(totalPages);
+    }
+  }, [page, totalPages]);
 
   function handlePageChange(next: number) {
     setPage(next);
@@ -170,7 +186,7 @@ export function StorefrontCategoryPage({
               </p>
             </div>
           ) : (
-            <StorefrontCategoryGrid items={pageItems} onAdd={handleAdd} />
+            <StorefrontCategoryGrid items={pageItems} onAdd={handleAdd} columns={columns} />
           )}
 
           {/* ── Pagination ── */}

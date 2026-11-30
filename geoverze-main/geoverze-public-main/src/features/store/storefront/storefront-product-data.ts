@@ -860,20 +860,20 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
         label: "Obsidian",
         hex: "#2c2c30",
         image: {
-          src: `${FX_BASE}/flux-obsidian-back-model.jpg`,
-          alt: "GVRZE FLUX in Obsidian — model wearing the back design",
+          src: `${FX_BASE}/flux-obsidian-back.jpg`,
+          alt: "GVRZE FLUX in Obsidian — back product view with GVRZE artwork",
         },
         gallery: [
           {
             src: `${FX_BASE}/flux-obsidian-front.jpg`,
-            alt: "Obsidian — front flat-lay product image",
+            alt: "Obsidian — front product view",
           },
           {
-            src: `${FX_BASE}/flux-obsidian-back-graphic.jpg`,
-            alt: "Obsidian — back flat-lay with GVRZE artwork",
+            src: `${FX_BASE}/flux-obsidian-back.jpg`,
+            alt: "Obsidian — back product view with GVRZE artwork",
           },
           {
-            src: `${FX_BASE}/flux-obsidian-back-model.jpg`,
+            src: `${FX_BASE}/flux-obsidian-model.jpg`,
             alt: "Obsidian — model wearing the back design",
           },
         ],

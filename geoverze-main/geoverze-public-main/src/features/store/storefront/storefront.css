@@ -399,6 +399,18 @@ body:has(#gvrze-storefront) footer .mt-16.border-t {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   align-items: stretch;
+  width: 100%;
+}
+
+#gvrze-storefront .gvrze-category-grid__cell {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+}
+
+#gvrze-storefront .gvrze-category-grid__cell > .gvrze-editorial-card {
+  flex: 1;
+  width: 100%;
 }
 
 @media (min-width: 768px) {

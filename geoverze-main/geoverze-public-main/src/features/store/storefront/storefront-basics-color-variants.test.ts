@@ -39,6 +39,7 @@ test("BASICS colour variants use unique listing thumbnails", () => {
     "earthform-obsidian",
     "earthform-umber",
     "flux-crimson",
+    "flux-obsidian",
     "vertical-pacific-teal",
     "vertical-bordeaux",
   ] as const;
@@ -77,4 +78,14 @@ test("listing thumbnails use colour-specific back graphic assets", () => {
   assert.ok(pacificTeal);
   assert.match(starlight!.image.src, /monogram-starlight-back-graphic/);
   assert.match(pacificTeal!.image.src, /vertical-pacific-teal-back-graphic/);
+});
+
+test("flux-obsidian listing thumbnail is the back product view", () => {
+  const catalog = buildCatalogStorefrontTees(STOREFRONT_TEE_SOURCE);
+  const obsidian = catalog.find((tee) => tee.id === "flux-obsidian");
+  assert.ok(obsidian);
+  assert.match(obsidian!.image.src, /flux-obsidian-back\.jpg$/);
+  assert.equal(obsidian!.gallery[0]?.src.includes("flux-obsidian-front"), true);
+  assert.equal(obsidian!.gallery[1]?.src.includes("flux-obsidian-back"), true);
+  assert.equal(obsidian!.gallery[2]?.src.includes("flux-obsidian-model"), true);
 });
