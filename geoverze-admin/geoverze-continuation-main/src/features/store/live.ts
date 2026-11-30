@@ -1,5 +1,7 @@
 import {
   fetchAllGstoreOrderItems,
+  fetchCreditOrders,
+  fetchEntitlements,
   fetchGstoreOrders,
   fetchGstorePrices,
   fetchStoreProducts,
@@ -7,7 +9,8 @@ import {
 import { groupGstoreOrderLinesByOrderId } from "@/features/store/mapGstoreOrderLines";
 import { fetchGstoreShippingSummaries } from "@/features/commerce/shippingApi";
 import { mergeShippingSummary } from "@/features/store/shipmentFilters";
-import type { OrderStatus, StoreOrder, StoreProduct } from "@/features/store/types";
+import { aggregatePaidProductSales } from "@/features/store/productSales";
+import type { OrderStatus, RedemptionItem, StoreOrder, StoreProduct } from "@/features/store/types";
 
 function productStatus(active: boolean): StoreProduct["status"] {
   return active ? "published" : "archived";
@@ -29,16 +32,40 @@ function activePriceBySlug(
 }
 
 export async function fetchMappedStoreProducts(): Promise<StoreProduct[]> {
-  const [rows, prices] = await Promise.all([fetchStoreProducts(), fetchGstorePrices()]);
+  const [rows, prices, orders, items] = await Promise.all([
+    fetchStoreProducts(),
+    fetchGstorePrices(),
+    fetchGstoreOrders(),
+    fetchAllGstoreOrderItems(),
+  ]);
   const priceMinorBySlug = activePriceBySlug(prices);
+  const paidOrderIds = new Set(
+    orders.filter((order) => order.payment_status === "paid" && !order.is_mock).map((order) => order.id),
+  );
+  const sales = aggregatePaidProductSales(
+    items
+      .filter((item) => paidOrderIds.has(item.order_id))
+      .map((item) => ({
+        product_slug: item.product_slug,
+        quantity: item.quantity,
+        unit_price_minor: Number(item.unit_price_minor),
+        line_total_minor: item.line_total_minor != null ? Number(item.line_total_minor) : null,
+        created_at: item.created_at,
+      })),
+  );
   return rows.map((row) => {
     const priceMinor = priceMinorBySlug.get(row.slug) ?? 0;
     const metadata = (row.metadata ?? {}) as {
       category?: string;
       group?: string;
       featured?: boolean;
-      stock?: string;
+      stock?: string | number;
+      image?: string;
     };
+    const sold = sales.get(row.slug);
+    const soldOut = metadata.stock === "sold-out";
+    const low = metadata.stock === "low";
+    const numericStock = typeof metadata.stock === "number" ? metadata.stock : 0;
     return {
       id: row.id,
       name: row.name,
@@ -51,21 +78,70 @@ export async function fetchMappedStoreProducts(): Promise<StoreProduct[]> {
       compareAtPrice: 0,
       discountPercent: 0,
       creditPrice: row.credit_price,
-      stock: metadata.stock === "sold-out" ? 0 : 99,
-      stockStatus: metadata.stock === "sold-out" ? "Out of stock" : metadata.stock === "low" ? "Low stock" : "In stock",
+      stock: soldOut ? 0 : numericStock,
+      stockStatus: soldOut ? "Out of stock" : low ? "Low stock" : "In stock",
       status: productStatus(row.active),
       featured: Boolean(metadata.featured),
       available: row.active,
-      images: [],
+      images: typeof metadata.image === "string" && metadata.image ? [metadata.image] : [],
       variants: [],
       shippingClass: row.fulfillment_type,
-      unitsSold: 0,
-      revenue: 0,
-      revenueSeries: [],
+      unitsSold: sold?.unitsSold ?? 0,
+      revenue: (sold?.revenueMinor ?? 0) / 100,
+      revenueSeries: sold?.revenueSeries ?? [],
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     };
   });
+}
+
+export async function fetchMappedRedemptions(): Promise<RedemptionItem[]> {
+  const [products, entitlements, creditOrders] = await Promise.all([
+    fetchStoreProducts(),
+    fetchEntitlements(),
+    fetchCreditOrders(),
+  ]);
+  const claimsByKey = new Map<string, { count: number; last: string }>();
+  for (const row of entitlements) {
+    const key = row.product_slug ?? row.product_id;
+    const current = claimsByKey.get(key) ?? { count: 0, last: row.granted_at };
+    current.count += 1;
+    if (row.granted_at > current.last) current.last = row.granted_at;
+    claimsByKey.set(key, current);
+    claimsByKey.set(row.product_id, current);
+  }
+  for (const order of creditOrders) {
+    const last = order.created_at;
+    const lines =
+      (
+        order as typeof order & {
+          store_order_lines?: Array<{ product_id: string; quantity: number }>;
+        }
+      ).store_order_lines ?? [];
+    for (const line of lines) {
+      const key = line.product_id;
+      const current = claimsByKey.get(key) ?? { count: 0, last };
+      current.count += line.quantity;
+      if (last > current.last) current.last = last;
+      claimsByKey.set(key, current);
+    }
+  }
+  return products
+    .filter((row) => row.credit_price > 0)
+    .map((row) => {
+      const claims = claimsByKey.get(row.slug) ?? claimsByKey.get(row.id);
+      return {
+        id: row.id,
+        name: row.name,
+        category: ((row.metadata ?? {}) as { category?: string }).category ?? "rewards",
+        creditsRequired: row.credit_price,
+        stock: 0,
+        available: row.active,
+        status: row.active ? "available" : "archived",
+        redemptions: claims?.count ?? 0,
+        lastRedeemedAt: claims?.last ?? row.updated_at,
+      };
+    });
 }
 
 function mapOrderStatus(value: string, paymentStatus: string): OrderStatus {

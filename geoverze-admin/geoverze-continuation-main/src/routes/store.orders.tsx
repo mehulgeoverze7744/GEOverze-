@@ -30,6 +30,7 @@ import { OrderFilters } from "@/features/store/store-filters";
 import { emptyOrderFilters, type OrderFilterState, type StoreOrder } from "@/features/store/types";
 import { useStoreActions } from "@/features/store/use-store-actions";
 import { formatDate } from "@/features/users/format";
+import { downloadCsv } from "@/lib/admin/csv";
 import { money, num } from "@/lib/format";
 
 export const Route = createFileRoute("/store/orders")({
@@ -94,7 +95,22 @@ function StoreOrdersPage() {
           <Button
             size="sm"
             variant="outline"
-            onClick={actions.placeholder("Export queued — backend integration pending.")}
+            onClick={() =>
+              downloadCsv(
+                "gstore-orders.csv",
+                ["id", "order_number", "customer", "email", "status", "payment", "total", "placed_at"],
+                rows.map((order) => [
+                  order.id,
+                  order.orderNumber,
+                  order.customer,
+                  order.email,
+                  order.status,
+                  order.paymentStatus,
+                  order.total,
+                  order.placedAt,
+                ]),
+              )
+            }
           >
             <Download className="size-4" aria-hidden="true" />
             Export

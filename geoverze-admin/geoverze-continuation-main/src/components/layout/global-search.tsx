@@ -171,7 +171,7 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
         </div>
 
         <div className="flex items-center justify-between border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
-          <span>Enterprise search preview — results come from sample data.</span>
+          <span>Live search across users, creators, quizzes, library, orders and reports.</span>
           <span className="hidden sm:inline">Esc to close</span>
         </div>
       </DialogContent>

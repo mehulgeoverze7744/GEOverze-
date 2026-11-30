@@ -18,8 +18,7 @@ export function CreatorStats({
       <StatCard
         label="Total creators"
         value={num(summary.total)}
-        delta={summary.monthlyGrowth}
-        hint="Joined in the last 30 days"
+        hint={`${summary.monthlyGrowth}% joined in the last 30 days`}
         icon={Users}
         state={state}
       />

@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MembershipBadge, UserAvatar, buildUserColumns } from "@/features/users/columns";
 import { filterUsers } from "@/features/users/filtering";
-import { useUserMutations, useUsers } from "@/features/users/hooks";
+import { useUserDetail, useUserMutations, useUsers } from "@/features/users/hooks";
 import { UserFilters } from "@/features/users/user-filters";
 import { UserStats } from "@/features/users/user-stats";
 import { UserDetailDrawer, type UserDrawerTab } from "@/features/users/user-detail-drawer";
@@ -75,6 +75,8 @@ function UsersPage() {
   } | null>(null);
   const { users: platformUsers, loading, refetch } = useUsers();
   const mutations = useUserMutations();
+  const detail = useUserDetail(drawerOpen ? (activeUser?.id ?? null) : null);
+  const drawerUser = detail.data ?? activeUser;
   const resetRedirect =
     typeof window === "undefined" ? "/reset-password" : `${window.location.origin}/reset-password`;
 
@@ -356,10 +358,39 @@ function UsersPage() {
       </PageBody>
 
       <UserDetailDrawer
-        user={activeUser}
+        user={drawerUser}
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
         defaultTab={drawerTab}
+        onEditProfile={(user) => {
+          const next = window.prompt("Display name", user.displayName);
+          if (!next || next.trim() === user.displayName) return;
+          mutations.profile.mutate({ userId: user.id, fields: { displayName: next.trim() } });
+        }}
+        onResetPassword={(user) => {
+          if (!user.email) {
+            toast.error("This account has no email.");
+            return;
+          }
+          mutations.resetPassword.mutate({ email: user.email, redirectTo: resetRedirect });
+        }}
+        onAdjustCredits={(user) => {
+          const raw = window.prompt(
+            `Adjust credits for ${user.displayName} (positive grant, negative deduct)`,
+            "100",
+          );
+          if (!raw) return;
+          const amount = Number(raw);
+          if (!Number.isFinite(amount) || amount === 0) {
+            toast.error("Enter a non-zero number.");
+            return;
+          }
+          mutations.credits.mutate({
+            userId: user.id,
+            amount,
+            reason: "Manual adjustment",
+          });
+        }}
       />
 
       <ConfirmDialog

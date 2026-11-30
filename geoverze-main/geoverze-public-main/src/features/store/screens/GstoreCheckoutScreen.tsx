@@ -209,6 +209,44 @@ function Card({ children, className }: { children: React.ReactNode; className?: 
   );
 }
 
+/** Informational only — COD is not offered; online payment paths unchanged. */
+function GstoreCodComingSoonNotice() {
+  return (
+    <Card className="p-6" aria-labelledby="gstore-checkout-payment-options-heading">
+      <h2
+        id="gstore-checkout-payment-options-heading"
+        className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-[#6B7280] mb-4"
+      >
+        Payment options
+      </h2>
+      <div
+        className="flex gap-3 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-4"
+        role="note"
+        aria-label="Cash on Delivery is coming soon and is not available yet"
+      >
+        <div
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#9CA3AF]"
+          aria-hidden
+        >
+          <Truck className="h-4 w-4" strokeWidth={1.8} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2 gap-y-1">
+            <span className="text-sm font-medium text-[#6B7280]">Cash on Delivery (COD)</span>
+            <span className="inline-flex items-center rounded-full border border-[#D1D5DB] bg-[#F3F4F6] px-2.5 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
+              Coming soon
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-[#9CA3AF]">
+            Cash on Delivery is currently unavailable. We&apos;re working to bring this option to you
+            soon.
+          </p>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 // ── Main checkout screen ──────────────────────────────────────────────────────
 
 export function GstoreCheckoutScreen() {
@@ -1273,6 +1311,8 @@ export function GstoreCheckoutScreen() {
             </div>
           </Card>
           ) : null}
+
+          <GstoreCodComingSoonNotice />
 
           {/* ── Payment ── */}
           <Card className="p-6">

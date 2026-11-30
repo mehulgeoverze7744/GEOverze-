@@ -216,7 +216,7 @@ function ResourceDetailPage() {
           <TabsContent value="analytics" className="mt-4">
             <ChartCard
               title="Views over time"
-              description="Analytics not connected — placeholder only"
+              description="Views recorded for this resource. Empty until library_resource_stats has data."
               series={viewsSeries}
               labels={catalogMonths}
             />

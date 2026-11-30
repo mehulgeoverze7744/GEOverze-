@@ -66,6 +66,7 @@ export interface PlatformUser extends AdminUser {
   username: string;
   displayName: string;
   avatarSeed: string;
+  avatarUrl?: string | null | undefined;
   membership: Membership;
   level: number;
   xp: number;

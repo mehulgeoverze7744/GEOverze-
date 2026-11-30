@@ -6,7 +6,6 @@ import {
   History,
   Play,
   ShoppingBag,
-  Sparkles,
   UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -15,7 +14,6 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { SideDrawer } from "@/components/shared/side-drawer";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MembershipBadge, UserAvatar } from "@/features/users/columns";
 import { daysSince } from "@/features/users/data";
@@ -58,6 +56,9 @@ export interface UserDetailDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   defaultTab?: UserDrawerTab | undefined;
+  onEditProfile?: ((user: PlatformUser) => void) | undefined;
+  onResetPassword?: ((user: PlatformUser) => void) | undefined;
+  onAdjustCredits?: ((user: PlatformUser) => void) | undefined;
 }
 
 export function UserDetailDrawer({
@@ -65,13 +66,13 @@ export function UserDetailDrawer({
   open,
   onOpenChange,
   defaultTab = "overview",
+  onEditProfile,
+  onResetPassword,
+  onAdjustCredits,
 }: UserDetailDrawerProps) {
   const [tab, setTab] = useState<string>(defaultTab);
 
   if (!user) return null;
-
-  const xpToNext = 5000;
-  const xpProgress = Math.round(((user.xp % xpToNext) / xpToNext) * 100);
 
   return (
     <SideDrawer
@@ -89,28 +90,32 @@ export function UserDetailDrawer({
           <Button
             size="sm"
             variant="outline"
-            onClick={() => toast.info("Edit user requires backend integration.")}
+            onClick={() => (onEditProfile ? onEditProfile(user) : toast.info("Edit is unavailable."))}
           >
             Edit user
           </Button>
           <Button
             size="sm"
             variant="outline"
-            onClick={() => toast.info("Password reset is a placeholder.")}
+            onClick={() => (onResetPassword ? onResetPassword(user) : toast.info("Reset is unavailable."))}
           >
             Reset password
           </Button>
           <Button
             size="sm"
             variant="outline"
-            onClick={() => toast.info("Grant membership is a placeholder.")}
+            onClick={() =>
+              toast.info("Membership is owned by the billing provider. Do not change it here.")
+            }
           >
             Grant membership
           </Button>
           <Button
             size="sm"
             variant="outline"
-            onClick={() => toast.info("Adjust credits is a placeholder.")}
+            onClick={() =>
+              onAdjustCredits ? onAdjustCredits(user) : toast.info("Credit adjustment is unavailable.")
+            }
           >
             Adjust credits
           </Button>
@@ -170,13 +175,6 @@ export function UserDetailDrawer({
             <Field label="Credits" value={num(user.credits)} />
             <Field label="Level" value={user.level} />
             <Field label="Total XP" value={num(user.xp)} />
-            <div className="pt-3">
-              <div className="mb-1 flex justify-between text-xs text-muted-foreground">
-                <span>Progress to level {user.level + 1}</span>
-                <span className="tabular">{xpProgress}%</span>
-              </div>
-              <Progress value={xpProgress} className="h-1.5" />
-            </div>
           </Section>
         </TabsContent>
 
@@ -312,52 +310,44 @@ export function UserDetailDrawer({
               <Field label="Handle" value={user.creator.handle} />
               <Field label="Tier" value={user.creator.tier} />
               <Field label="Published quizzes" value={num(user.creator.publishedQuizzes)} />
-              <Field label="Followers" value={num(user.creator.followers)} />
-              <Field label="Lifetime revenue" value={money(user.creator.lifetimeRevenue)} />
+              <Field label="Followers" value="No data available yet." />
+              <Field label="Lifetime revenue" value="No creator payouts recorded." />
               <Field label="Applied" value={formatDate(user.creator.appliedAt)} />
             </Section>
-            <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Sparkles className="size-3.5" aria-hidden="true" />
-              Payout details load once the backend is connected.
-            </p>
           </TabsContent>
         )}
 
         <TabsContent value="logins" className="p-4">
-          <ul className="divide-y divide-border">
-            {user.loginHistory.map((event) => (
-              <li key={event.id} className="flex items-center justify-between gap-3 py-2.5">
-                <div className="min-w-0">
-                  <p className="truncate text-sm text-foreground">{event.device}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {event.location} · {event.ip}
-                  </p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p
-                    className={
-                      event.result === "Success"
-                        ? "text-xs text-success"
-                        : "text-xs text-destructive"
-                    }
-                  >
-                    {event.result}
-                  </p>
-                  <p className="text-xs text-muted-foreground">{formatDateTime(event.at)}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-            <History className="size-3.5" aria-hidden="true" />
-            Placeholder session data — full audit trail arrives with the backend.
-          </p>
+          {user.loginHistory.length === 0 ? (
+            <EmptyState
+              icon={History}
+              title="No data available yet."
+              description="Only last_sign_in_at is stored. Device and IP history are not collected."
+            />
+          ) : (
+            <ul className="divide-y divide-border">
+              {user.loginHistory.map((event) => (
+                <li key={event.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm text-foreground">{event.device}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {event.location} · {event.ip}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-xs text-success">{event.result}</p>
+                    <p className="text-xs text-muted-foreground">{formatDateTime(event.at)}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </TabsContent>
       </Tabs>
 
       <p className="flex items-center gap-1.5 px-4 pb-4 text-xs text-muted-foreground">
         <UserRound className="size-3.5" aria-hidden="true" />
-        Read-only preview. No changes are persisted.
+        Status, profile fields and credit adjustments persist through admin RPCs.
       </p>
     </SideDrawer>
   );

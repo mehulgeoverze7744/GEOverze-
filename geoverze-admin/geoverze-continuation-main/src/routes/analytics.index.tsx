@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Activity,
@@ -16,17 +16,12 @@ import {
 import { ChartCard, PageBody, PageHeader, StatCard, StatGrid } from "@/components/shared";
 import { SectionHeader } from "@/components/shared/section-header";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { useDashboard } from "@/features/dashboard/hooks";
+import { DateRangeFilter } from "@/features/dashboard/DateRangeFilter";
+import { useDashboard, useDashboardRangeState } from "@/features/dashboard/hooks";
+import { rangeLabel } from "@/features/dashboard/dateRange";
 import { fetchQuizzes } from "@/features/quizzes/data/fetchQuizzes";
 import { fetchUsers } from "@/features/users/api";
-import { analyticsWindows, type ReportRow } from "@/features/ops/types";
+import type { ReportRow } from "@/features/ops/types";
 import { ReportTable } from "@/features/ops/report-table";
 import { adminKeys } from "@/lib/admin/keys";
 import { useAdminQuery } from "@/lib/admin/hooks";
@@ -59,11 +54,12 @@ function normalize(values: number[]) {
 }
 
 function AnalyticsOverviewPage() {
-  const [window, setWindow] = useState("90d");
-  const dash = useDashboard();
+  const rangeState = useDashboardRangeState("90d");
+  const dash = useDashboard(rangeState.preset, rangeState.customFrom, rangeState.customTo);
   const users = useAdminQuery(adminKeys.users, fetchUsers);
   const quizzes = useAdminQuery(["admin", "quizzes"], fetchQuizzes);
   const metrics = dash.metrics;
+  const period = rangeLabel(dash.range);
 
   const countries = useMemo<ReportRow[]>(() => {
     const counts = new Map<string, number>();
@@ -105,10 +101,9 @@ function AnalyticsOverviewPage() {
       }));
   }, [quizzes.data]);
 
-  const take = window === "7d" ? 7 : window === "30d" ? 5 : window === "90d" ? 12 : 24;
-  const userPoints = (dash.growth?.users_by_week ?? []).slice(-take);
-  const attemptPoints = (dash.growth?.attempts_by_day ?? []).slice(-take);
-  const revenuePoints = (dash.growth?.gstore_revenue_by_week ?? []).slice(-take);
+  const userPoints = dash.growth?.users_by_week ?? [];
+  const attemptPoints = dash.growth?.attempts_by_day ?? [];
+  const revenuePoints = dash.growth?.gstore_revenue_by_week ?? [];
   const userSeries = normalize(userPoints.map((row) => row.count));
   const attemptSeries = normalize(attemptPoints.map((row) => row.count));
   const revenueSeries = normalize(revenuePoints.map((row) => row.minor));
@@ -122,19 +117,15 @@ function AnalyticsOverviewPage() {
         title="Executive Overview"
         description="One board-level view of platform health across every GVRZE module."
         actions={
-          <div className="flex items-center gap-2">
-            <Select value={window} onValueChange={setWindow}>
-              <SelectTrigger className="h-8 w-40" aria-label="Reporting window">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {analyticsWindows.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="flex flex-wrap items-center gap-2">
+            <DateRangeFilter
+              range={dash.range}
+              customFrom={rangeState.customFrom}
+              customTo={rangeState.customTo}
+              onPreset={rangeState.setPreset}
+              onCustomFrom={rangeState.setCustomFrom}
+              onCustomTo={rangeState.setCustomTo}
+            />
             <Button
               variant="outline"
               size="sm"
@@ -158,7 +149,7 @@ function AnalyticsOverviewPage() {
         <section className="space-y-3">
           <SectionHeader
             title="Platform KPIs"
-            description="Headline numbers for the selected reporting window."
+            description={`Headline numbers for ${period}. Revenue excludes mock Gstore payments.`}
           />
           <StatGrid columns={5} label="Platform KPIs">
             <StatCard

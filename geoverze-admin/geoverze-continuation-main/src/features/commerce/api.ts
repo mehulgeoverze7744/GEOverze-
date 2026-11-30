@@ -80,7 +80,7 @@ export async function fetchAllGstoreOrderItems() {
   return throwOnError(
     await supabase
       .from("gstore_order_items")
-      .select("id, order_id, product_slug, product_name, options, quantity, unit_price_minor")
+      .select("id, order_id, product_slug, product_name, options, quantity, unit_price_minor, line_total_minor, created_at")
       .order("created_at", { ascending: true }),
     "Failed to load gstore order line items",
   );

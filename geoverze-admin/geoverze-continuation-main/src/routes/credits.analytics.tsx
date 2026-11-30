@@ -6,13 +6,11 @@ import { PageBody } from "@/components/shared/page-body";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatGrid } from "@/components/shared/stat-grid";
-import {
-  creditIssuanceTrend,
-  creditRedemptionTrend,
-  creditTransactions,
-  summarizeCredits,
-} from "@/features/credits/data";
-import { catalogMonths } from "@/lib/catalog";
+import { summarizeCredits } from "@/features/credits/data";
+import { creditMonthlyTrend, normalizeSeries } from "@/features/credits/ledgerTrend";
+import { fetchCreditTransactions } from "@/features/credits/live";
+import { adminKeys } from "@/lib/admin/keys";
+import { useAdminQuery } from "@/lib/admin/hooks";
 import { num } from "@/lib/format";
 
 export const Route = createFileRoute("/credits/analytics")({
@@ -33,7 +31,10 @@ export const Route = createFileRoute("/credits/analytics")({
 });
 
 function CreditAnalyticsPage() {
-  const summary = useMemo(() => summarizeCredits(creditTransactions), []);
+  const ledger = useAdminQuery(adminKeys.credits, fetchCreditTransactions);
+  const creditTransactions = ledger.data ?? [];
+  const summary = useMemo(() => summarizeCredits(creditTransactions), [creditTransactions]);
+  const trend = useMemo(() => creditMonthlyTrend(creditTransactions), [creditTransactions]);
 
   const byReason = useMemo(() => {
     const totals = new Map<string, number>();
@@ -41,7 +42,7 @@ function CreditAnalyticsPage() {
       totals.set(item.reason, (totals.get(item.reason) ?? 0) + item.amount);
     }
     return [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
-  }, []);
+  }, [creditTransactions]);
 
   const maxReason = byReason[0]?.[1] ?? 1;
 
@@ -49,18 +50,17 @@ function CreditAnalyticsPage() {
     <>
       <PageHeader
         title="Credit Analytics"
-        description="How GEOcredits flow through the platform each month."
+        description="Ledger totals from credit_ledger_entries. Balances are not estimated."
       />
 
       <PageBody>
         <StatGrid columns={4} label="Credit analytics">
-          <StatCard label="Issued" value={num(summary.issued)} delta={4.1} hint="lifetime" />
-          <StatCard label="Redeemed" value={num(summary.redeemed)} delta={5.4} hint="lifetime" />
+          <StatCard label="Issued" value={num(summary.issued)} hint="ledger amount > 0" />
+          <StatCard label="Redeemed" value={num(summary.redeemed)} hint="ledger amount < 0" />
           <StatCard
             label="Outstanding"
             value={num(summary.outstanding)}
-            delta={-1.6}
-            hint="liability"
+            hint="issued minus redeemed"
           />
           <StatCard
             label="Redemption rate"
@@ -72,15 +72,15 @@ function CreditAnalyticsPage() {
         <div className="grid gap-4 lg:grid-cols-2">
           <ChartCard
             title="Credits issued"
-            description="Monthly issuance volume"
-            series={creditIssuanceTrend}
-            labels={catalogMonths}
+            description="Monthly issuance from the ledger"
+            series={normalizeSeries(trend.issued)}
+            labels={trend.labels}
           />
           <ChartCard
             title="Credits redeemed"
-            description="Monthly redemption volume"
-            series={creditRedemptionTrend}
-            labels={catalogMonths}
+            description="Monthly redemptions from the ledger"
+            series={normalizeSeries(trend.redeemed)}
+            labels={trend.labels}
           />
         </div>
 
@@ -91,22 +91,26 @@ function CreditAnalyticsPage() {
           <h2 id="reason-breakdown" className="text-sm font-semibold text-foreground">
             Top credit reasons
           </h2>
-          <ul className="space-y-2">
-            {byReason.map(([reason, total]) => (
-              <li key={reason} className="space-y-1">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-foreground">{reason}</span>
-                  <span className="text-muted-foreground tabular">{num(total)}</span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-primary/60"
-                    style={{ width: `${Math.round((total / maxReason) * 100)}%` }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
+          {byReason.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No data available yet.</p>
+          ) : (
+            <ul className="space-y-2">
+              {byReason.map(([reason, total]) => (
+                <li key={reason} className="space-y-1">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-foreground">{reason}</span>
+                    <span className="text-muted-foreground tabular">{num(total)}</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full bg-primary/60"
+                      style={{ width: `${Math.round((total / maxReason) * 100)}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </PageBody>
     </>

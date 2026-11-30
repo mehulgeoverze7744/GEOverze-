@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { PageBody, PageHeader } from "@/components/shared";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Widget } from "@/components/shared/widget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SettingsCard, SettingsField, SettingsToggle } from "@/features/ops/settings-card";
-import { activeSessions, defaultSettings } from "@/features/ops/data";
+import { defaultSettings } from "@/features/ops/data";
 import { notReadyNow } from "@/lib/placeholder";
 
 export const Route = createFileRoute("/settings/security")({
@@ -72,21 +73,10 @@ function SecuritySettingsPage() {
               </Button>
             }
           >
-            <ul className="divide-y divide-border">
-              {activeSessions.slice(0, 8).map((session) => (
-                <li key={session.id} className="flex items-center gap-3 py-2.5">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-foreground">{session.admin}</p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {session.device} · {session.location}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-xs tabular text-muted-foreground">
-                    {session.ip}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <EmptyState
+              title="No data available yet."
+              description="Active console sessions are not stored in Postgres, so this list stays empty rather than showing sample operators."
+            />
           </Widget>
         </div>
       </PageBody>

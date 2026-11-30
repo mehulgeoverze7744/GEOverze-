@@ -67,6 +67,7 @@ export function mapDirectoryRow(row: DirectoryRow): PlatformUser {
     email: row.email ?? "",
     role: roleLabel(roles),
     status: asStatus(row.status),
+    avatarUrl: row.avatar_url,
     country: (row.country_code ?? "").toUpperCase() || "—",
     credits: row.credits ?? 0,
     joinedAt: row.created_at,
@@ -158,13 +159,31 @@ export async function fetchUserDetail(userId: string): Promise<PlatformUser> {
     playedAt: row.completed_at,
   }));
 
+  if (user.creator) {
+    const { count } = await supabase
+      .from("quizzes")
+      .select("id", { count: "exact", head: true })
+      .eq("creator", user.displayName)
+      .eq("is_published", true);
+    user.creator = {
+      ...user.creator,
+      publishedQuizzes: count ?? 0,
+      followers: 0,
+      lifetimeRevenue: 0,
+    };
+  }
+
   user.purchases = [
     ...(orders.data ?? []).map((row) => ({
       id: row.id,
       item: row.order_number,
       amount: row.total_minor / 100,
       currency: row.currency,
-      status: (row.order_status === "cancelled" ? "cancelled" : "paid") as Status,
+      status: (row.payment_status === "paid"
+        ? "paid"
+        : row.order_status === "cancelled"
+          ? "cancelled"
+          : "pending") as Status,
       purchasedAt: row.created_at,
     })),
     ...(creditOrders.data ?? []).map((row) => ({
@@ -177,9 +196,18 @@ export async function fetchUserDetail(userId: string): Promise<PlatformUser> {
     })),
   ];
 
+  const resourceIds = [...new Set((bookmarks.data ?? []).map((row) => row.resource_id))];
+  const titles = new Map<string, string>();
+  if (resourceIds.length > 0) {
+    const { data: resources } = await supabase
+      .from("library_resources")
+      .select("id, title")
+      .in("id", resourceIds);
+    for (const resource of resources ?? []) titles.set(resource.id, resource.title);
+  }
   user.bookmarks = (bookmarks.data ?? []).map((row) => ({
     id: row.resource_id,
-    title: row.resource_id,
+    title: titles.get(row.resource_id) ?? "Library resource",
     type: "Article" as const,
     savedAt: row.created_at,
   }));
@@ -192,15 +220,15 @@ export async function fetchUserDetail(userId: string): Promise<PlatformUser> {
     createdAt: row.created_at,
   }));
 
-  user.loginHistory = user.lastActiveAt
+  user.loginHistory = user.lastActive
     ? [
         {
           id: `last-${user.id}`,
-          device: "Last known session",
+          device: "Last sign-in",
           location: user.country,
-          ip: "—",
+          ip: "Not stored",
           result: "Success",
-          at: user.lastActiveAt,
+          at: user.lastActive,
         },
       ]
     : [];

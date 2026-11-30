@@ -18,7 +18,9 @@ import {
 import { ChartCard, PageHeader, SectionHeader, StatCard, Widget } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useDashboard } from "@/features/dashboard/hooks";
+import { DateRangeFilter } from "@/features/dashboard/DateRangeFilter";
+import { useDashboard, useDashboardRangeState } from "@/features/dashboard/hooks";
+import { rangeLabel } from "@/features/dashboard/dateRange";
 import { moneyMinor, num } from "@/lib/format";
 
 export const Route = createFileRoute("/")({
@@ -43,8 +45,14 @@ function seriesFrom(
 }
 
 function DashboardPage() {
-  const { metrics, growth, loading, error, refetch } = useDashboard();
+  const rangeState = useDashboardRangeState("30d");
+  const { metrics, growth, loading, error, refetch, range } = useDashboard(
+    rangeState.preset,
+    rangeState.customFrom,
+    rangeState.customTo,
+  );
   const state = loading ? "loading" : error ? "error" : "ready";
+  const period = rangeLabel(range);
   const revenueMinor =
     (metrics?.gstore_revenue_minor_30d ?? 0) + (metrics?.billing_revenue_minor_30d ?? 0);
 
@@ -56,6 +64,14 @@ function DashboardPage() {
         breadcrumbs={null}
         actions={
           <>
+            <DateRangeFilter
+              range={range}
+              customFrom={rangeState.customFrom}
+              customTo={rangeState.customTo}
+              onPreset={rangeState.setPreset}
+              onCustomFrom={rangeState.setCustomFrom}
+              onCustomTo={rangeState.setCustomTo}
+            />
             <Badge variant="outline" className="text-[11px]">
               Live
             </Badge>
@@ -74,13 +90,14 @@ function DashboardPage() {
       <section aria-label="Key metrics">
         <SectionHeader
           title="Key metrics"
-          description="DAU/MAU = distinct quiz_attempts in the last 1/30 days. Revenue = paid Gstore + succeeded billing in 30 days."
+          description={`Period metrics use ${period}. Totals (users, catalogue, open queues) are all-time. Revenue counts paid Gstore (excluding mock) plus succeeded billing.`}
         />
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <StatCard label="Total Users" value={num(metrics?.total_users ?? 0)} hint="profiles" icon={Users} state={state} />
           <StatCard label="Active Users" value={num(metrics?.active_users ?? 0)} hint="status = active" icon={UserCheck} state={state} />
-          <StatCard label="Daily active" value={num(metrics?.dau ?? 0)} hint="quiz attempts 24h" icon={UserCheck} state={state} />
-          <StatCard label="Monthly active" value={num(metrics?.mau ?? 0)} hint="quiz attempts 30d" icon={Users} state={state} />
+          <StatCard label="New registrations" value={num(metrics?.new_users ?? 0)} hint={period} icon={Users} state={state} />
+          <StatCard label="Active in range" value={num(metrics?.dau ?? 0)} hint="distinct quiz attempts" icon={UserCheck} state={state} />
+          <StatCard label="Explorer users" value={num(metrics?.explorer_users ?? 0)} hint="no paid plan" icon={Users} state={state} />
           <StatCard
             label="Creators"
             value={num(metrics?.creators ?? 0)}
@@ -106,14 +123,14 @@ function DashboardPage() {
           <StatCard
             label="Store orders"
             value={num((metrics?.gstore_orders_30d ?? 0) + (metrics?.credit_orders ?? 0))}
-            hint={`${num(metrics?.gstore_orders_30d ?? 0)} Gstore 30d · ${num(metrics?.credit_orders ?? 0)} credit orders`}
+            hint={`${num(metrics?.gstore_orders_30d ?? 0)} Gstore in range · ${num(metrics?.credit_orders ?? 0)} credit orders`}
             icon={ShoppingBag}
             state={state}
           />
           <StatCard
-            label="Revenue (30d)"
+            label="Verified revenue"
             value={moneyMinor(revenueMinor, "INR")}
-            hint="Gstore paid + billing succeeded"
+            hint={`${period} · paid Gstore + succeeded billing`}
             icon={TrendingUp}
             state={state}
           />
@@ -130,8 +147,22 @@ function DashboardPage() {
             hint="active + trialing"
             state={state}
           />
-          <StatCard label="Credits Issued" value={num(metrics?.credits_issued ?? 0)} icon={Coins} hint="ledger amount > 0" state={state} />
-          <StatCard label="Credits Redeemed" value={num(metrics?.credits_redeemed ?? 0)} icon={Gift} hint="ledger amount < 0" state={state} />
+          <StatCard label="Credits issued" value={num(metrics?.credits_issued ?? 0)} icon={Coins} hint={period} state={state} />
+          <StatCard label="Credits redeemed" value={num(metrics?.credits_redeemed ?? 0)} icon={Gift} hint={period} state={state} />
+          <StatCard
+            label="Credits in circulation"
+            value={num(metrics?.credits_in_circulation ?? 0)}
+            icon={Coins}
+            hint="sum of ledger balances"
+            state={state}
+          />
+          <StatCard
+            label="Paid Gstore txns"
+            value={num(metrics?.gstore_paid_count ?? 0)}
+            icon={ShoppingBag}
+            hint={`${num(metrics?.gstore_failed_count ?? 0)} failed · ${num(metrics?.gstore_pending_count ?? 0)} pending`}
+            state={state}
+          />
           <StatCard label="Pending Reports" value={num(metrics?.open_reports ?? 0)} icon={Flag} hint="open + pending" state={state} />
           <StatCard label="Support Tickets" value={num(metrics?.open_tickets ?? 0)} icon={LifeBuoy} hint="open + pending" state={state} />
         </div>
@@ -140,14 +171,14 @@ function DashboardPage() {
       <section aria-label="Trends" className="grid gap-4 lg:grid-cols-3">
         <ChartCard
           title="User growth"
-          description="New profiles per week (last 12 weeks)."
+          description={`New profiles in ${period}.`}
           state={state}
           className="lg:col-span-2"
           series={seriesFrom(growth?.users_by_week ?? [], "count")}
         />
         <ChartCard
           title="Gstore revenue"
-          description="Paid Gstore payments per week."
+          description={`Paid non-mock Gstore payments in ${period}.`}
           state={state}
           series={seriesFrom(growth?.gstore_revenue_by_week ?? [], "minor")}
         />
@@ -174,7 +205,7 @@ function DashboardPage() {
 
         <ChartCard
           title="Engagement"
-          description="Quiz attempts per day (last 14 days)."
+          description={`Quiz attempts in ${period}.`}
           state={state}
           className="lg:col-span-2"
           series={seriesFrom(growth?.attempts_by_day ?? [], "count")}
@@ -206,7 +237,7 @@ function DashboardPage() {
           <div className="flex items-center gap-3">
             <Award className="size-5 text-primary" aria-hidden="true" />
             <p className="text-sm text-foreground">
-              {num(metrics?.quiz_attempts_7d ?? 0)} graded quiz attempts this week.
+              {num(metrics?.quiz_attempts_7d ?? 0)} graded quiz attempts in {period}.
             </p>
           </div>
         </Widget>

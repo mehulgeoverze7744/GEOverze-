@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { questionRecords } from "@/features/questions/data";
 import { QuizPlayerPreview } from "@/features/questions/question-preview";
 import type { QuestionRecord } from "@/features/questions/types";
 import {
@@ -31,6 +30,9 @@ import { cn } from "@/lib/utils";
 
 const allSteps = ["Details", "Questions", "Settings", "Review"] as const;
 type Step = (typeof allSteps)[number];
+
+/** Questions are attached on the quiz detail page from the live question bank. */
+const questionBank: QuestionRecord[] = [];
 
 export function createBlankQuiz(): QuizRecord {
   return {
@@ -114,14 +116,14 @@ export function QuizBuilder({
   const selected = useMemo(
     () =>
       draft.questionIds
-        .map((id) => questionRecords.find((question) => question.id === id))
+        .map((id) => questionBank.find((question) => question.id === id))
         .filter((question): question is QuestionRecord => question !== undefined),
     [draft.questionIds],
   );
 
   const candidates = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return questionRecords
+    return questionBank
       .filter((question) => !draft.questionIds.includes(question.id))
       .filter((question) => !q || question.prompt.toLowerCase().includes(q))
       .slice(0, 40);

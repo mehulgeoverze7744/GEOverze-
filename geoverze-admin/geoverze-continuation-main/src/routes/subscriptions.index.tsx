@@ -68,7 +68,7 @@ function SubscriptionPlansPage() {
             value={num(summary.activeSubscribers)}
             icon={UsersRound}
           />
-          <StatCard label="MRR" value={money(summary.mrr)} icon={CreditCard} delta={4.8} />
+          <StatCard label="MRR" value={money(summary.mrr)} icon={CreditCard} hint="active + trialing" />
           <StatCard label="ARR" value={money(summary.arr)} icon={TrendingUp} />
           <StatCard label="Churn rate" value={`${summary.churnRate}%`} hint="cancelled / total" />
         </StatGrid>

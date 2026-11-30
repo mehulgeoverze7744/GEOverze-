@@ -85,8 +85,6 @@ function NotificationsPage() {
     return {
       sent: sent.length,
       scheduled: scheduled.length,
-      delivered: sent.length,
-      openRate: 0,
       failed: rows.filter((item) => item.status === "failed").length,
     };
   }, [rows]);
@@ -112,10 +110,10 @@ function NotificationsPage() {
 
       <PageBody gap="lg">
         <StatGrid columns={5} label="Notification statistics">
-          <StatCard label="Sent" value={num(stats.sent)} icon={Send} />
-          <StatCard label="Scheduled" value={num(stats.scheduled)} icon={CalendarClock} />
-          <StatCard label="Recipients" value={num(stats.delivered)} icon={BellRing} />
-          <StatCard label="Avg. open rate" value={`${stats.openRate}%`} delta={2.1} />
+          <StatCard label="Sent" value={num(stats.sent)} icon={Send} hint="broadcast records" />
+          <StatCard label="Scheduled" value={num(stats.scheduled)} icon={CalendarClock} hint="draft queue" />
+          <StatCard label="Total records" value={num(rows.length)} icon={BellRing} />
+          <StatCard label="Avg. open rate" state="empty" hint="Open tracking is not stored" />
           <StatCard label="Failed" value={num(stats.failed)} />
         </StatGrid>
 
@@ -312,7 +310,7 @@ function NotificationsPage() {
                 <Widget
                   key={item.id}
                   title={item.name}
-                  description={`${item.channel} · used ${num(item.usageCount)} times`}
+                  description={`${item.channel} compose helper`}
                   action={
                     <Badge variant="secondary" className={cn(typeTone[item.type])}>
                       {item.type}
@@ -322,7 +320,7 @@ function NotificationsPage() {
                   <p className="text-sm font-medium text-foreground">{item.subject}</p>
                   <p className="mt-1 text-sm text-muted-foreground">{item.body}</p>
                   <p className="mt-3 text-xs text-muted-foreground">
-                    Updated {item.updatedAt.slice(0, 10)}
+                    Prefills compose fields. Delivery counts are not tracked.
                   </p>
                 </Widget>
               ))}

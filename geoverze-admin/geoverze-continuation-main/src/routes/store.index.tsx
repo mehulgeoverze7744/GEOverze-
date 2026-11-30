@@ -35,6 +35,7 @@ import {
 import { useStoreActions } from "@/features/store/use-store-actions";
 import { formatDate } from "@/features/users/format";
 import { catalogMonths } from "@/lib/catalog";
+import { downloadCsv } from "@/lib/admin/csv";
 import { money, num } from "@/lib/format";
 
 export const Route = createFileRoute("/store/")({
@@ -108,7 +109,22 @@ function StoreProductsPage() {
             <Button
               size="sm"
               variant="outline"
-              onClick={actions.placeholder("Export queued — backend integration pending.")}
+              onClick={() =>
+                downloadCsv(
+                  "gstore-products.csv",
+                  ["id", "name", "sku", "price", "credit_price", "units_sold", "revenue", "status"],
+                  rows.map((product) => [
+                    product.id,
+                    product.name,
+                    product.sku,
+                    product.price,
+                    product.creditPrice,
+                    product.unitsSold,
+                    product.revenue,
+                    product.status,
+                  ]),
+                )
+              }
             >
               <Download className="size-4" aria-hidden="true" />
               Export

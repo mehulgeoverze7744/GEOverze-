@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export interface ChartCardProps {
   title: string;
   description?: string | undefined;
-  /** Normalized 0-100 series for the built-in placeholder visualization. */
+  /** Normalized 0-100 series. Empty or all-zero series show an empty state. */
   series?: number[] | undefined;
   labels?: string[] | undefined;
   height?: number | undefined;
@@ -16,25 +16,24 @@ export interface ChartCardProps {
   footnote?: string | undefined;
   onRetry?: (() => void) | undefined;
   className?: string | undefined;
-  /** Render a real chart instead of the placeholder bars. */
   children?: ReactNode | undefined;
 }
-
-const defaultSeries = [38, 52, 44, 61, 55, 72, 66, 80, 74, 88, 82, 95];
 
 export function ChartCard({
   title,
   description,
-  series = defaultSeries,
+  series = [],
   labels,
   height = 200,
   state = "ready",
   action,
-  footnote = "Placeholder visualization — wired to live data after backend integration.",
+  footnote,
   onRetry,
   className,
   children,
 }: ChartCardProps) {
+  const hasSeries = series.some((value) => value > 0);
+
   return (
     <Widget
       title={title}
@@ -47,27 +46,35 @@ export function ChartCard({
     >
       {children ?? (
         <>
-          <div
-            className="flex items-end gap-1.5"
-            style={{ height }}
-            role="img"
-            aria-label={`${title} chart`}
-          >
-            {series.map((value, index) => (
-              <div key={index} className="flex h-full flex-1 flex-col justify-end gap-1.5">
-                <div
-                  className="rounded-t-sm bg-primary/25 transition-colors hover:bg-primary/45"
-                  style={{ height: `${value}%` }}
-                />
-                {labels?.[index] && (
-                  <span className="truncate text-center text-[10px] text-muted-foreground">
-                    {labels[index]}
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-          {footnote && <p className={cn("mt-3 text-xs text-muted-foreground")}>{footnote}</p>}
+          {hasSeries ? (
+            <div
+              className="flex items-end gap-1.5"
+              style={{ height }}
+              role="img"
+              aria-label={`${title} chart`}
+            >
+              {series.map((value, index) => (
+                <div key={index} className="flex h-full flex-1 flex-col justify-end gap-1.5">
+                  <div
+                    className="rounded-t-sm bg-primary/25 transition-colors hover:bg-primary/45"
+                    style={{ height: `${value}%` }}
+                  />
+                  {labels?.[index] && (
+                    <span className="truncate text-center text-[10px] text-muted-foreground">
+                      {labels[index]}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="flex items-center text-sm text-muted-foreground" style={{ minHeight: height }}>
+              No data available yet.
+            </p>
+          )}
+          {footnote && hasSeries ? (
+            <p className={cn("mt-3 text-xs text-muted-foreground")}>{footnote}</p>
+          ) : null}
         </>
       )}
     </Widget>

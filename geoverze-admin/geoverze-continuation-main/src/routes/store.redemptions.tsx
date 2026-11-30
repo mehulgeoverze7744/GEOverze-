@@ -14,8 +14,10 @@ import { StatGrid } from "@/components/shared/stat-grid";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { buildRedemptionColumns } from "@/features/store/columns";
-import { redemptionItems, storeCoupons, storeOrders, storeProducts } from "@/features/store/data";
 import { filterRedemptions } from "@/features/store/filtering";
+import { fetchMappedGstoreOrders, fetchMappedRedemptions, fetchMappedStoreProducts } from "@/features/store/live";
+import { adminKeys } from "@/lib/admin/keys";
+import { useAdminQuery } from "@/lib/admin/hooks";
 import type { RedemptionItem } from "@/features/store/types";
 import { useStoreActions } from "@/features/store/use-store-actions";
 import { formatDate } from "@/features/users/format";
@@ -43,7 +45,15 @@ function StoreRedemptionsPage() {
   const [status, setStatus] = useState("all");
   const [active, setActive] = useState<RedemptionItem | null>(null);
 
-  const actions = useStoreActions(storeProducts, storeOrders, storeCoupons, redemptionItems);
+  const productsQuery = useAdminQuery(adminKeys.storeProducts, fetchMappedStoreProducts);
+  const ordersQuery = useAdminQuery(adminKeys.gstoreOrders, fetchMappedGstoreOrders);
+  const redemptionsQuery = useAdminQuery(adminKeys.redemptions, fetchMappedRedemptions);
+  const actions = useStoreActions(
+    productsQuery.data ?? [],
+    ordersQuery.data ?? [],
+    [],
+    redemptionsQuery.data ?? [],
+  );
 
   const rows = useMemo(
     () => filterRedemptions(actions.redemptions, query, status),
@@ -108,10 +118,11 @@ function StoreRedemptionsPage() {
           highlight={query}
           hideToolbar
           hideBulkBar
+          loading={redemptionsQuery.loading}
           pageSize={25}
           onRowClick={(item) => setActive(item)}
-          emptyTitle="No rewards match your search"
-          emptyDescription="Try another search term or reset the status filter."
+          emptyTitle="No data available yet."
+          emptyDescription="Credit-priced store products appear here once they exist in the catalogue."
           renderMobileCard={(item) => (
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground">{item.name}</p>

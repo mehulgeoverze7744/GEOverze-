@@ -16,23 +16,102 @@ body:has(#gvrze-pricing-page) #geoverze-universe-background > div:not(:first-chi
   display: none !important;
 }
 
-body:has(#gvrze-pricing-page) #geoverze-universe-background > div:first-child {
+/*
+ * pricing-geo-bg.jpg stacks an atmospheric map/globe plate over a mountain
+ * landscape with a hard join in the asset. Split the same file into two masked
+ * layers so the seam fades into one continuous icy landscape.
+ */
+body:has(#gvrze-pricing-page) #geoverze-universe-background > div:first-child.pricing-universe-plate {
   opacity: 1;
-  background-image: url("/assets/pricing/pricing-geo-bg.jpg") !important;
-  background-size: cover !important;
+  background-color: #e6edf2;
+  background-image: linear-gradient(
+    180deg,
+    rgb(236 242 246 / 0) 0%,
+    rgb(228 236 242 / 0.08) 54%,
+    rgb(218 228 236 / 0.22) 64%,
+    rgb(228 236 242 / 0.06) 76%,
+    rgb(236 242 246 / 0) 100%
+  ) !important;
+  background-size: 100% 100% !important;
   background-repeat: no-repeat !important;
   background-position: center center !important;
+  isolation: isolate;
+}
+
+body:has(#gvrze-pricing-page) #geoverze-universe-background > div:first-child.pricing-universe-plate::before,
+body:has(#gvrze-pricing-page) #geoverze-universe-background > div:first-child.pricing-universe-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/assets/pricing/pricing-geo-bg.jpg");
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Upper atmospheric map / globe plate */
+body:has(#gvrze-pricing-page) #geoverze-universe-background > div:first-child.pricing-universe-plate::before {
+  z-index: 0;
+  background-size: cover;
+  background-position: center 18%;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 46%,
+    rgb(0 0 0 / 0.82) 54%,
+    rgb(0 0 0 / 0.35) 62%,
+    transparent 74%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 46%,
+    rgb(0 0 0 / 0.82) 54%,
+    rgb(0 0 0 / 0.35) 62%,
+    transparent 74%
+  );
+}
+
+/* Lower mountain terrain — fades in through the overlap band */
+body:has(#gvrze-pricing-page) #geoverze-universe-background > div:first-child.pricing-universe-plate::after {
+  z-index: 0;
+  background-size: cover;
+  background-position: center 92%;
+  filter: brightness(1.03) saturate(0.97);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 40%,
+    rgb(0 0 0 / 0.28) 50%,
+    rgb(0 0 0 / 0.72) 58%,
+    #000 68%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 40%,
+    rgb(0 0 0 / 0.28) 50%,
+    rgb(0 0 0 / 0.72) 58%,
+    #000 68%,
+    #000 100%
+  );
 }
 
 @media (max-width: 767px) {
-  body:has(#gvrze-pricing-page) #geoverze-universe-background > div:first-child {
-    background-position: 68% 22% !important;
+  body:has(#gvrze-pricing-page) #geoverze-universe-background > div:first-child.pricing-universe-plate::before {
+    background-position: 68% 16%;
+  }
+
+  body:has(#gvrze-pricing-page) #geoverze-universe-background > div:first-child.pricing-universe-plate::after {
+    background-position: 62% 94%;
   }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
-  body:has(#gvrze-pricing-page) #geoverze-universe-background > div:first-child {
-    background-position: 58% center !important;
+  body:has(#gvrze-pricing-page) #geoverze-universe-background > div:first-child.pricing-universe-plate::before {
+    background-position: 58% 20%;
+  }
+
+  body:has(#gvrze-pricing-page) #geoverze-universe-background > div:first-child.pricing-universe-plate::after {
+    background-position: 54% 91%;
   }
 }
 

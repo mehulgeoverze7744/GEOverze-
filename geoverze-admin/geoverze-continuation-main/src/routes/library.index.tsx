@@ -30,8 +30,8 @@ import { LibraryFilters } from "@/features/library/library-filters";
 import { LibraryStats } from "@/features/library/library-stats";
 import { emptyLibraryFilters, type LibraryFilterState } from "@/features/library/types";
 import { catalogMonths } from "@/lib/catalog";
+import { downloadCsv } from "@/lib/admin/csv";
 import { num } from "@/lib/format";
-import { notReady } from "@/lib/placeholder";
 
 export const Route = createFileRoute("/library/")({
   head: () => ({
@@ -106,7 +106,24 @@ function LibraryDirectoryPage() {
         description="Articles, country profiles, continent collections, maps, infographics and PDFs."
         actions={
           <>
-            <Button size="sm" variant="outline" onClick={notReady("Export queued — backend integration pending.")}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                downloadCsv(
+                  "library-resources.csv",
+                  ["id", "title", "slug", "status", "views", "updated_at"],
+                  rows.map((resource) => [
+                    resource.id,
+                    resource.title,
+                    resource.slug,
+                    resource.status,
+                    resource.views,
+                    resource.updatedAt,
+                  ]),
+                )
+              }
+            >
               <Download className="size-4" aria-hidden="true" />
               Export
             </Button>
@@ -126,7 +143,7 @@ function LibraryDirectoryPage() {
         <div className="grid gap-3 lg:grid-cols-3">
           <ChartCard
             title="Views over time"
-            description="Analytics not connected — placeholder only"
+            description="Monthly views when library_resource_stats has data. Empty until views are recorded."
             series={views}
             labels={catalogMonths}
             state={loading ? "loading" : "ready"}

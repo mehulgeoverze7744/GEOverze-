@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { buildQuizColumns } from "@/features/quizzes/columns";
 import {
   quizCategorySeries,
+  quizCreatorsFrom,
   quizDifficultySeries,
   quizPlaysSeries,
   summarizeQuizzes,
@@ -28,8 +29,8 @@ import { QuizFilters } from "@/features/quizzes/quiz-filters";
 import { QuizStats } from "@/features/quizzes/quiz-stats";
 import { emptyQuizFilters, type QuizFilterState } from "@/features/quizzes/types";
 import { catalogMonths } from "@/lib/catalog";
+import { downloadCsv } from "@/lib/admin/csv";
 import { num } from "@/lib/format";
-import { notReadyNow } from "@/lib/placeholder";
 
 export const Route = createFileRoute("/quizzes/")({
   head: () => ({
@@ -71,6 +72,7 @@ function QuizDirectoryPage() {
   const plays = useMemo(() => quizPlaysSeries(quizzes), [quizzes]);
   const categories = useMemo(() => quizCategorySeries(quizzes), [quizzes]);
   const difficulty = useMemo(() => quizDifficultySeries(quizzes), [quizzes]);
+  const creatorNames = useMemo(() => quizCreatorsFrom(quizzes), [quizzes]);
 
   const bulkPublish = () => {
     selectedIds.forEach((id) => mutations.publish.mutate(id));
@@ -111,7 +113,25 @@ function QuizDirectoryPage() {
         description="The full GVRZE quiz catalogue — publishing, visibility and performance."
         actions={
           <>
-            <Button size="sm" variant="outline" onClick={() => notReadyNow("Export queued.")}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                downloadCsv(
+                  "quizzes.csv",
+                  ["id", "title", "creator", "category", "status", "plays", "updated_at"],
+                  rows.map((quiz) => [
+                    quiz.id,
+                    quiz.title,
+                    quiz.creator,
+                    quiz.category,
+                    quiz.status,
+                    quiz.plays,
+                    quiz.updatedAt,
+                  ]),
+                )
+              }
+            >
               <Download className="size-4" aria-hidden="true" />
               Export
             </Button>
@@ -185,7 +205,7 @@ function QuizDirectoryPage() {
           />
         </ActionToolbar>
 
-        <QuizFilters value={filters} onChange={setFilters} />
+        <QuizFilters value={filters} onChange={setFilters} creators={creatorNames} />
 
         <p className="text-xs text-muted-foreground" aria-live="polite">
           {num(rows.length)} of {num(quizzes.length)} quizzes

@@ -216,7 +216,11 @@ function CreatorProfilePage() {
                 return Math.round((point.amount / max) * 100);
               })}
               labels={monthLabels}
-              footnote={`Total ${money(creator.revenue)} lifetime — placeholder visualization.`}
+              footnote={
+                creator.revenue > 0
+                  ? `Recorded ${money(creator.revenue)} from platform payouts.`
+                  : "No creator payouts recorded."
+              }
             />
             <ChartCard
               title="Quiz plays"

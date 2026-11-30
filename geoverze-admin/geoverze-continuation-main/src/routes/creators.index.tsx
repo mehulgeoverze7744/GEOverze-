@@ -16,6 +16,7 @@ import {
   creatorTierSeries,
   monthLabels,
   summarizeCreators,
+  uniqueCreatorCountries,
 } from "@/features/creators/data";
 import { fetchMappedCreators } from "@/features/creators/live";
 import { adminKeys } from "@/lib/admin/keys";
@@ -78,6 +79,7 @@ function CreatorDirectoryPage() {
   const summary = useMemo(() => summarizeCreators(actions.creators), [actions.creators]);
   const growth = useMemo(() => creatorGrowthSeries(actions.creators), [actions.creators]);
   const tiers = useMemo(() => creatorTierSeries(actions.creators), [actions.creators]);
+  const countries = useMemo(() => uniqueCreatorCountries(actions.creators), [actions.creators]);
 
   const open = (creator: CreatorRecord, tab: CreatorDrawerTab = "overview") => {
     setActive(creator);
@@ -166,7 +168,7 @@ function CreatorDirectoryPage() {
           />
         </ActionToolbar>
 
-        <CreatorFilters value={filters} onChange={setFilters} />
+        <CreatorFilters value={filters} onChange={setFilters} countries={countries} />
 
         <p className="text-xs text-muted-foreground" aria-live="polite">
           {num(rows.length)} of {num(actions.creators.length)} creators

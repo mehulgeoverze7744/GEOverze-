@@ -1,6 +1,6 @@
 import { BadgeCheck, Flame, ShieldOff } from "lucide-react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Highlight } from "@/components/shared/highlight";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { DataTableColumn } from "@/components/shared/data-table";
@@ -39,6 +39,7 @@ export function MembershipBadge({ membership }: { membership: Membership }) {
 export function UserAvatar({ user, size = 7 }: { user: PlatformUser; size?: number }) {
   return (
     <Avatar className={cn(size === 7 ? "size-7" : "size-10")}>
+      {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
       <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
         {initials(user.displayName)}
       </AvatarFallback>
