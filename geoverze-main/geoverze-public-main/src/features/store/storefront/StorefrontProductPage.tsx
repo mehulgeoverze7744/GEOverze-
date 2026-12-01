@@ -967,14 +967,18 @@ export function StorefrontProductPage({
                 ))}
               </div>
 
-              <div className="sfpp-desc-body mt-5 space-y-5 text-[13px] leading-relaxed text-[#444] sm:text-[14px]">
+              <div className="sfpp-desc-body mt-5 space-y-5 font-normal text-[13px] leading-relaxed text-[#444] sm:text-[14px]">
                 {activeTab === "description" && (
                   <>
-                    {description && <p className="whitespace-pre-line">{description}</p>}
+                    {description && (
+                      <p className="whitespace-pre-line font-normal">{description}</p>
+                    )}
 
                     {highlights && highlights.length > 0 && (
                       <div>
-                        <p className="mb-2 font-semibold text-black">Product Highlights</p>
+                        <p className="sfpp-desc-subhead mb-2 font-semibold text-black">
+                          Product Highlights
+                        </p>
                         <ul className="space-y-2">
                           {highlights.map((h, i) => (
                             <li key={i} className="flex gap-2.5">
@@ -988,14 +992,18 @@ export function StorefrontProductPage({
 
                     {stylingTip && (
                       <div>
-                        <p className="mb-1 font-semibold text-black">Styling Recommendation</p>
-                        <p>{stylingTip}</p>
+                        <p className="sfpp-desc-subhead mb-1 font-semibold text-black">
+                          Styling Recommendation
+                        </p>
+                        <p className="font-normal">{stylingTip}</p>
                       </div>
                     )}
                   </>
                 )}
 
-                {activeTab === "shipping" && <p className="whitespace-pre-line">{DEFAULT_SHIPPING}</p>}
+                {activeTab === "shipping" && (
+                  <p className="whitespace-pre-line font-normal">{DEFAULT_SHIPPING}</p>
+                )}
 
                 {activeTab === "washcare" && (
                   <ul className="space-y-2">

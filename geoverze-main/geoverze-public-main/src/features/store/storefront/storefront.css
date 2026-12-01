@@ -190,6 +190,22 @@ body:has(#gvrze-storefront) footer .mt-16.border-t {
   overflow-x: clip;
 }
 
+/*
+ * Tabbed description / shipping / care copy on PDPs uses Montserrat body.
+ * Without an explicit weight, the block can read bolder than product titles intend.
+ */
+#gvrze-storefront.gvrze-storefront-product .sfpp-desc-body {
+  font-weight: 400;
+}
+
+#gvrze-storefront.gvrze-storefront-product .sfpp-desc-body :where(strong, b) {
+  font-weight: 400;
+}
+
+#gvrze-storefront.gvrze-storefront-product .sfpp-desc-body .sfpp-desc-subhead {
+  font-weight: 600;
+}
+
 /* ─── Product detail page — mobile overflow / centering ─────────────────────
  *
  * ROOT CAUSE

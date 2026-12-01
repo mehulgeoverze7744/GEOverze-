@@ -266,11 +266,11 @@ export function StorefrontPrizeRewardProductPage({
               </div>
 
               {description ? (
-                <div className="border-t border-[#e5e7eb] pt-5">
+                <div className="sfpp-desc-body border-t border-[#e5e7eb] pt-5">
                   <h2 className={cn("text-[11px] font-medium uppercase tracking-[0.16em] text-[#666]", SF_UI_FONT)}>
                     About this reward
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#555]">{description}</p>
+                  <p className="mt-2 font-normal text-sm leading-relaxed text-[#555]">{description}</p>
                 </div>
               ) : null}
 
