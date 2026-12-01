@@ -15,7 +15,7 @@ import "./storefront.css";
 
 import { useState, useRef, useEffect, useLayoutEffect, type MouseEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Bookmark, BookmarkCheck, Plus } from "lucide-react";
+import { Bookmark, BookmarkCheck, Lock, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { useEntitlements } from "@/hooks/useEntitlements";
@@ -38,16 +38,13 @@ import {
   isSelectableTshirtSize,
   tshirtSizesFrom,
 } from "./sizeGuide";
+import { GvrzeProDiscountBadge } from "./GvrzeProDiscountBadge";
 import { StorefrontProductPriceRow } from "./StorefrontProductPriceRow";
 import { ProductPaymentSelector } from "./ProductPaymentSelector";
 import { SF_SHELL, SF_UI_FONT, StorefrontCardPrice } from "./storefront-ui";
 import { useStoreCreditsState } from "../lib/useStoreCredits";
 import { getProductPrice, resolveGstoreCreditPrice } from "../lib/gstoreProductPrices";
-import {
-  formatDualPriceShort,
-  productSupportsDualPayment,
-  type GstorePaymentMethod,
-} from "../lib/gstoreDualPricing";
+import { productSupportsDualPayment, type GstorePaymentMethod } from "../lib/gstoreDualPricing";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -803,12 +800,25 @@ export function StorefrontProductPage({
 
               {dualPayment && hybridInrMinor !== null && hybridCreditPrice !== null ? (
                 <>
-                  <StorefrontProductPriceRow
-                    priceLabel={formatDualPriceShort(hybridInrMinor, hybridCreditPrice)}
-                    showProBadge
-                    showSecureCheckout={categorySlug === "tshirts"}
-                  />
+                  <div className="mt-3 flex min-w-0 max-w-full flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                    <GvrzeProDiscountBadge />
+                    {categorySlug === "tshirts" ? (
+                      <span
+                        className={cn(
+                          "inline-flex min-w-0 max-w-full shrink items-center gap-1 text-[10px] font-semibold uppercase leading-none tracking-[0.14em] text-[#333] sm:gap-1.5 sm:text-[11px]",
+                          SF_UI_FONT,
+                        )}
+                      >
+                        <Lock
+                          className="h-3 w-3 shrink-0 stroke-[2] text-[#444] sm:h-3.5 sm:w-3.5"
+                          aria-hidden
+                        />
+                        <span className="whitespace-nowrap">SECURE CHECKOUT</span>
+                      </span>
+                    ) : null}
+                  </div>
                   <ProductPaymentSelector
+                    className="mt-2.5"
                     method={paymentMethod}
                     onChange={setPaymentMethod}
                     inrMinor={hybridInrMinor}

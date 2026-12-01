@@ -1,5 +1,7 @@
 import { site } from "@/config/site";
 
+import { articleCardImageSrc } from "@/features/library/data/article-card-images";
+
 import type { ArticleCatalogueMeta } from "../data/fetchPublishedArticles";
 
 const SITE_ORIGIN = site.url;
@@ -14,6 +16,8 @@ export function buildArticleRouteHead(meta: ArticleCatalogueMeta | null | undefi
 
   const pageTitle = `${meta.title} — GVRZE Library`;
   const canonical = `${SITE_ORIGIN}/geolibrary/article/${meta.slug}`;
+  const ogImage = articleCardImageSrc(meta.slug);
+  const ogImageAbsolute = ogImage ? `${SITE_ORIGIN}${ogImage}` : undefined;
 
   return {
     meta: [
@@ -24,6 +28,12 @@ export function buildArticleRouteHead(meta: ArticleCatalogueMeta | null | undefi
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: canonical },
+      ...(ogImageAbsolute
+        ? [
+            { property: "og:image", content: ogImageAbsolute },
+            { name: "twitter:image", content: ogImageAbsolute },
+          ]
+        : []),
     ],
     links: [{ rel: "canonical", href: canonical }],
   };

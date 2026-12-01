@@ -16,6 +16,7 @@ export const ARTICLE_CARD_IMAGES: Readonly<Record<string, string>> = {
   "the-landmarks-everyone-misplaces": `${ARTICLE_BASE}/the-landmarks-everyone-misplaces.jpg`,
   "europes-smallest-states": `${ARTICLE_BASE}/europes-smallest-states.jpg`,
   "megacities-and-the-limits-of-growth": `${ARTICLE_BASE}/megacities-and-the-limits-of-growth.jpg`,
+  "how-gta-vice-city-locations-compare-real-world-florida": `${ARTICLE_BASE}/how-gta-vice-city-locations-compare-real-world-florida.jpg`,
   "introduction-to-world-geography": `${ARTICLE_BASE}/how-to-read-a-topographic-map.jpg`,
   "understanding-continents-and-oceans": `${ARTICLE_BASE}/why-there-are-five-oceans-now.jpg`,
   "countries-and-their-capitals": `${ARTICLE_BASE}/why-some-countries-have-two-capitals.jpg`,

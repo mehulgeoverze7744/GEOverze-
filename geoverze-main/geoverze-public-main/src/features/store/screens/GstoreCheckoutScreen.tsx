@@ -42,6 +42,7 @@ import { toast } from "sonner";
 import { GeostoreSearchButton } from "../components/GeostoreSearchButton";
 import { StorefrontNav } from "../storefront/StorefrontNav";
 import { SF_ASSETS } from "../storefront/storefront-assets";
+import { SF_UI_FONT } from "../storefront/storefront-ui";
 import "../storefront/storefront.css";
 
 import "@/features/store/styles/checkout-light.css";
@@ -1060,6 +1061,14 @@ export function GstoreCheckoutScreen() {
           </span>
         </div>
       )}
+
+      {!creditsCheckout ? (
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 md:pt-6 pb-0">
+          <p className={`text-[12px] leading-relaxed text-[#666] ${SF_UI_FONT}`}>
+            Standard Gstore checkout with GST and Razorpay.
+          </p>
+        </div>
+      ) : null}
 
       {/* ── Main two-column layout ─────────────────────────────────────────── */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 md:py-10 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 lg:gap-8 items-start">

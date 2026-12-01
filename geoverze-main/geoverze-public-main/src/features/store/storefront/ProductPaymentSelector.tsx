@@ -2,11 +2,7 @@ import { Coins, IndianRupee } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-import {
-  formatDualPriceShort,
-  formatInrPayButtonLabel,
-  type GstorePaymentMethod,
-} from "../lib/gstoreDualPricing";
+import { formatInrPayButtonLabel, type GstorePaymentMethod } from "../lib/gstoreDualPricing";
 import { SF_UI_FONT } from "./storefront-ui";
 
 type ProductPaymentSelectorProps = {
@@ -33,13 +29,7 @@ export function ProductPaymentSelector({
   const affordable = signedIn && balance !== null && balance >= credits;
 
   return (
-    <div className={cn("mt-3 space-y-2.5", className)}>
-      <p className={`text-[11px] font-medium uppercase tracking-[0.15em] text-[#555] ${SF_UI_FONT}`}>
-        Pay with
-      </p>
-      <p className="text-[15px] font-bold leading-snug text-black sm:text-[16px]">
-        {formatDualPriceShort(inrMinor, credits)}
-      </p>
+    <div className={cn("space-y-2.5", className)}>
       <div
         className="grid grid-cols-1 gap-2 sm:grid-cols-2"
         role="radiogroup"
@@ -95,11 +85,7 @@ export function ProductPaymentSelector({
             </>
           )}
         </p>
-      ) : (
-        <p className={`text-[12px] leading-relaxed text-[#666] ${SF_UI_FONT}`}>
-          Standard Gstore checkout with GST and Razorpay.
-        </p>
-      )}
+      ) : null}
     </div>
   );
 }
