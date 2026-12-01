@@ -77,10 +77,35 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
   },
 ];
 
-/** Social presences are placeholders until the accounts go live. */
-export const socialLinks: { label: string; icon: "x" | "instagram" | "youtube" | "linkedin" }[] = [
-  { label: "X", icon: "x" },
-  { label: "Instagram", icon: "instagram" },
-  { label: "YouTube", icon: "youtube" },
+export type SocialLinkIcon = "x" | "instagram" | "youtube" | "linkedin";
+
+export type SocialLink = {
+  label: string;
+  icon: SocialLinkIcon;
+  href?: string;
+  /** Accessible name when the icon is a live external link. */
+  ariaLabel?: string;
+};
+
+/** Footer social icons — URLs defined here for the shared site footer. */
+export const socialLinks: SocialLink[] = [
+  {
+    label: "X",
+    icon: "x",
+    href: "https://x.com/THEGVRZE",
+    ariaLabel: "Follow GVRZE on X",
+  },
+  {
+    label: "Instagram",
+    icon: "instagram",
+    href: "https://www.instagram.com/thegvrze?bqrl=MWpqN3NwcXBzNGdidg==",
+    ariaLabel: "Follow GVRZE on Instagram",
+  },
+  {
+    label: "YouTube",
+    icon: "youtube",
+    href: "https://www.youtube.com/@GVRZE",
+    ariaLabel: "Subscribe to GVRZE on YouTube",
+  },
   { label: "LinkedIn", icon: "linkedin" },
 ];

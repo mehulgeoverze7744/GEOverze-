@@ -1,11 +1,11 @@
 import { memo } from "react";
 import { Link } from "@tanstack/react-router";
-import { Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
+import { Instagram, Linkedin, Youtube } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { GvrzeWordmark } from "@/components/shared/GvrzeWordmark";
 import { SectionContainer } from "@/components/shared/SectionContainer";
-import { footerNav, site, socialLinks } from "@/config/site";
+import { footerNav, site, socialLinks, type SocialLink } from "@/config/site";
 import { isLeaderboardAvailable, isLeaderboardPath } from "@/features/leaderboard";
 
 import "./footer.css";
@@ -13,12 +13,26 @@ import "./footer.css";
 const linkClass =
   "transition-colors motion-fast hover:text-bronze focus-visible:outline-none focus-visible:text-bronze";
 
-const socialIcons: Record<string, LucideIcon> = {
-  x: Twitter,
+const socialButtonClass =
+  "inline-flex h-9 w-9 items-center justify-center rounded-full border border-bronze/25 bg-bronze/5 text-bronze/90 transition-colors motion-fast hover:border-bronze/40 hover:bg-bronze/10 hover:text-bronze focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze/50";
+
+const lucideSocialIcons: Record<Exclude<SocialLink["icon"], "x">, LucideIcon> = {
   instagram: Instagram,
   youtube: Youtube,
   linkedin: Linkedin,
 };
+
+function SocialPlatformIcon({ icon, className }: { icon: SocialLink["icon"]; className: string }) {
+  if (icon === "x") {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+      </svg>
+    );
+  }
+  const Icon = lucideSocialIcons[icon];
+  return Icon ? <Icon className={className} strokeWidth={1.4} aria-hidden /> : null;
+}
 
 export const Footer = memo(function Footer() {
   return (
@@ -43,17 +57,32 @@ export const Footer = memo(function Footer() {
               education and connection inside one cinematic universe.
             </p>
 
-            <div className="mt-8 flex gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               {socialLinks.map((social) => {
-                const Icon = socialIcons[social.icon];
+                const iconClass = "h-4 w-4 shrink-0";
+                if (social.href) {
+                  return (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={social.ariaLabel ?? social.label}
+                      aria-label={social.ariaLabel ?? social.label}
+                      className={socialButtonClass}
+                    >
+                      <SocialPlatformIcon icon={social.icon} className={iconClass} />
+                    </a>
+                  );
+                }
                 return (
                   <span
                     key={social.label}
                     title={`${social.label} — coming soon`}
                     aria-label={`${social.label} — coming soon`}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-bronze/25 bg-bronze/5 text-bronze/90"
+                    className="inline-flex h-9 w-9 cursor-default items-center justify-center rounded-full border border-bronze/25 bg-bronze/5 text-bronze/90"
                   >
-                    {Icon ? <Icon className="h-4 w-4" strokeWidth={1.4} aria-hidden /> : null}
+                    <SocialPlatformIcon icon={social.icon} className={iconClass} />
                   </span>
                 );
               })}
