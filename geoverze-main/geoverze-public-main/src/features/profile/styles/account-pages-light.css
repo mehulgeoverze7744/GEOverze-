@@ -137,49 +137,49 @@ header[data-surface="account"] a[href="/auth/signup"] {
   font-weight: 800;
 }
 
-body:has(header[data-surface="account"]) footer {
+body:has(header[data-surface="account"]):not(:has(div.bm)) footer {
   background: rgb(255 255 255 / 0.82);
   border-color: #d5dbe1;
   color: #17191d;
 }
 
-body:has(header[data-surface="account"]) footer :is(p, a, li, span, label) {
+body:has(header[data-surface="account"]):not(:has(div.bm)) footer :is(p, a, li, span, label) {
   color: #5c636c;
 }
 
-body:has(header[data-surface="account"]) footer :is(p, a, li, span, label)[class*="text-bronze"] {
+body:has(header[data-surface="account"]):not(:has(div.bm)) footer :is(p, a, li, span, label)[class*="text-bronze"] {
   color: #17191d;
 }
 
-body:has(header[data-surface="account"]) footer a:hover,
-body:has(header[data-surface="account"]) footer a:focus-visible,
-body:has(header[data-surface="account"]) footer [class*="hover:text-bronze"]:hover,
-body:has(header[data-surface="account"]) footer [class*="focus-visible:text-bronze"]:focus-visible {
+body:has(header[data-surface="account"]):not(:has(div.bm)) footer a:hover,
+body:has(header[data-surface="account"]):not(:has(div.bm)) footer a:focus-visible,
+body:has(header[data-surface="account"]):not(:has(div.bm)) footer [class*="hover:text-bronze"]:hover,
+body:has(header[data-surface="account"]):not(:has(div.bm)) footer [class*="focus-visible:text-bronze"]:focus-visible {
   color: #17191d;
 }
 
-body:has(header[data-surface="account"]) footer input {
+body:has(header[data-surface="account"]):not(:has(div.bm)) footer input {
   background: rgb(255 255 255 / 0.72);
   color: #172033;
   border-color: rgb(23 32 51 / 0.16);
 }
 
-body:has(header[data-surface="account"]) footer input::placeholder {
+body:has(header[data-surface="account"]):not(:has(div.bm)) footer input::placeholder {
   color: rgb(23 32 51 / 0.42);
 }
 
-body:has(header[data-surface="account"]) footer button {
+body:has(header[data-surface="account"]):not(:has(div.bm)) footer button {
   border-color: #111111;
   background: #111111;
   color: #ffffff;
   box-shadow: none;
 }
 
-body:has(header[data-surface="account"]) footer [class*="border-bronze"] {
+body:has(header[data-surface="account"]):not(:has(div.bm)) footer [class*="border-bronze"] {
   border-color: #d5dbe1;
 }
 
-body:has(header[data-surface="account"]) footer span[aria-label$="coming soon"] {
+body:has(header[data-surface="account"]):not(:has(div.bm)) footer span[aria-label$="coming soon"] {
   border-color: #d5dbe1;
   background: rgb(255 255 255 / 0.72);
   color: #172033;

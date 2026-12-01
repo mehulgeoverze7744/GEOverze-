@@ -77,7 +77,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
   },
 ];
 
-export type SocialLinkIcon = "x" | "instagram" | "youtube" | "linkedin";
+export type SocialLinkIcon = "x" | "instagram" | "youtube";
 
 export type SocialLink = {
   label: string;
@@ -107,5 +107,4 @@ export const socialLinks: SocialLink[] = [
     href: "https://www.youtube.com/@GVRZE",
     ariaLabel: "Subscribe to GVRZE on YouTube",
   },
-  { label: "LinkedIn", icon: "linkedin" },
 ];

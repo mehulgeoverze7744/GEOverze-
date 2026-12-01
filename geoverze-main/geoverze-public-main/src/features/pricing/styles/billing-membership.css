@@ -13,31 +13,22 @@ body:has(div.bm) #geoverze-universe-background {
   display: none !important;
 }
 
-/* Keep the original fixed plate painting across the viewport, including the
-   footer (a sibling of #gvrze-account). isolation:isolate clips it to main. */
+/* Account plate stays inside #gvrze-account only — do not paint behind the global footer. */
 body:has(div.bm) #gvrze-account {
-  isolation: auto;
+  isolation: isolate;
   background: transparent;
+  position: relative;
+  min-height: 100%;
 }
 
 body:has(div.bm) .gvrze-account-bg {
   display: block;
   visibility: visible;
   opacity: 1;
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-}
-
-body:has(div.bm) footer,
-body:has(div.bm) footer nav {
-  background: transparent !important;
-  background-color: transparent !important;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  position: relative;
-  z-index: 1;
 }
 
 /* ── Page shell ──────────────────────────────────────────────────────────── */
@@ -48,7 +39,7 @@ div.bm {
   position: relative;
   max-width: 68rem;
   padding-top: 1.75rem;
-  padding-bottom: var(--space-section-md);
+  padding-bottom: calc(var(--space-section-md) + 1.5rem);
   background: transparent;
 }
 

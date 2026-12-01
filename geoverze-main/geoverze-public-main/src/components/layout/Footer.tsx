@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { Link } from "@tanstack/react-router";
-import { Instagram, Linkedin, Youtube } from "lucide-react";
+import { Instagram, Youtube } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { GvrzeWordmark } from "@/components/shared/GvrzeWordmark";
@@ -19,7 +19,6 @@ const socialButtonClass =
 const lucideSocialIcons: Record<Exclude<SocialLink["icon"], "x">, LucideIcon> = {
   instagram: Instagram,
   youtube: Youtube,
-  linkedin: Linkedin,
 };
 
 function SocialPlatformIcon({ icon, className }: { icon: SocialLink["icon"]; className: string }) {
