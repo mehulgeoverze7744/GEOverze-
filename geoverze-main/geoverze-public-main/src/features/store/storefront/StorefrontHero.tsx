@@ -12,7 +12,7 @@ export function StorefrontHero() {
   return (
     <section
       aria-label="GVRZE collection"
-      className="relative isolate h-[clamp(520px,59.58vw,100svh)] overflow-hidden bg-[#d4d4d4]"
+      className="sf-hero relative isolate h-[clamp(520px,59.58vw,100svh)] overflow-hidden bg-[#d4d4d4]"
     >
       <h1 className="sr-only">Gstore — premium streetwear</h1>
 
@@ -29,7 +29,7 @@ export function StorefrontHero() {
           fetchPriority="high"
           decoding="async"
           loading="eager"
-          className="h-full w-full object-cover object-[center_20%] sm:object-center"
+          className="sf-hero-photo mx-auto block h-full w-full max-w-full object-cover object-center"
         />
       </picture>
 
