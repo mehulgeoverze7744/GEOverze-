@@ -758,11 +758,13 @@ export function StorefrontProductPage({
             <section className="sfpp-info-card rounded-[11px] bg-[#f6f6f6] p-5 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className={`text-[10px] uppercase tracking-[0.2em] text-[#888] ${SF_UI_FONT}`}>
-                    {categoryLabel}
-                  </p>
+                  {categorySlug !== "tshirts" ? (
+                    <p className={`text-[10px] uppercase tracking-[0.2em] text-[#888] ${SF_UI_FONT}`}>
+                      {categoryLabel}
+                    </p>
+                  ) : null}
                   {categorySlug === "tshirts" ? (
-                    <h1 className="mt-1 min-w-0 text-[20px] font-semibold leading-tight text-black sm:text-[22px]">
+                    <h1 className="min-w-0 text-[20px] font-semibold leading-tight text-black sm:text-[22px]">
                       {name}
                     </h1>
                   ) : (
