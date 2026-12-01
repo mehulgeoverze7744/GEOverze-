@@ -85,7 +85,7 @@ function looksLikeInternalError(value: string): boolean {
 }
 
 const POLL_INTERVAL_MS = 2000;
-const POLL_TIMEOUT_MS = 30_000;
+const POLL_TIMEOUT_MS = 120_000;
 const EXISTING_REDIRECT_MS = 4000;
 const BILLING_PATH = "/billing";
 const EXPLORE_PATH = "/play";

@@ -17,9 +17,11 @@ import {
   getRazorpayMode,
   isRazorpayServerConfigured,
   updateRazorpayOrderNotes,
+  updateRazorpaySubscriptionNotes,
   updateRazorpaySubscriptionPlan,
   verifyCapturedOrderPayment,
   verifyCapturedSubscriptionPayment,
+  verifyRazorpaySubscriptionCheckout,
 } from "@/lib/payments/razorpayServer";
 
 export {
@@ -31,9 +33,11 @@ export {
   getRazorpayMode,
   isRazorpayServerConfigured,
   updateRazorpayOrderNotes,
+  updateRazorpaySubscriptionNotes,
   updateRazorpaySubscriptionPlan,
   verifyCapturedOrderPayment,
   verifyCapturedSubscriptionPayment,
+  verifyRazorpaySubscriptionCheckout,
 };
 
 let subscriptionsApiBlocked = false;

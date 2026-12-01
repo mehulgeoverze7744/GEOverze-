@@ -58,6 +58,12 @@ export default {
           await import("./lib/payments/razorpayWebhookHandler");
         return handleRazorpayWebhookRequest(request);
       }
+      if (request.method === "POST" && pathname === "/api/internal/membership-webhook-email") {
+        const { handleMembershipWebhookEmailRequest } = await import(
+          "./lib/payments/membershipWebhookEmailHandler.server"
+        );
+        return handleMembershipWebhookEmailRequest(request);
+      }
       if (request.method === "POST" && pathname === "/api/webhooks/resend") {
         const { handleResendWebhookRequest } =
           await import("./lib/notifications/resendWebhookHandler.server");

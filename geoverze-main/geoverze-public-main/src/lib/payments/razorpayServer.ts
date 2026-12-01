@@ -260,11 +260,22 @@ export async function fetchRazorpayOrder(orderId: string): Promise<RazorpayOrder
   return razorpayRequest<RazorpayOrder>("GET", `/orders/${orderId}`);
 }
 
+export async function fetchRazorpaySubscription(subscriptionId: string): Promise<RazorpaySubscription> {
+  return razorpayRequest<RazorpaySubscription>("GET", `/subscriptions/${subscriptionId}`);
+}
+
 export async function updateRazorpayOrderNotes(
   orderId: string,
   notes: Record<string, string>,
 ): Promise<RazorpayOrder> {
   return razorpayRequest<RazorpayOrder>("PATCH", `/orders/${orderId}`, { notes });
+}
+
+export async function updateRazorpaySubscriptionNotes(
+  subscriptionId: string,
+  notes: Record<string, string>,
+): Promise<RazorpaySubscription> {
+  return razorpayRequest<RazorpaySubscription>("PATCH", `/subscriptions/${subscriptionId}`, { notes });
 }
 
 export async function createRazorpayPlan(input: {
@@ -359,11 +370,17 @@ export async function verifyCapturedOrderPayment(input: {
   return payment;
 }
 
-export async function verifyCapturedSubscriptionPayment(input: {
+export type RazorpaySubscriptionCheckoutVerification = {
+  payment: RazorpayPayment;
+  captureReady: boolean;
+};
+
+/** Verify subscription checkout signature and load payment; does not require capture. */
+export async function verifyRazorpaySubscriptionCheckout(input: {
   rzpSubscriptionId: string;
   rzpPaymentId: string;
   rzpSignature: string;
-}): Promise<RazorpayPayment> {
+}): Promise<RazorpaySubscriptionCheckoutVerification> {
   const secret = getRazorpayKeySecret();
   if (!secret) throw new Error("RAZORPAY_KEY_SECRET is not configured.");
   const signed = verifyRazorpaySubscriptionSignature({
@@ -376,11 +393,21 @@ export async function verifyCapturedSubscriptionPayment(input: {
     throw new Error("Subscription payment signature verification failed.");
   }
   const payment = await fetchRazorpayPayment(input.rzpPaymentId);
-  if (payment.status !== "captured" && !payment.captured) {
-    throw new Error(`Subscription payment is not captured (status=${payment.status}).`);
-  }
   if (payment.subscription_id && payment.subscription_id !== input.rzpSubscriptionId) {
     throw new Error("Subscription payment does not match the Razorpay subscription.");
+  }
+  const captureReady = payment.status === "captured" || payment.captured === true;
+  return { payment, captureReady };
+}
+
+export async function verifyCapturedSubscriptionPayment(input: {
+  rzpSubscriptionId: string;
+  rzpPaymentId: string;
+  rzpSignature: string;
+}): Promise<RazorpayPayment> {
+  const { payment, captureReady } = await verifyRazorpaySubscriptionCheckout(input);
+  if (!captureReady) {
+    throw new Error(`Subscription payment is not captured (status=${payment.status}).`);
   }
   return payment;
 }

@@ -4,6 +4,8 @@ import test from "node:test";
 import {
   extractGstoreWebhookRefs,
   extractSubscriptionWebhookRefs,
+  isMembershipCommerceWebhook,
+  isMembershipSubscriptionPaymentWebhook,
   resolveRazorpayWebhookEventId,
   shouldSkipProcessedWebhook,
 } from "./razorpayWebhookLogic.ts";
@@ -85,6 +87,23 @@ test("resolveRazorpayWebhookEventId never collapses to event type alone", () => 
       rawBodyHash: "",
     }),
   );
+});
+
+test("isMembershipCommerceWebhook detects subscription payments without checkout notes", () => {
+  const envelope = {
+    event: "payment.captured",
+    payload: {
+      payment: {
+        entity: {
+          id: "pay_1",
+          subscription_id: "sub_abc",
+          status: "captured",
+        },
+      },
+    },
+  };
+  assert.equal(isMembershipSubscriptionPaymentWebhook(envelope), true);
+  assert.equal(isMembershipCommerceWebhook(envelope), true);
 });
 
 test("extractSubscriptionWebhookRefs reads internal_subscription_id notes", () => {

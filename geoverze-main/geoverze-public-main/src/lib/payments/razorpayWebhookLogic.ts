@@ -116,6 +116,17 @@ export function isMembershipOrderWebhook(envelope: RazorpayWebhookEnvelope): boo
   return checkout === "membership" || checkout === "membership_upgrade";
 }
 
+/** Subscription mandate payments carry subscription_id on the payment entity. */
+export function isMembershipSubscriptionPaymentWebhook(envelope: RazorpayWebhookEnvelope): boolean {
+  const payment = asRecord(envelope.payload?.payment?.entity);
+  const subId = asString(payment["subscription_id"]);
+  return Boolean(subId?.startsWith("sub_"));
+}
+
+export function isMembershipCommerceWebhook(envelope: RazorpayWebhookEnvelope): boolean {
+  return isMembershipOrderWebhook(envelope) || isMembershipSubscriptionPaymentWebhook(envelope);
+}
+
 export function extractSubscriptionWebhookRefs(
   envelope: RazorpayWebhookEnvelope,
 ): SubscriptionWebhookRefs {
@@ -157,6 +168,7 @@ export const RAZORPAY_GSTORE_EVENTS = new Set([
 ]);
 
 export const RAZORPAY_SUBSCRIPTION_EVENTS = new Set([
+  "subscription.authenticated",
   "subscription.activated",
   "subscription.charged",
   "subscription.pending",

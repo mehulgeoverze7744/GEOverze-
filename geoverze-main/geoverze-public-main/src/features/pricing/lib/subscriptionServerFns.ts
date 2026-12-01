@@ -314,6 +314,7 @@ export const createRazorpaySubscriptionFn = createServerFn({ method: "POST" })
           planId,
           totalCount,
           notes: {
+            checkout: "membership",
             plan_tier: data.plan_tier,
             billing_interval: data.billing_interval,
             idempotency_key: data.idempotency_key,
@@ -368,6 +369,20 @@ export const createRazorpaySubscriptionFn = createServerFn({ method: "POST" })
         });
       } catch {
         // Checkout still verifies against the order id stored on the subscription row.
+      }
+    }
+
+    if (rzpSubId && result.subscription_id) {
+      try {
+        await rzp.updateRazorpaySubscriptionNotes(rzpSubId, {
+          checkout: "membership",
+          plan_tier: data.plan_tier,
+          billing_interval: data.billing_interval,
+          internal_subscription_id: result.subscription_id,
+          idempotency_key: data.idempotency_key,
+        });
+      } catch {
+        // Webhooks can still resolve by provider_subscription_id on user_subscriptions.
       }
     }
 
@@ -568,11 +583,39 @@ export const verifyRazorpaySubscriptionFn = createServerFn({ method: "POST" })
         expectedAmountMinor: amounts.chargeMinor,
       });
     } else if (storedProviderId.startsWith("sub_")) {
-      await rzp.verifyCapturedSubscriptionPayment({
+      const checkoutVerification = await rzp.verifyRazorpaySubscriptionCheckout({
         rzpSubscriptionId: storedProviderId,
         rzpPaymentId: data.rzp_payment_id,
         rzpSignature: data.rzp_signature,
       });
+      if (!checkoutVerification.captureReady) {
+        const { reconcileMembershipFromRazorpay } = await import(
+          "@/lib/payments/membershipRazorpayReconcile.server"
+        );
+        const reconciled = await reconcileMembershipFromRazorpay({
+          userClient: sb,
+          subscriptionId: data.subscription_id,
+          providerPaymentId: data.rzp_payment_id,
+        });
+        const { data: afterAuth } = await sb
+          .from("user_subscriptions")
+          .select("status, plan_tier, billing_interval, current_period_end")
+          .eq("id", data.subscription_id)
+          .single();
+        const authActivated =
+          (afterAuth?.status ?? "") === "active" || (afterAuth?.status ?? "") === "trialing";
+        if (!authActivated && reconciled !== "activated") {
+          return {
+            success: true,
+            activated: false,
+            idempotent: false,
+            plan_tier: afterAuth?.plan_tier ?? subRow.plan_tier,
+            billing_interval: afterAuth?.billing_interval ?? subRow.billing_interval,
+            current_period_end: afterAuth?.current_period_end ?? subRow.current_period_end,
+            provider_payment_id: data.rzp_payment_id,
+          };
+        }
+      }
     } else {
       throw new Error("Membership checkout is missing a Razorpay reference. Return to checkout and try again.");
     }
@@ -591,7 +634,9 @@ export const verifyRazorpaySubscriptionFn = createServerFn({ method: "POST" })
       .eq("id", data.subscription_id)
       .single();
 
-    const activated = (refreshed?.status ?? subRow.status) === "active";
+    const activated =
+      (refreshed?.status ?? subRow.status) === "active" ||
+      (refreshed?.status ?? subRow.status) === "trialing";
     if (activated) {
       const { scheduleMembershipEmailFromVerifiedEvent } = await import(
         "@/lib/notifications/membershipEmails.server"
@@ -644,6 +689,9 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<SubscriptionPaymentStatusResult> => {
     const sb = makeUserClient(data.access_token);
     let subscriptionId = data.subscription_id ?? "";
+    const { reconcileMembershipFromRazorpay } = await import(
+      "@/lib/payments/membershipRazorpayReconcile.server"
+    );
 
     if (!subscriptionId && data.payment_id) {
       const { data: payment } = await sb
@@ -678,6 +726,25 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
         .eq("id", subscriptionId)
         .maybeSingle();
       if (target) checkout = target;
+    }
+
+    if (
+      checkout &&
+      (checkout.status === "pending" ||
+        checkout.status === "incomplete" ||
+        checkout.status === "past_due")
+    ) {
+      await reconcileMembershipFromRazorpay({
+        userClient: sb,
+        subscriptionId: checkout.id,
+        providerPaymentId: data.payment_id ?? null,
+      });
+      const { data: refreshedCheckout } = await sb
+        .from("user_subscriptions")
+        .select("id, status, plan_tier, billing_interval, current_period_end")
+        .eq("id", checkout.id)
+        .maybeSingle();
+      if (refreshedCheckout) checkout = refreshedCheckout;
     }
 
     const display = checkout ?? continuing ?? null;

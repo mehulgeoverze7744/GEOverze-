@@ -1,19 +1,13 @@
 /**
  * Unified Razorpay webhook — Gstore orders + memberships.
  *
- * Production membership emails are sent from the app route
- * POST /api/webhooks/razorpay after this (or the Node handler) verifies the
- * signature and updates Supabase. Do not add a second Razorpay webhook URL.
+ * Prefer a single dashboard URL:
+ *   Production app (emails + DB): https://gvrze.com/api/webhooks/razorpay
+ *   Or this Edge function (set GVRZE_PUBLIC_ORIGIN + MEMBERSHIP_WEBHOOK_EMAIL_SECRET
+ *   so activation emails bridge to the app Resend integration).
  *
  * Deploy:
  *   npx supabase functions deploy razorpay-webhook --project-ref hcxifkgzugxqijttmpzc
- *
- * Secrets:
- *   RAZORPAY_WEBHOOK_SECRET
- *   SUPABASE_SERVICE_ROLE_KEY (auto-injected)
- *
- * Dashboard URL:
- *   https://<project-ref>.supabase.co/functions/v1/razorpay-webhook
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -50,6 +44,27 @@ function notesOf(entity: Record<string, unknown> | undefined): Record<string, st
     if (typeof v === "string") out[k] = v;
   }
   return out;
+}
+
+async function bridgeMembershipEmail(payload: Record<string, unknown>): Promise<void> {
+  const origin = (Deno.env.get("GVRZE_PUBLIC_ORIGIN") ?? "https://gvrze.com").replace(/\/$/, "");
+  const secret = (Deno.env.get("MEMBERSHIP_WEBHOOK_EMAIL_SECRET") ?? "").trim();
+  if (!secret) return;
+  try {
+    const res = await fetch(`${origin}/api/internal/membership-webhook-email`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-gvrze-membership-email-secret": secret,
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      console.warn("membership email bridge HTTP", res.status);
+    }
+  } catch (err) {
+    console.warn("membership email bridge failed", err);
+  }
 }
 
 Deno.serve(async (req: Request) => {
@@ -113,6 +128,10 @@ Deno.serve(async (req: Request) => {
   const isMembership =
     notes["checkout"] === "membership" || notes["checkout"] === "membership_upgrade";
   const isMembershipUpgrade = notes["checkout"] === "membership_upgrade";
+  const paymentSubId =
+    typeof payment["subscription_id"] === "string" ? payment["subscription_id"] : "";
+  const isMembershipSubPayment = paymentSubId.startsWith("sub_");
+  const isMembershipCommerce = isMembership || isMembershipSubPayment;
   const membershipOrderId = isMembership
     ? (typeof payment["order_id"] === "string" && payment["order_id"]) ||
       (typeof order["id"] === "string" && order["id"]) ||
@@ -120,7 +139,7 @@ Deno.serve(async (req: Request) => {
     : "";
 
   try {
-    if ((eventType === "payment.captured" || eventType === "order.paid") && !isMembership) {
+    if ((eventType === "payment.captured" || eventType === "order.paid") && !isMembershipCommerce) {
       await supabase.rpc("fulfill_gstore_order_from_webhook", {
         p_provider_order_id: (payment["order_id"] as string) ?? "",
         p_provider_payment_id: (payment["id"] as string) ?? "",
@@ -132,23 +151,41 @@ Deno.serve(async (req: Request) => {
     }
 
     if (isMembershipUpgrade) {
-      // Upgrade orders are confirmed by the signed checkout verify path so
-      // Basic is not replaced until the prorated Razorpay payment is verified.
-    } else if (eventType === "payment.captured" || eventType === "order.paid") {
-      const rzpSub =
-        (payment["subscription_id"] as string) ||
-        (subscription["id"] as string) ||
-        membershipOrderId;
+      // Upgrade orders are confirmed by the signed checkout verify path.
+    } else if (
+      isMembershipCommerce &&
+      (eventType === "payment.captured" || eventType === "order.paid")
+    ) {
+      const rzpSub = paymentSubId || (subscription["id"] as string) || membershipOrderId;
       if (rzpSub) {
-        await supabase.rpc("apply_razorpay_subscription_event", {
+        const { data: applied } = await supabase.rpc("apply_razorpay_subscription_event", {
           p_event_type: "subscription.charged",
           p_provider_subscription_id: rzpSub,
           p_provider_payment_id: (payment["id"] as string) ?? null,
           p_internal_subscription_id: notes["internal_subscription_id"] || null,
           p_period_key: null,
         });
+        const row = (applied ?? {}) as { status?: string };
+        if (row.status === "active") {
+          await bridgeMembershipEmail({
+            providerEvent: "subscription.charged",
+            subscriptionId: notes["internal_subscription_id"] || null,
+            providerSubscriptionId: rzpSub,
+            providerPaymentId: (payment["id"] as string) ?? null,
+            checkout: notes["checkout"] || "membership",
+          });
+        }
       }
-    } else if (eventType === "payment.failed" && !isMembership) {
+    } else if (eventType === "payment.failed" && isMembershipCommerce) {
+      const rzpSub = paymentSubId || (subscription["id"] as string) || membershipOrderId;
+      await bridgeMembershipEmail({
+        providerEvent: "payment.failed",
+        subscriptionId: notes["internal_subscription_id"] || null,
+        providerSubscriptionId: rzpSub || null,
+        providerPaymentId: (payment["id"] as string) ?? null,
+        checkout: notes["checkout"] || "membership",
+      });
+    } else if (eventType === "payment.failed" && !isMembershipCommerce) {
       await supabase.rpc("fulfill_gstore_order_from_webhook", {
         p_provider_order_id: (payment["order_id"] as string) ?? "",
         p_provider_payment_id: (payment["id"] as string) ?? "",
@@ -157,13 +194,25 @@ Deno.serve(async (req: Request) => {
         p_outcome: "failed",
       });
     } else if (eventType.startsWith("subscription.")) {
-      await supabase.rpc("apply_razorpay_subscription_event", {
+      const rzpSub =
+        (subscription["id"] as string) ?? paymentSubId ?? "";
+      const { data: applied } = await supabase.rpc("apply_razorpay_subscription_event", {
         p_event_type: eventType,
-        p_provider_subscription_id: (subscription["id"] as string) ?? (payment["subscription_id"] as string) ?? "",
+        p_provider_subscription_id: rzpSub,
         p_provider_payment_id: (payment["id"] as string) ?? null,
         p_internal_subscription_id: notes["internal_subscription_id"] || notes["subscription_id"] || null,
         p_period_key: null,
       });
+      const row = (applied ?? {}) as { status?: string };
+      if (row.status === "active" && (eventType === "subscription.activated" || eventType === "subscription.charged")) {
+        await bridgeMembershipEmail({
+          providerEvent: eventType,
+          subscriptionId: notes["internal_subscription_id"] || null,
+          providerSubscriptionId: rzpSub,
+          providerPaymentId: (payment["id"] as string) ?? null,
+          checkout: notes["checkout"] || "membership",
+        });
+      }
     }
 
     if (claimed?.id) {
