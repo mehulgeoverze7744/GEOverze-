@@ -3,12 +3,16 @@ import { Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { GvrzeProDiscountBadge } from "./GvrzeProDiscountBadge";
+import { StorefrontLaunchOfferPrice } from "./StorefrontLaunchOfferPrice";
 import { SF_UI_FONT } from "./storefront-ui";
 
 type StorefrontProductPriceRowProps = {
   priceLabel: string;
   className?: string;
   priceClassName?: string;
+  /** Launch-offer INR row (overrides plain priceLabel for signature tees). */
+  sellingMinor?: number | null;
+  mrpMinor?: number | null;
   /** Hide the Pro perk badge (e.g. coming-soon placeholders without pricing). */
   showProBadge?: boolean;
   /** Hybrid tee PDP — compact secure-checkout trust label beside INR / credits. */
@@ -20,9 +24,13 @@ export function StorefrontProductPriceRow({
   priceLabel,
   className,
   priceClassName,
+  sellingMinor = null,
+  mrpMinor = null,
   showProBadge = true,
   showSecureCheckout = false,
 }: StorefrontProductPriceRowProps) {
+  const showLaunchRow = sellingMinor !== null && sellingMinor > 0;
+
   return (
     <div
       className={cn(
@@ -31,14 +39,23 @@ export function StorefrontProductPriceRow({
       )}
     >
       <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-2.5">
-        <p
-          className={cn(
-            "min-w-0 shrink-0 text-[20px] font-bold leading-tight text-black sm:text-[22px]",
-            priceClassName,
-          )}
-        >
-          {priceLabel}
-        </p>
+        {showLaunchRow ? (
+          <StorefrontLaunchOfferPrice
+            sellingMinor={sellingMinor}
+            mrpMinor={mrpMinor}
+            variant="pdp"
+            className={priceClassName}
+          />
+        ) : (
+          <p
+            className={cn(
+              "min-w-0 shrink-0 text-[20px] font-bold leading-tight text-black sm:text-[22px]",
+              priceClassName,
+            )}
+          >
+            {priceLabel}
+          </p>
+        )}
         {showSecureCheckout ? (
           <>
             <span

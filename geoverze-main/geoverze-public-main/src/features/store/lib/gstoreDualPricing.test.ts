@@ -4,7 +4,7 @@ import test from "node:test";
 import type { Product } from "../data/products.ts";
 import {
   GSTORE_BASICS_TEE_CREDITS,
-  GSTORE_BASICS_TEE_PRICE_MINOR,
+  GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR,
   GSTORE_PRIME_TEE_CREDITS,
   GSTORE_PRIME_TEE_PRICE_MINOR,
   GSTORE_STICKER_CREDITS,
@@ -73,10 +73,10 @@ test("dual payment cart lines encode payment method and totals", () => {
 });
 
 test("storefront basics tee supports dual payment UI", () => {
-  const tee = stubHybrid("vanta", GSTORE_BASICS_TEE_PRICE_MINOR, GSTORE_BASICS_TEE_CREDITS, "tshirts");
+  const tee = stubHybrid("vanta", GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR, GSTORE_BASICS_TEE_CREDITS, "tshirts");
   assert.equal(productSupportsDualPayment(tee), true);
   assert.match(
-    formatDualPriceShort(GSTORE_BASICS_TEE_PRICE_MINOR, GSTORE_BASICS_TEE_CREDITS),
+    formatDualPriceShort(GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR, GSTORE_BASICS_TEE_CREDITS),
     /CREDITS/,
   );
 });

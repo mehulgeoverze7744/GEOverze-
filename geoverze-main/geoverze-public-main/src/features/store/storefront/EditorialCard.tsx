@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 
 import { ComingSoonImageOverlay } from "./ComingSoonImageOverlay";
 import { SpecialColourBadge } from "./SpecialColourBadge";
+import { StorefrontLaunchOfferPrice } from "./StorefrontLaunchOfferPrice";
 import { StorefrontCardPrice } from "./storefront-ui";
 
 /**
@@ -33,6 +34,13 @@ export type EditorialItem = {
   imageObjectPosition?: string;
   /** Exclusive colourway badge on the image (BLOOM). */
   specialColour?: boolean;
+  /** Launch-offer MRP / selling pair for signature tees. */
+  launchOffer?: {
+    sellingMinor: number;
+    mrpMinor: number | null;
+  } | null;
+  /** Credits for hybrid stacked card pricing below launch INR. */
+  hybridCredits?: number | null;
 };
 
 interface EditorialCardProps {
@@ -101,11 +109,27 @@ export function EditorialCard({ item, onAdd, className }: EditorialCardProps) {
       <div className="relative z-[3] flex h-[4.75rem] shrink-0 items-center justify-between gap-1.5 bg-[#ffffff] px-2.5 py-2 sm:h-[4.25rem] sm:gap-3 sm:px-4 sm:py-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-semibold leading-tight text-[#111111] sm:text-sm">{item.name}</p>
-          <StorefrontCardPrice
-            className={item.dualStickerPrice ? "whitespace-pre-line leading-snug" : undefined}
-          >
-            {item.priceLabel}
-          </StorefrontCardPrice>
+          {item.launchOffer && !item.comingSoon ? (
+            <div className="mt-0.5 min-w-0">
+              <StorefrontLaunchOfferPrice
+                variant="card"
+                sellingMinor={item.launchOffer.sellingMinor}
+                mrpMinor={item.launchOffer.mrpMinor}
+                inrOnly
+              />
+              {item.hybridCredits != null && item.hybridCredits > 0 ? (
+                <StorefrontCardPrice className="mt-0.5 whitespace-pre-line leading-snug text-[11px] sm:text-[12px]">
+                  {`OR\n${item.hybridCredits} Credits`}
+                </StorefrontCardPrice>
+              ) : null}
+            </div>
+          ) : (
+            <StorefrontCardPrice
+              className={item.dualStickerPrice ? "whitespace-pre-line leading-snug" : undefined}
+            >
+              {item.priceLabel}
+            </StorefrontCardPrice>
+          )}
         </div>
 
         {onAdd && !item.comingSoon ? (

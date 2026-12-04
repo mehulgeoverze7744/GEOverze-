@@ -9,8 +9,10 @@
 
 import {
   storefrontTeePriceLabelForCollection,
+  storefrontTeePriceLabelForSlug,
   gstoreTeeCreditsForCollection,
   gstoreTeePriceMinorForCollection,
+  gstoreTeePriceMinorForSlug,
 } from "../lib/gstoreProductPrices.ts";
 import {
   buildCatalogStorefrontTees,
@@ -63,7 +65,8 @@ export const STOREFRONT_BASICS_TEE_PRICE_LABEL = storefrontTeePriceLabelForColle
 /** @deprecated Use collection-specific labels via `storefrontTeePriceLabelForCollection`. */
 export const STOREFRONT_TEE_PRICE_LABEL = STOREFRONT_PRIME_TEE_PRICE_LABEL;
 
-export function storefrontTeePriceLabel(tee: { collectionLine?: "prime" | "basics" }): string {
+export function storefrontTeePriceLabel(tee: { id?: string; collectionLine?: "prime" | "basics" }): string {
+  if (tee.id) return storefrontTeePriceLabelForSlug(tee.id);
   const line = tee.collectionLine === "basics" ? "basics" : "prime";
   return storefrontTeePriceLabelForCollection(line);
 }
@@ -73,7 +76,8 @@ export function storefrontTeeCredits(tee: { collectionLine?: "prime" | "basics" 
   return gstoreTeeCreditsForCollection(line);
 }
 
-export function storefrontTeePriceMinor(tee: { collectionLine?: "prime" | "basics" }): number {
+export function storefrontTeePriceMinor(tee: { id?: string; collectionLine?: "prime" | "basics" }): number {
+  if (tee.id) return gstoreTeePriceMinorForSlug(tee.id);
   const line = tee.collectionLine === "basics" ? "basics" : "prime";
   return gstoreTeePriceMinorForCollection(line);
 }

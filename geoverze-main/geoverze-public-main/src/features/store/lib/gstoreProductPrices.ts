@@ -7,8 +7,8 @@
  *
  * All prices are in INR minor units (paise). ₹1 = 100 paise.
  *
- * Graphic T-shirt MRPs are GST-inclusive and split by collection line:
- * PRIME — ₹1,699 / 499 credits; BASICS — ₹999 / 399 credits.
+ * Signature tee list MRPs are GST-inclusive; launch-offer selling prices apply at checkout.
+ * PRIME MRP — ₹2,299 (Bloom ₹2,499), launch from ₹1,699; BASICS MRP — ₹1,849 / Monogram & Earthform ₹1,899, launch from ₹1,099 / ₹1,199.
  *
  * HOW TO ADD A NEW PRODUCT:
  *   1. Add the slug → priceMinor entry here.
@@ -16,12 +16,21 @@
  *   3. No other changes required for checkout to work.
  */
 
-/** PRIME collection tees — GST-inclusive MRP. */
-export const GSTORE_PRIME_TEE_PRICE_MINOR = 169_900; // ₹1,699
+/** PRIME collection tees (excl. Bloom) — GST-inclusive list MRP. */
+export const GSTORE_PRIME_TEE_PRICE_MINOR = 229_900; // ₹2,299
+/** Bloom (cherry-blossom-tshirt) — GST-inclusive MRP (no launch discount). */
+export const GSTORE_PRIME_BLOOM_PRICE_MINOR = 249_900; // ₹2,499
+/** PRIME launch-offer selling price (excl. Bloom). */
+export const GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR = 169_900; // ₹1,699
 export const GSTORE_PRIME_TEE_CREDITS = 499;
 
-/** BASICS collection tees — GST-inclusive MRP. */
-export const GSTORE_BASICS_TEE_PRICE_MINOR = 99_900; // ₹999
+/** BASICS collection tees (excl. Monogram & Earthform) — GST-inclusive list MRP. */
+export const GSTORE_BASICS_TEE_PRICE_MINOR = 184_900; // ₹1,849
+/** Monogram & Earthform BASICS tees — GST-inclusive list MRP. */
+export const GSTORE_BASICS_MONOGRAM_EARTHFORM_PRICE_MINOR = 189_900; // ₹1,899
+/** BASICS launch-offer selling prices (GST-inclusive). */
+export const GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR = 109_900; // ₹1,099
+export const GSTORE_BASICS_MONOGRAM_EARTHFORM_LAUNCH_PRICE_MINOR = 119_900; // ₹1,199
 export const GSTORE_BASICS_TEE_CREDITS = 399;
 
 /** Live sticker collections — flat MRP / alternate credits price. */
@@ -132,17 +141,86 @@ export function storefrontTeeCollectionFromSlug(slug: string): "prime" | "basics
 }
 
 export function gstoreTeePriceMinorForCollection(line: "prime" | "basics"): number {
-  return line === "basics" ? GSTORE_BASICS_TEE_PRICE_MINOR : GSTORE_PRIME_TEE_PRICE_MINOR;
+  return line === "basics" ? GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR : GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR;
+}
+
+const MONOGRAM_EARTHFORM_BASICS_PARENTS = new Set(["monogram", "earthform"]);
+
+export function isGstoreBasicsMonogramOrEarthformSlug(slug: string): boolean {
+  if (slug === "monogram" || slug === "earthform") return true;
+  const parent = basicsParentSlugFromVariant(slug);
+  return parent !== undefined && MONOGRAM_EARTHFORM_BASICS_PARENTS.has(parent);
+}
+
+export function isGstorePrimeBloomSlug(slug: string): boolean {
+  return slug === "cherry-blossom-tshirt";
+}
+
+/** GST-inclusive list MRP for a storefront signature tee slug. */
+export function gstoreTeeMrpMinorForSlug(slug: string): number {
+  if (GSTORE_BASICS_TEE_ALL_SLUGS.has(slug) || basicsParentSlugFromVariant(slug)) {
+    return isGstoreBasicsMonogramOrEarthformSlug(slug)
+      ? GSTORE_BASICS_MONOGRAM_EARTHFORM_PRICE_MINOR
+      : GSTORE_BASICS_TEE_PRICE_MINOR;
+  }
+  if (isGstorePrimeBloomSlug(slug)) {
+    return GSTORE_PRIME_BLOOM_PRICE_MINOR;
+  }
+  return GSTORE_PRIME_TEE_PRICE_MINOR;
+}
+
+/** Checkout-authoritative launch selling price for a live storefront signature tee slug. */
+export function gstoreTeeSellingPriceMinorForSlug(slug: string): number {
+  if (GSTORE_BASICS_TEE_ALL_SLUGS.has(slug) || basicsParentSlugFromVariant(slug)) {
+    return isGstoreBasicsMonogramOrEarthformSlug(slug)
+      ? GSTORE_BASICS_MONOGRAM_EARTHFORM_LAUNCH_PRICE_MINOR
+      : GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR;
+  }
+  if (isGstorePrimeBloomSlug(slug)) {
+    return GSTORE_PRIME_BLOOM_PRICE_MINOR;
+  }
+  return GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR;
+}
+
+/** @deprecated Alias for {@link gstoreTeeSellingPriceMinorForSlug}. */
+export function gstoreTeePriceMinorForSlug(slug: string): number {
+  return gstoreTeeSellingPriceMinorForSlug(slug);
+}
+
+/** Strikethrough list MRP when a launch offer applies; otherwise null (e.g. Bloom). */
+export function gstoreTeeCompareAtMinorForSlug(slug: string): number | null {
+  if (
+    !GSTORE_SIGNATURE_TEE_SLUGS.has(slug) &&
+    slug !== "new-age-tshirt" &&
+    slug !== "midnight-black-tshirt"
+  ) {
+    return null;
+  }
+  const selling = gstoreTeeSellingPriceMinorForSlug(slug);
+  const mrp = gstoreTeeMrpMinorForSlug(slug);
+  return mrp > selling ? mrp : null;
 }
 
 export function gstoreTeeCreditsForCollection(line: "prime" | "basics"): number {
   return line === "basics" ? GSTORE_BASICS_TEE_CREDITS : GSTORE_PRIME_TEE_CREDITS;
 }
 
+function formatStorefrontTeeRupeesLabel(priceMinor: number): string {
+  const rupees = priceMinor / 100;
+  return `Rs. ${rupees.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+}
+
+export function storefrontTeePriceLabelForSlug(slug: string): string {
+  const minor = gstoreTeeSellingPriceMinorForSlug(slug);
+  const credits = gstoreTeeCreditsForCollection(storefrontTeeCollectionFromSlug(slug));
+  return `${formatStorefrontTeeRupeesLabel(minor)} or ${credits} credits`;
+}
+
 export function storefrontTeePriceLabelForCollection(line: "prime" | "basics"): string {
-  return line === "basics"
-    ? `Rs. 999 or ${GSTORE_BASICS_TEE_CREDITS} credits`
-    : `Rs. 1,699 or ${GSTORE_PRIME_TEE_CREDITS} credits`;
+  const minor =
+    line === "basics" ? GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR : GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR;
+  const credits = gstoreTeeCreditsForCollection(line);
+  return `${formatStorefrontTeeRupeesLabel(minor)} or ${credits} credits`;
 }
 
 export type GstoreProductPrice = {
@@ -168,28 +246,28 @@ export const GSTORE_PRODUCT_PRICES: Record<string, GstoreProductPrice> = {
   "midnight-black-tshirt": {
     slug: "midnight-black-tshirt",
     name: "Midnight Black T-Shirt",
-    priceMinor: GSTORE_PRIME_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   "cherry-blossom-tshirt": {
     slug: "cherry-blossom-tshirt",
     name: "BLOOM",
-    priceMinor: GSTORE_PRIME_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_PRIME_BLOOM_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   "golden-arc-tshirt": {
     slug: "golden-arc-tshirt",
     name: "TERRA",
-    priceMinor: GSTORE_PRIME_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   "orbit-tshirt": {
     slug: "orbit-tshirt",
     name: "ORBIT",
-    priceMinor: GSTORE_PRIME_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
@@ -198,140 +276,140 @@ export const GSTORE_PRODUCT_PRICES: Record<string, GstoreProductPrice> = {
   "new-age-tshirt": {
     slug: "new-age-tshirt",
     name: "ORBIT",
-    priceMinor: GSTORE_PRIME_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   ignite: {
     slug: "ignite",
     name: "IGNITE",
-    priceMinor: GSTORE_PRIME_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   eden: {
     slug: "eden",
     name: "EDEN",
-    priceMinor: GSTORE_PRIME_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   pace: {
     slug: "pace",
     name: "PACE",
-    priceMinor: GSTORE_PRIME_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   eclipse: {
     slug: "eclipse",
     name: "ECLIPSE",
-    priceMinor: GSTORE_PRIME_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   vanta: {
     slug: "vanta",
     name: "VANTA",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   monogram: {
     slug: "monogram",
     name: "MONOGRAM",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_MONOGRAM_EARTHFORM_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   earthform: {
     slug: "earthform",
     name: "EARTHFORM",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_MONOGRAM_EARTHFORM_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   flux: {
     slug: "flux",
     name: "FLUX",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   vertical: {
     slug: "vertical",
     name: "VERTICAL",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   "vanta-midnight": {
     slug: "vanta-midnight",
     name: "VANTA — Midnight",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   "vanta-sage": {
     slug: "vanta-sage",
     name: "VANTA — Sage",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   "monogram-starlight": {
     slug: "monogram-starlight",
     name: "MONOGRAM — Starlight",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_MONOGRAM_EARTHFORM_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   "monogram-espresso": {
     slug: "monogram-espresso",
     name: "MONOGRAM — Espresso",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_MONOGRAM_EARTHFORM_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   "earthform-obsidian": {
     slug: "earthform-obsidian",
     name: "EARTHFORM — Obsidian",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_MONOGRAM_EARTHFORM_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   "earthform-umber": {
     slug: "earthform-umber",
     name: "EARTHFORM — Umber",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_MONOGRAM_EARTHFORM_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   "flux-crimson": {
     slug: "flux-crimson",
     name: "FLUX — Crimson",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   "flux-obsidian": {
     slug: "flux-obsidian",
     name: "FLUX — Obsidian",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   "vertical-bordeaux": {
     slug: "vertical-bordeaux",
     name: "VERTICAL — Bordeaux",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
   "vertical-pacific-teal": {
     slug: "vertical-pacific-teal",
     name: "VERTICAL — Pacific Teal",
-    priceMinor: GSTORE_BASICS_TEE_PRICE_MINOR,
+    priceMinor: GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR,
     physical: true,
     category: "tshirts",
   },
@@ -580,7 +658,7 @@ export function computeShippingMinor(
  * NOT be added on top of the product price.
  *
  * Formula:  GST_included = Inclusive_Price × Rate / (100 + Rate)
- * Example:  ₹999 × 18 / 118 = ₹152.39  (extracted, not added)
+ * Example:  ₹1,849 × 18 / 118 = ₹282.05  (extracted, not added)
  *
  * Order total = Subtotal (inclusive) + Shipping  ← GST already in Subtotal
  *

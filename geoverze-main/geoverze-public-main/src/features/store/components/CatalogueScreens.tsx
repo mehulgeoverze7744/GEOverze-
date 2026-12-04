@@ -84,6 +84,8 @@ import { money } from "../lib/format";
 import {
   formatInrPaise,
   getProductPrice,
+  GSTORE_SIGNATURE_TEE_SLUGS,
+  gstoreTeeCompareAtMinorForSlug,
   resolveGstoreCreditPrice,
 } from "../lib/gstoreProductPrices";
 import {
@@ -137,26 +139,35 @@ function productToEditorial(p: Product): EditorialItem {
   const img = productImageForSlug(p.slug);
   // Storefront signature tees carry collection-specific priceLabel (PRIME vs BASICS).
   // Use it directly so the category card shows the correct currency instead of USD.
-  const tee = storefrontTeeById(p.slug);
   const checkoutPrice = getProductPrice(p.slug);
   const comingSoon = isPurchaseLocked(p);
   const hybridStacked = hybridStackedPriceLabel(p, comingSoon);
+  const sellingMinor = checkoutPrice?.priceMinor ?? p.price;
+  const mrpMinor = gstoreTeeCompareAtMinorForSlug(p.slug);
+  const isSignatureTee = GSTORE_SIGNATURE_TEE_SLUGS.has(p.slug);
+  const launchOffer =
+    !comingSoon && sellingMinor !== null && isSignatureTee
+      ? { sellingMinor, mrpMinor }
+      : null;
+  const hybridCredits =
+    launchOffer && hybridStacked && !comingSoon ? resolveGstoreCreditPrice(p.slug) : null;
   const livePrice =
-    tee?.priceLabel ??
-    (hybridStacked ??
-      (checkoutPrice
-        ? formatInrPaise(checkoutPrice.priceMinor)
-        : p.price !== null
-          ? money(p.price)
-          : p.credits !== null
-            ? `${p.credits} credits`
-            : "Coming soon"));
+    hybridStacked ??
+    (checkoutPrice
+      ? formatInrPaise(checkoutPrice.priceMinor)
+      : p.price !== null
+        ? money(p.price)
+        : p.credits !== null
+          ? `${p.credits} credits`
+          : "Coming soon");
   return {
     id: p.id,
     slug: p.slug,
     name: p.name,
-    priceLabel: livePrice,
-    dualStickerPrice: Boolean(hybridStacked),
+    priceLabel: comingSoon ? "Coming soon" : livePrice,
+    launchOffer,
+    hybridCredits,
+    dualStickerPrice: Boolean(hybridStacked) && launchOffer === null,
     image: img?.src ?? "",
     alt: img?.alt ?? p.name,
     comingSoon,

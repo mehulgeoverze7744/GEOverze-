@@ -17,7 +17,10 @@ import {
 } from "../storefront/storefront-product-data";
 import { parentSlugFromColorVariant } from "../storefront/storefront-basics-color-variants.ts";
 
-import { staticPresentationPriceMinor } from "../lib/gstoreProductPrices";
+import {
+  gstoreTeeCompareAtMinorForSlug,
+  staticPresentationPriceMinor,
+} from "../lib/gstoreProductPrices";
 
 import {
   GTA_VI_REWARD_CREDITS,
@@ -209,6 +212,7 @@ function storefrontTeeDraft(tee: StorefrontTeeProduct): Draft {
     description: tee.description,
     category: "tshirts",
     price: storefrontTeePriceMinor(tee),
+    compareAt: gstoreTeeCompareAtMinorForSlug(tee.id),
     credits: storefrontTeeCredits(tee),
     rating: rank?.rating ?? 4.8,
     reviews: rank?.reviews ?? 48,

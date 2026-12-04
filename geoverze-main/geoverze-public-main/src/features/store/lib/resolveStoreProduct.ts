@@ -17,7 +17,10 @@ import {
   type StorefrontTeeProduct,
 } from "../storefront/storefront-product-data";
 
-import { resolveGstorePriceMinor } from "../lib/gstoreProductPrices";
+import {
+  gstoreTeeCompareAtMinorForSlug,
+  resolveGstorePriceMinor,
+} from "../lib/gstoreProductPrices";
 import {
   storefrontTeeCredits,
   storefrontTeePriceMinor,
@@ -76,7 +79,7 @@ function storefrontTeeAsProduct(tee: StorefrontTeeProduct): Product {
     category: "tshirts",
     group: "merch",
     price: storefrontTeePriceMinor(tee),
-    compareAt: null,
+    compareAt: gstoreTeeCompareAtMinorForSlug(tee.id),
     credits: storefrontTeeCredits(tee),
     mode: "hybrid",
     rating: 4.8,

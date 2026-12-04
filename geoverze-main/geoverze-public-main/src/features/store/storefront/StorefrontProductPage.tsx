@@ -43,7 +43,12 @@ import { StorefrontProductPriceRow } from "./StorefrontProductPriceRow";
 import { ProductPaymentSelector } from "./ProductPaymentSelector";
 import { SF_SHELL, SF_UI_FONT, StorefrontCardPrice } from "./storefront-ui";
 import { useStoreCreditsState } from "../lib/useStoreCredits";
-import { getProductPrice, resolveGstoreCreditPrice } from "../lib/gstoreProductPrices";
+import {
+  getProductPrice,
+  gstoreTeeCompareAtMinorForSlug,
+  resolveGstoreCreditPrice,
+} from "../lib/gstoreProductPrices";
+import { StorefrontLaunchOfferPrice } from "./StorefrontLaunchOfferPrice";
 import { productSupportsDualPayment, type GstorePaymentMethod } from "../lib/gstoreDualPricing";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -273,6 +278,11 @@ function ColorSwatch({
 
 function RelatedCard({ product }: { product: SFRelatedProduct }) {
   const { addProduct } = useStoreActions();
+  const relatedSellingMinor =
+    getProductPrice(product.slug)?.priceMinor ??
+    resolveStoreProduct(product.slug)?.price ??
+    null;
+  const relatedMrpMinor = gstoreTeeCompareAtMinorForSlug(product.slug);
   const productLink = {
     to: "/geostore/product/$slug" as const,
     params: { slug: product.slug },
@@ -325,9 +335,19 @@ function RelatedCard({ product }: { product: SFRelatedProduct }) {
               {product.name}
             </Link>
           </p>
-          <StorefrontCardPrice variant="promo" className="gvrze-card-price--related sm:mt-1">
-            {product.priceLabel}
-          </StorefrontCardPrice>
+          {relatedSellingMinor !== null ? (
+            <div className="sm:mt-1">
+              <StorefrontLaunchOfferPrice
+                variant="related"
+                sellingMinor={relatedSellingMinor}
+                mrpMinor={relatedMrpMinor}
+              />
+            </div>
+          ) : (
+            <StorefrontCardPrice variant="promo" className="gvrze-card-price--related sm:mt-1">
+              {product.priceLabel}
+            </StorefrontCardPrice>
+          )}
         </div>
         {product.comingSoon ? null : (
           <button
@@ -410,6 +430,7 @@ export function StorefrontProductPage({
   const product = resolveStoreProduct(slug);
   const hybridCreditPrice = product ? resolveGstoreCreditPrice(product.slug) : null;
   const hybridInrMinor = getProductPrice(slug)?.priceMinor ?? product?.price ?? null;
+  const launchMrpMinor = gstoreTeeCompareAtMinorForSlug(slug);
   const dualPayment =
     Boolean(product && productSupportsDualPayment(product) && !comingSoon) &&
     hybridCreditPrice !== null &&
@@ -802,6 +823,13 @@ export function StorefrontProductPage({
 
               {dualPayment && hybridInrMinor !== null && hybridCreditPrice !== null ? (
                 <>
+                  <div className="mt-3">
+                    <StorefrontLaunchOfferPrice
+                      variant="pdp"
+                      sellingMinor={hybridInrMinor}
+                      mrpMinor={launchMrpMinor}
+                    />
+                  </div>
                   <div className="mt-3 flex min-w-0 max-w-full flex-wrap items-center gap-x-2.5 gap-y-1.5">
                     <GvrzeProDiscountBadge />
                     {categorySlug === "tshirts" ? (
@@ -831,7 +859,12 @@ export function StorefrontProductPage({
                   />
                 </>
               ) : (
-                <StorefrontProductPriceRow priceLabel={priceLabel} showProBadge={!comingSoon} />
+                <StorefrontProductPriceRow
+                  priceLabel={priceLabel}
+                  sellingMinor={hybridInrMinor}
+                  mrpMinor={launchMrpMinor}
+                  showProBadge={!comingSoon}
+                />
               )}
               {!dualPayment ? <MemberDiscountHint /> : null}
               {dualPayment && paymentMethod === "inr" ? <MemberDiscountHint /> : null}

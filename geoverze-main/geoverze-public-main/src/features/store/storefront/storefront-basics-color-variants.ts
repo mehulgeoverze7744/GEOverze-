@@ -2,6 +2,8 @@
  * Expands BASICS multi-colour signature tees into one storefront product per colour.
  * Legacy parent slugs (e.g. `vanta`) stay in the index for carts and order history only.
  */
+import { storefrontTeePriceLabelForSlug } from "../lib/gstoreProductPrices.ts";
+
 import type { StorefrontTeeColorVariant, StorefrontTeeProduct } from "./storefront-product-data.ts";
 
 export const BASICS_MULTI_COLOR_PARENT_SLUGS = [
@@ -59,10 +61,12 @@ export function expandBasicsColorVariant(
   color: StorefrontTeeColorVariant,
   sourceById: Map<string, StorefrontTeeProduct>,
 ): StorefrontTeeProduct {
+  const variantId = basicsColorVariantSlug(parent.id, color.id);
   return {
     ...parent,
-    id: basicsColorVariantSlug(parent.id, color.id),
+    id: variantId,
     name: `${parent.name} — ${color.label}`,
+    priceLabel: storefrontTeePriceLabelForSlug(variantId),
     enableColorSelector: false,
     colors: undefined,
     defaultColour: { id: color.id, label: color.label, hex: color.hex },
@@ -88,7 +92,10 @@ export function buildCatalogStorefrontTees(source: readonly StorefrontTeeProduct
     }
   }
 
-  return out;
+  return out.map((tee) => ({
+    ...tee,
+    priceLabel: storefrontTeePriceLabelForSlug(tee.id),
+  }));
 }
 
 /** PDP redirect: composite BASICS slug → default colour variant. */
