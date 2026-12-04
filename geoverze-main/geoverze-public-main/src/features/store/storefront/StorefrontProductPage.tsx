@@ -48,7 +48,10 @@ import {
   gstoreTeeCompareAtMinorForSlug,
   resolveGstoreCreditPrice,
 } from "../lib/gstoreProductPrices";
-import { StorefrontLaunchOfferPrice } from "./StorefrontLaunchOfferPrice";
+import {
+  StorefrontLaunchOfferPrice,
+  StorefrontProductTitleRow,
+} from "./StorefrontLaunchOfferPrice";
 import { productSupportsDualPayment, type GstorePaymentMethod } from "../lib/gstoreDualPricing";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -785,14 +788,19 @@ export function StorefrontProductPage({
                     </p>
                   ) : null}
                   {categorySlug === "tshirts" ? (
-                    <h1 className="min-w-0 text-[20px] font-semibold leading-tight text-black sm:text-[22px]">
-                      {name}
-                    </h1>
+                    <StorefrontProductTitleRow
+                      name={name}
+                      sellingMinor={hybridInrMinor}
+                      mrpMinor={launchMrpMinor}
+                    />
                   ) : (
                     <div className="mt-1 flex items-start gap-2">
-                      <h1 className="min-w-0 text-[20px] font-semibold leading-tight text-black sm:text-[22px]">
-                        {name}
-                      </h1>
+                      <StorefrontProductTitleRow
+                        className="min-w-0 flex-1"
+                        name={name}
+                        sellingMinor={hybridInrMinor}
+                        mrpMinor={launchMrpMinor}
+                      />
                       {comingSoon ? null : (
                         <button
                           type="button"

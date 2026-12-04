@@ -1,3 +1,5 @@
+import { type ReactNode } from "react";
+
 import { cn } from "@/lib/utils";
 
 import { formatInrPaise } from "../lib/gstoreProductPrices";
@@ -6,18 +8,69 @@ import { SF_UI_FONT } from "./storefront-ui";
 
 export const GSTORE_LAUNCH_OFFER_BADGE_LABEL = "LAUNCH OFFER";
 
-/** Compact pill for category cards (inline beside product name). */
+export function gstoreShowsLaunchOfferBadge(
+  mrpMinor: number | null | undefined,
+  sellingMinor: number | null | undefined,
+): boolean {
+  return (
+    mrpMinor != null &&
+    sellingMinor != null &&
+    mrpMinor > sellingMinor
+  );
+}
+
+/** Premium gold pill — inline beside product titles on cards and PDPs. */
 export function StorefrontLaunchOfferBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#111] px-1.5 py-[2px] text-[7px] font-bold uppercase tracking-[0.1em] text-white sm:px-2 sm:py-[3px] sm:text-[8px] sm:tracking-[0.12em]",
+        "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#B18C45] bg-[#C6A15B] px-1.5 py-[2px] text-[7px] font-bold uppercase tracking-[0.1em] text-[#171717] sm:px-2 sm:py-[3px] sm:text-[8px] sm:tracking-[0.12em]",
         SF_UI_FONT,
         className,
       )}
     >
       {GSTORE_LAUNCH_OFFER_BADGE_LABEL}
     </span>
+  );
+}
+
+type StorefrontProductTitleRowProps = {
+  name: ReactNode;
+  sellingMinor?: number | null;
+  mrpMinor?: number | null;
+  className?: string;
+  titleClassName?: string;
+};
+
+/** PDP / collection card title with optional launch badge on the same row. */
+export function StorefrontProductTitleRow({
+  name,
+  sellingMinor = null,
+  mrpMinor = null,
+  className,
+  titleClassName,
+}: StorefrontProductTitleRowProps) {
+  const showBadge = gstoreShowsLaunchOfferBadge(mrpMinor, sellingMinor);
+
+  return (
+    <div
+      className={cn(
+        "flex min-w-0 max-w-full flex-nowrap items-center gap-1.5 overflow-hidden sm:gap-2",
+        className,
+      )}
+    >
+      <h1
+        className={cn(
+          "min-w-0 truncate text-[18px] font-semibold leading-tight text-black sm:text-[20px] sm:leading-tight lg:text-[22px]",
+          titleClassName,
+        )}
+      >
+        {name}
+      </h1>
+      {showBadge ? (
+        <StorefrontLaunchOfferBadge className="px-1.5 py-[2px] text-[7px] sm:px-2 sm:py-[3px] sm:text-[8px]" />
+      ) : null}
+    </div>
   );
 }
 
@@ -107,7 +160,7 @@ export function StorefrontLaunchOfferPrice({
 
   return (
     <div className={cn("flex min-w-0 max-w-full flex-col gap-1", className)}>
-      {!compact && !hideLaunchBadge ? (
+      {!compact && !hideLaunchBadge && variant !== "pdp" ? (
         <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1">
           <StorefrontLaunchOfferBadge className="px-2 py-[3px] text-[9px] tracking-[0.14em] sm:text-[10px]" />
         </div>

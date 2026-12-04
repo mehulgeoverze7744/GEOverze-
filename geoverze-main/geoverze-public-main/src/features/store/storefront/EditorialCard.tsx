@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { ComingSoonImageOverlay } from "./ComingSoonImageOverlay";
 import { SpecialColourBadge } from "./SpecialColourBadge";
 import {
+  gstoreShowsLaunchOfferBadge,
   StorefrontLaunchOfferBadge,
   StorefrontLaunchOfferPrice,
 } from "./StorefrontLaunchOfferPrice";
@@ -62,8 +63,7 @@ export function EditorialCard({ item, onAdd, className }: EditorialCardProps) {
   const showLaunchTitleBadge =
     Boolean(item.launchOffer) &&
     !item.comingSoon &&
-    item.launchOffer!.mrpMinor !== null &&
-    item.launchOffer!.mrpMinor > item.launchOffer!.sellingMinor;
+    gstoreShowsLaunchOfferBadge(item.launchOffer!.mrpMinor, item.launchOffer!.sellingMinor);
 
   return (
     <article
