@@ -72,6 +72,11 @@ export function formatDualPriceStacked(inrMinor: number, credits: number): strin
   return `${formatInrPaise(inrMinor)}\nOR\n${credits} Credits`;
 }
 
+/** Category card — single-line INR and credits (e.g. ₹1,199 or 399 credits). */
+export function formatDualPriceInline(inrMinor: number, credits: number): string {
+  return `${formatInrPaise(inrMinor)} or ${credits} credits`;
+}
+
 export function formatInrPayButtonLabel(inrMinor: number): string {
   return `Pay ${formatInrPaise(inrMinor)}`;
 }

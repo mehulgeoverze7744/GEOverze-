@@ -489,6 +489,12 @@ body:has(#gvrze-storefront) footer .mt-16.border-t {
     text-overflow: unset;
   }
 
+  #gvrze-storefront .gvrze-card-price.gvrze-card-price--nowrap {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   #gvrze-storefront .gvrze-card-price.gvrze-card-price--promo {
     font-size: 1rem; /* Best Sellers: sm:text-[16px] */
     line-height: 1.375;

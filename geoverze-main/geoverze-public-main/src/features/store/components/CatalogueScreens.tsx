@@ -89,6 +89,7 @@ import {
   resolveGstoreCreditPrice,
 } from "../lib/gstoreProductPrices";
 import {
+  formatDualPriceInline,
   formatDualPriceStacked,
   productSupportsDualPayment,
 } from "../lib/gstoreDualPricing";
@@ -151,7 +152,15 @@ function productToEditorial(p: Product): EditorialItem {
       : null;
   const hybridCredits =
     launchOffer && hybridStacked && !comingSoon ? resolveGstoreCreditPrice(p.slug) : null;
+  const inlineHybrid =
+    launchOffer &&
+    hybridCredits != null &&
+    hybridCredits > 0 &&
+    sellingMinor !== null
+      ? formatDualPriceInline(sellingMinor, hybridCredits)
+      : null;
   const livePrice =
+    inlineHybrid ??
     hybridStacked ??
     (checkoutPrice
       ? formatInrPaise(checkoutPrice.priceMinor)

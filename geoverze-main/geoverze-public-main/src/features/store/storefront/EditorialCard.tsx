@@ -115,13 +115,8 @@ export function EditorialCard({ item, onAdd, className }: EditorialCardProps) {
                 variant="card"
                 sellingMinor={item.launchOffer.sellingMinor}
                 mrpMinor={item.launchOffer.mrpMinor}
-                inrOnly
+                hybridCredits={item.hybridCredits}
               />
-              {item.hybridCredits != null && item.hybridCredits > 0 ? (
-                <StorefrontCardPrice className="mt-0.5 whitespace-pre-line leading-snug text-[11px] sm:text-[12px]">
-                  {`OR\n${item.hybridCredits} Credits`}
-                </StorefrontCardPrice>
-              ) : null}
             </div>
           ) : (
             <StorefrontCardPrice

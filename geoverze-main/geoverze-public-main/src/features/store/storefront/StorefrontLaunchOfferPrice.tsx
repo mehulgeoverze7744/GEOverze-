@@ -16,6 +16,8 @@ type StorefrontLaunchOfferPriceProps = {
   inrOnly?: boolean;
   /** Hide badge on compact checkout rows (line still shows MRP + selling). */
   compact?: boolean;
+  /** Hybrid checkout — credits on the same row as INR (category cards). */
+  hybridCredits?: number | null;
 };
 
 /** Strikethrough MRP, launch INR, and LAUNCH OFFER badge — Bloom omits fake discount when MRP matches. */
@@ -26,8 +28,10 @@ export function StorefrontLaunchOfferPrice({
   className,
   inrOnly: _inrOnly = false,
   compact = false,
+  hybridCredits = null,
 }: StorefrontLaunchOfferPriceProps) {
   const hasOffer = mrpMinor !== null && mrpMinor > sellingMinor;
+  const showHybridCredits = hybridCredits != null && hybridCredits > 0 && !compact;
 
   const priceClass =
     variant === "pdp"
@@ -45,8 +49,42 @@ export function StorefrontLaunchOfferPrice({
         ? "text-[11px] font-medium text-[#9CA3AF] line-through"
         : "text-[11px] font-medium text-black/40 line-through sm:text-[12px]";
 
+  const creditsSuffix =
+    showHybridCredits ? (
+      <>
+        <span
+          className={cn(
+            "shrink-0 text-[9px] font-medium lowercase text-black/40 sm:text-[10px]",
+            SF_UI_FONT,
+          )}
+          aria-hidden
+        >
+          or
+        </span>
+        <span
+          className={cn(
+            "shrink-0 text-[10px] font-semibold text-[#444] sm:text-[11px]",
+            SF_UI_FONT,
+          )}
+        >
+          {hybridCredits} credits
+        </span>
+      </>
+    ) : null;
+
   if (!hasOffer) {
-    return <p className={cn(priceClass, className)}>{formatInrPaise(sellingMinor)}</p>;
+    return (
+      <p
+        className={cn(
+          "flex min-w-0 max-w-full flex-nowrap items-center gap-x-1.5 overflow-hidden text-ellipsis",
+          priceClass,
+          className,
+        )}
+      >
+        <span className="shrink-0">{formatInrPaise(sellingMinor)}</span>
+        {creditsSuffix}
+      </p>
+    );
   }
 
   return (
@@ -63,9 +101,15 @@ export function StorefrontLaunchOfferPrice({
           </span>
         </div>
       ) : null}
-      <div className="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <p className={priceClass}>{formatInrPaise(sellingMinor)}</p>
-        <p className={mrpClass}>{formatInrPaise(mrpMinor!)}</p>
+      <div
+        className={cn(
+          "flex min-w-0 max-w-full flex-nowrap items-baseline gap-x-1.5 overflow-hidden",
+          variant === "card" && "sm:gap-x-2",
+        )}
+      >
+        <p className={cn(priceClass, "shrink-0")}>{formatInrPaise(sellingMinor)}</p>
+        <p className={cn(mrpClass, "shrink-0")}>{formatInrPaise(mrpMinor!)}</p>
+        {creditsSuffix}
       </div>
     </div>
   );
