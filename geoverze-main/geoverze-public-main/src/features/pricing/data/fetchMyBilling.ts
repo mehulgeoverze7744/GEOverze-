@@ -9,6 +9,10 @@ import { TIER_PRESENTATION } from "./plans";
 import { formatMinorAmount, formatInrRupees } from "../lib/formatInr";
 import { parseUserMembership } from "../lib/membership";
 import {
+  formatBillingPaymentReference,
+  formatBillingStatusLabel,
+} from "../lib/billingHistoryDisplay";
+import {
   isPendingAuthorizationStatus,
   pickMembershipForCheckout,
   type MembershipCheckoutRecord,
@@ -17,12 +21,15 @@ import {
 export type BillingPaymentStatus = "paid" | "pending" | "refunded" | "failed" | "cancelled";
 
 export type BillingHistoryRow = {
-  id: string;
+  /** Stable React key (billing_payments.id). */
+  rowKey: string;
   date: string;
   description: string;
   amount: string;
   currency: string;
   status: BillingPaymentStatus;
+  statusLabel: string;
+  paymentReference: string;
 };
 
 export type MyBillingSnapshot = {
@@ -283,13 +290,19 @@ export async function fetchMyBilling(): Promise<MyBillingSnapshot> {
       const historyTier = parseLibraryAccessTier(row.plan_tier);
       const currency = (row.charge_currency ?? "INR").trim().toUpperCase();
       const amountMinor = typeof row.charge_amount_minor === "number" ? row.charge_amount_minor : 0;
+      const status = mapPaymentStatus(row.status);
       return {
-        id: row.provider_invoice_id ?? row.provider_payment_id ?? row.id,
+        rowKey: row.id,
         date: formatDateLabel(row.paid_at ?? row.attempted_at),
         description: `${historyTier ? libraryTierLabel(historyTier) : row.plan_tier} membership`,
         amount: formatCharge(amountMinor, currency),
         currency,
-        status: mapPaymentStatus(row.status),
+        status,
+        statusLabel: formatBillingStatusLabel(status),
+        paymentReference: formatBillingPaymentReference(
+          row.provider_payment_id,
+          row.provider_invoice_id,
+        ),
       };
     }),
   };

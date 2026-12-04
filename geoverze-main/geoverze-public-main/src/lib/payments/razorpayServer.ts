@@ -260,6 +260,31 @@ export async function fetchRazorpayOrder(orderId: string): Promise<RazorpayOrder
   return razorpayRequest<RazorpayOrder>("GET", `/orders/${orderId}`);
 }
 
+type RazorpayPaymentCollection = {
+  count?: number;
+  items?: RazorpayPayment[];
+};
+
+/** Payments linked to a membership order checkout (order_*). */
+export async function fetchRazorpayPaymentsForOrder(orderId: string): Promise<RazorpayPayment[]> {
+  const res = await razorpayRequest<RazorpayPaymentCollection>(
+    "GET",
+    `/orders/${encodeURIComponent(orderId)}/payments`,
+  );
+  return res.items ?? [];
+}
+
+/** Payments linked to a Razorpay subscription checkout (sub_*). */
+export async function fetchRazorpayPaymentsForSubscription(
+  subscriptionId: string,
+): Promise<RazorpayPayment[]> {
+  const res = await razorpayRequest<RazorpayPaymentCollection>(
+    "GET",
+    `/payments?subscription_id=${encodeURIComponent(subscriptionId)}`,
+  );
+  return res.items ?? [];
+}
+
 export async function fetchRazorpaySubscription(subscriptionId: string): Promise<RazorpaySubscription> {
   return razorpayRequest<RazorpaySubscription>("GET", `/subscriptions/${subscriptionId}`);
 }

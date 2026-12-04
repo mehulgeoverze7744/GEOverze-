@@ -16,8 +16,14 @@ import { customerFacingPaymentError } from "../lib/razorpayCheckoutResponse";
 import { resolvePaymentResultKind } from "../lib/membershipCheckoutGuard";
 import {
   getSubscriptionPaymentStatusFn,
+  verifyRazorpaySubscriptionFn,
   type SubscriptionPaymentStatusResult,
 } from "../lib/subscriptionServerFns";
+import { isGvrzeSubscriptionUuid } from "../lib/resolveCheckoutSubscriptionId";
+import {
+  clearPendingRazorpaySubscriptionVerify,
+  readPendingRazorpaySubscriptionVerify,
+} from "../lib/razorpayCheckoutVerifySession";
 import "../styles/payment-result.css";
 
 type HintedStatus = "processing" | "success" | "failed" | "cancelled" | "existing";
@@ -87,6 +93,7 @@ function looksLikeInternalError(value: string): boolean {
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 120_000;
 const EXISTING_REDIRECT_MS = 4000;
+const SUCCESS_REDIRECT_MS = 5000;
 const BILLING_PATH = "/billing";
 const EXPLORE_PATH = "/play";
 
@@ -98,9 +105,13 @@ export function PaymentResultScreen() {
   const cycleHint: BillingCycle | null =
     raw.cycle === "annual" || raw.cycle === "monthly" ? raw.cycle : null;
   const paymentId = typeof raw.payment_id === "string" ? raw.payment_id : null;
-  const subscriptionId =
+  const subscriptionIdHint =
     typeof raw.subscription_id === "string" && raw.subscription_id.length > 0
       ? raw.subscription_id
+      : null;
+  const internalSubscriptionId =
+    subscriptionIdHint && isGvrzeSubscriptionUuid(subscriptionIdHint)
+      ? subscriptionIdHint
       : null;
   const reasonHint =
     typeof raw.reason === "string" && raw.reason.length > 0 && !looksLikeInternalError(raw.reason)
@@ -124,12 +135,12 @@ export function PaymentResultScreen() {
   const shouldPoll = Boolean(accessToken);
 
   const statusQuery = useQuery({
-    queryKey: ["membership-payment-status", subscriptionId, paymentId, accessToken],
+    queryKey: ["membership-payment-status", subscriptionIdHint, paymentId, accessToken, pollCycle],
     queryFn: () =>
       getSubscriptionPaymentStatusFn({
         data: {
           access_token: accessToken ?? "",
-          ...(subscriptionId ? { subscription_id: subscriptionId } : {}),
+          ...(subscriptionIdHint ? { subscription_id: subscriptionIdHint } : {}),
           ...(paymentId ? { payment_id: paymentId } : {}),
         },
       }),
@@ -149,6 +160,35 @@ export function PaymentResultScreen() {
     const timer = window.setTimeout(() => setTimedOut(true), POLL_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
   }, [pollCycle, shouldPoll]);
+
+  useEffect(() => {
+    if (!accessToken || !internalSubscriptionId || isMock) return;
+    const pending = readPendingRazorpaySubscriptionVerify(internalSubscriptionId);
+    if (!pending) return;
+
+    void (async () => {
+      try {
+        await verifyRazorpaySubscriptionFn({
+          data: {
+            access_token: accessToken,
+            subscription_id: pending.subscription_id,
+            rzp_payment_id: pending.rzp_payment_id,
+            rzp_signature: pending.rzp_signature,
+            ...(pending.rzp_order_id ? { rzp_order_id: pending.rzp_order_id } : {}),
+            ...(pending.rzp_subscription_id
+              ? { rzp_subscription_id: pending.rzp_subscription_id }
+              : {}),
+          },
+        });
+        clearPendingRazorpaySubscriptionVerify(internalSubscriptionId);
+        void queryClient.invalidateQueries({ queryKey: ["billing"] });
+        void queryClient.invalidateQueries({ queryKey: ["librarySubscriptionTier"] });
+        await queryClient.invalidateQueries({ queryKey: ["membership-payment-status"] });
+      } catch {
+        // Status polling + Check status will keep reconciling from Razorpay.
+      }
+    })();
+  }, [accessToken, internalSubscriptionId, isMock, queryClient]);
 
   const backend = statusQuery.data;
   const waitingOnServer =
@@ -190,6 +230,14 @@ export function PaymentResultScreen() {
     return () => window.clearTimeout(timer);
   }, [kind, navigate]);
 
+  useEffect(() => {
+    if (kind !== "confirmed") return;
+    const timer = window.setTimeout(() => {
+      void navigate({ to: BILLING_PATH });
+    }, SUCCESS_REDIRECT_MS);
+    return () => window.clearTimeout(timer);
+  }, [kind, navigate]);
+
   const planName = planLabel(backend?.plan_tier ?? planHint);
   const cycle = cycleLabel(backend?.billing_interval ?? cycleHint);
   const accessUntil = formatAccessUntil(backend?.current_period_end ?? null);
@@ -223,7 +271,7 @@ export function PaymentResultScreen() {
       : "/pricing";
 
   let heading = "Confirming your membership";
-  let body = "Checking your GVRZE subscription with the billing server. This page never treats a redirect as proof of payment.";
+  let body = "We are verifying your subscription authorization with Razorpay and GVRZE billing.";
   let Icon = Clock;
   let iconRingClass = "pr-icon-ring pr-icon-ring--processing";
   let primaryLabel = "Check status";
@@ -242,8 +290,8 @@ export function PaymentResultScreen() {
     secondaryLabel = "Go home";
     secondaryTo = "/";
   } else if (kind === "confirmed") {
-    heading = "Subscription Confirmed!";
-    body = "Welcome to GVRZE Membership.";
+    heading = "Membership activated!";
+    body = `Your ${planName} plan is active. Credits are available in your wallet. Redirecting to billing…`;
     Icon = CheckCircle2;
     iconRingClass = "pr-icon-ring pr-icon-ring--success";
     primaryLabel = "Go to Billing Dashboard";
@@ -260,10 +308,10 @@ export function PaymentResultScreen() {
     secondaryLabel = "Explore GVRZE";
     secondaryTo = EXPLORE_PATH;
   } else if (kind === "failed") {
-    heading = "Payment unsuccessful";
+    heading = "Subscription could not be activated";
     body =
       reasonHint ??
-      "No amount was charged. You can retry checkout or use a different payment method.";
+      "Authorization did not complete. You can retry checkout or use a different payment method.";
     Icon = XCircle;
     iconRingClass = "pr-icon-ring pr-icon-ring--failed";
     primaryLabel = "Retry checkout";
@@ -271,8 +319,8 @@ export function PaymentResultScreen() {
     secondaryLabel = "Return to Pricing";
     secondaryTo = "/pricing";
   } else if (kind === "cancelled") {
-    heading = "Payment cancelled";
-    body = "No charge was made. You can return to pricing whenever you are ready.";
+    heading = "Subscription setup cancelled";
+    body = "No charge was made. Return to pricing when you are ready to subscribe.";
     Icon = ArrowLeft;
     iconRingClass = "pr-icon-ring pr-icon-ring--cancelled";
     primaryLabel = "Return to Pricing";
@@ -289,12 +337,13 @@ export function PaymentResultScreen() {
     secondaryLabel = "Return to Pricing";
     secondaryTo = "/pricing";
   } else if (kind === "pending") {
-    heading = timedOut || statusQuery.isError ? "Payment pending" : "Confirming your membership";
+    heading =
+      timedOut || statusQuery.isError ? "Authorization pending" : "Confirming your membership";
     body = statusQuery.isError
       ? customerFacingPaymentError(statusQuery.error)
       : timedOut
-        ? "Razorpay has not confirmed this authorization yet. Use Check status rather than paying again — membership will appear here once the billing server updates."
-        : "Waiting for Razorpay and the GVRZE billing server to confirm this authorization.";
+        ? "Razorpay is still processing this authorization. Use Check status instead of paying again — your membership will appear here once confirmed."
+        : "We are verifying your subscription authorization with Razorpay and GVRZE billing.";
     Icon = Clock;
     iconRingClass =
       timedOut || statusQuery.isError
@@ -390,6 +439,31 @@ export function PaymentResultScreen() {
                 onClick={() => {
                   setTimedOut(false);
                   setPollCycle((cycle) => cycle + 1);
+                  if (accessToken && internalSubscriptionId) {
+                    const pending = readPendingRazorpaySubscriptionVerify(internalSubscriptionId);
+                    if (pending) {
+                      void verifyRazorpaySubscriptionFn({
+                        data: {
+                          access_token: accessToken,
+                          subscription_id: pending.subscription_id,
+                          rzp_payment_id: pending.rzp_payment_id,
+                          rzp_signature: pending.rzp_signature,
+                          ...(pending.rzp_order_id ? { rzp_order_id: pending.rzp_order_id } : {}),
+                          ...(pending.rzp_subscription_id
+                            ? { rzp_subscription_id: pending.rzp_subscription_id }
+                            : {}),
+                        },
+                      })
+                        .then(() => {
+                          clearPendingRazorpaySubscriptionVerify(internalSubscriptionId);
+                        })
+                        .catch(() => undefined)
+                        .finally(() => {
+                          void statusQuery.refetch();
+                        });
+                      return;
+                    }
+                  }
                   void statusQuery.refetch();
                 }}
               >

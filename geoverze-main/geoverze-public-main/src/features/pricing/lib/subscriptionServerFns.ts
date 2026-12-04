@@ -14,6 +14,8 @@ import { GST_CONFIG, calcGst } from "./gstConfig";
 import { assertRateLimit } from "@/lib/payments/paymentRateLimit";
 import { evaluateMembershipCheckoutIntent } from "./membershipCheckoutGuard";
 import { loadMembershipForCheckout } from "./loadMembershipForCheckout";
+import { resolveOwnedCheckoutSubscriptionId } from "./resolveCheckoutSubscriptionId";
+import { paymentReadyForMembershipActivation } from "@/lib/payments/membershipRazorpayReconcileLogic";
 
 function makeUserClient(accessToken: string): SupabaseClient {
   const url = process.env["VITE_SUPABASE_URL"];
@@ -588,7 +590,14 @@ export const verifyRazorpaySubscriptionFn = createServerFn({ method: "POST" })
         rzpPaymentId: data.rzp_payment_id,
         rzpSignature: data.rzp_signature,
       });
-      if (!checkoutVerification.captureReady) {
+      const paymentSnap = {
+        id: checkoutVerification.payment.id,
+        status: checkoutVerification.payment.status,
+        captured: checkoutVerification.payment.captured,
+      };
+      const signatureVerifiedReady = paymentReadyForMembershipActivation(paymentSnap);
+
+      if (!checkoutVerification.captureReady && !signatureVerifiedReady) {
         const { reconcileMembershipFromRazorpay } = await import(
           "@/lib/payments/membershipRazorpayReconcile.server"
         );
@@ -661,7 +670,7 @@ export const verifyRazorpaySubscriptionFn = createServerFn({ method: "POST" })
 
 const StatusSubSchema = z.object({
   access_token: z.string().min(10),
-  subscription_id: z.string().uuid().optional(),
+  subscription_id: z.string().min(1).optional(),
   payment_id: z.string().min(1).optional(),
 });
 
@@ -688,20 +697,26 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<SubscriptionPaymentStatusResult> => {
     const sb = makeUserClient(data.access_token);
-    let subscriptionId = data.subscription_id ?? "";
     const { reconcileMembershipFromRazorpay } = await import(
       "@/lib/payments/membershipRazorpayReconcile.server"
     );
 
-    if (!subscriptionId && data.payment_id) {
-      const { data: payment } = await sb
-        .from("billing_payments")
-        .select("subscription_id")
-        .eq("provider_payment_id", data.payment_id)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      subscriptionId = payment?.subscription_id ?? "";
+    let subscriptionId =
+      (await resolveOwnedCheckoutSubscriptionId(sb, {
+        subscription_id: data.subscription_id,
+        payment_id: data.payment_id,
+      })) ?? "";
+
+    if (!subscriptionId) {
+      const { reconcileAllPendingMembershipsForUser } = await import(
+        "@/lib/payments/membershipRazorpayReconcile.server"
+      );
+      await reconcileAllPendingMembershipsForUser(sb);
+      subscriptionId =
+        (await resolveOwnedCheckoutSubscriptionId(sb, {
+          subscription_id: data.subscription_id,
+          payment_id: data.payment_id,
+        })) ?? "";
     }
 
     const { data: continuing } = await sb
@@ -734,10 +749,23 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
         checkout.status === "incomplete" ||
         checkout.status === "past_due")
     ) {
+      const { normalizeRazorpayPaymentId } = await import(
+        "@/lib/payments/membershipRazorpayReconcileLogic"
+      );
+      const { data: pendingBilling } = await sb
+        .from("billing_payments")
+        .select("provider_payment_id")
+        .eq("subscription_id", checkout.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const providerPaymentId =
+        normalizeRazorpayPaymentId(data.payment_id) ??
+        normalizeRazorpayPaymentId(pendingBilling?.provider_payment_id);
       await reconcileMembershipFromRazorpay({
         userClient: sb,
         subscriptionId: checkout.id,
-        providerPaymentId: data.payment_id ?? null,
+        providerPaymentId,
       });
       const { data: refreshedCheckout } = await sb
         .from("user_subscriptions")
@@ -794,6 +822,31 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
       payment_status: payment?.status ?? null,
       checkout_subscription_id: checkout?.id ?? null,
       continuing_subscription_id: continuing?.id ?? null,
+    };
+  });
+
+const ReconcileBillingSchema = z.object({
+  access_token: z.string().min(10),
+});
+
+export type ReconcileMyBillingPendingResult = {
+  reconciled: Array<{ subscriptionId: string; outcome: string }>;
+};
+
+/** Pull Razorpay truth for pending membership rows before billing history is shown. */
+export const reconcileMyBillingPendingFn = createServerFn({ method: "POST" })
+  .validator((raw: unknown) => ReconcileBillingSchema.parse(raw))
+  .handler(async ({ data }): Promise<ReconcileMyBillingPendingResult> => {
+    const sb = makeUserClient(data.access_token);
+    const { reconcileAllPendingMembershipsForUser } = await import(
+      "@/lib/payments/membershipRazorpayReconcile.server"
+    );
+    const results = await reconcileAllPendingMembershipsForUser(sb);
+    return {
+      reconciled: results.map((r) => ({
+        subscriptionId: r.subscriptionId,
+        outcome: r.outcome,
+      })),
     };
   });
 

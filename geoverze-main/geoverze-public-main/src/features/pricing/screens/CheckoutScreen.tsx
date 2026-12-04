@@ -68,6 +68,10 @@ import {
   normalizeRazorpayCheckoutResponse,
 } from "../lib/razorpayCheckoutResponse";
 import {
+  clearPendingRazorpaySubscriptionVerify,
+  savePendingRazorpaySubscriptionVerify,
+} from "../lib/razorpayCheckoutVerifySession";
+import {
   loadRazorpayScript,
   getRazorpayKeyId,
   type RazorpayCheckoutOptions,
@@ -487,6 +491,12 @@ export function CheckoutScreen() {
               return;
             }
 
+            savePendingRazorpaySubscriptionVerify(session.subscription_id, {
+              checkout,
+              rzp_subscription_id: session.razorpay_subscription_id,
+              rzp_order_id: session.razorpay_order_id,
+            });
+
             try {
               const { data: auth } = await supabase.auth.getSession();
               await verifyRazorpaySubscriptionFn({
@@ -509,6 +519,7 @@ export function CheckoutScreen() {
                     : {}),
                 },
               });
+              clearPendingRazorpaySubscriptionVerify(session.subscription_id);
               void queryClient.invalidateQueries({ queryKey: ["billing"] });
               void queryClient.invalidateQueries({ queryKey: ["librarySubscriptionTier"] });
               goToResult("success");

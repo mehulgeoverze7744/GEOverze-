@@ -2,7 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 
 import { selectIsSignedIn, useAuthStore } from "@/stores/authStore";
 
+import { supabase } from "@/lib/supabase/client";
+
 import { fetchMyBilling } from "../data/fetchMyBilling";
+import { reconcileMyBillingPendingFn } from "../lib/subscriptionServerFns";
 
 export function billingQueryKey(userId: string | undefined) {
   return ["billing", userId ?? "anon"] as const;
@@ -16,7 +19,20 @@ export function useMyBilling() {
 
   const query = useQuery({
     queryKey: billingQueryKey(userId),
-    queryFn: fetchMyBilling,
+    queryFn: async () => {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (token) {
+        try {
+          await reconcileMyBillingPendingFn({ data: { access_token: token } });
+        } catch (reconcileErr) {
+          if (import.meta.env.DEV) {
+            console.warn("[useMyBilling] pending reconcile skipped:", reconcileErr);
+          }
+        }
+      }
+      return fetchMyBilling();
+    },
     enabled: authReady && signedIn && Boolean(userId),
     staleTime: 30_000,
     // Retry once after 2 s for transient mobile network errors, then surface.

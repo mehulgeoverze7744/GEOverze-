@@ -1,15 +1,49 @@
 /** Pure Razorpay ↔ membership reconcile decisions (unit-testable). */
 
 export type ReconcilePaymentSnapshot = {
+  id?: string;
   status?: string;
   captured?: boolean;
+  amount?: number;
 };
 
 const RAZORPAY_SUB_ACTIVE = new Set(["active", "completed"]);
 
+export function isInternalRazorpayPendingPlaceholder(id: string | null | undefined): boolean {
+  return typeof id === "string" && id.startsWith("rzp_pending_");
+}
+
+export function normalizeRazorpayPaymentId(id: string | null | undefined): string | null {
+  const trimmed = id?.trim() ?? "";
+  if (!trimmed.startsWith("pay_")) return null;
+  return trimmed;
+}
+
 function paymentCaptured(payment: ReconcilePaymentSnapshot | null): boolean {
   if (!payment) return false;
   return payment.status === "captured" || payment.captured === true;
+}
+
+/** Razorpay subscription checkout: signature-verified authorized or captured payments. */
+export function paymentReadyForMembershipActivation(
+  payment: ReconcilePaymentSnapshot | null,
+): boolean {
+  if (!payment) return false;
+  if (paymentCaptured(payment)) return true;
+  if (!payment.id) return false;
+  const status = (payment.status ?? "").trim().toLowerCase();
+  return status === "authorized";
+}
+
+/** Choose a captured Razorpay payment for an order checkout (amount must match when possible). */
+export function pickVerifiedOrderPayment(
+  payments: ReconcilePaymentSnapshot[],
+  expectedAmountMinor: number,
+): ReconcilePaymentSnapshot | null {
+  const captured = payments.filter((p) => paymentCaptured(p));
+  if (captured.length === 0) return null;
+  const exact = captured.find((p) => typeof p.amount === "number" && p.amount === expectedAmountMinor);
+  return exact ?? captured[0] ?? null;
 }
 
 /** Map Razorpay subscription + optional payment into an apply_razorpay_subscription_event type. */
@@ -18,12 +52,19 @@ export function resolveReconcileEventType(input: {
   payment: ReconcilePaymentSnapshot | null;
 }): "subscription.activated" | "subscription.charged" | null {
   const status = input.razorpaySubscriptionStatus.trim().toLowerCase();
-  if (RAZORPAY_SUB_ACTIVE.has(status) && paymentCaptured(input.payment)) {
-    return status === "active" ? "subscription.activated" : "subscription.charged";
+  const paymentOk = paymentReadyForMembershipActivation(input.payment);
+
+  if (RAZORPAY_SUB_ACTIVE.has(status)) {
+    if (paymentOk) {
+      return status === "active" ? "subscription.activated" : "subscription.charged";
+    }
+    // Razorpay reports an active subscription — trust API status when reconcile has no payment row yet.
+    if (status === "active" && !input.payment) {
+      return "subscription.activated";
+    }
+    return null;
   }
-  if (status === "active" && !input.payment) {
-    return "subscription.activated";
-  }
+
   if (paymentCaptured(input.payment)) {
     return "subscription.charged";
   }

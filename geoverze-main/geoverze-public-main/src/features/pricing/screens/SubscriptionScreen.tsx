@@ -544,7 +544,7 @@ export function SubscriptionScreen() {
           {!error && !loading && data && data.history.length > 0 ? (
             <ul className="bm-ledger">
               {data.history.map((invoice) => (
-                <li key={invoice.id}>
+                <li key={invoice.rowKey}>
                   <div className="bm-invoice">
                     <div>
                       <p className="bm-invoice-name">{invoice.description}</p>
@@ -554,10 +554,12 @@ export function SubscriptionScreen() {
                       <p className="bm-invoice-amount">
                         {invoice.amount}
                         <span className={cn("bm-pill", `bm-pill--${invoice.status}`)}>
-                          {invoice.status}
+                          {invoice.statusLabel}
                         </span>
                       </p>
-                      <p className="bm-invoice-id">{invoice.id}</p>
+                      <p className="bm-invoice-id" title={invoice.paymentReference}>
+                        {invoice.paymentReference}
+                      </p>
                     </div>
                   </div>
                 </li>
