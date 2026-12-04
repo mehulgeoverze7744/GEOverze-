@@ -19,12 +19,12 @@ export function gstoreShowsLaunchOfferBadge(
   );
 }
 
-/** Premium gold pill — inline beside product titles on cards and PDPs. */
+/** Compact charcoal pill — inline beside product titles on cards and PDPs. */
 export function StorefrontLaunchOfferBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#B18C45] bg-[#C6A15B] px-1.5 py-[2px] text-[7px] font-bold uppercase tracking-[0.1em] text-[#171717] sm:px-2 sm:py-[3px] sm:text-[8px] sm:tracking-[0.12em]",
+        "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#444444] bg-[#333333] px-1.5 py-[2px] text-[7px] font-bold uppercase tracking-[0.1em] text-white sm:px-2 sm:py-[3px] sm:text-[8px] sm:tracking-[0.12em]",
         SF_UI_FONT,
         className,
       )}
