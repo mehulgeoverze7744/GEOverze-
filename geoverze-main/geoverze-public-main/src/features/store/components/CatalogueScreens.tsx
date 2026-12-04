@@ -1099,7 +1099,11 @@ export function ProductScreen() {
 
               {product.comingSoon ? null : (
                 <div className="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2.5 gap-y-1.5">
-                  <PriceTag product={product} size="lg" />
+                  <PriceTag
+                    product={product}
+                    size="lg"
+                    suppressSavingsLabel={GSTORE_SIGNATURE_TEE_SLUGS.has(product.slug)}
+                  />
                   <GvrzeProDiscountBadge />
                 </div>
               )}

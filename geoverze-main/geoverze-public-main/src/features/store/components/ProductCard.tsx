@@ -21,6 +21,7 @@ import {
 } from "../data/hoodieLookbookCrop";
 import { isPurchaseLocked, type Product } from "../data/products";
 import { isGlobeProductSlug, productImageForSlug, type ProductImage } from "../data/productImages";
+import { GSTORE_SIGNATURE_TEE_SLUGS } from "../lib/gstoreProductPrices";
 import { cartLineIdForProduct } from "../lib/cart";
 import { useStoreActions } from "../lib/useStoreActions";
 import { categoryIcon, categoryLabel } from "../data/taxonomy";
@@ -337,7 +338,12 @@ export function ProductCard({
               {purchaseLocked ? null : <StockPill tone={tone} stock={product.stock} />}
             </div>
 
-            <PriceTag tone={tone} product={product} className="mt-4" />
+            <PriceTag
+              tone={tone}
+              product={product}
+              className="mt-4"
+              suppressSavingsLabel={GSTORE_SIGNATURE_TEE_SLUGS.has(product.slug)}
+            />
 
             {affordable && product.price === null && !purchaseLocked ? (
               <p

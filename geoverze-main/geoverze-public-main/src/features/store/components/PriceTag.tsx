@@ -14,11 +14,14 @@ export function PriceTag({
   size = "default",
   className,
   tone = "default",
+  /** Hide % off pill (signature tees use launch-offer pricing UI). */
+  suppressSavingsLabel = false,
 }: {
   product: Pick<Product, "price" | "compareAt" | "credits">;
   size?: "default" | "lg";
   className?: string;
   tone?: "default" | "light";
+  suppressSavingsLabel?: boolean;
 }) {
   const off = discountPercent(product.price, product.compareAt);
   const light = tone === "light";
@@ -41,7 +44,7 @@ export function PriceTag({
               {money(product.compareAt)}
             </span>
           ) : null}
-          {off !== null ? (
+          {off !== null && !suppressSavingsLabel ? (
             <span
               className={cn(
                 "rounded-full border px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.16em]",

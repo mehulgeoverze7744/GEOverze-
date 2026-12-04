@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 
-import { discountPercent } from "../lib/format";
 import { formatInrPaise } from "../lib/gstoreProductPrices";
 
 import { SF_UI_FONT } from "./storefront-ui";
@@ -15,22 +14,20 @@ type StorefrontLaunchOfferPriceProps = {
   className?: string;
   /** INR-only line without credits (cards that stack credits separately). */
   inrOnly?: boolean;
-  /** Hide badge/savings on compact checkout rows (line still shows MRP + selling). */
+  /** Hide badge on compact checkout rows (line still shows MRP + selling). */
   compact?: boolean;
 };
 
-/** Strikethrough MRP, launch INR, optional savings — Bloom omits fake discount when MRP matches. */
+/** Strikethrough MRP, launch INR, and LAUNCH OFFER badge — Bloom omits fake discount when MRP matches. */
 export function StorefrontLaunchOfferPrice({
   sellingMinor,
   mrpMinor,
   variant = "pdp",
   className,
-  inrOnly = false,
+  inrOnly: _inrOnly = false,
   compact = false,
 }: StorefrontLaunchOfferPriceProps) {
   const hasOffer = mrpMinor !== null && mrpMinor > sellingMinor;
-  const off = hasOffer ? discountPercent(sellingMinor, mrpMinor) : null;
-  const savingsMinor = hasOffer && mrpMinor !== null ? mrpMinor - sellingMinor : null;
 
   const priceClass =
     variant === "pdp"
@@ -64,28 +61,12 @@ export function StorefrontLaunchOfferPrice({
           >
             {GSTORE_LAUNCH_OFFER_BADGE_LABEL}
           </span>
-          {off !== null ? (
-            <span
-              className={cn(
-                "text-[10px] font-semibold uppercase tracking-[0.08em] text-[#2d6a4f] sm:text-[11px]",
-                SF_UI_FONT,
-              )}
-            >
-              {off}% OFF
-            </span>
-          ) : null}
         </div>
       ) : null}
       <div className="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 gap-y-0.5">
         <p className={priceClass}>{formatInrPaise(sellingMinor)}</p>
         <p className={mrpClass}>{formatInrPaise(mrpMinor!)}</p>
       </div>
-      {!compact && savingsMinor !== null && savingsMinor > 0 ? (
-        <p className={cn("text-[10px] font-medium text-[#555] sm:text-[11px]", SF_UI_FONT)}>
-          Save {formatInrPaise(savingsMinor)}
-          {off !== null ? ` (approximately ${off}% OFF)` : ""}
-        </p>
-      ) : null}
     </div>
   );
 }

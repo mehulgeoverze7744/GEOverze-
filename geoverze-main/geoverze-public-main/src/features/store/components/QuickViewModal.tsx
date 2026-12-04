@@ -15,6 +15,7 @@ import { VariantPicker } from "./VariantPicker";
 import { isPurchaseLocked, type Product } from "../data/products";
 import { productImageForSlug } from "../data/productImages";
 import { categoryIcon, categoryLabel } from "../data/taxonomy";
+import { GSTORE_SIGNATURE_TEE_SLUGS } from "../lib/gstoreProductPrices";
 import { cartLineIdForProduct, defaultOptions } from "../lib/cart";
 import { useStoreActions } from "../lib/useStoreActions";
 
@@ -90,7 +91,13 @@ export function QuickViewModal({
           )}
         </div>
         <p className="text-sm leading-relaxed text-foreground/60">{product.description}</p>
-        {product.comingSoon ? null : <PriceTag product={product} size="lg" />}
+        {product.comingSoon ? null : (
+          <PriceTag
+            product={product}
+            size="lg"
+            suppressSavingsLabel={GSTORE_SIGNATURE_TEE_SLUGS.has(product.slug)}
+          />
+        )}
         {product.comingSoon || purchaseLocked ? null : (
           <VariantPicker product={product} value={selected} onChange={setOptions} />
         )}
