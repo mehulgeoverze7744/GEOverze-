@@ -188,6 +188,49 @@ export function gstoreTeePriceMinorForSlug(slug: string): number {
 }
 
 /** Strikethrough list MRP when a launch offer applies; otherwise null (e.g. Bloom). */
+export function gstoreTeeLaunchSavingsMinorForSlug(slug: string): number {
+  const compareAt = gstoreTeeCompareAtMinorForSlug(slug);
+  if (compareAt === null) return 0;
+  return Math.max(0, compareAt - gstoreTeeSellingPriceMinorForSlug(slug));
+}
+
+/** Aggregate launch savings for cart/checkout line items (per-unit × qty). */
+export function gstoreLaunchOfferSavingsTotalMinor(
+  lines: ReadonlyArray<{ slug: string; quantity: number }>,
+): number {
+  return lines.reduce(
+    (sum, line) => sum + gstoreTeeLaunchSavingsMinorForSlug(line.slug) * line.quantity,
+    0,
+  );
+}
+
+export type SignatureTeePricingAuditRow = {
+  slug: string;
+  name: string;
+  collection: "basics" | "prime";
+  mrpMinor: number;
+  sellingMinor: number;
+  savingsMinor: number;
+};
+
+/** Read-only price book for admin dashboards and audits. */
+export function signatureTeePricingAuditRows(): SignatureTeePricingAuditRow[] {
+  const slugs = [...GSTORE_SIGNATURE_TEE_SLUGS].sort();
+  return slugs.map((slug) => {
+    const row = getProductPrice(slug);
+    const sellingMinor = gstoreTeeSellingPriceMinorForSlug(slug);
+    const mrpMinor = gstoreTeeMrpMinorForSlug(slug);
+    return {
+      slug,
+      name: row?.name ?? slug,
+      collection: storefrontTeeCollectionFromSlug(slug),
+      mrpMinor,
+      sellingMinor,
+      savingsMinor: Math.max(0, mrpMinor - sellingMinor),
+    };
+  });
+}
+
 export function gstoreTeeCompareAtMinorForSlug(slug: string): number | null {
   if (
     !GSTORE_SIGNATURE_TEE_SLUGS.has(slug) &&

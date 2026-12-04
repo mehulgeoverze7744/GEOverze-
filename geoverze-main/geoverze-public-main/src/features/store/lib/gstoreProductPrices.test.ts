@@ -17,6 +17,7 @@ import {
   GSTORE_STICKER_CREDITS,
   getProductPrice,
   gstoreTeeCompareAtMinorForSlug,
+  gstoreTeeLaunchSavingsMinorForSlug,
   gstoreTeeMrpMinorForSlug,
   gstoreTeeSellingPriceMinorForSlug,
   staticPresentationPriceMinor,
@@ -86,6 +87,13 @@ test("standard BASICS launch selling prices are ₹1,099", () => {
     assert.equal(gstoreTeeMrpMinorForSlug(slug), GSTORE_BASICS_TEE_PRICE_MINOR);
     assert.equal(gstoreTeeCompareAtMinorForSlug(slug), GSTORE_BASICS_TEE_PRICE_MINOR);
   }
+});
+
+test("launch offer savings match tiered MRP minus selling price", () => {
+  assert.equal(gstoreTeeLaunchSavingsMinorForSlug("monogram"), 70_000);
+  assert.equal(gstoreTeeLaunchSavingsMinorForSlug("vanta"), 75_000);
+  assert.equal(gstoreTeeLaunchSavingsMinorForSlug("eclipse"), 60_000);
+  assert.equal(gstoreTeeLaunchSavingsMinorForSlug("cherry-blossom-tshirt"), 0);
 });
 
 test("Monogram and Earthform launch selling prices are ₹1,199", () => {

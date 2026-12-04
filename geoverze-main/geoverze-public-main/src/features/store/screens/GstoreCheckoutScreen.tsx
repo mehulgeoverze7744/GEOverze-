@@ -71,15 +71,24 @@ import {
   type GstoreCheckoutDetails,
 } from "../lib/gstoreServerFns";
 import {
+  isValidCheckoutEmail,
+  normalizeCheckoutEmail,
+  suggestCheckoutEmailTypoFix,
+} from "../lib/gstoreCheckoutEmail";
+import { persistGuestToken } from "../lib/gstoreGuestOrderAccess";
+import {
   formatInrPaise,
   computeShippingMinor,
   computeTaxMinor,
   computeOrderTotalMinor,
   gstoreDeliveryEstimateLabel,
   getProductPrice,
+  gstoreLaunchOfferSavingsTotalMinor,
+  gstoreTeeCompareAtMinorForSlug,
   type GstoreShippingMethod,
   GSTORE_EXPRESS_SHIPPING_MINOR,
 } from "../lib/gstoreProductPrices";
+import { StorefrontLaunchOfferPrice } from "../storefront/StorefrontLaunchOfferPrice";
 import {
   computeMembershipDiscountMinor,
   membershipDiscountLabel,
@@ -357,7 +366,12 @@ export function GstoreCheckoutScreen() {
         return acc + (p ? p.priceMinor * item.quantity : 0);
       }, 0);
 
-  // Product prices are GST-inclusive MRPs.
+  const launchOfferSavingsMinor =
+    creditsCheckout ? 0 : gstoreLaunchOfferSavingsTotalMinor(checkoutItems);
+
+  const listSubtotalMinor = creditsCheckout ? 0 : subtotalMinor + launchOfferSavingsMinor;
+
+  // Product prices are GST-inclusive selling prices (launch offer where applicable).
   // taxMinor = GST extracted from the inclusive subtotal (display/reporting only).
   // totalMinor = inclusive subtotal + shipping — GST is NOT added again.
   const shippingMinor = computeShippingMinor(shippingMethod, subtotalMinor, hasPhysical);
@@ -421,9 +435,13 @@ export function GstoreCheckoutScreen() {
     const errs: Partial<Record<keyof FormState, string>> = {};
 
     if (!form.customerName.trim())    errs.customerName  = "Full name is required";
-    if (!form.customerEmail.trim())   errs.customerEmail = "Email is required";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.customerEmail))
-      errs.customerEmail = "Enter a valid email address";
+    const emailNorm = normalizeCheckoutEmail(form.customerEmail);
+    if (!emailNorm) errs.customerEmail = "Email is required";
+    else {
+      const typo = suggestCheckoutEmailTypoFix(emailNorm);
+      if (typo) errs.customerEmail = `Check your email domain — did you mean ${typo}?`;
+      else if (!isValidCheckoutEmail(emailNorm)) errs.customerEmail = "Enter a valid email address";
+    }
 
     const phoneErr = validateIndianPhone(form.customerPhone);
     if (phoneErr) errs.customerPhone = phoneErr;
@@ -465,8 +483,7 @@ export function GstoreCheckoutScreen() {
     if (!isBuyNow) clearCart();
     const search: Record<string, string> = { order_id: orderId, order_number: orderNumber };
     if (guestToken) {
-      localStorage.setItem(`gstore_guest_${orderNumber}`, guestToken);
-      localStorage.setItem(`gstore_guest_order_${orderId}`, guestToken);
+      persistGuestToken(orderId, orderNumber, guestToken);
       search['guest_token'] = guestToken;
     }
     void navigate({ to: "/geostore/order-confirmation", search });
@@ -1598,9 +1615,24 @@ export function GstoreCheckoutScreen() {
                     </div>
 
                     {/* Line price */}
-                    <span className="text-sm font-semibold text-[#111827] flex-shrink-0">
-                      {creditsCheckout ? `${lineTotal} credits` : formatInrPaise(lineTotal)}
-                    </span>
+                    <div className="flex-shrink-0 text-right">
+                      {creditsCheckout ? (
+                        <span className="text-sm font-semibold text-[#111827]">{lineTotal} credits</span>
+                      ) : p && gstoreTeeCompareAtMinorForSlug(item.slug) ? (
+                        <StorefrontLaunchOfferPrice
+                          variant="checkout"
+                          compact
+                          sellingMinor={p.priceMinor * item.quantity}
+                          mrpMinor={
+                            (gstoreTeeCompareAtMinorForSlug(item.slug) ?? 0) * item.quantity
+                          }
+                        />
+                      ) : (
+                        <span className="text-sm font-semibold text-[#111827]">
+                          {formatInrPaise(lineTotal)}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 );
               })}
@@ -1610,6 +1642,18 @@ export function GstoreCheckoutScreen() {
 
             {/* ── Totals ── */}
             <div className="space-y-2.5 text-sm mb-5">
+              {launchOfferSavingsMinor > 0 ? (
+                <>
+                  <div className="flex justify-between text-[#9CA3AF]">
+                    <span>List subtotal (MRP)</span>
+                    <span className="line-through">{formatInrPaise(listSubtotalMinor)}</span>
+                  </div>
+                  <div className="flex justify-between text-emerald-800">
+                    <span>Launch offer</span>
+                    <span className="font-medium">−{formatInrPaise(launchOfferSavingsMinor)}</span>
+                  </div>
+                </>
+              ) : null}
               <div className="flex justify-between">
                 <span className="text-[#6B7280]">Subtotal</span>
                 <span className="text-[#374151] font-medium">

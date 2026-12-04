@@ -33,7 +33,7 @@ import {
   adminUpdateOrderFn,
   type AdminOrderRow,
 } from "../lib/gstoreServerFns";
-import { formatInrPaise } from "../lib/gstoreProductPrices";
+import { formatInrPaise, signatureTeePricingAuditRows } from "../lib/gstoreProductPrices";
 import { StorefrontNav } from "../storefront/StorefrontNav";
 import "../storefront/storefront.css";
 
@@ -425,6 +425,41 @@ export function GstoreAdminScreen() {
               </button>
             </div>
           )}
+
+          {/* Signature tee price book (MRP vs launch selling — read-only) */}
+          <details className="mt-8 rounded-xl border border-[#e8e8e8] bg-white px-4 py-3">
+            <summary className="cursor-pointer text-[12px] font-semibold uppercase tracking-wide text-[#555]">
+              Signature T-shirt price book
+            </summary>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[520px] text-left text-[11px]">
+                <thead>
+                  <tr className="border-b border-[#eee] text-[#888] uppercase tracking-wide">
+                    <th className="py-2 pr-3 font-semibold">Slug</th>
+                    <th className="py-2 pr-3 font-semibold">Line</th>
+                    <th className="py-2 pr-3 font-semibold">MRP</th>
+                    <th className="py-2 pr-3 font-semibold">Selling</th>
+                    <th className="py-2 font-semibold">Offer</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {signatureTeePricingAuditRows().map((row) => (
+                    <tr key={row.slug} className="border-b border-[#f5f5f5]">
+                      <td className="py-2 pr-3 font-mono text-[10px]">{row.slug}</td>
+                      <td className="py-2 pr-3 capitalize">{row.collection}</td>
+                      <td className="py-2 pr-3">{formatInrPaise(row.mrpMinor)}</td>
+                      <td className="py-2 pr-3 font-semibold">{formatInrPaise(row.sellingMinor)}</td>
+                      <td className="py-2 text-[#666]">
+                        {row.savingsMinor > 0
+                          ? `−${formatInrPaise(row.savingsMinor)}`
+                          : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
 
           {/* Payment infrastructure link */}
           <div className="mt-6 flex justify-center">
