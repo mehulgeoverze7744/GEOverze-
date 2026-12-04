@@ -6,6 +6,21 @@ import { SF_UI_FONT } from "./storefront-ui";
 
 export const GSTORE_LAUNCH_OFFER_BADGE_LABEL = "LAUNCH OFFER";
 
+/** Compact pill for category cards (inline beside product name). */
+export function StorefrontLaunchOfferBadge({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#111] px-1.5 py-[2px] text-[7px] font-bold uppercase tracking-[0.1em] text-white sm:px-2 sm:py-[3px] sm:text-[8px] sm:tracking-[0.12em]",
+        SF_UI_FONT,
+        className,
+      )}
+    >
+      {GSTORE_LAUNCH_OFFER_BADGE_LABEL}
+    </span>
+  );
+}
+
 type StorefrontLaunchOfferPriceProps = {
   sellingMinor: number;
   /** Original GST-inclusive MRP in paise, when greater than the launch price. */
@@ -18,6 +33,8 @@ type StorefrontLaunchOfferPriceProps = {
   compact?: boolean;
   /** Hybrid checkout — credits on the same row as INR (category cards). */
   hybridCredits?: number | null;
+  /** Category cards render the badge beside the product title. */
+  hideLaunchBadge?: boolean;
 };
 
 /** Strikethrough MRP, launch INR, and LAUNCH OFFER badge — Bloom omits fake discount when MRP matches. */
@@ -29,6 +46,7 @@ export function StorefrontLaunchOfferPrice({
   inrOnly: _inrOnly = false,
   compact = false,
   hybridCredits = null,
+  hideLaunchBadge = false,
 }: StorefrontLaunchOfferPriceProps) {
   const hasOffer = mrpMinor !== null && mrpMinor > sellingMinor;
   const showHybridCredits = hybridCredits != null && hybridCredits > 0 && !compact;
@@ -89,16 +107,9 @@ export function StorefrontLaunchOfferPrice({
 
   return (
     <div className={cn("flex min-w-0 max-w-full flex-col gap-1", className)}>
-      {!compact ? (
+      {!compact && !hideLaunchBadge ? (
         <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1">
-          <span
-            className={cn(
-              "inline-flex shrink-0 items-center rounded-full bg-[#111] px-2 py-[3px] text-[9px] font-bold uppercase tracking-[0.14em] text-white sm:text-[10px]",
-              SF_UI_FONT,
-            )}
-          >
-            {GSTORE_LAUNCH_OFFER_BADGE_LABEL}
-          </span>
+          <StorefrontLaunchOfferBadge className="px-2 py-[3px] text-[9px] tracking-[0.14em] sm:text-[10px]" />
         </div>
       ) : null}
       <div

@@ -5,7 +5,10 @@ import { cn } from "@/lib/utils";
 
 import { ComingSoonImageOverlay } from "./ComingSoonImageOverlay";
 import { SpecialColourBadge } from "./SpecialColourBadge";
-import { StorefrontLaunchOfferPrice } from "./StorefrontLaunchOfferPrice";
+import {
+  StorefrontLaunchOfferBadge,
+  StorefrontLaunchOfferPrice,
+} from "./StorefrontLaunchOfferPrice";
 import { StorefrontCardPrice } from "./storefront-ui";
 
 /**
@@ -56,6 +59,12 @@ interface EditorialCardProps {
  * prevents navigation via `stopPropagation`.
  */
 export function EditorialCard({ item, onAdd, className }: EditorialCardProps) {
+  const showLaunchTitleBadge =
+    Boolean(item.launchOffer) &&
+    !item.comingSoon &&
+    item.launchOffer!.mrpMinor !== null &&
+    item.launchOffer!.mrpMinor > item.launchOffer!.sellingMinor;
+
   return (
     <article
       className={cn(
@@ -108,7 +117,12 @@ export function EditorialCard({ item, onAdd, className }: EditorialCardProps) {
 
       <div className="relative z-[3] flex h-[4.75rem] shrink-0 items-center justify-between gap-1.5 bg-[#ffffff] px-2.5 py-2 sm:h-[4.25rem] sm:gap-3 sm:px-4 sm:py-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-semibold leading-tight text-[#111111] sm:text-sm">{item.name}</p>
+          <div className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden sm:gap-2">
+            <p className="min-w-0 truncate text-[12px] font-semibold leading-tight text-[#111111] sm:text-[13px]">
+              {item.name}
+            </p>
+            {showLaunchTitleBadge ? <StorefrontLaunchOfferBadge /> : null}
+          </div>
           {item.launchOffer && !item.comingSoon ? (
             <div className="mt-0.5 min-w-0">
               <StorefrontLaunchOfferPrice
@@ -116,6 +130,7 @@ export function EditorialCard({ item, onAdd, className }: EditorialCardProps) {
                 sellingMinor={item.launchOffer.sellingMinor}
                 mrpMinor={item.launchOffer.mrpMinor}
                 hybridCredits={item.hybridCredits}
+                hideLaunchBadge
               />
             </div>
           ) : (
