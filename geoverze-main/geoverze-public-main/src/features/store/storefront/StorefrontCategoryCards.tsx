@@ -96,7 +96,7 @@ export function StorefrontCategoryCards({ className }: { className?: string }) {
       <CategoryCard
         id="accessories"
         name="Accessories"
-        className="sf-category-card--accessories bg-[#f6f4f0] sm:col-span-2 sm:aspect-[876/347] lg:col-span-1 lg:aspect-[438/347]"
+        className="sf-category-card--accessories sm:col-span-2 sm:aspect-[876/347] lg:col-span-1 lg:aspect-[438/347]"
       >
         {() => (
           <>
@@ -104,14 +104,12 @@ export function StorefrontCategoryCards({ className }: { className?: string }) {
               src={SF_ASSETS.categoryAccessories.src}
               width={SF_ASSETS.categoryAccessories.width}
               height={SF_ASSETS.categoryAccessories.height}
-              alt="GVRZE sticker collections: Different by Default, Off the Map, Main Character Energy and The Random Archive"
+              alt="GVRZE sticker collections arranged around ACCESSORIES"
               loading="lazy"
               decoding="async"
-              className="absolute inset-0 h-full w-full object-cover object-center sm:object-[center_46%] lg:object-center transition-transform duration-500 ease-out group-hover/cat:scale-[1.03] motion-reduce:transition-none"
+              className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover/cat:scale-[1.03] motion-reduce:transition-none"
             />
-            <span className="sf-category-card__label-wrap pointer-events-none absolute inset-0 z-[1] flex items-center justify-center px-4 text-center">
-              <span className={cn(LABEL, "text-[#1a1a1a]")}>ACCESSORIES</span>
-            </span>
+            <span className="sr-only">ACCESSORIES</span>
           </>
         )}
       </CategoryCard>

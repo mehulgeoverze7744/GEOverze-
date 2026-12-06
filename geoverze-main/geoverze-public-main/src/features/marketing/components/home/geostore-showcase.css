@@ -156,7 +156,7 @@
 
   #gvrze-home .geostore-showcase .sf-category-card:nth-child(3) img,
   .geostore-showcase .sf-category-card:nth-child(3) img {
-    object-position: 50% 48%;
+    object-position: 50% 50%;
   }
 
   /* Homepage mobile — centered, smaller category typography (desktop + Gstore unchanged). */
@@ -194,8 +194,6 @@
     font-size: clamp(1.1875rem, 5vw, 1.3125rem);
     letter-spacing: 0.14em;
     line-height: 1.15;
-    color: #1a1a1a;
-    text-shadow: none;
   }
 
   #gvrze-home .geostore-showcase .sf-category-card__label--soon {
@@ -257,11 +255,6 @@
 .geostore-showcase .sf-category-card__label {
   font-family: var(--sf-font-body);
   color: #ffffff;
-}
-
-.geostore-showcase .sf-category-card--accessories,
-.geostore-showcase .sf-category-card--accessories .sf-category-card__label {
-  color: #1a1a1a;
 }
 
 .geostore-showcase .sf-category-card {
