@@ -69,6 +69,18 @@ test("PRIME launch selling prices are ₹1,699 (checkout)", () => {
   }
 });
 
+test("homepage Best Sellers slugs use canonical Prime launch vs Bloom pricing", () => {
+  const bestSellerSlugs = ["eclipse", "golden-arc-tshirt", "orbit-tshirt"] as const;
+  for (const slug of bestSellerSlugs) {
+    assert.equal(gstoreTeeSellingPriceMinorForSlug(slug), GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR);
+    assert.equal(gstoreTeeCompareAtMinorForSlug(slug), GSTORE_PRIME_TEE_PRICE_MINOR);
+    assert.equal(resolveGstoreCreditPrice(slug), GSTORE_PRIME_TEE_CREDITS);
+  }
+  assert.equal(gstoreTeeSellingPriceMinorForSlug("cherry-blossom-tshirt"), GSTORE_PRIME_BLOOM_PRICE_MINOR);
+  assert.equal(gstoreTeeCompareAtMinorForSlug("cherry-blossom-tshirt"), null);
+  assert.equal(resolveGstoreCreditPrice("cherry-blossom-tshirt"), GSTORE_PRIME_TEE_CREDITS);
+});
+
 test("Bloom selling price is ₹2,499 with no launch compare-at", () => {
   const bloom = getProductPrice("cherry-blossom-tshirt");
   assert.ok(bloom);

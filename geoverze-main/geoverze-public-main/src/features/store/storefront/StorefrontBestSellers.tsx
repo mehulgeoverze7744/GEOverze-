@@ -3,12 +3,23 @@ import { Plus } from "lucide-react";
 import type { CSSProperties, MouseEvent } from "react";
 
 import { defaultOptions } from "../lib/cart";
+import {
+  formatInrPaise,
+  getProductPrice,
+  gstoreTeeCompareAtMinorForSlug,
+  gstoreTeeSellingPriceMinorForSlug,
+  resolveGstoreCreditPrice,
+} from "../lib/gstoreProductPrices";
 import { resolveStoreProduct } from "../lib/resolveStoreProduct";
 import { useStoreActions } from "../lib/useStoreActions";
 import { SF_ASSETS } from "./storefront-assets";
 import { SpecialColourBadge } from "./SpecialColourBadge";
 import {
-  STOREFRONT_PRIME_TEE_PRICE_LABEL,
+  gstoreShowsLaunchOfferBadge,
+  StorefrontLaunchOfferBadge,
+  StorefrontLaunchOfferPrice,
+} from "./StorefrontLaunchOfferPrice";
+import {
   storefrontTeeById,
   teeHasSpecialColourBadge,
 } from "./storefront-product-data";
@@ -17,8 +28,6 @@ import { ExploreMoreLink, SF_SHELL, SF_UI_FONT, StorefrontCardPrice } from "./st
 type BestSeller = {
   /** Exact product name from the Figma "Best Sellers" frame. */
   name: string;
-  /** Exact price label from the Figma frame (currency included). */
-  price: string;
   /** Tile background colour from the Figma card. */
   tone: string;
   image: { src: string; width: number; height: number };
@@ -50,7 +59,6 @@ type BestSeller = {
 const BEST_SELLERS: readonly BestSeller[] = [
   {
     name: storefrontTeeById("eclipse")?.name ?? "ECLIPSE",
-    price: STOREFRONT_PRIME_TEE_PRICE_LABEL,
     tone: "#2b2b2b",
     image: SF_ASSETS.bestSellerEclipse,
     alt: "GVRZE ECLIPSE T-Shirt in Charcoal Black — model wearing the tee, front view with monochrome world-map artwork",
@@ -59,7 +67,6 @@ const BEST_SELLERS: readonly BestSeller[] = [
   },
   {
     name: storefrontTeeById("cherry-blossom-tshirt")?.name ?? "BLOOM",
-    price: STOREFRONT_PRIME_TEE_PRICE_LABEL,
     tone: "#e8729a",
     image: SF_ASSETS.bestSellerCherryBlossom,
     alt: "BLOOM T-Shirt in Cherry Blossom Pink — model back view showing full GVRZE graphic",
@@ -69,7 +76,6 @@ const BEST_SELLERS: readonly BestSeller[] = [
   },
   {
     name: storefrontTeeById("golden-arc-tshirt")?.name ?? "TERRA",
-    price: STOREFRONT_PRIME_TEE_PRICE_LABEL,
     tone: "#8cc8e8",
     image: SF_ASSETS.bestSellerGoldenArc,
     alt: "TERRA T-Shirt in Sky Blue — front and back product photograph",
@@ -79,7 +85,6 @@ const BEST_SELLERS: readonly BestSeller[] = [
   },
   {
     name: storefrontTeeById("orbit-tshirt")?.name ?? "ORBIT",
-    price: STOREFRONT_PRIME_TEE_PRICE_LABEL,
     tone: "#6c0036",
     image: SF_ASSETS.bestSellerOrbit,
     alt: "ORBIT T-Shirt in Rose Wine Burgundy — front product view with sleeve artwork, star emblem and GVRZE wordmark",
@@ -90,6 +95,11 @@ const BEST_SELLERS: readonly BestSeller[] = [
 
 function BestSellerCard({ item }: { item: BestSeller }) {
   const { addProduct } = useStoreActions();
+  const sellingMinor =
+    getProductPrice(item.slug)?.priceMinor ?? gstoreTeeSellingPriceMinorForSlug(item.slug);
+  const mrpMinor = gstoreTeeCompareAtMinorForSlug(item.slug);
+  const hybridCredits = resolveGstoreCreditPrice(item.slug);
+  const showLaunchTitleBadge = gstoreShowsLaunchOfferBadge(mrpMinor, sellingMinor);
   const productLink = {
     to: "/geostore/product/$slug",
     params: { slug: item.slug },
@@ -167,14 +177,29 @@ function BestSellerCard({ item }: { item: BestSeller }) {
         {teeHasSpecialColourBadge(item.slug) ? <SpecialColourBadge /> : null}
       </div>
 
-      <div className="mt-3.5 flex items-end justify-between gap-2 px-0.5 sm:px-3">
-        <div className="min-w-0">
-          <h3 className="text-[12.5px] font-normal leading-snug text-black [overflow-wrap:anywhere] sm:text-[16px]">
-            <Link {...productLink} className="transition-opacity hover:opacity-60">
-              {item.name}
-            </Link>
-          </h3>
-          <StorefrontCardPrice variant="promo">{item.price}</StorefrontCardPrice>
+      <div className="mt-3.5 flex items-end justify-between gap-2 overflow-hidden px-0.5 sm:px-3">
+        <div className="min-w-0 flex-1 overflow-hidden">
+          <div className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden sm:gap-2">
+            <h3 className="min-w-0 truncate text-[12px] font-semibold leading-tight text-black sm:text-[13px]">
+              <Link {...productLink} className="transition-opacity hover:opacity-60">
+                {item.name}
+              </Link>
+            </h3>
+            {showLaunchTitleBadge ? <StorefrontLaunchOfferBadge /> : null}
+          </div>
+          {sellingMinor > 0 ? (
+            <div className="mt-0.5 min-w-0">
+              <StorefrontLaunchOfferPrice
+                variant="card"
+                sellingMinor={sellingMinor}
+                mrpMinor={mrpMinor}
+                hybridCredits={hybridCredits}
+                hideLaunchBadge
+              />
+            </div>
+          ) : (
+            <StorefrontCardPrice variant="promo">{formatInrPaise(sellingMinor)}</StorefrontCardPrice>
+          )}
         </div>
         <button
           type="button"
