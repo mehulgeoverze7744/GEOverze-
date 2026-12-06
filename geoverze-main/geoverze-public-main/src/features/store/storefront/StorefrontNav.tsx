@@ -34,10 +34,10 @@ const BADGE =
   "absolute right-0.5 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-black px-1 text-[10px] font-semibold leading-none text-white";
 
 const STORE_LINKS: { label: string; to: NavLink }[] = [
-  { label: "Rewards", to: "/geostore/rewards" },
-  { label: "Orders", to: "/geostore/orders" },
-  { label: "Wishlist", to: "/geostore/wishlist" },
-  { label: "Cart", to: "/geostore/cart" },
+  { label: "Rewards", to: "/gstore/rewards" },
+  { label: "Orders", to: "/gstore/orders" },
+  { label: "Wishlist", to: "/gstore/wishlist" },
+  { label: "Cart", to: "/gstore/cart" },
 ];
 
 const ACCOUNT_LINKS: { label: string; to: NavLink }[] = [
@@ -94,8 +94,8 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const collectionActive =
-    pathname.startsWith("/geostore/browse") || pathname.startsWith("/geostore/category");
-  const tryOnActive = ENABLE_TRY_ON_STUDIO && pathname.startsWith("/geostore/try-on");
+    pathname.startsWith("/gstore/browse") || pathname.startsWith("/gstore/category");
+  const tryOnActive = ENABLE_TRY_ON_STUDIO && pathname.startsWith("/gstore/try-on");
   const cartCount = useCartStore(selectCartCount);
   const wishlistCount = useStoreStore(selectWishlistCount);
   const signedIn = useAuthStore(selectIsSignedIn);
@@ -148,7 +148,7 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
           className="hidden min-w-0 items-center gap-[clamp(16px,2.2vw,28px)] md:flex"
         >
           <Link
-            to="/geostore/browse"
+            to="/gstore/browse"
             className={cn(navLink, collectionActive && "font-semibold")}
             aria-current={collectionActive ? "page" : undefined}
           >
@@ -156,7 +156,7 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
           </Link>
           {ENABLE_TRY_ON_STUDIO ? (
             <Link
-              to="/geostore/try-on"
+              to="/gstore/try-on"
               className={cn(navLink, tryOnActive && "font-semibold")}
               aria-label="Open Try-On Studio"
               aria-current={tryOnActive ? "page" : undefined}
@@ -167,7 +167,7 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
         </nav>
 
         <Link
-          to="/geostore"
+          to="/gstore"
           aria-label="Gstore home"
           className="shrink-0 justify-self-start rounded-sm md:justify-self-center"
         >
@@ -198,7 +198,7 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
           />
           <div className="ml-auto flex min-w-0 items-center md:ml-0">
             <Link
-              to="/geostore/wishlist"
+              to="/gstore/wishlist"
               aria-label={wishlistCount > 0 ? `Wishlist, ${wishlistCount} items` : "Wishlist"}
               className={cn(ICON_BUTTON, "hidden sm:inline-flex")}
             >
@@ -208,7 +208,7 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
               ) : null}
             </Link>
             <Link
-              to="/geostore/cart"
+              to="/gstore/cart"
               aria-label={cartCount > 0 ? `Cart, ${cartCount} items` : "Cart"}
               className={CART_ICON_BUTTON}
             >
@@ -278,7 +278,7 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
           <div className="flex-1 px-7 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             <nav aria-label="Gstore menu" className="flex flex-col">
               <Link
-                to="/geostore/category/$slug"
+                to="/gstore/category/$slug"
                 params={{ slug: "tshirts" }}
                 onClick={closeMenu}
                 className={DRAWER_LINK}
@@ -286,7 +286,7 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
                 T-Shirts
               </Link>
               <Link
-                to="/geostore/category/$slug"
+                to="/gstore/category/$slug"
                 params={{ slug: "hoodies" }}
                 onClick={closeMenu}
                 className={DRAWER_LINK}
@@ -294,7 +294,7 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
                 Hoodies
               </Link>
               <Link
-                to="/geostore/category/$slug"
+                to="/gstore/category/$slug"
                 params={{ slug: "accessories" }}
                 onClick={closeMenu}
                 className={DRAWER_LINK}
@@ -302,14 +302,14 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
                 Accessories
               </Link>
               <Link
-                to="/geostore/browse"
+                to="/gstore/browse"
                 onClick={closeMenu}
                 className={DRAWER_LINK}
               >
                 Collections
               </Link>
               {ENABLE_TRY_ON_STUDIO ? (
-                <Link to="/geostore/try-on" onClick={closeMenu} className={DRAWER_LINK}>
+                <Link to="/gstore/try-on" onClick={closeMenu} className={DRAWER_LINK}>
                   Try-On Studio
                 </Link>
               ) : null}
@@ -321,8 +321,8 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
                   className={DRAWER_LINK}
                 >
                   {item.label}
-                  {item.to === "/geostore/cart" && cartCount > 0 ? ` (${cartCount})` : null}
-                  {item.to === "/geostore/wishlist" && wishlistCount > 0
+                  {item.to === "/gstore/cart" && cartCount > 0 ? ` (${cartCount})` : null}
+                  {item.to === "/gstore/wishlist" && wishlistCount > 0
                     ? ` (${wishlistCount})`
                     : null}
                 </Link>

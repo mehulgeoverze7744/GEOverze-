@@ -111,8 +111,11 @@ test("guest confirmation links include guest token for lookup", () => {
     guestToken: "11111111-1111-4111-8111-111111111111",
     isGuest: true,
   });
+  assert.match(links.primaryUrl, /^https:\/\/gvrze\.com\/gstore\/order-confirmation\?/);
+  assert.doesNotMatch(links.primaryUrl, /\/geostore/);
   assert.match(links.primaryUrl, /guest_token=11111111/);
   assert.match(links.guestLookupNote ?? "", /11111111-1111-4111-8111-111111111111/);
+  assert.match(links.guestLookupNote ?? "", /https:\/\/gvrze\.com\/gstore\/order-lookup/);
 });
 
 test("J. Resend API permanent suppression is classified", () => {

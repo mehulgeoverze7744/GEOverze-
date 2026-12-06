@@ -20,6 +20,7 @@ import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GeolibraryRouteImport } from './routes/geolibrary'
 import { Route as GeostoreRouteImport } from './routes/geostore'
+import { Route as GstoreRouteImport } from './routes/gstore'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as LoginRouteImport } from './routes/login'
@@ -67,18 +68,19 @@ import { Route as CommunityTopicsRouteImport } from './routes/community.topics'
 import { Route as GeolibraryIndexRouteImport } from './routes/geolibrary.index'
 import { Route as GeolibraryBookmarksRouteImport } from './routes/geolibrary.bookmarks'
 import { Route as GeolibraryBrowseRouteImport } from './routes/geolibrary.browse'
-import { Route as GeostoreIndexRouteImport } from './routes/geostore.index'
-import { Route as GeostoreAdminRouteImport } from './routes/geostore.admin'
-import { Route as GeostoreBrowseRouteImport } from './routes/geostore.browse'
-import { Route as GeostoreCartRouteImport } from './routes/geostore.cart'
-import { Route as GeostoreCheckoutRouteImport } from './routes/geostore.checkout'
-import { Route as GeostoreOffersRouteImport } from './routes/geostore.offers'
-import { Route as GeostoreOrderConfirmationRouteImport } from './routes/geostore.order-confirmation'
-import { Route as GeostoreOrderLookupRouteImport } from './routes/geostore.order-lookup'
-import { Route as GeostoreOrdersRouteImport } from './routes/geostore.orders'
-import { Route as GeostoreRewardsRouteImport } from './routes/geostore.rewards'
-import { Route as GeostoreTryOnRouteImport } from './routes/geostore.try-on'
-import { Route as GeostoreWishlistRouteImport } from './routes/geostore.wishlist'
+import { Route as GeostoreSplatRouteImport } from './routes/geostore.$'
+import { Route as GstoreIndexRouteImport } from './routes/gstore.index'
+import { Route as GstoreAdminRouteImport } from './routes/gstore.admin'
+import { Route as GstoreBrowseRouteImport } from './routes/gstore.browse'
+import { Route as GstoreCartRouteImport } from './routes/gstore.cart'
+import { Route as GstoreCheckoutRouteImport } from './routes/gstore.checkout'
+import { Route as GstoreOffersRouteImport } from './routes/gstore.offers'
+import { Route as GstoreOrderConfirmationRouteImport } from './routes/gstore.order-confirmation'
+import { Route as GstoreOrderLookupRouteImport } from './routes/gstore.order-lookup'
+import { Route as GstoreOrdersRouteImport } from './routes/gstore.orders'
+import { Route as GstoreRewardsRouteImport } from './routes/gstore.rewards'
+import { Route as GstoreTryOnRouteImport } from './routes/gstore.try-on'
+import { Route as GstoreWishlistRouteImport } from './routes/gstore.wishlist'
 import { Route as PlayIndexRouteImport } from './routes/play.index'
 import { Route as PlayCatalogueRouteImport } from './routes/play.catalogue'
 import { Route as PlayCreditHistoryRouteImport } from './routes/play.credit-history'
@@ -119,10 +121,10 @@ import { Route as GeolibraryCollectionsIndexRouteImport } from './routes/geolibr
 import { Route as GeolibraryCollectionsSlugRouteImport } from './routes/geolibrary.collections.$slug'
 import { Route as GeolibraryCreatorsIndexRouteImport } from './routes/geolibrary.creators.index'
 import { Route as GeolibraryCreatorsHandleRouteImport } from './routes/geolibrary.creators.$handle'
-import { Route as GeostoreAdminPaymentsRouteImport } from './routes/geostore.admin.payments'
-import { Route as GeostoreCategorySlugRouteImport } from './routes/geostore.category.$slug'
-import { Route as GeostoreOrderOrderIdRouteImport } from './routes/geostore.order.$orderId'
-import { Route as GeostoreProductSlugRouteImport } from './routes/geostore.product.$slug'
+import { Route as GstoreAdminPaymentsRouteImport } from './routes/gstore.admin.payments'
+import { Route as GstoreCategorySlugRouteImport } from './routes/gstore.category.$slug'
+import { Route as GstoreOrderOrderIdRouteImport } from './routes/gstore.order.$orderId'
+import { Route as GstoreProductSlugRouteImport } from './routes/gstore.product.$slug'
 import { Route as PlayCollectionsIndexRouteImport } from './routes/play.collections.index'
 import { Route as PlayCollectionsSlugRouteImport } from './routes/play.collections.$slug'
 import { Route as PlayDrawGuessIndexRouteImport } from './routes/play.draw-guess.index'
@@ -210,6 +212,11 @@ const GeolibraryRoute = GeolibraryRouteImport.update({
 const GeostoreRoute = GeostoreRouteImport.update({
   id: '/geostore',
   path: '/geostore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GstoreRoute = GstoreRouteImport.update({
+  id: '/gstore',
+  path: '/gstore',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LeaderboardRoute = LeaderboardRouteImport.update({
@@ -448,66 +455,70 @@ const GeolibraryBrowseRoute = GeolibraryBrowseRouteImport.update({
   path: '/browse',
   getParentRoute: () => GeolibraryRoute,
 } as any)
-const GeostoreIndexRoute = GeostoreIndexRouteImport.update({
+const GeostoreSplatRoute = GeostoreSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => GeostoreRoute,
+} as any)
+const GstoreIndexRoute = GstoreIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => GeostoreRoute,
+  getParentRoute: () => GstoreRoute,
 } as any)
-const GeostoreAdminRoute = GeostoreAdminRouteImport.update({
+const GstoreAdminRoute = GstoreAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
-  getParentRoute: () => GeostoreRoute,
+  getParentRoute: () => GstoreRoute,
 } as any)
-const GeostoreBrowseRoute = GeostoreBrowseRouteImport.update({
+const GstoreBrowseRoute = GstoreBrowseRouteImport.update({
   id: '/browse',
   path: '/browse',
-  getParentRoute: () => GeostoreRoute,
+  getParentRoute: () => GstoreRoute,
 } as any)
-const GeostoreCartRoute = GeostoreCartRouteImport.update({
+const GstoreCartRoute = GstoreCartRouteImport.update({
   id: '/cart',
   path: '/cart',
-  getParentRoute: () => GeostoreRoute,
+  getParentRoute: () => GstoreRoute,
 } as any)
-const GeostoreCheckoutRoute = GeostoreCheckoutRouteImport.update({
+const GstoreCheckoutRoute = GstoreCheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
-  getParentRoute: () => GeostoreRoute,
+  getParentRoute: () => GstoreRoute,
 } as any)
-const GeostoreOffersRoute = GeostoreOffersRouteImport.update({
+const GstoreOffersRoute = GstoreOffersRouteImport.update({
   id: '/offers',
   path: '/offers',
-  getParentRoute: () => GeostoreRoute,
+  getParentRoute: () => GstoreRoute,
 } as any)
-const GeostoreOrderConfirmationRoute =
-  GeostoreOrderConfirmationRouteImport.update({
-    id: '/order-confirmation',
-    path: '/order-confirmation',
-    getParentRoute: () => GeostoreRoute,
-  } as any)
-const GeostoreOrderLookupRoute = GeostoreOrderLookupRouteImport.update({
+const GstoreOrderConfirmationRoute = GstoreOrderConfirmationRouteImport.update({
+  id: '/order-confirmation',
+  path: '/order-confirmation',
+  getParentRoute: () => GstoreRoute,
+} as any)
+const GstoreOrderLookupRoute = GstoreOrderLookupRouteImport.update({
   id: '/order-lookup',
   path: '/order-lookup',
-  getParentRoute: () => GeostoreRoute,
+  getParentRoute: () => GstoreRoute,
 } as any)
-const GeostoreOrdersRoute = GeostoreOrdersRouteImport.update({
+const GstoreOrdersRoute = GstoreOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
-  getParentRoute: () => GeostoreRoute,
+  getParentRoute: () => GstoreRoute,
 } as any)
-const GeostoreRewardsRoute = GeostoreRewardsRouteImport.update({
+const GstoreRewardsRoute = GstoreRewardsRouteImport.update({
   id: '/rewards',
   path: '/rewards',
-  getParentRoute: () => GeostoreRoute,
+  getParentRoute: () => GstoreRoute,
 } as any)
-const GeostoreTryOnRoute = GeostoreTryOnRouteImport.update({
+const GstoreTryOnRoute = GstoreTryOnRouteImport.update({
   id: '/try-on',
   path: '/try-on',
-  getParentRoute: () => GeostoreRoute,
+  getParentRoute: () => GstoreRoute,
 } as any)
-const GeostoreWishlistRoute = GeostoreWishlistRouteImport.update({
+const GstoreWishlistRoute = GstoreWishlistRouteImport.update({
   id: '/wishlist',
   path: '/wishlist',
-  getParentRoute: () => GeostoreRoute,
+  getParentRoute: () => GstoreRoute,
 } as any)
 const PlayIndexRoute = PlayIndexRouteImport.update({
   id: '/',
@@ -712,25 +723,25 @@ const GeolibraryCreatorsHandleRoute =
     path: '/creators/$handle',
     getParentRoute: () => GeolibraryRoute,
   } as any)
-const GeostoreAdminPaymentsRoute = GeostoreAdminPaymentsRouteImport.update({
+const GstoreAdminPaymentsRoute = GstoreAdminPaymentsRouteImport.update({
   id: '/payments',
   path: '/payments',
-  getParentRoute: () => GeostoreAdminRoute,
+  getParentRoute: () => GstoreAdminRoute,
 } as any)
-const GeostoreCategorySlugRoute = GeostoreCategorySlugRouteImport.update({
+const GstoreCategorySlugRoute = GstoreCategorySlugRouteImport.update({
   id: '/category/$slug',
   path: '/category/$slug',
-  getParentRoute: () => GeostoreRoute,
+  getParentRoute: () => GstoreRoute,
 } as any)
-const GeostoreOrderOrderIdRoute = GeostoreOrderOrderIdRouteImport.update({
+const GstoreOrderOrderIdRoute = GstoreOrderOrderIdRouteImport.update({
   id: '/order/$orderId',
   path: '/order/$orderId',
-  getParentRoute: () => GeostoreRoute,
+  getParentRoute: () => GstoreRoute,
 } as any)
-const GeostoreProductSlugRoute = GeostoreProductSlugRouteImport.update({
+const GstoreProductSlugRoute = GstoreProductSlugRouteImport.update({
   id: '/product/$slug',
   path: '/product/$slug',
-  getParentRoute: () => GeostoreRoute,
+  getParentRoute: () => GstoreRoute,
 } as any)
 const PlayCollectionsIndexRoute = PlayCollectionsIndexRouteImport.update({
   id: '/collections/',
@@ -914,6 +925,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/geolibrary': typeof GeolibraryRouteWithChildren
   '/geostore': typeof GeostoreRouteWithChildren
+  '/gstore': typeof GstoreRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
   '/library': typeof LibraryRoute
   '/login': typeof LoginRoute
@@ -958,17 +970,18 @@ export interface FileRoutesByFullPath {
   '/community/topics': typeof CommunityTopicsRoute
   '/geolibrary/bookmarks': typeof GeolibraryBookmarksRoute
   '/geolibrary/browse': typeof GeolibraryBrowseRoute
-  '/geostore/admin': typeof GeostoreAdminRouteWithChildren
-  '/geostore/browse': typeof GeostoreBrowseRoute
-  '/geostore/cart': typeof GeostoreCartRoute
-  '/geostore/checkout': typeof GeostoreCheckoutRoute
-  '/geostore/offers': typeof GeostoreOffersRoute
-  '/geostore/order-confirmation': typeof GeostoreOrderConfirmationRoute
-  '/geostore/order-lookup': typeof GeostoreOrderLookupRoute
-  '/geostore/orders': typeof GeostoreOrdersRoute
-  '/geostore/rewards': typeof GeostoreRewardsRoute
-  '/geostore/try-on': typeof GeostoreTryOnRoute
-  '/geostore/wishlist': typeof GeostoreWishlistRoute
+  '/geostore/$': typeof GeostoreSplatRoute
+  '/gstore/admin': typeof GstoreAdminRouteWithChildren
+  '/gstore/browse': typeof GstoreBrowseRoute
+  '/gstore/cart': typeof GstoreCartRoute
+  '/gstore/checkout': typeof GstoreCheckoutRoute
+  '/gstore/offers': typeof GstoreOffersRoute
+  '/gstore/order-confirmation': typeof GstoreOrderConfirmationRoute
+  '/gstore/order-lookup': typeof GstoreOrderLookupRoute
+  '/gstore/orders': typeof GstoreOrdersRoute
+  '/gstore/rewards': typeof GstoreRewardsRoute
+  '/gstore/try-on': typeof GstoreTryOnRoute
+  '/gstore/wishlist': typeof GstoreWishlistRoute
   '/play/catalogue': typeof PlayCatalogueRoute
   '/play/credit-history': typeof PlayCreditHistoryRoute
   '/play/daily-challenges': typeof PlayDailyChallengesRoute
@@ -999,7 +1012,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/community/': typeof CommunityIndexRoute
   '/geolibrary/': typeof GeolibraryIndexRoute
-  '/geostore/': typeof GeostoreIndexRoute
+  '/gstore/': typeof GstoreIndexRoute
   '/play/': typeof PlayIndexRoute
   '/pricing/': typeof PricingIndexRoute
   '/studio/': typeof StudioIndexRoute
@@ -1010,10 +1023,10 @@ export interface FileRoutesByFullPath {
   '/geolibrary/article/$slug': typeof GeolibraryArticleSlugRoute
   '/geolibrary/collections/$slug': typeof GeolibraryCollectionsSlugRoute
   '/geolibrary/creators/$handle': typeof GeolibraryCreatorsHandleRoute
-  '/geostore/admin/payments': typeof GeostoreAdminPaymentsRoute
-  '/geostore/category/$slug': typeof GeostoreCategorySlugRoute
-  '/geostore/order/$orderId': typeof GeostoreOrderOrderIdRoute
-  '/geostore/product/$slug': typeof GeostoreProductSlugRoute
+  '/gstore/admin/payments': typeof GstoreAdminPaymentsRoute
+  '/gstore/category/$slug': typeof GstoreCategorySlugRoute
+  '/gstore/order/$orderId': typeof GstoreOrderOrderIdRoute
+  '/gstore/product/$slug': typeof GstoreProductSlugRoute
   '/play/collections/$slug': typeof PlayCollectionsSlugRoute
   '/play/draw-guess/create': typeof PlayDrawGuessCreateRoute
   '/play/draw-guess/join': typeof PlayDrawGuessJoinRoute
@@ -1059,6 +1072,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/disclaimer': typeof DisclaimerRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/geostore': typeof GeostoreRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
   '/library': typeof LibraryRoute
   '/login': typeof LoginRoute
@@ -1099,17 +1113,18 @@ export interface FileRoutesByTo {
   '/community/topics': typeof CommunityTopicsRoute
   '/geolibrary/bookmarks': typeof GeolibraryBookmarksRoute
   '/geolibrary/browse': typeof GeolibraryBrowseRoute
-  '/geostore/admin': typeof GeostoreAdminRouteWithChildren
-  '/geostore/browse': typeof GeostoreBrowseRoute
-  '/geostore/cart': typeof GeostoreCartRoute
-  '/geostore/checkout': typeof GeostoreCheckoutRoute
-  '/geostore/offers': typeof GeostoreOffersRoute
-  '/geostore/order-confirmation': typeof GeostoreOrderConfirmationRoute
-  '/geostore/order-lookup': typeof GeostoreOrderLookupRoute
-  '/geostore/orders': typeof GeostoreOrdersRoute
-  '/geostore/rewards': typeof GeostoreRewardsRoute
-  '/geostore/try-on': typeof GeostoreTryOnRoute
-  '/geostore/wishlist': typeof GeostoreWishlistRoute
+  '/geostore/$': typeof GeostoreSplatRoute
+  '/gstore/admin': typeof GstoreAdminRouteWithChildren
+  '/gstore/browse': typeof GstoreBrowseRoute
+  '/gstore/cart': typeof GstoreCartRoute
+  '/gstore/checkout': typeof GstoreCheckoutRoute
+  '/gstore/offers': typeof GstoreOffersRoute
+  '/gstore/order-confirmation': typeof GstoreOrderConfirmationRoute
+  '/gstore/order-lookup': typeof GstoreOrderLookupRoute
+  '/gstore/orders': typeof GstoreOrdersRoute
+  '/gstore/rewards': typeof GstoreRewardsRoute
+  '/gstore/try-on': typeof GstoreTryOnRoute
+  '/gstore/wishlist': typeof GstoreWishlistRoute
   '/play/catalogue': typeof PlayCatalogueRoute
   '/play/credit-history': typeof PlayCreditHistoryRoute
   '/play/daily-challenges': typeof PlayDailyChallengesRoute
@@ -1135,7 +1150,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/community': typeof CommunityIndexRoute
   '/geolibrary': typeof GeolibraryIndexRoute
-  '/geostore': typeof GeostoreIndexRoute
+  '/gstore': typeof GstoreIndexRoute
   '/play': typeof PlayIndexRoute
   '/pricing': typeof PricingIndexRoute
   '/studio': typeof StudioIndexRoute
@@ -1146,10 +1161,10 @@ export interface FileRoutesByTo {
   '/geolibrary/article/$slug': typeof GeolibraryArticleSlugRoute
   '/geolibrary/collections/$slug': typeof GeolibraryCollectionsSlugRoute
   '/geolibrary/creators/$handle': typeof GeolibraryCreatorsHandleRoute
-  '/geostore/admin/payments': typeof GeostoreAdminPaymentsRoute
-  '/geostore/category/$slug': typeof GeostoreCategorySlugRoute
-  '/geostore/order/$orderId': typeof GeostoreOrderOrderIdRoute
-  '/geostore/product/$slug': typeof GeostoreProductSlugRoute
+  '/gstore/admin/payments': typeof GstoreAdminPaymentsRoute
+  '/gstore/category/$slug': typeof GstoreCategorySlugRoute
+  '/gstore/order/$orderId': typeof GstoreOrderOrderIdRoute
+  '/gstore/product/$slug': typeof GstoreProductSlugRoute
   '/play/collections/$slug': typeof PlayCollectionsSlugRoute
   '/play/draw-guess/create': typeof PlayDrawGuessCreateRoute
   '/play/draw-guess/join': typeof PlayDrawGuessJoinRoute
@@ -1201,6 +1216,7 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/geolibrary': typeof GeolibraryRouteWithChildren
   '/geostore': typeof GeostoreRouteWithChildren
+  '/gstore': typeof GstoreRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
   '/library': typeof LibraryRoute
   '/login': typeof LoginRoute
@@ -1245,17 +1261,18 @@ export interface FileRoutesById {
   '/community/topics': typeof CommunityTopicsRoute
   '/geolibrary/bookmarks': typeof GeolibraryBookmarksRoute
   '/geolibrary/browse': typeof GeolibraryBrowseRoute
-  '/geostore/admin': typeof GeostoreAdminRouteWithChildren
-  '/geostore/browse': typeof GeostoreBrowseRoute
-  '/geostore/cart': typeof GeostoreCartRoute
-  '/geostore/checkout': typeof GeostoreCheckoutRoute
-  '/geostore/offers': typeof GeostoreOffersRoute
-  '/geostore/order-confirmation': typeof GeostoreOrderConfirmationRoute
-  '/geostore/order-lookup': typeof GeostoreOrderLookupRoute
-  '/geostore/orders': typeof GeostoreOrdersRoute
-  '/geostore/rewards': typeof GeostoreRewardsRoute
-  '/geostore/try-on': typeof GeostoreTryOnRoute
-  '/geostore/wishlist': typeof GeostoreWishlistRoute
+  '/geostore/$': typeof GeostoreSplatRoute
+  '/gstore/admin': typeof GstoreAdminRouteWithChildren
+  '/gstore/browse': typeof GstoreBrowseRoute
+  '/gstore/cart': typeof GstoreCartRoute
+  '/gstore/checkout': typeof GstoreCheckoutRoute
+  '/gstore/offers': typeof GstoreOffersRoute
+  '/gstore/order-confirmation': typeof GstoreOrderConfirmationRoute
+  '/gstore/order-lookup': typeof GstoreOrderLookupRoute
+  '/gstore/orders': typeof GstoreOrdersRoute
+  '/gstore/rewards': typeof GstoreRewardsRoute
+  '/gstore/try-on': typeof GstoreTryOnRoute
+  '/gstore/wishlist': typeof GstoreWishlistRoute
   '/play/catalogue': typeof PlayCatalogueRoute
   '/play/credit-history': typeof PlayCreditHistoryRoute
   '/play/daily-challenges': typeof PlayDailyChallengesRoute
@@ -1286,7 +1303,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/community/': typeof CommunityIndexRoute
   '/geolibrary/': typeof GeolibraryIndexRoute
-  '/geostore/': typeof GeostoreIndexRoute
+  '/gstore/': typeof GstoreIndexRoute
   '/play/': typeof PlayIndexRoute
   '/pricing/': typeof PricingIndexRoute
   '/studio/': typeof StudioIndexRoute
@@ -1297,10 +1314,10 @@ export interface FileRoutesById {
   '/geolibrary/article/$slug': typeof GeolibraryArticleSlugRoute
   '/geolibrary/collections/$slug': typeof GeolibraryCollectionsSlugRoute
   '/geolibrary/creators/$handle': typeof GeolibraryCreatorsHandleRoute
-  '/geostore/admin/payments': typeof GeostoreAdminPaymentsRoute
-  '/geostore/category/$slug': typeof GeostoreCategorySlugRoute
-  '/geostore/order/$orderId': typeof GeostoreOrderOrderIdRoute
-  '/geostore/product/$slug': typeof GeostoreProductSlugRoute
+  '/gstore/admin/payments': typeof GstoreAdminPaymentsRoute
+  '/gstore/category/$slug': typeof GstoreCategorySlugRoute
+  '/gstore/order/$orderId': typeof GstoreOrderOrderIdRoute
+  '/gstore/product/$slug': typeof GstoreProductSlugRoute
   '/play/collections/$slug': typeof PlayCollectionsSlugRoute
   '/play/draw-guess/create': typeof PlayDrawGuessCreateRoute
   '/play/draw-guess/join': typeof PlayDrawGuessJoinRoute
@@ -1352,6 +1369,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/geolibrary'
     | '/geostore'
+    | '/gstore'
     | '/leaderboard'
     | '/library'
     | '/login'
@@ -1396,17 +1414,18 @@ export interface FileRouteTypes {
     | '/community/topics'
     | '/geolibrary/bookmarks'
     | '/geolibrary/browse'
-    | '/geostore/admin'
-    | '/geostore/browse'
-    | '/geostore/cart'
-    | '/geostore/checkout'
-    | '/geostore/offers'
-    | '/geostore/order-confirmation'
-    | '/geostore/order-lookup'
-    | '/geostore/orders'
-    | '/geostore/rewards'
-    | '/geostore/try-on'
-    | '/geostore/wishlist'
+    | '/geostore/$'
+    | '/gstore/admin'
+    | '/gstore/browse'
+    | '/gstore/cart'
+    | '/gstore/checkout'
+    | '/gstore/offers'
+    | '/gstore/order-confirmation'
+    | '/gstore/order-lookup'
+    | '/gstore/orders'
+    | '/gstore/rewards'
+    | '/gstore/try-on'
+    | '/gstore/wishlist'
     | '/play/catalogue'
     | '/play/credit-history'
     | '/play/daily-challenges'
@@ -1437,7 +1456,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/community/'
     | '/geolibrary/'
-    | '/geostore/'
+    | '/gstore/'
     | '/play/'
     | '/pricing/'
     | '/studio/'
@@ -1448,10 +1467,10 @@ export interface FileRouteTypes {
     | '/geolibrary/article/$slug'
     | '/geolibrary/collections/$slug'
     | '/geolibrary/creators/$handle'
-    | '/geostore/admin/payments'
-    | '/geostore/category/$slug'
-    | '/geostore/order/$orderId'
-    | '/geostore/product/$slug'
+    | '/gstore/admin/payments'
+    | '/gstore/category/$slug'
+    | '/gstore/order/$orderId'
+    | '/gstore/product/$slug'
     | '/play/collections/$slug'
     | '/play/draw-guess/create'
     | '/play/draw-guess/join'
@@ -1497,6 +1516,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/disclaimer'
     | '/forgot-password'
+    | '/geostore'
     | '/leaderboard'
     | '/library'
     | '/login'
@@ -1537,17 +1557,18 @@ export interface FileRouteTypes {
     | '/community/topics'
     | '/geolibrary/bookmarks'
     | '/geolibrary/browse'
-    | '/geostore/admin'
-    | '/geostore/browse'
-    | '/geostore/cart'
-    | '/geostore/checkout'
-    | '/geostore/offers'
-    | '/geostore/order-confirmation'
-    | '/geostore/order-lookup'
-    | '/geostore/orders'
-    | '/geostore/rewards'
-    | '/geostore/try-on'
-    | '/geostore/wishlist'
+    | '/geostore/$'
+    | '/gstore/admin'
+    | '/gstore/browse'
+    | '/gstore/cart'
+    | '/gstore/checkout'
+    | '/gstore/offers'
+    | '/gstore/order-confirmation'
+    | '/gstore/order-lookup'
+    | '/gstore/orders'
+    | '/gstore/rewards'
+    | '/gstore/try-on'
+    | '/gstore/wishlist'
     | '/play/catalogue'
     | '/play/credit-history'
     | '/play/daily-challenges'
@@ -1573,7 +1594,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/community'
     | '/geolibrary'
-    | '/geostore'
+    | '/gstore'
     | '/play'
     | '/pricing'
     | '/studio'
@@ -1584,10 +1605,10 @@ export interface FileRouteTypes {
     | '/geolibrary/article/$slug'
     | '/geolibrary/collections/$slug'
     | '/geolibrary/creators/$handle'
-    | '/geostore/admin/payments'
-    | '/geostore/category/$slug'
-    | '/geostore/order/$orderId'
-    | '/geostore/product/$slug'
+    | '/gstore/admin/payments'
+    | '/gstore/category/$slug'
+    | '/gstore/order/$orderId'
+    | '/gstore/product/$slug'
     | '/play/collections/$slug'
     | '/play/draw-guess/create'
     | '/play/draw-guess/join'
@@ -1638,6 +1659,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/geolibrary'
     | '/geostore'
+    | '/gstore'
     | '/leaderboard'
     | '/library'
     | '/login'
@@ -1682,17 +1704,18 @@ export interface FileRouteTypes {
     | '/community/topics'
     | '/geolibrary/bookmarks'
     | '/geolibrary/browse'
-    | '/geostore/admin'
-    | '/geostore/browse'
-    | '/geostore/cart'
-    | '/geostore/checkout'
-    | '/geostore/offers'
-    | '/geostore/order-confirmation'
-    | '/geostore/order-lookup'
-    | '/geostore/orders'
-    | '/geostore/rewards'
-    | '/geostore/try-on'
-    | '/geostore/wishlist'
+    | '/geostore/$'
+    | '/gstore/admin'
+    | '/gstore/browse'
+    | '/gstore/cart'
+    | '/gstore/checkout'
+    | '/gstore/offers'
+    | '/gstore/order-confirmation'
+    | '/gstore/order-lookup'
+    | '/gstore/orders'
+    | '/gstore/rewards'
+    | '/gstore/try-on'
+    | '/gstore/wishlist'
     | '/play/catalogue'
     | '/play/credit-history'
     | '/play/daily-challenges'
@@ -1723,7 +1746,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/community/'
     | '/geolibrary/'
-    | '/geostore/'
+    | '/gstore/'
     | '/play/'
     | '/pricing/'
     | '/studio/'
@@ -1734,10 +1757,10 @@ export interface FileRouteTypes {
     | '/geolibrary/article/$slug'
     | '/geolibrary/collections/$slug'
     | '/geolibrary/creators/$handle'
-    | '/geostore/admin/payments'
-    | '/geostore/category/$slug'
-    | '/geostore/order/$orderId'
-    | '/geostore/product/$slug'
+    | '/gstore/admin/payments'
+    | '/gstore/category/$slug'
+    | '/gstore/order/$orderId'
+    | '/gstore/product/$slug'
     | '/play/collections/$slug'
     | '/play/draw-guess/create'
     | '/play/draw-guess/join'
@@ -1789,6 +1812,7 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   GeolibraryRoute: typeof GeolibraryRouteWithChildren
   GeostoreRoute: typeof GeostoreRouteWithChildren
+  GstoreRoute: typeof GstoreRouteWithChildren
   LeaderboardRoute: typeof LeaderboardRoute
   LibraryRoute: typeof LibraryRoute
   LoginRoute: typeof LoginRoute
@@ -1891,6 +1915,13 @@ declare module '@tanstack/react-router' {
       path: '/geostore'
       fullPath: '/geostore'
       preLoaderRoute: typeof GeostoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gstore': {
+      id: '/gstore'
+      path: '/gstore'
+      fullPath: '/gstore'
+      preLoaderRoute: typeof GstoreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/leaderboard': {
@@ -2222,89 +2253,96 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GeolibraryBrowseRouteImport
       parentRoute: typeof GeolibraryRoute
     }
-    '/geostore/': {
-      id: '/geostore/'
+    '/geostore/$': {
+      id: '/geostore/$'
+      path: '/$'
+      fullPath: '/geostore/$'
+      preLoaderRoute: typeof GeostoreSplatRouteImport
+      parentRoute: typeof GeostoreRoute
+    }
+    '/gstore/': {
+      id: '/gstore/'
       path: '/'
-      fullPath: '/geostore/'
-      preLoaderRoute: typeof GeostoreIndexRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/'
+      preLoaderRoute: typeof GstoreIndexRouteImport
+      parentRoute: typeof GstoreRoute
     }
-    '/geostore/admin': {
-      id: '/geostore/admin'
+    '/gstore/admin': {
+      id: '/gstore/admin'
       path: '/admin'
-      fullPath: '/geostore/admin'
-      preLoaderRoute: typeof GeostoreAdminRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/admin'
+      preLoaderRoute: typeof GstoreAdminRouteImport
+      parentRoute: typeof GstoreRoute
     }
-    '/geostore/browse': {
-      id: '/geostore/browse'
+    '/gstore/browse': {
+      id: '/gstore/browse'
       path: '/browse'
-      fullPath: '/geostore/browse'
-      preLoaderRoute: typeof GeostoreBrowseRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/browse'
+      preLoaderRoute: typeof GstoreBrowseRouteImport
+      parentRoute: typeof GstoreRoute
     }
-    '/geostore/cart': {
-      id: '/geostore/cart'
+    '/gstore/cart': {
+      id: '/gstore/cart'
       path: '/cart'
-      fullPath: '/geostore/cart'
-      preLoaderRoute: typeof GeostoreCartRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/cart'
+      preLoaderRoute: typeof GstoreCartRouteImport
+      parentRoute: typeof GstoreRoute
     }
-    '/geostore/checkout': {
-      id: '/geostore/checkout'
+    '/gstore/checkout': {
+      id: '/gstore/checkout'
       path: '/checkout'
-      fullPath: '/geostore/checkout'
-      preLoaderRoute: typeof GeostoreCheckoutRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/checkout'
+      preLoaderRoute: typeof GstoreCheckoutRouteImport
+      parentRoute: typeof GstoreRoute
     }
-    '/geostore/offers': {
-      id: '/geostore/offers'
+    '/gstore/offers': {
+      id: '/gstore/offers'
       path: '/offers'
-      fullPath: '/geostore/offers'
-      preLoaderRoute: typeof GeostoreOffersRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/offers'
+      preLoaderRoute: typeof GstoreOffersRouteImport
+      parentRoute: typeof GstoreRoute
     }
-    '/geostore/order-confirmation': {
-      id: '/geostore/order-confirmation'
+    '/gstore/order-confirmation': {
+      id: '/gstore/order-confirmation'
       path: '/order-confirmation'
-      fullPath: '/geostore/order-confirmation'
-      preLoaderRoute: typeof GeostoreOrderConfirmationRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/order-confirmation'
+      preLoaderRoute: typeof GstoreOrderConfirmationRouteImport
+      parentRoute: typeof GstoreRoute
     }
-    '/geostore/order-lookup': {
-      id: '/geostore/order-lookup'
+    '/gstore/order-lookup': {
+      id: '/gstore/order-lookup'
       path: '/order-lookup'
-      fullPath: '/geostore/order-lookup'
-      preLoaderRoute: typeof GeostoreOrderLookupRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/order-lookup'
+      preLoaderRoute: typeof GstoreOrderLookupRouteImport
+      parentRoute: typeof GstoreRoute
     }
-    '/geostore/orders': {
-      id: '/geostore/orders'
+    '/gstore/orders': {
+      id: '/gstore/orders'
       path: '/orders'
-      fullPath: '/geostore/orders'
-      preLoaderRoute: typeof GeostoreOrdersRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/orders'
+      preLoaderRoute: typeof GstoreOrdersRouteImport
+      parentRoute: typeof GstoreRoute
     }
-    '/geostore/rewards': {
-      id: '/geostore/rewards'
+    '/gstore/rewards': {
+      id: '/gstore/rewards'
       path: '/rewards'
-      fullPath: '/geostore/rewards'
-      preLoaderRoute: typeof GeostoreRewardsRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/rewards'
+      preLoaderRoute: typeof GstoreRewardsRouteImport
+      parentRoute: typeof GstoreRoute
     }
-    '/geostore/try-on': {
-      id: '/geostore/try-on'
+    '/gstore/try-on': {
+      id: '/gstore/try-on'
       path: '/try-on'
-      fullPath: '/geostore/try-on'
-      preLoaderRoute: typeof GeostoreTryOnRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/try-on'
+      preLoaderRoute: typeof GstoreTryOnRouteImport
+      parentRoute: typeof GstoreRoute
     }
-    '/geostore/wishlist': {
-      id: '/geostore/wishlist'
+    '/gstore/wishlist': {
+      id: '/gstore/wishlist'
       path: '/wishlist'
-      fullPath: '/geostore/wishlist'
-      preLoaderRoute: typeof GeostoreWishlistRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/wishlist'
+      preLoaderRoute: typeof GstoreWishlistRouteImport
+      parentRoute: typeof GstoreRoute
     }
     '/play/': {
       id: '/play/'
@@ -2586,33 +2624,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GeolibraryCreatorsHandleRouteImport
       parentRoute: typeof GeolibraryRoute
     }
-    '/geostore/admin/payments': {
-      id: '/geostore/admin/payments'
+    '/gstore/admin/payments': {
+      id: '/gstore/admin/payments'
       path: '/payments'
-      fullPath: '/geostore/admin/payments'
-      preLoaderRoute: typeof GeostoreAdminPaymentsRouteImport
-      parentRoute: typeof GeostoreAdminRoute
+      fullPath: '/gstore/admin/payments'
+      preLoaderRoute: typeof GstoreAdminPaymentsRouteImport
+      parentRoute: typeof GstoreAdminRoute
     }
-    '/geostore/category/$slug': {
-      id: '/geostore/category/$slug'
+    '/gstore/category/$slug': {
+      id: '/gstore/category/$slug'
       path: '/category/$slug'
-      fullPath: '/geostore/category/$slug'
-      preLoaderRoute: typeof GeostoreCategorySlugRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/category/$slug'
+      preLoaderRoute: typeof GstoreCategorySlugRouteImport
+      parentRoute: typeof GstoreRoute
     }
-    '/geostore/order/$orderId': {
-      id: '/geostore/order/$orderId'
+    '/gstore/order/$orderId': {
+      id: '/gstore/order/$orderId'
       path: '/order/$orderId'
-      fullPath: '/geostore/order/$orderId'
-      preLoaderRoute: typeof GeostoreOrderOrderIdRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/order/$orderId'
+      preLoaderRoute: typeof GstoreOrderOrderIdRouteImport
+      parentRoute: typeof GstoreRoute
     }
-    '/geostore/product/$slug': {
-      id: '/geostore/product/$slug'
+    '/gstore/product/$slug': {
+      id: '/gstore/product/$slug'
       path: '/product/$slug'
-      fullPath: '/geostore/product/$slug'
-      preLoaderRoute: typeof GeostoreProductSlugRouteImport
-      parentRoute: typeof GeostoreRoute
+      fullPath: '/gstore/product/$slug'
+      preLoaderRoute: typeof GstoreProductSlugRouteImport
+      parentRoute: typeof GstoreRoute
     }
     '/play/collections/': {
       id: '/play/collections/'
@@ -2969,57 +3007,68 @@ const GeolibraryRouteWithChildren = GeolibraryRoute._addFileChildren(
   GeolibraryRouteChildren,
 )
 
-interface GeostoreAdminRouteChildren {
-  GeostoreAdminPaymentsRoute: typeof GeostoreAdminPaymentsRoute
-}
-
-const GeostoreAdminRouteChildren: GeostoreAdminRouteChildren = {
-  GeostoreAdminPaymentsRoute: GeostoreAdminPaymentsRoute,
-}
-
-const GeostoreAdminRouteWithChildren = GeostoreAdminRoute._addFileChildren(
-  GeostoreAdminRouteChildren,
-)
-
 interface GeostoreRouteChildren {
-  GeostoreAdminRoute: typeof GeostoreAdminRouteWithChildren
-  GeostoreBrowseRoute: typeof GeostoreBrowseRoute
-  GeostoreCartRoute: typeof GeostoreCartRoute
-  GeostoreCheckoutRoute: typeof GeostoreCheckoutRoute
-  GeostoreOffersRoute: typeof GeostoreOffersRoute
-  GeostoreOrderConfirmationRoute: typeof GeostoreOrderConfirmationRoute
-  GeostoreOrderLookupRoute: typeof GeostoreOrderLookupRoute
-  GeostoreOrdersRoute: typeof GeostoreOrdersRoute
-  GeostoreRewardsRoute: typeof GeostoreRewardsRoute
-  GeostoreTryOnRoute: typeof GeostoreTryOnRoute
-  GeostoreWishlistRoute: typeof GeostoreWishlistRoute
-  GeostoreIndexRoute: typeof GeostoreIndexRoute
-  GeostoreCategorySlugRoute: typeof GeostoreCategorySlugRoute
-  GeostoreOrderOrderIdRoute: typeof GeostoreOrderOrderIdRoute
-  GeostoreProductSlugRoute: typeof GeostoreProductSlugRoute
+  GeostoreSplatRoute: typeof GeostoreSplatRoute
 }
 
 const GeostoreRouteChildren: GeostoreRouteChildren = {
-  GeostoreAdminRoute: GeostoreAdminRouteWithChildren,
-  GeostoreBrowseRoute: GeostoreBrowseRoute,
-  GeostoreCartRoute: GeostoreCartRoute,
-  GeostoreCheckoutRoute: GeostoreCheckoutRoute,
-  GeostoreOffersRoute: GeostoreOffersRoute,
-  GeostoreOrderConfirmationRoute: GeostoreOrderConfirmationRoute,
-  GeostoreOrderLookupRoute: GeostoreOrderLookupRoute,
-  GeostoreOrdersRoute: GeostoreOrdersRoute,
-  GeostoreRewardsRoute: GeostoreRewardsRoute,
-  GeostoreTryOnRoute: GeostoreTryOnRoute,
-  GeostoreWishlistRoute: GeostoreWishlistRoute,
-  GeostoreIndexRoute: GeostoreIndexRoute,
-  GeostoreCategorySlugRoute: GeostoreCategorySlugRoute,
-  GeostoreOrderOrderIdRoute: GeostoreOrderOrderIdRoute,
-  GeostoreProductSlugRoute: GeostoreProductSlugRoute,
+  GeostoreSplatRoute: GeostoreSplatRoute,
 }
 
 const GeostoreRouteWithChildren = GeostoreRoute._addFileChildren(
   GeostoreRouteChildren,
 )
+
+interface GstoreAdminRouteChildren {
+  GstoreAdminPaymentsRoute: typeof GstoreAdminPaymentsRoute
+}
+
+const GstoreAdminRouteChildren: GstoreAdminRouteChildren = {
+  GstoreAdminPaymentsRoute: GstoreAdminPaymentsRoute,
+}
+
+const GstoreAdminRouteWithChildren = GstoreAdminRoute._addFileChildren(
+  GstoreAdminRouteChildren,
+)
+
+interface GstoreRouteChildren {
+  GstoreAdminRoute: typeof GstoreAdminRouteWithChildren
+  GstoreBrowseRoute: typeof GstoreBrowseRoute
+  GstoreCartRoute: typeof GstoreCartRoute
+  GstoreCheckoutRoute: typeof GstoreCheckoutRoute
+  GstoreOffersRoute: typeof GstoreOffersRoute
+  GstoreOrderConfirmationRoute: typeof GstoreOrderConfirmationRoute
+  GstoreOrderLookupRoute: typeof GstoreOrderLookupRoute
+  GstoreOrdersRoute: typeof GstoreOrdersRoute
+  GstoreRewardsRoute: typeof GstoreRewardsRoute
+  GstoreTryOnRoute: typeof GstoreTryOnRoute
+  GstoreWishlistRoute: typeof GstoreWishlistRoute
+  GstoreIndexRoute: typeof GstoreIndexRoute
+  GstoreCategorySlugRoute: typeof GstoreCategorySlugRoute
+  GstoreOrderOrderIdRoute: typeof GstoreOrderOrderIdRoute
+  GstoreProductSlugRoute: typeof GstoreProductSlugRoute
+}
+
+const GstoreRouteChildren: GstoreRouteChildren = {
+  GstoreAdminRoute: GstoreAdminRouteWithChildren,
+  GstoreBrowseRoute: GstoreBrowseRoute,
+  GstoreCartRoute: GstoreCartRoute,
+  GstoreCheckoutRoute: GstoreCheckoutRoute,
+  GstoreOffersRoute: GstoreOffersRoute,
+  GstoreOrderConfirmationRoute: GstoreOrderConfirmationRoute,
+  GstoreOrderLookupRoute: GstoreOrderLookupRoute,
+  GstoreOrdersRoute: GstoreOrdersRoute,
+  GstoreRewardsRoute: GstoreRewardsRoute,
+  GstoreTryOnRoute: GstoreTryOnRoute,
+  GstoreWishlistRoute: GstoreWishlistRoute,
+  GstoreIndexRoute: GstoreIndexRoute,
+  GstoreCategorySlugRoute: GstoreCategorySlugRoute,
+  GstoreOrderOrderIdRoute: GstoreOrderOrderIdRoute,
+  GstoreProductSlugRoute: GstoreProductSlugRoute,
+}
+
+const GstoreRouteWithChildren =
+  GstoreRoute._addFileChildren(GstoreRouteChildren)
 
 interface PlayDrawGuessRouteChildren {
   PlayDrawGuessCreateRoute: typeof PlayDrawGuessCreateRoute
@@ -3236,6 +3285,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   GeolibraryRoute: GeolibraryRouteWithChildren,
   GeostoreRoute: GeostoreRouteWithChildren,
+  GstoreRoute: GstoreRouteWithChildren,
   LeaderboardRoute: LeaderboardRoute,
   LibraryRoute: LibraryRoute,
   LoginRoute: LoginRoute,

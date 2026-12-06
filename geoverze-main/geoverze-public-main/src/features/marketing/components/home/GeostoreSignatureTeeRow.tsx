@@ -26,7 +26,7 @@ export const GeostoreSignatureTeeRow = memo(function GeostoreSignatureTeeRow() {
         {HOMEPAGE_TEES.map((tee) => (
           <li key={tee.id} className="geostore-tee-row__item">
             <Link
-              to="/geostore/product/$slug"
+              to="/gstore/product/$slug"
               params={{ slug: tee.id }}
               className="geostore-tee-card"
               aria-label={tee.name}

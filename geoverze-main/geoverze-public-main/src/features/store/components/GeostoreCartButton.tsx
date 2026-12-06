@@ -13,11 +13,11 @@ import { geostoreCartLinkClass } from "./geostore-action-link";
 export function GeostoreCartButton({ className }: { className?: string }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const cartCount = useCartStore(selectCartCount);
-  const onCartPage = pathname === "/geostore/cart" || pathname === "/geostore/checkout";
+  const onCartPage = pathname === "/gstore/cart" || pathname === "/gstore/checkout";
 
   return (
     <Link
-      to="/geostore/cart"
+      to="/gstore/cart"
       aria-label={cartCount > 0 ? `Cart, ${cartCount} items` : "Cart"}
       aria-current={onCartPage ? "page" : undefined}
       title="Cart"

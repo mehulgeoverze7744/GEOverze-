@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { RewardsScreen } from "@/features/store/components/StoreFlowScreens";
+import { gstoreHeadExtras } from "@/features/store/lib/gstoreStorefrontPath";
 
-export const Route = createFileRoute("/geostore/rewards")({
+const seo = gstoreHeadExtras("/gstore/rewards");
+
+export const Route = createFileRoute("/gstore/rewards")({
   head: () => ({
     meta: [
       { title: "Rewards — Gstore | GVRZE" },
@@ -11,7 +14,9 @@ export const Route = createFileRoute("/geostore/rewards")({
       { property: "og:description", content: "Redeem earned GVRZE credits for rewards." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...seo.meta,
     ],
+    links: seo.links,
   }),
   component: RewardsScreen,
 });

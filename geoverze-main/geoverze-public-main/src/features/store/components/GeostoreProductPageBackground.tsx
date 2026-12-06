@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 /**
- * Light plate for leftover `/geostore/product/*` catalogue PDPs.
+ * Light plate for leftover `/gstore/product/*` catalogue PDPs.
  * Hides the global starfield while a product page is mounted.
  * Fashion storefront PDPs use #gvrze-storefront instead and never mount this.
  */

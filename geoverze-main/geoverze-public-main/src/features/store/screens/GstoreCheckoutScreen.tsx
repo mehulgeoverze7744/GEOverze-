@@ -1,5 +1,5 @@
 /**
- * GstoreCheckoutScreen — /geostore/checkout
+ * GstoreCheckoutScreen — /gstore/checkout
  *
  * Supports both authenticated and guest checkout.
  *
@@ -199,7 +199,7 @@ function EmptyCartState() {
             <p className="mt-1 text-[#6B7280]">Add some products to get started.</p>
           </div>
           <Link
-            to="/geostore"
+            to="/gstore"
             className="inline-flex items-center gap-2 rounded-xl bg-[#111827] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#1F2937]"
           >
             Browse Gstore
@@ -265,7 +265,7 @@ export function GstoreCheckoutScreen() {
   const navigate = useNavigate();
   const { gstoreDiscountBps } = useEntitlements();
 
-  const search = useSearch({ from: "/geostore/checkout" });
+  const search = useSearch({ from: "/gstore/checkout" });
   const { balance, signedIn } = useStoreCreditsState();
 
   const cartLines = useCartStore(s => s.lines);
@@ -417,7 +417,7 @@ export function GstoreCheckoutScreen() {
           <h2 className="mt-4 text-xl font-bold text-[#111827]">Separate your payment methods</h2>
           <p className="mt-2 text-sm text-[#6B7280]">{mixedPaymentError}</p>
           <Link
-            to="/geostore/cart"
+            to="/gstore/cart"
             className="mt-6 inline-flex rounded-xl bg-[#111827] px-6 py-3 text-sm font-semibold text-white"
           >
             Back to cart
@@ -486,7 +486,7 @@ export function GstoreCheckoutScreen() {
       persistGuestToken(orderId, orderNumber, guestToken);
       search['guest_token'] = guestToken;
     }
-    void navigate({ to: "/geostore/order-confirmation", search });
+    void navigate({ to: "/gstore/order-confirmation", search });
   }
 
   // ── Handle Razorpay one-time payment ───────────────────────────────────────
@@ -958,7 +958,7 @@ export function GstoreCheckoutScreen() {
 
           {/* Back link */}
           <Link
-            to={isBuyNow ? "/geostore" : "/geostore/cart"}
+            to={isBuyNow ? "/gstore" : "/gstore/cart"}
             className="flex shrink-0 items-center gap-1.5 text-[#6B7280] hover:text-[#111827] transition-colors text-sm"
           >
             <ChevronRight className="w-4 h-4 rotate-180 shrink-0" />
@@ -998,7 +998,7 @@ export function GstoreCheckoutScreen() {
 
             {/* Wishlist — outline bookmark icon (icon-wishlist.svg) */}
             <Link
-              to="/geostore/wishlist"
+              to="/gstore/wishlist"
               aria-label={wishlistCount > 0 ? `Wishlist, ${wishlistCount} items` : "Wishlist"}
               title="Wishlist"
               className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-opacity duration-200 hover:opacity-60 motion-reduce:transition-none"
@@ -1020,7 +1020,7 @@ export function GstoreCheckoutScreen() {
 
             {/* Cart — outline cart icon (icon-cart.svg) */}
             <Link
-              to="/geostore/cart"
+              to="/gstore/cart"
               aria-label={cartCount > 0 ? `Cart, ${cartCount} items` : "Cart"}
               title="Cart"
               className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-opacity duration-200 hover:opacity-60 motion-reduce:transition-none"
@@ -1716,7 +1716,7 @@ export function GstoreCheckoutScreen() {
 
             {/* ── Back link ── */}
             <Link
-              to={isBuyNow ? "/geostore" : "/geostore/cart"}
+              to={isBuyNow ? "/gstore" : "/gstore/cart"}
               className="flex items-center gap-1 text-xs text-[#9CA3AF] hover:text-[#6B7280] transition-colors"
             >
               <ChevronRight className="w-3.5 h-3.5 rotate-180" />

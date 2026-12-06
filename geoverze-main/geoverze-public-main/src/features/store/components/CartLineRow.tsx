@@ -55,7 +55,7 @@ export function CartLineRow({
   return (
     <div className="flex gap-4 border-b border-bronze/10 py-5 last:border-0">
       <Link
-        to="/geostore/product/$slug"
+        to="/gstore/product/$slug"
         params={{ slug: display.slug }}
         className="w-20 shrink-0 overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze/50"
         aria-label={display.name}
@@ -73,7 +73,7 @@ export function CartLineRow({
         </p>
         <h3 className="mt-1 text-sm font-light text-foreground">
           <Link
-            to="/geostore/product/$slug"
+            to="/gstore/product/$slug"
             params={{ slug: display.slug }}
             className="transition-colors motion-fast hover:text-bronze-glow"
           >

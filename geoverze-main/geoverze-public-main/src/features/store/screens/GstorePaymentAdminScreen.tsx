@@ -1,5 +1,5 @@
 /**
- * GstorePaymentAdminScreen — /geostore/admin/payments
+ * GstorePaymentAdminScreen — /gstore/admin/payments
  *
  * Admin dashboard for unified payment infrastructure management.
  * Shows:
@@ -547,7 +547,7 @@ export function GstorePaymentAdminScreen() {
 
           {/* Nav links */}
           <div className="flex gap-4 justify-center">
-            <Link to="/geostore/admin" className="text-[12px] text-[#777] hover:text-black underline">
+            <Link to="/gstore/admin" className="text-[12px] text-[#777] hover:text-black underline">
               ← Order Management
             </Link>
           </div>

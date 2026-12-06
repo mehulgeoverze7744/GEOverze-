@@ -136,7 +136,7 @@ export function CategoryTile({
 
   return (
     <Link
-      to="/geostore/category/$slug"
+      to="/gstore/category/$slug"
       params={{ slug: category.id }}
       className="group/card group block cursor-pointer overflow-hidden rounded-2xl border border-bronze/12 bg-[oklch(0.10_0.006_60/0.92)] transition-all motion-base hover:border-bronze/35 hover:bronze-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze/50"
     >

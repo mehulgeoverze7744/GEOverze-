@@ -4,7 +4,7 @@
  * BASICS — VANTA, MONOGRAM, EARTHFORM, FLUX, VERTICAL.
  *
  * These products are the hero "Best Sellers" of the GvrzeStorefront and link
- * to individual product detail pages at /geostore/product/$slug.
+ * to individual product detail pages at /gstore/product/$slug.
  */
 
 import {

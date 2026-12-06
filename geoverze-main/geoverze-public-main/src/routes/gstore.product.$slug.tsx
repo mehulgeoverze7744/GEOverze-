@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { ProductScreen } from "@/features/store/components/CatalogueScreens";
+import { gstoreAbsoluteUrl, gstoreHeadExtras } from "@/features/store/lib/gstoreStorefrontPath";
 import { isBasicsCompositeParentSlug } from "@/features/store/data/catalogAvailability";
 import { rewardShelfImageForSlug } from "@/features/store/data/productImages";
 import { productBySlug } from "@/features/store/data/products";
@@ -70,12 +71,12 @@ function buildProductMeta(slug: string) {
   ];
 }
 
-export const Route = createFileRoute("/geostore/product/$slug")({
+export const Route = createFileRoute("/gstore/product/$slug")({
   beforeLoad: ({ params }) => {
     const canonical = STOREFRONT_TEE_SLUG_ALIASES[params.slug];
     if (canonical) {
       throw redirect({
-        to: "/geostore/product/$slug",
+        to: "/gstore/product/$slug",
         params: { slug: canonical },
         replace: true,
       });
@@ -86,7 +87,7 @@ export const Route = createFileRoute("/geostore/product/$slug")({
         const variantSlug = basicsParentPdpRedirectSlug(params.slug, parent);
         if (variantSlug) {
           throw redirect({
-            to: "/geostore/product/$slug",
+            to: "/gstore/product/$slug",
             params: { slug: variantSlug },
             replace: true,
           });
@@ -94,8 +95,40 @@ export const Route = createFileRoute("/geostore/product/$slug")({
       }
     }
   },
-  head: ({ params }) => ({
-    meta: buildProductMeta(params.slug),
-  }),
+  head: ({ params }) => {
+    const path = `/gstore/product/${params.slug}`;
+    const seo = gstoreHeadExtras(path);
+    const url = gstoreAbsoluteUrl(path);
+    const tee = storefrontTeeById(params.slug);
+    const reward = productBySlug(params.slug);
+    const name = tee?.name ?? reward?.name ?? "Gstore product";
+    return {
+      meta: [...buildProductMeta(params.slug), ...seo.meta],
+      links: seo.links,
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name,
+            url,
+            brand: { "@type": "Brand", name: "GVRZE" },
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Gstore", item: gstoreAbsoluteUrl("/gstore") },
+              { "@type": "ListItem", position: 2, name, item: url },
+            ],
+          }),
+        },
+      ],
+    };
+  },
   component: ProductScreen,
 });

@@ -1,13 +1,16 @@
 import { createFileRoute, redirect, useSearch } from "@tanstack/react-router";
 
+import { gstoreHeadExtras } from "@/features/store/lib/gstoreStorefrontPath";
 import { SF_FONTS_HREF } from "@/features/store/storefront/storefront-assets";
 import { ENABLE_TRY_ON_STUDIO } from "@/features/store/tryon/tryOnFlags";
 import { TryOnStudio } from "@/features/store/tryon/TryOnStudio";
 
-export const Route = createFileRoute("/geostore/try-on")({
+const seo = gstoreHeadExtras("/gstore/try-on");
+
+export const Route = createFileRoute("/gstore/try-on")({
   beforeLoad: () => {
     if (!ENABLE_TRY_ON_STUDIO) {
-      throw redirect({ to: "/geostore", replace: true });
+      throw redirect({ to: "/gstore", replace: true });
     }
   },
   head: () => ({
@@ -26,11 +29,13 @@ export const Route = createFileRoute("/geostore/try-on")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex, nofollow" },
+      ...seo.meta,
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: SF_FONTS_HREF },
+      ...seo.links,
     ],
   }),
   component: TryOnStudioPage,

@@ -445,7 +445,7 @@ function BillingPanel() {
           subtitle="Redeem credits in the Gstore."
           control={
             <GeoButton asChild variant="secondary" size="sm">
-              <Link to="/geostore">Spend</Link>
+              <Link to="/gstore">Spend</Link>
             </GeoButton>
           }
           static

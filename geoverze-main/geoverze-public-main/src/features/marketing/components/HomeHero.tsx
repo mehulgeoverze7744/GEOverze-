@@ -294,7 +294,7 @@ export function HomeHero() {
         <span>LET'S PLAY</span>
       </Link>
       <Link
-        to="/geostore"
+        to="/gstore"
         className={cn(
           letsPlayClass("home-hero-after-globe__primary"),
           "flex flex-col items-center leading-none font-cta text-[1.37rem]",
@@ -366,7 +366,7 @@ export function HomeHero() {
             <span>LET'S PLAY</span>
           </Link>
           <Link
-            to="/geostore"
+            to="/gstore"
             className={cn(
               letsPlayClass("sm:w-auto sm:min-w-36 sm:px-10"),
               "flex flex-col items-center leading-none font-cta text-[1.37rem]",

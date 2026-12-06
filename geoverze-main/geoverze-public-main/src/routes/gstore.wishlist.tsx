@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { WishlistScreen } from "@/features/store/components/StoreFlowScreens";
+import { gstoreHeadExtras } from "@/features/store/lib/gstoreStorefrontPath";
 
-export const Route = createFileRoute("/geostore/wishlist")({
+const seo = gstoreHeadExtras("/gstore/wishlist", { noindex: true });
+
+export const Route = createFileRoute("/gstore/wishlist")({
   head: () => ({
     meta: [
       { title: "Wishlist — Gstore | GVRZE" },
@@ -11,7 +14,9 @@ export const Route = createFileRoute("/geostore/wishlist")({
       { property: "og:description", content: "Items you have saved in the Gstore." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...seo.meta,
     ],
+    links: seo.links,
   }),
   component: WishlistScreen,
 });

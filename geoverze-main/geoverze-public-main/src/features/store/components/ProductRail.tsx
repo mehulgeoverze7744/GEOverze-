@@ -22,7 +22,7 @@ export function ProductRail({
 }: {
   title: string;
   description?: string;
-  to?: "/geostore/browse" | "/geostore/rewards" | "/geostore/orders";
+  to?: "/gstore/browse" | "/gstore/rewards" | "/gstore/orders";
   linkLabel?: string;
   children: ReactNode;
   columns?: 3 | 4;

@@ -73,7 +73,7 @@ export function TryOnStudio({
   useEffect(() => {
     if (ENABLE_TRY_ON_STUDIO) return;
     onClose?.();
-    void navigate({ to: "/geostore", replace: true });
+    void navigate({ to: "/gstore", replace: true });
   }, [navigate, onClose]);
 
   const garments = useMemo(() => getTryOnGarments(), []);
@@ -173,7 +173,7 @@ export function TryOnStudio({
       toast.error("This look is not available to purchase.");
       return;
     }
-    void navigate({ to: "/geostore/checkout", search: buildSearch() as never });
+    void navigate({ to: "/gstore/checkout", search: buildSearch() as never });
   };
 
   const handleUpload = async (file: File | undefined) => {

@@ -41,6 +41,6 @@ export const HERO_REWARDS: HeroRewardItem[] = [
     imageWidth: 1280,
     imageHeight: 720,
     imagePosition: "center 50%",
-    to: "/geostore",
+    to: "/gstore",
   },
 ];

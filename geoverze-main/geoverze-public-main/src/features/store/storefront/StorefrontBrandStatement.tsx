@@ -48,7 +48,7 @@ export function StorefrontBrandStatement() {
             </p>
             <div className="mt-5 md:mt-[3.6%]">
               <Link
-                to="/geostore/browse"
+                to="/gstore/browse"
                 className="inline-flex h-11 min-w-[108px] items-center justify-center rounded-lg bg-[#1a1a1a] px-5 text-[14px] text-white transition-colors hover:bg-black md:h-[clamp(30px,2.55vw,34px)]"
               >
                 Shop Now

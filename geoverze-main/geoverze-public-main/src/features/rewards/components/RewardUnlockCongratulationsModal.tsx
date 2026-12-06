@@ -93,7 +93,7 @@ export function RewardUnlockCongratulationsModal({
 
           <div className="mt-6 flex flex-col gap-2.5">
             <Link
-              to="/geostore/product/$slug"
+              to="/gstore/product/$slug"
               params={{ slug: payload.rewardSlug }}
               onClick={onAcknowledge}
               className="inline-flex h-11 items-center justify-center rounded-full bg-black text-center text-sm font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-[#1a1a1a]"

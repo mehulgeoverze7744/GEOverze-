@@ -1,5 +1,5 @@
 /**
- * GstoreAdminScreen — /geostore/admin
+ * GstoreAdminScreen — /gstore/admin
  *
  * Order management dashboard for Gstore admins.
  * Access is controlled server-side by GSTORE_ADMIN_EMAILS env var.
@@ -464,7 +464,7 @@ export function GstoreAdminScreen() {
           {/* Payment infrastructure link */}
           <div className="mt-6 flex justify-center">
             <Link
-              to="/geostore/admin/payments"
+              to="/gstore/admin/payments"
               className="flex items-center gap-1.5 text-[12px] text-[#777] hover:text-black border border-[#ddd] px-4 py-2 rounded-lg hover:bg-[#f5f5f5] transition-colors"
             >
               Payment Infrastructure & Audit Log →

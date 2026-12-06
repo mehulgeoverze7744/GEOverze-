@@ -163,7 +163,7 @@ export const HoodieMerchProductPage = memo(function HoodieMerchProductPage({
           className="mb-6 flex flex-wrap items-center gap-1.5 text-[0.68rem] text-foreground/45"
         >
           <Link
-            to="/geostore"
+            to="/gstore"
             activeOptions={{ exact: true }}
             className="transition-colors hover:text-bronze"
           >
@@ -173,7 +173,7 @@ export const HoodieMerchProductPage = memo(function HoodieMerchProductPage({
             &gt;
           </span>
           <Link
-            to="/geostore/category/$slug"
+            to="/gstore/category/$slug"
             params={{ slug: "hoodies" }}
             className="transition-colors hover:text-bronze"
           >

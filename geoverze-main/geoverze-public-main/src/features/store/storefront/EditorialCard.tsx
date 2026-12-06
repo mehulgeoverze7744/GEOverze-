@@ -18,7 +18,7 @@ import { StorefrontCardPrice } from "./storefront-ui";
  */
 export type EditorialItem = {
   id: string;
-  /** Used for `/geostore/product/$slug` navigation. */
+  /** Used for `/gstore/product/$slug` navigation. */
   slug: string;
   name: string;
   /** Pre-formatted price string e.g. "$37" or "300 credits". */
@@ -108,7 +108,7 @@ export function EditorialCard({ item, onAdd, className }: EditorialCardProps) {
 
       {item.comingSoon && item.previewDisabled ? null : (
         <Link
-          to="/geostore/product/$slug"
+          to="/gstore/product/$slug"
           params={{ slug: item.slug }}
           className="absolute inset-0 z-[2] rounded-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]/40 focus-visible:ring-offset-1"
           aria-label={`${item.name} — ${item.priceLabel}`}

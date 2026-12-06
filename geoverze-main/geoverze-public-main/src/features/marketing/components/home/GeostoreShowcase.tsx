@@ -22,7 +22,7 @@ export const GeostoreShowcase = memo(function GeostoreShowcase() {
       </SectionContainer>
 
       <div className="geostore-showcase__cta-wrap">
-        <Link to="/geostore" className="geostore-showcase__cta">
+        <Link to="/gstore" className="geostore-showcase__cta">
           <span>Explore Gstore</span>
           <ArrowRight className="geostore-showcase__cta-arrow" strokeWidth={2.2} aria-hidden />
         </Link>

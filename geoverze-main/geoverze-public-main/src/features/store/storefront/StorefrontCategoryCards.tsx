@@ -35,7 +35,7 @@ function CategoryCard({
   }
 
   return (
-    <Link to="/geostore/category/$slug" params={{ slug: id }} aria-label={name} className={classes}>
+    <Link to="/gstore/category/$slug" params={{ slug: id }} aria-label={name} className={classes}>
       {children(false)}
     </Link>
   );

@@ -1,5 +1,5 @@
 /**
- * GstoreOrdersScreen — /geostore/orders
+ * GstoreOrdersScreen — /gstore/orders
  *
  * Shows the authenticated user's real order history from the database.
  * Falls back gracefully when user is not signed in.
@@ -103,7 +103,7 @@ function GstoreOrderCard({ order }: { order: GstoreOrderRow }) {
 
       <div className="mt-4 flex justify-end">
         <Link
-          to="/geostore/order/$orderId"
+          to="/gstore/order/$orderId"
           params={{ orderId: order.id }}
           className="inline-flex items-center gap-1 text-[12px] font-medium text-[#4b5563] transition-colors hover:text-[#111827]"
         >
@@ -118,7 +118,7 @@ function OrdersHeading({ description }: { description: string }) {
   return (
     <div className="mb-8">
       <nav className={`mb-5 flex flex-wrap items-center gap-1.5 text-[12px] text-[#6b7280] ${SF_UI_FONT}`}>
-        <Link to="/geostore" className="hover:text-[#111827]">Gstore</Link>
+        <Link to="/gstore" className="hover:text-[#111827]">Gstore</Link>
         <span aria-hidden="true">/</span>
         <span className="text-[#111827]">Orders</span>
       </nav>
@@ -193,7 +193,7 @@ export function GstoreOrdersScreen() {
             title="No orders yet"
             description="Your Gstore purchases will appear here."
             action={
-              <Link to="/geostore" className={gstorePrimaryBtn}>
+              <Link to="/gstore" className={gstorePrimaryBtn}>
                 Browse the store
               </Link>
             }

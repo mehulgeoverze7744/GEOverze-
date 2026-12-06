@@ -233,7 +233,7 @@ export function MembershipAdminScreen() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Link to="/geostore/admin" className="rounded-lg border border-bronze/25 px-3 py-2 text-xs font-semibold">
+          <Link to="/gstore/admin" className="rounded-lg border border-bronze/25 px-3 py-2 text-xs font-semibold">
             Gstore orders
           </Link>
           <button

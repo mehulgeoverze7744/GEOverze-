@@ -7,26 +7,26 @@ import { GeostoreWishlistButton } from "./GeostoreWishlistButton";
 
 export function isFashionStorefront(pathname: string) {
   return (
-    pathname === "/geostore" ||
-    pathname === "/geostore/" ||
-    pathname.startsWith("/geostore/browse") ||
-    pathname.startsWith("/geostore/category") ||
-    pathname.startsWith("/geostore/product") ||
-    pathname.startsWith("/geostore/try-on") ||
-    pathname.startsWith("/geostore/order") ||
-    pathname.startsWith("/geostore/cart") ||
-    pathname.startsWith("/geostore/checkout") ||
-    pathname.startsWith("/geostore/wishlist")
+    pathname === "/gstore" ||
+    pathname === "/gstore/" ||
+    pathname.startsWith("/gstore/browse") ||
+    pathname.startsWith("/gstore/category") ||
+    pathname.startsWith("/gstore/product") ||
+    pathname.startsWith("/gstore/try-on") ||
+    pathname.startsWith("/gstore/order") ||
+    pathname.startsWith("/gstore/cart") ||
+    pathname.startsWith("/gstore/checkout") ||
+    pathname.startsWith("/gstore/wishlist")
   );
 }
 
 function isRewardsPage(pathname: string) {
-  return pathname === "/geostore/rewards" || pathname.startsWith("/geostore/rewards/");
+  return pathname === "/gstore/rewards" || pathname.startsWith("/gstore/rewards/");
 }
 
 /** Listed prize rewards (iPhone Duo, PS5) — hide the floating action row on their PDPs. */
 function isStorefrontPrizeRewardProductPath(pathname: string) {
-  const prefix = "/geostore/product/";
+  const prefix = "/gstore/product/";
   if (!pathname.startsWith(prefix)) return false;
   const slug = pathname.slice(prefix.length).split("/")[0] ?? "";
   return isStorefrontRewardSlug(slug);

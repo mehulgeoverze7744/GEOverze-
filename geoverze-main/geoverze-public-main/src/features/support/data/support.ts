@@ -40,7 +40,7 @@ export const supportCategories: readonly SupportCategory[] = [
     title: "Gstore",
     description: "Orders, products and delivery",
     icon: "🛍️",
-    to: "/geostore",
+    to: "/gstore",
   },
   {
     id: "account",

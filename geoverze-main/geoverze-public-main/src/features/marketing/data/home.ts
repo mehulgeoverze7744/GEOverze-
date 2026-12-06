@@ -38,7 +38,7 @@ export const whyCarouselCards: HomeFeature[] = [
     imageSrc: "/assets/home/pages/gstore-streetwear.jpg",
     imageAlt: "Folded GVRZE ECLIPSE, BLOOM, TERRA and ORBIT t-shirts in a studio",
     imagePosition: "center 42%",
-    to: "/geostore",
+    to: "/gstore",
   },
   {
     title: "Community",
@@ -105,7 +105,7 @@ export const ecosystem: HomeFeature[] = [
     imageSrc: "/assets/home/ecosystem/visual-gstore.jpg",
     imageAlt: "Black GVRZE t-shirt and hoodies with geographical artwork in a dark studio",
     imagePosition: "center 42%",
-    to: "/geostore",
+    to: "/gstore",
   },
   {
     title: "Community",

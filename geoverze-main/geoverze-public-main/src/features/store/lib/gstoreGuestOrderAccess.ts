@@ -37,7 +37,7 @@ export function buildGuestOrderLookupUrl(input: {
   if (input.guestToken?.trim()) {
     params.set("guest_token", input.guestToken.trim());
   }
-  return `${origin}/geostore/order-lookup?${params.toString()}`;
+  return `${origin}/gstore/order-lookup?${params.toString()}`;
 }
 
 export function buildGuestOrderConfirmationUrl(input: {
@@ -52,7 +52,7 @@ export function buildGuestOrderConfirmationUrl(input: {
     order_number: input.orderNumber,
     guest_token: input.guestToken,
   });
-  return `${origin}/geostore/order-confirmation?${params.toString()}`;
+  return `${origin}/gstore/order-confirmation?${params.toString()}`;
 }
 
 export type GuestOrderEmailAccessBlock = {

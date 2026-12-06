@@ -101,7 +101,7 @@ function BestSellerCard({ item }: { item: BestSeller }) {
   const hybridCredits = resolveGstoreCreditPrice(item.slug);
   const showLaunchTitleBadge = gstoreShowsLaunchOfferBadge(mrpMinor, sellingMinor);
   const productLink = {
-    to: "/geostore/product/$slug",
+    to: "/gstore/product/$slug",
     params: { slug: item.slug },
   } as const;
 

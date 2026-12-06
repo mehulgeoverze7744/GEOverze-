@@ -7,7 +7,7 @@ export function StorefrontFeatured() {
   return (
     <section aria-label="Featured collection">
       <Link
-        to="/geostore/category/$slug"
+        to="/gstore/category/$slug"
         params={{ slug: "tshirts" }}
         aria-label="Featured collection — shop now"
         className="group/featured relative block h-[clamp(340px,39.24vw,565px)] overflow-hidden bg-[#2a6f9e]"

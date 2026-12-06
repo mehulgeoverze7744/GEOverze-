@@ -61,7 +61,7 @@ export function ExploreMoreLink({ variant = "default" }: ExploreMoreLinkProps) {
   if (variant === "compact") {
     return (
       <Link
-        to="/geostore/browse"
+        to="/gstore/browse"
         className={`group/explore inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-black/20 bg-white px-3 py-1.5 text-[12px] font-medium leading-none text-black transition-colors hover:border-black/35 md:min-h-9 md:px-3.5 md:text-[13px] ${SF_UI_FONT}`}
       >
         Explore More
@@ -72,7 +72,7 @@ export function ExploreMoreLink({ variant = "default" }: ExploreMoreLinkProps) {
 
   return (
     <Link
-      to="/geostore/browse"
+      to="/gstore/browse"
       className={`group/explore inline-flex min-h-11 items-center gap-2.5 text-[16px] font-semibold text-black md:text-[20px] ${SF_UI_FONT}`}
     >
       Explore More

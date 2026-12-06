@@ -54,7 +54,7 @@ export const QUICK_ACTIONS: readonly QuickAction[] = [
     label: "Visit Gstore",
     description: "Atlases, finishes and season passes.",
     icon: ShoppingBag,
-    to: "/geostore",
+    to: "/gstore",
   },
   {
     id: "daily",
@@ -144,7 +144,7 @@ export const RECENTLY_VIEWED: readonly LinkedItem[] = [
     to: "/geolibrary",
     articleSlug: "the-sahel-explained",
   },
-  { id: "r2", title: "Bronze relief atlas", meta: "Gstore · Plate", to: "/geostore" },
+  { id: "r2", title: "Bronze relief atlas", meta: "Gstore · Plate", to: "/gstore" },
   { id: "r3", title: "Capitals sprint: Africa", meta: "Let's Play · Quiz", to: "/play" },
 ] as const;
 

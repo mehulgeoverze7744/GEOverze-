@@ -46,7 +46,7 @@ export function useStoreActions() {
         action: {
           label: "View item",
           onClick: () =>
-            void navigate({ to: "/geostore/product/$slug", params: { slug: product.slug } }),
+            void navigate({ to: "/gstore/product/$slug", params: { slug: product.slug } }),
         },
       });
       return;
@@ -72,7 +72,7 @@ export function useStoreActions() {
           : "Waiting in your cart.";
     toast.success(`${product.name} added`, {
       description: paymentNote,
-      action: { label: "View cart", onClick: () => void navigate({ to: "/geostore/cart" }) },
+      action: { label: "View cart", onClick: () => void navigate({ to: "/gstore/cart" }) },
     });
   };
 

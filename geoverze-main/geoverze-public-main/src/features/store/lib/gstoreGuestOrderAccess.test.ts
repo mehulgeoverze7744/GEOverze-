@@ -17,6 +17,8 @@ test("1. guest order lookup URL encodes order number and token", () => {
     orderNumber: "GV-10038",
     guestToken: "11111111-1111-4111-8111-111111111111",
   });
+  assert.match(url, /^https:\/\/gvrze\.com\/gstore\/order-lookup\?/);
+  assert.doesNotMatch(url, /\/geostore/);
   assert.match(url, /order_number=GV-10038/);
   assert.match(url, /guest_token=11111111/);
 });

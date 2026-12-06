@@ -59,7 +59,7 @@ export function CreditHistoryPage() {
                 <Link to="/auth/login">Sign in</Link>
               </GeoButton>
               <GeoButton variant="dark" size="lg" asChild>
-                <Link to="/geostore/rewards">Browse rewards</Link>
+                <Link to="/gstore/rewards">Browse rewards</Link>
               </GeoButton>
             </div>
           </AnimatedSection>

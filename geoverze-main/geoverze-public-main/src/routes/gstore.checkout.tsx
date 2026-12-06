@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { gstoreHeadExtras } from "@/features/store/lib/gstoreStorefrontPath";
 import { GstoreCheckoutScreen } from "@/features/store/screens/GstoreCheckoutScreen";
+
+const seo = gstoreHeadExtras("/gstore/checkout", { noindex: true });
 
 function asSearchString(value: unknown): string | undefined {
   if (typeof value === "number" && Number.isFinite(value)) return String(value);
@@ -15,7 +18,7 @@ function asSearchString(value: unknown): string | undefined {
   return trimmed || undefined;
 }
 
-export const Route = createFileRoute("/geostore/checkout")({
+export const Route = createFileRoute("/gstore/checkout")({
   validateSearch: (search: Record<string, unknown>) => {
     const buyNowRaw = asSearchString(search["buyNow"]);
     const qtyRaw = asSearchString(search["qty"]);
@@ -39,7 +42,9 @@ export const Route = createFileRoute("/geostore/checkout")({
       { property: "og:description", content: "Complete your Gstore order." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...seo.meta,
     ],
+    links: seo.links,
   }),
   component: GstoreCheckoutScreen,
 });

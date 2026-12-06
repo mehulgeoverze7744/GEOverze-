@@ -862,7 +862,7 @@ function CatalogCategoryShelf({ slug }: { slug: string }) {
 
 /** Single category shelf. */
 export function CategoryScreen() {
-  const { slug } = useParams({ from: "/geostore/category/$slug" });
+  const { slug } = useParams({ from: "/gstore/category/$slug" });
 
   if (slug === "tshirts") {
     return <TshirtsCategoryShelf />;
@@ -891,7 +891,7 @@ function ProductPageFrame({ children }: { children: ReactNode }) {
 
 /** Product detail: gallery, variants, pricing and related items. */
 export function ProductScreen() {
-  const { slug } = useParams({ from: "/geostore/product/$slug" });
+  const { slug } = useParams({ from: "/gstore/product/$slug" });
   const merch = merchProductById(slug);
   const staticProduct = productBySlug(slug);
   const { products: catalogueProducts } = useStoreCatalogue();
@@ -923,7 +923,7 @@ export function ProductScreen() {
             eyebrow="Gstore"
             title="We couldn't find that item"
             description="This product has been retired from the collection."
-            breadcrumb={[{ label: "Gstore", to: "/geostore" }, { label: "Not found" }]}
+            breadcrumb={[{ label: "Gstore", to: "/gstore" }, { label: "Not found" }]}
           />
           <SectionContainer>
             <EmptyState
@@ -931,7 +931,7 @@ export function ProductScreen() {
               title="Item unavailable"
               action={
                 <GeoButton asChild variant="solid">
-                  <Link to="/geostore/browse">Browse the catalogue</Link>
+                  <Link to="/gstore/browse">Browse the catalogue</Link>
                 </GeoButton>
               }
             />
@@ -950,8 +950,8 @@ export function ProductScreen() {
             title="This item isn't on the shelf right now"
             description="This item is temporarily hidden while we refresh the Gstore collection. Stickers and other active products remain available."
             breadcrumb={[
-              { label: "Gstore", to: "/geostore" },
-              { label: "Accessories", to: "/geostore/category/accessories" },
+              { label: "Gstore", to: "/gstore" },
+              { label: "Accessories", to: "/gstore/category/accessories" },
               { label: "Unavailable" },
             ]}
           />
@@ -961,7 +961,7 @@ export function ProductScreen() {
               title="Temporarily unavailable"
               action={
                 <GeoButton asChild variant="solid">
-                  <Link to="/geostore/category/accessories">Back to Accessories</Link>
+                  <Link to="/gstore/category/accessories">Back to Accessories</Link>
                 </GeoButton>
               }
             />
@@ -1031,7 +1031,7 @@ export function ProductScreen() {
             eyebrow="Gstore"
             title="We couldn't find that item"
             description="It may have sold out or been retired from the collection."
-            breadcrumb={[{ label: "Gstore", to: "/geostore" }, { label: "Not found" }]}
+            breadcrumb={[{ label: "Gstore", to: "/gstore" }, { label: "Not found" }]}
           />
           <SectionContainer>
             <EmptyState
@@ -1039,7 +1039,7 @@ export function ProductScreen() {
               title="Item unavailable"
               action={
                 <GeoButton asChild variant="solid">
-                  <Link to="/geostore/browse">Browse the catalogue</Link>
+                  <Link to="/gstore/browse">Browse the catalogue</Link>
                 </GeoButton>
               }
             />
@@ -1067,8 +1067,8 @@ export function ProductScreen() {
           title={product.name}
           description={product.tagline}
           breadcrumb={[
-            { label: "Gstore", to: "/geostore" },
-            { label: "Browse", to: "/geostore/browse" },
+            { label: "Gstore", to: "/gstore" },
+            { label: "Browse", to: "/gstore/browse" },
             { label: product.name },
           ]}
         />

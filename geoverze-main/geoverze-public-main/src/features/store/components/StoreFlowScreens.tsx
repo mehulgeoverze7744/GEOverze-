@@ -41,7 +41,7 @@ import { useStoreCredits, useStoreCreditsState } from "../lib/useStoreCredits";
 import { toast } from "sonner";
 
 function crumbs(label: string) {
-  return [{ label: "Gstore", to: "/geostore" as const }, { label }];
+  return [{ label: "Gstore", to: "/gstore" as const }, { label }];
 }
 
 function subscribeStorePersistHydration(onStoreChange: () => void) {
@@ -121,7 +121,7 @@ export function CartScreen() {
               description="Explore the collection and add something worth carrying."
               action={
                 <GeoButton asChild variant="solid">
-                  <Link to="/geostore/browse">Browse the catalogue</Link>
+                  <Link to="/gstore/browse">Browse the catalogue</Link>
                 </GeoButton>
               }
             />
@@ -168,7 +168,7 @@ export function CartScreen() {
                   className="mt-6 w-full uppercase tracking-[0.14em]"
                 >
                   <Link
-                    to="/geostore/checkout"
+                    to="/gstore/checkout"
                     search={{
                       buyNow: undefined,
                       slug: undefined,
@@ -237,7 +237,7 @@ export function CheckoutScreen() {
             title="Nothing to check out"
             action={
               <GeoButton asChild variant="solid">
-                <Link to="/geostore/browse">Find something first</Link>
+                <Link to="/gstore/browse">Find something first</Link>
               </GeoButton>
             }
           />
@@ -434,7 +434,7 @@ export function WishlistScreen() {
               description="Tap the heart on any product to save it here. Wishlist and cart work independently."
               action={
                 <GeoButton asChild variant="solid">
-                  <Link to="/geostore">Explore Gstore</Link>
+                  <Link to="/gstore">Explore Gstore</Link>
                 </GeoButton>
               }
             />

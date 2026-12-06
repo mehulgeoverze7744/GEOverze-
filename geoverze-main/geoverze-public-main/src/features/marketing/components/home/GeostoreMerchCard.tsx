@@ -16,7 +16,7 @@ export const GeostoreMerchCard = memo(function GeostoreMerchCard({
 }) {
   return (
     <Link
-      to="/geostore/product/$slug"
+      to="/gstore/product/$slug"
       params={{ slug: product.id }}
       aria-label={`${product.title}. ${product.tagline}`}
       className={cn("geostore-home-card group", className)}

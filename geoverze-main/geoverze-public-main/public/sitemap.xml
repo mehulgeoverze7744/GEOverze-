@@ -7,7 +7,37 @@
     <loc>https://gvrze.com/play</loc>
   </url>
   <url>
-    <loc>https://gvrze.com/geostore</loc>
+    <loc>https://gvrze.com/gstore</loc>
+  </url>
+  <url>
+    <loc>https://gvrze.com/gstore/browse</loc>
+  </url>
+  <url>
+    <loc>https://gvrze.com/gstore/rewards</loc>
+  </url>
+  <url>
+    <loc>https://gvrze.com/gstore/category/tshirts</loc>
+  </url>
+  <url>
+    <loc>https://gvrze.com/gstore/category/hoodies</loc>
+  </url>
+  <url>
+    <loc>https://gvrze.com/gstore/category/accessories</loc>
+  </url>
+  <url>
+    <loc>https://gvrze.com/gstore/product/ignite</loc>
+  </url>
+  <url>
+    <loc>https://gvrze.com/gstore/product/cherry-blossom-tshirt</loc>
+  </url>
+  <url>
+    <loc>https://gvrze.com/gstore/product/monogram</loc>
+  </url>
+  <url>
+    <loc>https://gvrze.com/gstore/product/earthform</loc>
+  </url>
+  <url>
+    <loc>https://gvrze.com/gstore/product/eclipse</loc>
   </url>
   <url>
     <loc>https://gvrze.com/geolibrary</loc>

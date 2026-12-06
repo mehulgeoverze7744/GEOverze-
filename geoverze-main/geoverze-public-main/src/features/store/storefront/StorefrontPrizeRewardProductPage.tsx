@@ -108,13 +108,13 @@ export function StorefrontPrizeRewardProductPage({
           <nav aria-label="Breadcrumb" className="mb-6 md:mb-8">
             <ol className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-[#888]">
               <li>
-                <Link to="/geostore" className="transition-opacity hover:opacity-60">
+                <Link to="/gstore" className="transition-opacity hover:opacity-60">
                   Store
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
               <li>
-                <Link to="/geostore/rewards" className="transition-opacity hover:opacity-60">
+                <Link to="/gstore/rewards" className="transition-opacity hover:opacity-60">
                   Rewards
                 </Link>
               </li>

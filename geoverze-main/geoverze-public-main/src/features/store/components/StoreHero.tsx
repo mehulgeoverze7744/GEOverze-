@@ -61,11 +61,11 @@ export function StoreHero({
             <p className="geostore-hero__dek">Gear for curious minds.</p>
 
             <div className="mt-7 flex flex-wrap items-center gap-4 sm:gap-5">
-              <Link to="/geostore/browse" className="geostore-hero__cta-primary">
+              <Link to="/gstore/browse" className="geostore-hero__cta-primary">
                 Browse the catalogue
                 <ArrowRight className="ml-2 h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden />
               </Link>
-              <Link to="/geostore/rewards" className="geostore-hero__cta-secondary">
+              <Link to="/gstore/rewards" className="geostore-hero__cta-secondary">
                 <Gift className="mr-1.5 h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden />
                 Spend credits
               </Link>

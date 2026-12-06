@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { CartScreen } from "@/features/store/components/StoreFlowScreens";
+import { gstoreHeadExtras } from "@/features/store/lib/gstoreStorefrontPath";
 
-export const Route = createFileRoute("/geostore/cart")({
+const seo = gstoreHeadExtras("/gstore/cart", { noindex: true });
+
+export const Route = createFileRoute("/gstore/cart")({
   head: () => ({
     meta: [
       { title: "Cart — Gstore | GVRZE" },
@@ -11,7 +14,9 @@ export const Route = createFileRoute("/geostore/cart")({
       { property: "og:description", content: "Review the items in your Gstore cart." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...seo.meta,
     ],
+    links: seo.links,
   }),
   component: CartScreen,
 });

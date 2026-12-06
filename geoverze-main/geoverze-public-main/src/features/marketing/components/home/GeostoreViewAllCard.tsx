@@ -21,7 +21,7 @@ export const GeostoreViewAllCard = memo(function GeostoreViewAllCard({
 }) {
   return (
     <Link
-      to="/geostore/category/$slug"
+      to="/gstore/category/$slug"
       params={{ slug }}
       aria-label={`${label}. ${imageAlt}`}
       className={cn("geostore-home-card group", className)}

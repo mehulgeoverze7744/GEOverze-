@@ -136,7 +136,7 @@ export function QuickViewModal({
             </GeoButton>
           )}
           <GeoButton asChild variant="ghost">
-            <Link to="/geostore/product/$slug" params={{ slug: product.slug }} onClick={onClose}>
+            <Link to="/gstore/product/$slug" params={{ slug: product.slug }} onClick={onClose}>
               Full details
             </Link>
           </GeoButton>

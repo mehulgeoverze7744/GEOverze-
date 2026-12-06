@@ -53,6 +53,20 @@ export default {
       const url = new URL(request.url);
       const pathname =
         url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
+      if (pathname === "/geostore" || pathname.startsWith("/geostore/")) {
+        const { rewriteLegacyGeostoreLocation } = await import(
+          "./features/store/lib/gstoreStorefrontPath.ts"
+        );
+        const location = rewriteLegacyGeostoreLocation({
+          pathname: url.pathname,
+          search: url.search,
+          hash: url.hash,
+        });
+        return new Response(null, {
+          status: 308,
+          headers: { Location: location },
+        });
+      }
       if (request.method === "POST" && pathname === "/api/webhooks/razorpay") {
         const { handleRazorpayWebhookRequest } =
           await import("./lib/payments/razorpayWebhookHandler");

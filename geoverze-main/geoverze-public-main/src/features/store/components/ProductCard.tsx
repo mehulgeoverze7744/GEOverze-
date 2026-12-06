@@ -193,7 +193,7 @@ export function ProductCard({
 
         return (
           <Link
-            to="/geostore/product/$slug"
+            to="/gstore/product/$slug"
             params={{ slug: product.slug }}
             className={cn(
               "relative block focus-visible:outline-none focus-visible:ring-2",
@@ -301,7 +301,7 @@ export function ProductCard({
           )}
         >
           <Link
-            to="/geostore/product/$slug"
+            to="/gstore/product/$slug"
             params={{ slug: product.slug }}
             className={cn(
               "transition-colors motion-fast focus-visible:outline-none focus-visible:ring-2",

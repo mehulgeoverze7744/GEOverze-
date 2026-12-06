@@ -287,7 +287,7 @@ function RelatedCard({ product }: { product: SFRelatedProduct }) {
     null;
   const relatedMrpMinor = gstoreTeeCompareAtMinorForSlug(product.slug);
   const productLink = {
-    to: "/geostore/product/$slug" as const,
+    to: "/gstore/product/$slug" as const,
     params: { slug: product.slug },
   };
 
@@ -631,7 +631,7 @@ export function StorefrontProductPage({
     const colorLabel =
       colorPickerColors?.find((c) => c.id === selectedColorId)?.label ?? defaultColourLabel;
     void navigate({
-      to: "/geostore/checkout",
+      to: "/gstore/checkout",
       search: {
         buyNow: "1",
         slug,
@@ -664,14 +664,14 @@ export function StorefrontProductPage({
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-[#888888]">
               <li>
-                <Link to="/geostore" className="transition-opacity hover:opacity-60">
+                <Link to="/gstore" className="transition-opacity hover:opacity-60">
                   Store
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
               <li>
                 <Link
-                  to="/geostore/category/$slug"
+                  to="/gstore/category/$slug"
                   params={{ slug: categorySlug }}
                   className="capitalize transition-opacity hover:opacity-60"
                 >

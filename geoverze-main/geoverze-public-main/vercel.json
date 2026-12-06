@@ -1,6 +1,16 @@
 {
   "redirects": [
     {
+      "source": "/geostore",
+      "destination": "/gstore",
+      "permanent": true
+    },
+    {
+      "source": "/geostore/:path*",
+      "destination": "/gstore/:path*",
+      "permanent": true
+    },
+    {
       "source": "/((?!api/).*)",
       "has": [{ "type": "host", "value": "geoverze.com" }],
       "destination": "https://gvrze.com/$1",

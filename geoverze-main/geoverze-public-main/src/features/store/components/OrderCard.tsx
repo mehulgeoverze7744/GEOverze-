@@ -42,7 +42,7 @@ export function OrderCard({ order }: { order: Order }) {
             className="flex items-baseline justify-between gap-4"
           >
             <Link
-              to="/geostore/product/$slug"
+              to="/gstore/product/$slug"
               params={{ slug: line.slug }}
               className="min-w-0 text-xs text-foreground/65 transition-colors motion-fast hover:text-bronze-glow"
             >

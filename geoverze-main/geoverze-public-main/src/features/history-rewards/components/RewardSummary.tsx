@@ -40,7 +40,7 @@ export function RewardSummary() {
       </div>
 
       <Link
-        to="/geostore/rewards"
+        to="/gstore/rewards"
         className="hr-reward-link mt-5 inline-flex items-center gap-1.5 text-[0.62rem] uppercase tracking-[0.16em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]/25"
       >
         Browse redeemable rewards

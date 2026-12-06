@@ -87,7 +87,7 @@ export async function notifyShipmentLifecycle(
     shipment.tracking_url?.trim() && /^https?:\/\//i.test(shipment.tracking_url.trim())
       ? shipment.tracking_url.trim()
       : null;
-  const orderPage = `${origin}/geostore/order/${order.id}`;
+  const orderPage = `${origin}/gstore/order/${order.id}`;
   const subjectByKind: Record<string, string> = {
     gstore_shipment_created: `GVRZE order ${order.order_number} — shipment created`,
     gstore_shipment_picked_up: `GVRZE order ${order.order_number} — picked up`,

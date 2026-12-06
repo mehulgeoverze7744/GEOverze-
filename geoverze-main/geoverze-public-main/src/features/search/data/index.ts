@@ -122,7 +122,7 @@ export const SEARCH_INDEX: readonly SearchRecord[] = [
     title: "Bronze relief atlas",
     meta: "Gstore · Plate",
     keywords: ["bronze", "atlas", "relief", "print"],
-    to: "/geostore",
+    to: "/gstore",
   },
   {
     id: "s-s2",
@@ -130,7 +130,7 @@ export const SEARCH_INDEX: readonly SearchRecord[] = [
     title: "Season pass",
     meta: "Gstore · Subscription",
     keywords: ["season", "pass", "subscription"],
-    to: "/geostore",
+    to: "/gstore",
   },
   {
     id: "s-s3",
@@ -138,7 +138,7 @@ export const SEARCH_INDEX: readonly SearchRecord[] = [
     title: "Explorer notebook",
     meta: "Gstore · Merch",
     keywords: ["notebook", "merch", "paper"],
-    to: "/geostore",
+    to: "/gstore",
   },
 ] as const;
 
@@ -202,5 +202,5 @@ export const SEARCH_SUGGESTIONS: readonly {
   { label: "Solo mode", to: "/play/lobby", search: { mode: "solo", quiz: undefined }, icon: Zap },
   { label: "PvP duels", to: "/play/pvp", icon: Gamepad2 },
   { label: "Browse the GVRZE Library", to: "/geolibrary", icon: BookOpen },
-  { label: "See what's new in Gstore", to: "/geostore", icon: Sparkles },
+  { label: "See what's new in Gstore", to: "/gstore", icon: Sparkles },
 ] as const;

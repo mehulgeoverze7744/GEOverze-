@@ -19,7 +19,7 @@ function readTryOnHash(): boolean {
 }
 
 /**
- * Gstore front page (/geostore), redesigned from the "thegvrze" Figma file.
+ * Gstore front page (/gstore), redesigned from the "thegvrze" Figma file.
  *
  * Everything is scoped to #gvrze-storefront. The site-wide navbar and
  * backdrop are hidden only while this page is mounted (see storefront.css);
@@ -62,7 +62,7 @@ export function GvrzeStorefront() {
           mode="overlay"
           onClose={() => {
             setStudioOpen(false);
-            void navigate({ to: "/geostore", hash: "" });
+            void navigate({ to: "/gstore", hash: "" });
           }}
         />
       ) : null}

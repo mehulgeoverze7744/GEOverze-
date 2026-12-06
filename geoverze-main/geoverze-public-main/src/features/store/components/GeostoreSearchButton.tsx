@@ -201,7 +201,7 @@ export function GeostoreSearchButton({
                         </div>
                       ) : (
                         <Link
-                          to="/geostore/product/$slug"
+                          to="/gstore/product/$slug"
                           params={{ slug: product.slug }}
                           onClick={close}
                           className={cn(

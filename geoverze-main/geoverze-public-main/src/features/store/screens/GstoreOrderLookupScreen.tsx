@@ -1,5 +1,5 @@
 /**
- * GstoreOrderLookupScreen — /geostore/order-lookup
+ * GstoreOrderLookupScreen — /gstore/order-lookup
  *
  * Secure guest order lookup by order number + guest token.
  * The guest token is stored in localStorage during checkout.
@@ -250,7 +250,7 @@ export function GstoreOrderLookupScreen() {
           )}
 
           <div className="mt-8 text-center space-y-3">
-            <Link to="/geostore" className="flex items-center justify-center gap-1.5 text-[13px] text-[#666] hover:text-black">
+            <Link to="/gstore" className="flex items-center justify-center gap-1.5 text-[13px] text-[#666] hover:text-black">
               <ShoppingBag className="h-4 w-4" /> Back to store
             </Link>
           </div>

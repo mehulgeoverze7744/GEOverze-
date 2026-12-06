@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { gstoreHeadExtras } from "@/features/store/lib/gstoreStorefrontPath";
 import { GstoreOrderConfirmation } from "@/features/store/screens/GstoreOrderConfirmation";
 
-export const Route = createFileRoute("/geostore/order-confirmation")({
+const seo = gstoreHeadExtras("/gstore/order-confirmation", { noindex: true });
+
+export const Route = createFileRoute("/gstore/order-confirmation")({
   head: () => ({
     meta: [
       { title: "Order Confirmed — Gstore | GVRZE" },
@@ -11,8 +14,9 @@ export const Route = createFileRoute("/geostore/order-confirmation")({
       { property: "og:description", content: "Your Gstore order has been confirmed." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "robots", content: "noindex" },
+      ...seo.meta,
     ],
+    links: seo.links,
   }),
   component: GstoreOrderConfirmation,
 });

@@ -410,7 +410,7 @@ export function DigitalProductsCarousel() {
           </p>
         </div>
         <Link
-          to="/geostore/browse"
+          to="/gstore/browse"
           className="inline-flex items-center gap-2 text-[0.66rem] uppercase tracking-[0.18em] text-bronze transition-colors motion-fast hover:text-bronze-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze/50"
         >
           View all <ArrowRight className="h-3.5 w-3.5" />

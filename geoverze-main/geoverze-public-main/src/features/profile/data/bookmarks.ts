@@ -82,7 +82,7 @@ export const BOOKMARK_SECTIONS: readonly BookmarkSectionConfig[] = [
     emptyTitle: "No saved paths",
     emptyBody: "Learning paths you bookmark will appear here.",
     exploreLabel: "Explore learning paths",
-    exploreTo: "/geostore",
+    exploreTo: "/gstore",
   },
 ] as const;
 

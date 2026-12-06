@@ -93,7 +93,7 @@ export function StoreHome() {
               titleClassName="text-2xl font-bold tracking-tight text-foreground md:text-3xl"
               descriptionClassName="mt-2.5 max-w-xl text-sm leading-relaxed text-foreground/55 md:text-base"
               titleAccessory={<ProStorePerkPill />}
-              to="/geostore/browse"
+              to="/gstore/browse"
               layout="scroll"
             >
               {bestSellers(PRODUCTS).map((product) => (
@@ -146,7 +146,7 @@ export function StoreHome() {
                   ? `Rewards you can claim with your ${balanceDisplay} credits.`
                   : "Sign in to claim digital rewards with credits."
               }
-              to="/geostore/rewards"
+              to="/gstore/rewards"
               linkLabel="All rewards"
               layout="scroll"
             >

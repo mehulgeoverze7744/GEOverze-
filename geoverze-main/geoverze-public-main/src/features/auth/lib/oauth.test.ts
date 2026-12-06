@@ -11,6 +11,7 @@ import {
 
 test("safeInternalPath accepts same-origin app paths", () => {
   assert.equal(safeInternalPath("/community"), "/community");
+  assert.equal(safeInternalPath("/gstore/checkout"), "/gstore/checkout");
   assert.equal(safeInternalPath("/geostore/checkout"), "/geostore/checkout");
   assert.equal(safeInternalPath("/profile"), "/profile");
   assert.equal(safeInternalPath("/pricing?plan=pro"), "/pricing?plan=pro");

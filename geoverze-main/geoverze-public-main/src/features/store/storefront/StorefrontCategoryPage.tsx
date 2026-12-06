@@ -2,8 +2,8 @@
  * StorefrontCategoryPage
  *
  * Wrapper used by every Gstore category / collection listing page:
- *   /geostore/category/$slug (T-Shirts, Hoodies, Accessories, etc.)
- *   /geostore/browse          (All Products)
+ *   /gstore/category/$slug (T-Shirts, Hoodies, Accessories, etc.)
+ *   /gstore/browse          (All Products)
  *
  * Imports storefront.css which hides the global dark site chrome and activates
  * the storefront-specific nav while this page is mounted. The shared site

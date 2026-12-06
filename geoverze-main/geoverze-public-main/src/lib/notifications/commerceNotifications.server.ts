@@ -196,7 +196,7 @@ export async function notifyPaidGstoreOrder(orderId: string): Promise<void> {
     `Status: ${order.order_status}`,
     `Ship to: ${shipping}`,
     "",
-    `View order: ${origin}/geostore/orders`,
+    `View order: ${origin}/gstore/orders`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -212,7 +212,7 @@ export async function notifyPaidGstoreOrder(orderId: string): Promise<void> {
       <strong>Total paid: ${formatInrPaise(Number(order.total_minor))}</strong>
     </p>
     <p>Status: ${escapeHtmlForEmail(String(order.order_status))}<br/>Ship to: ${escapeHtmlForEmail(shipping)}</p>
-    <p><a href="${origin}/geostore/orders">Manage your order</a></p>
+    <p><a href="${origin}/gstore/orders">Manage your order</a></p>
   `;
 
   if (email) {

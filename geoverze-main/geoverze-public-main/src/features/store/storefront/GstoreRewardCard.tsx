@@ -41,7 +41,7 @@ export function GstoreRewardCard({
       )}
     >
       <Link
-        to="/geostore/product/$slug"
+        to="/gstore/product/$slug"
         params={{ slug: product.slug }}
         className="flex min-h-0 flex-1 flex-col text-left no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black/30"
         aria-label={`${cardTitle} — ${credits.toLocaleString("en-IN")} credits. ${comingSoon ? "Coming soon. " : ""}View reward details.`}

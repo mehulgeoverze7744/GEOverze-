@@ -167,7 +167,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden h-full shrink-0 items-center gap-2.5 lg:flex">
-          {pathname.startsWith("/geostore") ? null : <GlobalSearch />}
+          {pathname.startsWith("/gstore") ? null : <GlobalSearch />}
           <NotificationBell />
           <GeoDropdown
             label="Account"
@@ -231,7 +231,7 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
-          {pathname.startsWith("/geostore") ? null : <GlobalSearch />}
+          {pathname.startsWith("/gstore") ? null : <GlobalSearch />}
           <button
             type="button"
             onClick={() => setOpen(true)}

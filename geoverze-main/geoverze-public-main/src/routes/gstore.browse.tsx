@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { StoreBrowse } from "@/features/store/components/CatalogueScreens";
+import { gstoreHeadExtras } from "@/features/store/lib/gstoreStorefrontPath";
 
-export const Route = createFileRoute("/geostore/browse")({
+const seo = gstoreHeadExtras("/gstore/browse");
+
+export const Route = createFileRoute("/gstore/browse")({
   head: () => ({
     meta: [
       { title: "Browse — Gstore | GVRZE" },
@@ -17,7 +20,9 @@ export const Route = createFileRoute("/geostore/browse")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...seo.meta,
     ],
+    links: seo.links,
   }),
   component: StoreBrowse,
 });

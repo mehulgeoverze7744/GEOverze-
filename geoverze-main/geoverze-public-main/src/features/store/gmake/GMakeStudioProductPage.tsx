@@ -2,7 +2,7 @@
  * GMake Studio product page — Figma Desktop 1 (node 50:74).
  * Kept as a studio-layout reference. Live product detail routes use
  * StorefrontProductPage so each tee shows its own gallery; Try-On Studio
- * remains on `/geostore/try-on`.
+ * remains on `/gstore/try-on`.
  */
 import "../storefront/storefront.css";
 import "../tryon/try-on.css";
@@ -65,13 +65,13 @@ export function GMakeStudioProductPage({ tee }: { tee: StorefrontTeeProduct }) {
       Size: "M",
     };
     if (selectedColor) search['Colour'] = selectedColor.label;
-    void navigate({ to: "/geostore/checkout", search: search as never });
+    void navigate({ to: "/gstore/checkout", search: search as never });
   };
 
   const openStudio = () => {
     if (!ENABLE_TRY_ON_STUDIO) return;
     void navigate({
-      to: "/geostore/try-on",
+      to: "/gstore/try-on",
       search: {
         slug: tee.id,
         color: colorId || undefined,
@@ -100,7 +100,7 @@ export function GMakeStudioProductPage({ tee }: { tee: StorefrontTeeProduct }) {
                 {TRY_ON_CATEGORY_IDS.map((id) => (
                   <Link
                     key={id}
-                    to="/geostore/category/$slug"
+                    to="/gstore/category/$slug"
                     params={{ slug: id === "tshirts" ? "tshirts" : "hoodies" }}
                     className="gmake-cat"
                     aria-pressed={id === "tshirts"}

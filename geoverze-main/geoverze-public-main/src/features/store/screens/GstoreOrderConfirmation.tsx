@@ -1,5 +1,5 @@
 /**
- * GstoreOrderConfirmation — /geostore/order-confirmation
+ * GstoreOrderConfirmation — /gstore/order-confirmation
  *
  * Shown after successful payment. Displays order confirmation details,
  * order number, and navigation options.
@@ -144,7 +144,7 @@ export function GstoreOrderConfirmation() {
         <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 text-center">
           <ShoppingBag className="h-10 w-10 text-[#999]" />
           <p className="text-[16px] text-[#666]">Order not found.</p>
-          <Link to="/geostore" className="text-sm font-medium underline">
+          <Link to="/gstore" className="text-sm font-medium underline">
             Back to store
           </Link>
         </div>
@@ -172,7 +172,7 @@ export function GstoreOrderConfirmation() {
             <div className="mb-6 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-[13px] text-blue-800">
               <strong>Tip:</strong> Save your order number <strong>{orderNumber}</strong> and
               the confirmation email to track your order later at{" "}
-              <Link to="/geostore/order-lookup" className="underline font-medium">geostore order lookup</Link>.
+              <Link to="/gstore/order-lookup" className="underline font-medium">Gstore order lookup</Link>.
             </div>
           )}
 
@@ -202,7 +202,7 @@ export function GstoreOrderConfirmation() {
             ) : null}
             {!isGuest ? (
               <Link
-                to="/geostore/orders"
+                to="/gstore/orders"
                 className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-black bg-black px-6 py-3.5 text-[13px] font-semibold text-white hover:bg-[#222]"
               >
                 <Package className="h-4 w-4" />
@@ -210,7 +210,7 @@ export function GstoreOrderConfirmation() {
               </Link>
             ) : (
               <Link
-                to="/geostore/order-lookup"
+                to="/gstore/order-lookup"
                 className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-black bg-black px-6 py-3.5 text-[13px] font-semibold text-white hover:bg-[#222]"
               >
                 <Package className="h-4 w-4" />
@@ -218,7 +218,7 @@ export function GstoreOrderConfirmation() {
               </Link>
             )}
             <Link
-              to="/geostore"
+              to="/gstore"
               className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#e0e0e0] bg-white px-6 py-3.5 text-[13px] font-semibold text-black hover:bg-[#f0f0f0]"
             >
               <ShoppingBag className="h-4 w-4" />

@@ -30,10 +30,10 @@ export function DashboardGeostoreCard({ className }: { className?: string }) {
             <span className="dashboard-geostore__credits-meta">GVRZE credits available</span>
           </p>
           <div className="dashboard-geostore__actions">
-            <Link to="/geostore" className="dashboard-geostore__cta">
+            <Link to="/gstore" className="dashboard-geostore__cta">
               VISIT Gstore
             </Link>
-            <Link to="/geostore/rewards" className="dashboard-geostore__link">
+            <Link to="/gstore/rewards" className="dashboard-geostore__link">
               VIEW REWARDS
             </Link>
           </div>

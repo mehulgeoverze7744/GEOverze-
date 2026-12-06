@@ -136,14 +136,14 @@ export function buildGstoreOrderConfirmationLinks(input: {
       guest_token: input.guestToken,
     });
     return {
-      primaryUrl: `${origin}/geostore/order-confirmation?${params.toString()}`,
+      primaryUrl: `${origin}/gstore/order-confirmation?${params.toString()}`,
       guestLookupNote:
         `Save your order token for lookup: ${input.guestToken}\n` +
-        `Order lookup: ${origin}/geostore/order-lookup`,
+        `Order lookup: ${origin}/gstore/order-lookup`,
     };
   }
   return {
-    primaryUrl: `${origin}/geostore/orders`,
+    primaryUrl: `${origin}/gstore/orders`,
     guestLookupNote: null,
   };
 }

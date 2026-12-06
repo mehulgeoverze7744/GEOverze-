@@ -1,5 +1,5 @@
 /**
- * GstoreOrderDetailScreen — /geostore/order/$orderId
+ * GstoreOrderDetailScreen — /gstore/order/$orderId
  *
  * Shows the full detail of a single Gstore order.
  */
@@ -76,16 +76,16 @@ export function GstoreOrderDetailScreen() {
     <StorefrontSolidShell>
       <div className={`${SF_SHELL} py-10 md:py-14`}>
         <nav className={`mb-5 flex flex-wrap items-center gap-1.5 text-[12px] text-[#6b7280] ${SF_UI_FONT}`}>
-          <Link to="/geostore" className="hover:text-[#111827]">Gstore</Link>
+          <Link to="/gstore" className="hover:text-[#111827]">Gstore</Link>
           <span aria-hidden="true">/</span>
-          <Link to="/geostore/orders" className="hover:text-[#111827]">Orders</Link>
+          <Link to="/gstore/orders" className="hover:text-[#111827]">Orders</Link>
           <span aria-hidden="true">/</span>
           <span className="text-[#111827]">{order?.order_number ?? "Details"}</span>
         </nav>
 
         <div className="mb-6">
           <Link
-            to="/geostore/orders"
+            to="/gstore/orders"
             className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4b5563] transition-colors hover:text-[#111827]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -111,7 +111,7 @@ export function GstoreOrderDetailScreen() {
               title="Sign in or use your order token"
               description="Open the link from your confirmation email, or sign in to view this order."
               action={
-                <Link to="/geostore/order-lookup" className={gstoreGhostBtn}>
+                <Link to="/gstore/order-lookup" className={gstoreGhostBtn}>
                   Track with order token
                 </Link>
               }
@@ -124,7 +124,7 @@ export function GstoreOrderDetailScreen() {
               title="Order not found"
               description="This order doesn't exist or you don't have access."
               action={
-                <Link to="/geostore/orders" className={gstoreGhostBtn}>
+                <Link to="/gstore/orders" className={gstoreGhostBtn}>
                   Back to orders
                 </Link>
               }

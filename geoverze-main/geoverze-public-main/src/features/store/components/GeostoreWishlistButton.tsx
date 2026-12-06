@@ -10,11 +10,11 @@ import { geostoreActionLinkClass } from "./geostore-action-link";
 export function GeostoreWishlistButton({ className }: { className?: string }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const wishlistCount = useStoreStore((state) => selectWishlist(state).length);
-  const onWishlistPage = pathname === "/geostore/wishlist";
+  const onWishlistPage = pathname === "/gstore/wishlist";
 
   return (
     <Link
-      to="/geostore/wishlist"
+      to="/gstore/wishlist"
       aria-label={wishlistCount > 0 ? `Wishlist, ${wishlistCount} items` : "Wishlist"}
       aria-current={onWishlistPage ? "page" : undefined}
       title="Wishlist"

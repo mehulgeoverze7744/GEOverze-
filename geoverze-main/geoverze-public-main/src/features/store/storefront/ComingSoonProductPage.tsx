@@ -49,13 +49,13 @@ export function ComingSoonProductPage({
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
-            to="/geostore/browse"
+            to="/gstore/browse"
             className={`${SF_UI_FONT} rounded-full bg-black px-5 py-2.5 text-sm font-semibold text-white`}
           >
             Back to browse
           </Link>
           <Link
-            to="/geostore/category/$slug"
+            to="/gstore/category/$slug"
             params={{ slug: categorySlug }}
             className={`${SF_UI_FONT} rounded-full border border-black/15 px-5 py-2.5 text-sm font-semibold text-black`}
           >

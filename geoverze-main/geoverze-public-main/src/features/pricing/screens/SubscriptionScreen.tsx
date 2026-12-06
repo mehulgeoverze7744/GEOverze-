@@ -508,7 +508,7 @@ export function SubscriptionScreen() {
                     ) : null}
                   </dl>
 
-                  <Link to="/geostore/rewards" className="bm-btn bm-btn--secondary">
+                  <Link to="/gstore/rewards" className="bm-btn bm-btn--secondary">
                     Spend Credits
                   </Link>
                 </>

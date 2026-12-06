@@ -1,9 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { gstoreAbsoluteUrl, gstoreHeadExtras } from "@/features/store/lib/gstoreStorefrontPath";
 import { GvrzeStorefront } from "@/features/store/storefront/GvrzeStorefront";
 import { SF_FONTS_HREF, SF_HERO_PICTURE } from "@/features/store/storefront/storefront-assets";
 
-export const Route = createFileRoute("/geostore/")({
+const seo = gstoreHeadExtras("/gstore");
+
+export const Route = createFileRoute("/gstore/")({
   head: () => ({
     meta: [
       { title: "Gstore — GVRZE" },
@@ -18,6 +21,7 @@ export const Route = createFileRoute("/geostore/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...seo.meta,
     ],
     // Storefront typography (Montserrat + Inter) loads only with this route.
     links: [
@@ -33,6 +37,23 @@ export const Route = createFileRoute("/geostore/")({
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: SF_FONTS_HREF },
+      ...seo.links,
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Store",
+          name: "Gstore",
+          url: gstoreAbsoluteUrl("/gstore"),
+          parentOrganization: {
+            "@type": "Organization",
+            name: "GVRZE",
+            url: "https://gvrze.com",
+          },
+        }),
+      },
     ],
   }),
   component: GvrzeStorefront,

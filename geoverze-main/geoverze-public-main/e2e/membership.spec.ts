@@ -54,7 +54,7 @@ test.describe("GVRZE membership journeys", () => {
 
   test("gstore checkout shows member discount copy when configured", async ({ page }) => {
     await signInWithPassword(page, explorerEmail!, explorerPassword!);
-    await page.goto("/geostore");
+    await page.goto("/gstore");
     await expect(page.getByRole("main")).toBeVisible();
   });
 

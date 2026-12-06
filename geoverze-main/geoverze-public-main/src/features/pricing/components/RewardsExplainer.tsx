@@ -60,7 +60,7 @@ export function RewardsExplainer() {
           description="One currency across the platform. You earn it by exploring and spend it in the Gstore."
           action={
             <GeoButton asChild variant="ghost" size="sm">
-              <Link to="/geostore">Visit the Gstore</Link>
+              <Link to="/gstore">Visit the Gstore</Link>
             </GeoButton>
           }
         />

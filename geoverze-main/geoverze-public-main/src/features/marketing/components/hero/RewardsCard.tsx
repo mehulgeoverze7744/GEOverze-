@@ -23,7 +23,7 @@ export function RewardsCard() {
           {HERO_REWARDS.map((item) => (
             <li key={item.id}>
               <Link
-                to={item.to ?? "/geostore/rewards"}
+                to={item.to ?? "/gstore/rewards"}
                 className={
                   item.to ? "rewards-card__tile rewards-card__tile--store" : "rewards-card__tile"
                 }
@@ -57,7 +57,7 @@ export function RewardsCard() {
         <RewardCardCredits />
 
         <div className="rewards-card__actions">
-          <Link to="/geostore/rewards" className="rewards-card__btn rewards-card__btn--ghost">
+          <Link to="/gstore/rewards" className="rewards-card__btn rewards-card__btn--ghost">
             <span>View All Rewards</span>
             <ArrowRight className="rewards-card__btn-icon" strokeWidth={2.25} aria-hidden />
           </Link>
