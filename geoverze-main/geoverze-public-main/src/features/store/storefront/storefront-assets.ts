@@ -106,9 +106,9 @@ export const SF_ASSETS = {
   },
   categoryHoodies: { src: `${BASE}/category-hoodies.webp`, width: 1597, height: 985 },
   categoryAccessories: {
-    src: `${BASE}/gstore-accessories-stickers.webp`,
-    width: 1152,
-    height: 864,
+    src: `${BASE}/gstore-accessories-light.webp`,
+    width: 1752,
+    height: 1388,
   },
   shadowTees: { src: `${BASE}/shadow-tees.svg`, width: 329, height: 269 },
   featured: {

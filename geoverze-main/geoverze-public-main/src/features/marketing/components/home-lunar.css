@@ -132,6 +132,11 @@ body:has(#gvrze-home) {
   color: #ffffff;
 }
 
+#gvrze-home .geostore-showcase .sf-category-card--accessories,
+#gvrze-home .geostore-showcase .sf-category-card--accessories :is(h2, h3, p, span) {
+  color: #1a1a1a;
+}
+
 #gvrze-home .geostore-showcase [class*="text-bronze"],
 #gvrze-home .geostore-showcase [class*="text-bronze-glow"] {
   color: #111111;
