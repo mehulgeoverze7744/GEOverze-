@@ -104,14 +104,14 @@ export function StorefrontCategoryCards({ className }: { className?: string }) {
               src={SF_ASSETS.categoryAccessories.src}
               width={SF_ASSETS.categoryAccessories.width}
               height={SF_ASSETS.categoryAccessories.height}
-              alt="GVRZE accessories — sticker packs and desk pieces on a stylised display"
+              alt="Premium GVRZE vinyl stickers with compass, globe and topographic graphics"
               loading="lazy"
               decoding="async"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover/cat:scale-[1.03] motion-reduce:transition-none"
+              className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover/cat:scale-[1.03] motion-reduce:transition-none"
             />
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-0 bg-[rgb(8_10_14/0.28)]"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(8_10_14/0.42)_0%,rgb(8_10_14/0.12)_62%)]"
             />
             <span className="sf-category-card__label-wrap pointer-events-none absolute inset-0 z-[1] flex items-center justify-center px-4 text-center">
               <span className={LABEL}>ACCESSORIES</span>

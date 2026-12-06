@@ -105,7 +105,11 @@ export const SF_ASSETS = {
     height: 1024,
   },
   categoryHoodies: { src: `${BASE}/category-hoodies.webp`, width: 1597, height: 985 },
-  categoryAccessories: { src: `${BASE}/category-accessories.webp`, width: 720, height: 900 },
+  categoryAccessories: {
+    src: `${BASE}/gstore-accessories-stickers.webp`,
+    width: 1152,
+    height: 864,
+  },
   shadowTees: { src: `${BASE}/shadow-tees.svg`, width: 329, height: 269 },
   featured: {
     src: featuredAssetPath(SF_FEATURED_NATIVE.width, "webp"),
