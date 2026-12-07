@@ -700,6 +700,9 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
     const { reconcileMembershipFromRazorpay } = await import(
       "@/lib/payments/membershipRazorpayReconcile.server"
     );
+    const { reconcileMembershipFromCashfree } = await import(
+      "@/lib/payments/membershipCashfreeReconcile.server"
+    );
 
     let subscriptionId =
       (await resolveOwnedCheckoutSubscriptionId(sb, {
@@ -711,7 +714,11 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
       const { reconcileAllPendingMembershipsForUser } = await import(
         "@/lib/payments/membershipRazorpayReconcile.server"
       );
+      const { reconcileAllPendingCashfreeMembershipsForUser } = await import(
+        "@/lib/payments/membershipCashfreeReconcile.server"
+      );
       await reconcileAllPendingMembershipsForUser(sb);
+      await reconcileAllPendingCashfreeMembershipsForUser(sb);
       subscriptionId =
         (await resolveOwnedCheckoutSubscriptionId(sb, {
           subscription_id: data.subscription_id,
@@ -733,11 +740,12 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
       plan_tier: string;
       billing_interval: string;
       current_period_end: string | null;
+      provider_name?: string | null;
     } | null = null;
     if (subscriptionId) {
       const { data: target } = await sb
         .from("user_subscriptions")
-        .select("id, status, plan_tier, billing_interval, current_period_end")
+        .select("id, status, plan_tier, billing_interval, current_period_end, provider_name")
         .eq("id", subscriptionId)
         .maybeSingle();
       if (target) checkout = target;
@@ -749,27 +757,34 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
         checkout.status === "incomplete" ||
         checkout.status === "past_due")
     ) {
-      const { normalizeRazorpayPaymentId } = await import(
-        "@/lib/payments/membershipRazorpayReconcileLogic"
-      );
-      const { data: pendingBilling } = await sb
-        .from("billing_payments")
-        .select("provider_payment_id")
-        .eq("subscription_id", checkout.id)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      const providerPaymentId =
-        normalizeRazorpayPaymentId(data.payment_id) ??
-        normalizeRazorpayPaymentId(pendingBilling?.provider_payment_id);
-      await reconcileMembershipFromRazorpay({
-        userClient: sb,
-        subscriptionId: checkout.id,
-        providerPaymentId,
-      });
+      if (checkout.provider_name === "cashfree") {
+        await reconcileMembershipFromCashfree({
+          userClient: sb,
+          subscriptionId: checkout.id,
+        });
+      } else {
+        const { normalizeRazorpayPaymentId } = await import(
+          "@/lib/payments/membershipRazorpayReconcileLogic"
+        );
+        const { data: pendingBilling } = await sb
+          .from("billing_payments")
+          .select("provider_payment_id")
+          .eq("subscription_id", checkout.id)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        const providerPaymentId =
+          normalizeRazorpayPaymentId(data.payment_id) ??
+          normalizeRazorpayPaymentId(pendingBilling?.provider_payment_id);
+        await reconcileMembershipFromRazorpay({
+          userClient: sb,
+          subscriptionId: checkout.id,
+          providerPaymentId,
+        });
+      }
       const { data: refreshedCheckout } = await sb
         .from("user_subscriptions")
-        .select("id, status, plan_tier, billing_interval, current_period_end")
+        .select("id, status, plan_tier, billing_interval, current_period_end, provider_name")
         .eq("id", checkout.id)
         .maybeSingle();
       if (refreshedCheckout) checkout = refreshedCheckout;

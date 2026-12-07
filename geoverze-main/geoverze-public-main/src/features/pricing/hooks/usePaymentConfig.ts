@@ -36,6 +36,8 @@ export function usePaymentConfig() {
 
   const mockEnabled     = query.isSuccess ? query.data.mockEnabled     : buildTimeMock;
   const razorpayEnabled = query.isSuccess ? query.data.razorpayEnabled : buildTimeRazorpay;
+  const cashfreeEnabled = query.isSuccess ? query.data.cashfreeEnabled : false;
+  const defaultGateway = query.isSuccess ? query.data.defaultGateway : (razorpayEnabled ? "razorpay" : null);
   const testMode        = query.isSuccess ? query.data.testMode        : (
     Boolean(import.meta.env.VITE_RAZORPAY_KEY_ID) &&
     String(import.meta.env.VITE_RAZORPAY_KEY_ID).startsWith("rzp_test_")
@@ -48,6 +50,9 @@ export function usePaymentConfig() {
   return {
     /** True when VITE_MOCK_PAYMENTS=true is set in the server env. */
     mockEnabled,
+    cashfreeEnabled,
+    defaultGateway,
+    gatewayAvailable: cashfreeEnabled || razorpayEnabled,
     /** True when Razorpay Key ID + Secret are configured and mock mode is off. */
     razorpayEnabled,
     /** True when Razorpay TEST MODE keys are active. */
@@ -61,6 +66,6 @@ export function usePaymentConfig() {
      * Both mock and Razorpay buttons are hidden during this window to
      * prevent a flash of "Payment unavailable" on first load.
      */
-    configLoading: query.isPending && !buildTimeRazorpay && !buildTimeMock,
+    configLoading: query.isPending && !buildTimeRazorpay && !buildTimeMock && !query.data?.cashfreeEnabled,
   };
 }

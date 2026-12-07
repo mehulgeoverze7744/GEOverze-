@@ -262,6 +262,7 @@ const CreateOrderSchema = z.object({
     shippingMethod:  z.enum(["standard", "express"]).optional().default("standard"),
   }),
   idempotency_key: z.string().min(1).max(256),
+  provider: z.enum(["cashfree", "razorpay"]).optional(),
 });
 
 export type CreateGstoreOrderInput  = z.infer<typeof CreateOrderSchema>;
@@ -281,6 +282,8 @@ export type CreateGstoreOrderResult = {
   /** True when mock payment mode is active. */
   mock_enabled:     boolean;
   idempotent:       boolean;
+  provider?:        "cashfree" | "razorpay";
+  payment_session_id?: string | null;
 };
 
 export const createGstoreOrderFn = createServerFn({ method: "POST" })
@@ -455,23 +458,32 @@ export const createGstoreOrderFn = createServerFn({ method: "POST" })
       }
     }
 
-    const placed = await rzp.placeRazorpayOrder({
+    const { placeGstoreGatewayPayment } = await import("@/lib/payments/gstoreGatewayPlace.server");
+    const placed = await placeGstoreGatewayPayment({
+      provider: data.provider,
       orderId: result.order_id,
       paymentId: result.payment_id,
       orderNumber: result.order_number,
       totalMinor,
+      customerName: details.customerName,
       customerEmail: details.customerEmail,
+      customerPhone: details.customerPhone,
     });
 
-    if (!placed.rzpOrderId) {
-      throw new Error("Razorpay keys not configured.");
+    if (placed.provider === "cashfree") {
+      await sbAuth.rpc("attach_gstore_provider_order", {
+        p_order_id: result.order_id,
+        p_payment_id: result.payment_id,
+        p_provider: "cashfree",
+        p_provider_order_id: placed.providerOrderId,
+      });
+    } else {
+      await sbAuth.rpc("attach_gstore_razorpay_order", {
+        p_order_id: result.order_id,
+        p_payment_id: result.payment_id,
+        p_provider_order_id: placed.providerOrderId,
+      });
     }
-
-    await sbAuth.rpc("attach_gstore_razorpay_order", {
-      p_order_id: result.order_id,
-      p_payment_id: result.payment_id,
-      p_provider_order_id: placed.rzpOrderId,
-    });
 
     return {
       order_id:     result.order_id,
@@ -481,10 +493,12 @@ export const createGstoreOrderFn = createServerFn({ method: "POST" })
       discount_minor: discountMinor,
       discount_bps: membershipDiscount.discountBps,
       currency:     "INR",
-      rzp_order_id: placed.rzpOrderId,
-      rzp_key_id:   placed.rzpKeyId,
+      rzp_order_id: placed.providerOrderId,
+      rzp_key_id:   placed.razorpayKeyId,
       mock_enabled: false,
       idempotent:   result.idempotent,
+      provider:     placed.provider,
+      payment_session_id: placed.paymentSessionId,
     };
   });
 
@@ -503,8 +517,9 @@ const VerifyPaymentSchema = z.object({
   order_id:             z.string().uuid(),
   payment_id:           z.string().uuid(),
   rzp_order_id:         z.string().min(1),
-  rzp_payment_id:       z.string().min(1),
-  rzp_signature:        z.string().min(1),
+  rzp_payment_id:       z.string().min(1).optional().default(""),
+  rzp_signature:        z.string().min(1).optional().default(""),
+  provider:             z.enum(["cashfree", "razorpay"]).optional(),
 });
 
 export type VerifyGstorePaymentInput  = z.infer<typeof VerifyPaymentSchema>;
@@ -540,21 +555,33 @@ export const verifyGstorePaymentFn = createServerFn({ method: "POST" })
       return { success: true, order_id: data.order_id, order_number: order.order_number };
     }
 
-    const rzp = await import("./gstoreRazorpay.server");
-    await rzp.verifyCapturedOrderPayment({
-      rzpOrderId: data.rzp_order_id,
-      rzpPaymentId: data.rzp_payment_id,
-      rzpSignature: data.rzp_signature,
-      expectedAmountMinor: Number(order.total_minor),
-      expectedCurrency: order.currency || "INR",
-    });
+    let providerPaymentId = data.rzp_payment_id;
+    let providerSignature = data.rzp_signature;
+    if (data.provider === "cashfree" || data.rzp_order_id.startsWith("gvrzo")) {
+      const { verifyCashfreeGstoreOrder } = await import("@/lib/payments/gstoreGatewayPlace.server");
+      const verified = await verifyCashfreeGstoreOrder({
+        providerOrderId: data.rzp_order_id,
+        expectedAmountMinor: Number(order.total_minor),
+      });
+      providerPaymentId = verified.paymentId;
+      providerSignature = "cashfree-verified";
+    } else {
+      const rzp = await import("./gstoreRazorpay.server");
+      await rzp.verifyCapturedOrderPayment({
+        rzpOrderId: data.rzp_order_id,
+        rzpPaymentId: data.rzp_payment_id,
+        rzpSignature: data.rzp_signature,
+        expectedAmountMinor: Number(order.total_minor),
+        expectedCurrency: order.currency || "INR",
+      });
+    }
 
     const { error: confirmError } = await sb.rpc("confirm_gstore_payment", {
       p_order_id:            data.order_id,
       p_payment_id:          data.payment_id,
       p_provider_order_id:   data.rzp_order_id,
-      p_provider_payment_id: data.rzp_payment_id,
-      p_provider_signature:  data.rzp_signature,
+      p_provider_payment_id: providerPaymentId,
+      p_provider_signature:  providerSignature,
       p_outcome:             "success",
     });
 
@@ -896,6 +923,7 @@ const GuestOrderSchema = z.object({
     shippingMethod:  z.enum(["standard", "express"]).optional().default("standard"),
   }),
   idempotency_key: z.string().min(1).max(256),
+  provider: z.enum(["cashfree", "razorpay"]).optional(),
 });
 
 export type CreateGstoreGuestOrderResult = {
@@ -911,6 +939,8 @@ export type CreateGstoreGuestOrderResult = {
   rzp_key_id: string;
   mock_enabled: boolean;
   idempotent: boolean;
+  provider?: "cashfree" | "razorpay";
+  payment_session_id?: string | null;
 };
 
 export const createGstoreGuestOrderFn = createServerFn({ method: "POST" })
@@ -1039,24 +1069,34 @@ export const createGstoreGuestOrderFn = createServerFn({ method: "POST" })
       };
     }
 
-    const placed = await rzp.placeRazorpayOrder({
+    const { placeGstoreGatewayPayment } = await import("@/lib/payments/gstoreGatewayPlace.server");
+    const placed = await placeGstoreGatewayPayment({
+      provider: data.provider,
       orderId: r.order_id,
       paymentId: r.payment_id,
       orderNumber: r.order_number,
       totalMinor,
+      customerName: data.details.customerName,
       customerEmail: data.details.customerEmail,
-      notes: { order_type: "gstore_guest" },
+      customerPhone: data.details.customerPhone,
+      guest: true,
     });
-    if (!placed.rzpOrderId) {
-      throw new Error("Razorpay keys not configured.");
-    }
 
-    await serviceClient.rpc("attach_gstore_razorpay_order_guest", {
-      p_order_id: r.order_id,
-      p_payment_id: r.payment_id,
-      p_guest_token: r.guest_token,
-      p_provider_order_id: placed.rzpOrderId,
-    });
+    if (placed.provider === "cashfree") {
+      await serviceClient.rpc("attach_gstore_provider_order", {
+        p_order_id: r.order_id,
+        p_payment_id: r.payment_id,
+        p_provider: "cashfree",
+        p_provider_order_id: placed.providerOrderId,
+      });
+    } else {
+      await serviceClient.rpc("attach_gstore_razorpay_order_guest", {
+        p_order_id: r.order_id,
+        p_payment_id: r.payment_id,
+        p_guest_token: r.guest_token,
+        p_provider_order_id: placed.providerOrderId,
+      });
+    }
 
     return {
       order_id:       r.order_id,
@@ -1067,9 +1107,11 @@ export const createGstoreGuestOrderFn = createServerFn({ method: "POST" })
       subtotal_minor: subtotalMinor,
       shipping_minor: shippingMinor,
       tax_minor:      taxMinor,
-      rzp_order_id:   placed.rzpOrderId,
-      rzp_key_id:     placed.rzpKeyId,
+      rzp_order_id:   placed.providerOrderId,
+      rzp_key_id:     placed.razorpayKeyId,
       mock_enabled:   false,
+      provider:       placed.provider,
+      payment_session_id: placed.paymentSessionId,
       idempotent:     r.idempotent,
     };
   });
@@ -1081,8 +1123,9 @@ const VerifyGuestPaymentSchema = z.object({
   payment_id:      z.string().uuid(),
   guest_token:     z.string().uuid(),
   rzp_order_id:    z.string().min(1),
-  rzp_payment_id:  z.string().min(1),
-  rzp_signature:   z.string().min(1),
+  rzp_payment_id:  z.string().min(1).optional().default(""),
+  rzp_signature:   z.string().min(1).optional().default(""),
+  provider:        z.enum(["cashfree", "razorpay"]).optional(),
 });
 
 export const verifyGstoreGuestPaymentFn = createServerFn({ method: "POST" })
@@ -1106,23 +1149,35 @@ export const verifyGstoreGuestPaymentFn = createServerFn({ method: "POST" })
       return { success: true };
     }
 
+    let providerPaymentId = data.rzp_payment_id;
+    let providerSignature = data.rzp_signature;
     try {
-      const rzp = await import("./gstoreRazorpay.server");
-      await rzp.verifyCapturedOrderPayment({
-        rzpOrderId: data.rzp_order_id,
-        rzpPaymentId: data.rzp_payment_id,
-        rzpSignature: data.rzp_signature,
-        expectedAmountMinor: Number(order.total_minor),
-        expectedCurrency: order.currency || "INR",
-      });
+      if (data.provider === "cashfree" || data.rzp_order_id.startsWith("gvrzo")) {
+        const { verifyCashfreeGstoreOrder } = await import("@/lib/payments/gstoreGatewayPlace.server");
+        const verified = await verifyCashfreeGstoreOrder({
+          providerOrderId: data.rzp_order_id,
+          expectedAmountMinor: Number(order.total_minor),
+        });
+        providerPaymentId = verified.paymentId;
+        providerSignature = "cashfree-verified";
+      } else {
+        const rzp = await import("./gstoreRazorpay.server");
+        await rzp.verifyCapturedOrderPayment({
+          rzpOrderId: data.rzp_order_id,
+          rzpPaymentId: data.rzp_payment_id,
+          rzpSignature: data.rzp_signature,
+          expectedAmountMinor: Number(order.total_minor),
+          expectedCurrency: order.currency || "INR",
+        });
+      }
     } catch (err) {
       await svc.rpc("confirm_gstore_payment_guest", {
         p_order_id:            data.order_id,
         p_payment_id:          data.payment_id,
         p_guest_token:         data.guest_token,
         p_provider_order_id:   data.rzp_order_id,
-        p_provider_payment_id: data.rzp_payment_id,
-        p_provider_signature:  data.rzp_signature,
+        p_provider_payment_id: providerPaymentId,
+        p_provider_signature:  providerSignature,
         p_outcome:             "failed",
       });
       throw err instanceof Error ? err : new Error("Payment verification failed.");
@@ -1133,8 +1188,8 @@ export const verifyGstoreGuestPaymentFn = createServerFn({ method: "POST" })
       p_payment_id:          data.payment_id,
       p_guest_token:         data.guest_token,
       p_provider_order_id:   data.rzp_order_id,
-      p_provider_payment_id: data.rzp_payment_id,
-      p_provider_signature:  data.rzp_signature,
+      p_provider_payment_id: providerPaymentId,
+      p_provider_signature:  providerSignature,
       p_outcome:             "success",
     });
 

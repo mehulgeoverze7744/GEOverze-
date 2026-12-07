@@ -53,13 +53,26 @@ export type ProviderConfig = {
 /**
  * Central provider registry.
  *
- * CURRENT STATE:
- *   - razorpay: ACTIVE (India, INR)
- *   - stripe:   NOT ACTIVE (future integration)
- *   - paypal:   NOT ACTIVE (future integration)
+ * CURRENT STATE (sandbox / test only — live charges require explicit approval):
+ *   - cashfree: PRIMARY (India, INR)
+ *   - razorpay: SECONDARY (India, INR) — historical transactions preserved
+ *   - stripe:   NOT ACTIVE
+ *   - paypal:   NOT ACTIVE
  *   - mock:     Controlled by MOCK_PAYMENTS_ENABLED env var
  */
 export const PROVIDER_CONFIG: Record<ProviderId, ProviderConfig> = {
+
+  cashfree: {
+    id:                   "cashfree",
+    name:                 "Cashfree",
+    enabled:              true,
+    supportsOneTime:      true,
+    supportsSubscriptions: true,
+    supportedCountries:   ["IN"],
+    supportedCurrencies:  ["INR"],
+    priority:             1,
+    adminNote:            "PRIMARY sandbox gateway. Customers can switch to Razorpay. Live mode requires explicit approval.",
+  },
 
   razorpay: {
     id:                   "razorpay",
@@ -69,8 +82,8 @@ export const PROVIDER_CONFIG: Record<ProviderId, ProviderConfig> = {
     supportsSubscriptions: true,
     supportedCountries:   ["IN"],
     supportedCurrencies:  ["INR"],
-    priority:             1,
-    adminNote:            "Active provider for India. Handles both subscriptions and one-time Gstore payments.",
+    priority:             2,
+    adminNote:            "SECONDARY sandbox gateway. Historical Razorpay transactions stay on Razorpay.",
   },
 
   stripe: {
@@ -126,19 +139,19 @@ export type RoutingRule = {
  * "*" matches any value for that field.
  */
 export const PAYMENT_ROUTING_RULES: RoutingRule[] = [
-  // India one-time (Gstore) → Razorpay
   {
     billingType:       "ONE_TIME",
     country:           "IN",
     currency:          "INR",
-    preferredProvider: "razorpay",
+    preferredProvider: "cashfree",
+    fallbackProvider:  "razorpay",
   },
-  // India subscriptions → Razorpay
   {
     billingType:       "RECURRING",
     country:           "IN",
     currency:          "INR",
-    preferredProvider: "razorpay",
+    preferredProvider: "cashfree",
+    fallbackProvider:  "razorpay",
   },
   // US one-time → Stripe (when activated)
   {

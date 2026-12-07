@@ -90,6 +90,22 @@ export {
 } from "./config";
 export type { ProviderConfig, RoutingRule, FeatureFlags } from "./config";
 
+export {
+  defaultCheckoutGateway,
+  listSelectableGateways,
+  offerAlternateGateway,
+  resolveCustomerGatewayChoice,
+  gatewayDisplayName,
+  gatewayFailureMessage,
+} from "./gatewaySelection";
+export type { GatewayAvailability, AlternateGatewayDecision } from "./gatewaySelection";
+
+export {
+  resolveSubscriptionBillingPath,
+  renewalCopy,
+  isAutomaticRenewal,
+} from "./SubscriptionBillingService";
+
 // Router — used in createServerFn handlers only (not directly in browser components)
 export { PaymentRouter, getPaymentRouter, registerProvider, setAuditLogger } from "./PaymentRouter";
 

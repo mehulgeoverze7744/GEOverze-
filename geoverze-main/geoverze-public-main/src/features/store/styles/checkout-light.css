@@ -87,6 +87,57 @@
   accent-color: #111827;
 }
 
+.gvrze-checkout .checkout-gateway {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.gvrze-checkout .checkout-gateway__legend {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.55rem;
+}
+
+.gvrze-checkout .checkout-gateway__list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.gvrze-checkout .checkout-gateway__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  background: #f9fafb;
+  cursor: pointer;
+}
+
+.gvrze-checkout .checkout-gateway__option span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.gvrze-checkout .checkout-gateway__option strong {
+  font-size: 0.88rem;
+  color: #111827;
+}
+
+.gvrze-checkout .checkout-gateway__option em {
+  font-style: normal;
+  font-size: 0.72rem;
+  color: #6b7280;
+}
+
+.gvrze-checkout .checkout-gateway__option--selected {
+  background: #ffffff;
+  border-color: #111827;
+}
+
 /* ─── Scrollbar (subtle on light bg) ────────────────────────────────────────*/
 .gvrze-checkout {
   scrollbar-width: thin;

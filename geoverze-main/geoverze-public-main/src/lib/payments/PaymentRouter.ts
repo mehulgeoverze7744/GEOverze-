@@ -47,21 +47,23 @@ import type {
   PaymentReference,
   PaymentAuditLogEntry,
 } from "./types";
-import { selectProvider, PROVIDER_CONFIG, isProviderEnabled } from "./config";
+import { selectProvider, PROVIDER_CONFIG, PAYMENT_ROUTING_RULES, isProviderEnabled } from "./config";
 import { validateMinorAmount } from "./currencies";
 
 // ── Provider registry ─────────────────────────────────────────────────────────
 // Static imports for all adapters. Stubs throw when called if not configured.
 // The build system tree-shakes unused handler code from the client bundle.
 
-import { razorpayAdapter } from "./providers/RazorpayAdapter";
+import { cashfreePaymentProvider } from "./providers/CashfreePaymentProvider";
+import { razorpayPaymentProvider } from "./providers/RazorpayPaymentProvider";
 import { stripeAdapter } from "./providers/StripeAdapter.stub";
 import { paypalAdapter } from "./providers/PayPalAdapter.stub";
 
 type ProviderFactory = () => PaymentProviderInterface;
 // Explicit type parameters avoid an overload resolution issue with literal-union key types.
 const PROVIDER_REGISTRY = new Map<ProviderId, ProviderFactory>([
-  ["razorpay", () => razorpayAdapter],
+  ["cashfree", () => cashfreePaymentProvider],
+  ["razorpay", () => razorpayPaymentProvider],
   ["stripe",   () => stripeAdapter],
   ["paypal",   () => paypalAdapter],
 ]);
@@ -131,15 +133,27 @@ export class PaymentRouter {
 
     const provider = factory();
 
-    // Verify the provider is configured (has required API keys, etc.)
-    if (!this.mockEnabled && !provider.isConfigured()) {
-      throw new Error(
-        `Payment provider "${providerId}" is selected but not configured. ` +
-        `Add required environment variables and retry.`
-      );
+    if (this.mockEnabled || provider.isConfigured()) {
+      return provider;
     }
 
-    return provider;
+    const fallbackId = PAYMENT_ROUTING_RULES.find((rule) => {
+      const matchesBilling = rule.billingType === "*" || rule.billingType === billingType;
+      const matchesCountry = rule.country === "*" || rule.country === country;
+      const matchesCurrency = rule.currency === "*" || rule.currency === currency;
+      return matchesBilling && matchesCountry && matchesCurrency && rule.preferredProvider === providerId;
+    })?.fallbackProvider;
+
+    if (fallbackId) {
+      const fallbackFactory = PROVIDER_REGISTRY.get(fallbackId);
+      const fallback = fallbackFactory?.();
+      if (fallback?.isConfigured()) return fallback;
+    }
+
+    throw new Error(
+      `Payment provider "${providerId}" is selected but not configured. ` +
+      `Add required environment variables and retry.`
+    );
   }
 
   getProviderForWebhook(providerId: ProviderId): PaymentProviderInterface {

@@ -29,7 +29,14 @@
  * Add new IDs here when adding a provider adapter.
  * "mock" is for testing without real payments.
  */
-export type ProviderId = "razorpay" | "stripe" | "paypal" | "mock";
+export type ProviderId = "cashfree" | "razorpay" | "stripe" | "paypal" | "mock";
+
+/** Customer-selectable live gateways (excludes stubs and mock). */
+export type CustomerGatewayId = "cashfree" | "razorpay";
+
+export type PaymentEnvironment = "sandbox" | "production";
+
+export type SubscriptionBillingPath = "automatic" | "manual";
 
 // ── Currency ──────────────────────────────────────────────────────────────────
 
@@ -291,6 +298,28 @@ export type PaymentReference = {
   paymentId: string;
   providerOrderId?: string;
   providerPaymentId?: string;
+  providerSubscriptionId?: string;
+};
+
+/**
+ * Canonical snapshot fetched from the original gateway during reconcile.
+ * Internal UUIDs stay separate from provider IDs (order_*, pay_*, cf_*).
+ */
+export type GatewayPaymentSnapshot = {
+  provider: ProviderId;
+  providerOrderId: string | null;
+  providerPaymentId: string | null;
+  providerSubscriptionId: string | null;
+  /** Provider's raw status string (never invent values). */
+  rawStatus: string;
+  status: PaymentStatus;
+  amountMinor: number | null;
+  currency: CurrencyCode | null;
+  captured: boolean;
+  authorized: boolean;
+  failed: boolean;
+  pending: boolean;
+  failureReason: string | null;
 };
 
 // ── Routing ───────────────────────────────────────────────────────────────────

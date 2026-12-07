@@ -18,9 +18,9 @@
  *   trusted by the backend for the actual charge amount.
  */
 
-import { TIER_ORDER, type TierId } from "../data/plans";
-import { calcGst } from "./gstConfig";
-import { formatInrRupees } from "./formatInr";
+import { TIER_ORDER, type TierId } from "../data/plans.ts";
+import { calcGst } from "./gstConfig.ts";
+import { formatInrRupees } from "./formatInr.ts";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
 /* Types                                                                        */

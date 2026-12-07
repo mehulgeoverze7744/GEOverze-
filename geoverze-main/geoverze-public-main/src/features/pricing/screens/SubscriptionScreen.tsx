@@ -19,7 +19,7 @@ import {
   scheduleCancelMockSubscription,
   reactivateMockSubscription,
 } from "../lib/mock-payment";
-import { cancelRazorpaySubscriptionFn } from "../lib/subscriptionServerFns";
+import { cancelProviderSubscriptionFn } from "@/lib/payments/membershipGatewayCheckout.server";
 import "../styles/billing-membership.css";
 
 const PAYMENT_EMOJIS: Record<string, string> = {
@@ -130,14 +130,14 @@ export function SubscriptionScreen() {
         const { data: sessionData } = await supabase.auth.getSession();
         if (sessionData.session && data?.subscriptionId) {
           try {
-            await cancelRazorpaySubscriptionFn({
+            await cancelProviderSubscriptionFn({
               data: {
                 access_token: sessionData.session.access_token,
                 subscription_id: data.subscriptionId,
               },
             });
           } catch (rzpCancelErr) {
-            console.warn("[handleConfirmCancel] Razorpay cancel:", rzpCancelErr);
+            console.warn("[handleConfirmCancel] Provider cancel:", rzpCancelErr);
           }
         }
         type CancelRpcResult = { ok: boolean; reason?: string; period_end?: string } | null;

@@ -158,6 +158,10 @@ export class PayPalAdapter implements PaymentProviderInterface {
     throw new Error("PayPalAdapter: verifyWebhookSignature not implemented.");
   }
 
+  async fetchPaymentStatus(_reference: PaymentReference): Promise<import("../types").GatewayPaymentSnapshot> {
+    throw new Error("PayPalAdapter: fetchPaymentStatus not implemented.");
+  }
+
   async processWebhook(event: WebhookEvent): Promise<WebhookResult> {
     // TODO: Handle PayPal webhook events
     // Event types:

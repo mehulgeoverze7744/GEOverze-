@@ -35,7 +35,7 @@ import {
   UserCheck,
   X,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { toast } from "sonner";
 
@@ -53,6 +53,12 @@ import { useAuthStore, selectUser } from "@/stores/authStore";
 import { useCartStore, selectCartCount } from "@/stores/cartStore";
 import { useStoreStore, selectWishlistCount } from "@/stores/storeStore";
 import { usePaymentConfig } from "@/features/pricing/hooks/usePaymentConfig";
+import { PaymentGatewaySelector } from "@/features/pricing/components/PaymentGatewaySelector";
+import { openCashfreeCheckout } from "@/features/pricing/lib/cashfree-client";
+import { getCheckoutGatewaysFn } from "@/lib/payments/membershipGatewayCheckout.server";
+import type { CustomerGatewayId } from "@/lib/payments/types";
+import type { GatewayAvailability } from "@/lib/payments/gatewaySelection";
+import { gatewayFailureMessage } from "@/lib/payments/gatewaySelection";
 
 import {
   loadGstoreRazorpayScript,
@@ -275,7 +281,33 @@ export function GstoreCheckoutScreen() {
   const cartCount     = useCartStore(selectCartCount);
   const wishlistCount = useStoreStore(selectWishlistCount);
 
-  const { mockEnabled, razorpayEnabled: rzpConfigured, testMode, configLoading } = usePaymentConfig();
+  const {
+    mockEnabled,
+    razorpayEnabled: rzpConfigured,
+    defaultGateway,
+    gatewayAvailable,
+    testMode,
+    configLoading,
+  } = usePaymentConfig();
+  const [gatewayList, setGatewayList] = useState<GatewayAvailability[]>([]);
+  const [selectedGateway, setSelectedGateway] = useState<CustomerGatewayId | null>(null);
+  const [failedGateway, setFailedGateway] = useState<CustomerGatewayId | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getCheckoutGatewaysFn()
+      .then((result) => {
+        if (cancelled) return;
+        setGatewayList(result.gateways);
+        setSelectedGateway((current) => current ?? result.defaultProvider);
+      })
+      .catch(() => {
+        if (!cancelled) setSelectedGateway(defaultGateway);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [defaultGateway]);
 
   // Guest mode toggle
   const [guestMode, setGuestMode] = useState(!user);
@@ -489,6 +521,51 @@ export function GstoreCheckoutScreen() {
     void navigate({ to: "/gstore/order-confirmation", search });
   }
 
+  async function handleCashfreeGstorePayment(
+    paymentSessionId: string,
+    orderId: string,
+    paymentId: string,
+    orderNumber: string,
+    providerOrderId: string,
+    guestToken?: string,
+  ) {
+    setStatus("paying");
+    const result = await openCashfreeCheckout({ paymentSessionId, mode: "sandbox" });
+    if (result.error) {
+      setFailedGateway("cashfree");
+      throw new Error(gatewayFailureMessage("cashfree", result.error.message));
+    }
+    setStatus("verifying");
+    if (guestToken) {
+      await verifyGstoreGuestPaymentFn({
+        data: {
+          order_id: orderId,
+          payment_id: paymentId,
+          guest_token: guestToken,
+          rzp_order_id: providerOrderId,
+          rzp_payment_id: result.paymentDetails?.paymentId ?? "cashfree",
+          rzp_signature: "cashfree-session",
+          provider: "cashfree",
+        },
+      });
+    } else {
+      const { data: { session: authSession } } = await supabase.auth.getSession();
+      await verifyGstorePaymentFn({
+        data: {
+          order_id: orderId,
+          payment_id: paymentId,
+          access_token: authSession?.access_token ?? "",
+          rzp_order_id: providerOrderId,
+          rzp_payment_id: result.paymentDetails?.paymentId ?? "cashfree",
+          rzp_signature: "cashfree-session",
+          provider: "cashfree",
+        },
+      });
+    }
+    setStatus("done");
+    navToConfirmation(orderId, orderNumber, guestToken);
+  }
+
   // ── Handle Razorpay one-time payment ───────────────────────────────────────
 
   async function handleRazorpayPayment(
@@ -676,80 +753,7 @@ export function GstoreCheckoutScreen() {
   }
 
   async function handleCheckout() {
-    if (inflight.current) return;
-    if (!validate()) { toast.error("Please fix the form errors above."); return; }
-    if (creditsCheckout) {
-      void handleCreditsCheckout();
-      return;
-    }
-    inflight.current = true;
-
-    const isGuest = !user || guestMode;
-    const details = buildDetails();
-
-    setStatus("creating");
-    setErrorMsg(null);
-
-    try {
-      let orderId: string;
-      let orderNumber: string;
-      let paymentId: string;
-      let guestToken: string | undefined;
-      let rzpOrderId: string | null;
-      let rzpKeyId: string;
-      let mockEnabledResult: boolean;
-
-      if (isGuest) {
-        const result = await createGstoreGuestOrderFn({
-          data: {
-            items:           checkoutItems,
-            details,
-            idempotency_key: idempotencyKey.current,
-          },
-        });
-        orderId          = result.order_id;
-        orderNumber      = result.order_number;
-        paymentId        = result.payment_id;
-        guestToken       = result.guest_token;
-        rzpOrderId       = result.rzp_order_id ?? null;  // optional → null
-        rzpKeyId         = result.rzp_key_id;
-        mockEnabledResult = result.mock_enabled;
-      } else {
-        // AuthState has no session field — fetch the token live at submit time
-        const { data: { session: authSession } } = await supabase.auth.getSession();
-        const result = await createGstoreOrderFn({
-          data: {
-            items:           checkoutItems,
-            details,
-            access_token:    authSession?.access_token ?? "",
-            idempotency_key: idempotencyKey.current,
-          },
-        });
-        orderId          = result.order_id;
-        orderNumber      = result.order_number;
-        paymentId        = result.payment_id;
-        rzpOrderId       = result.rzp_order_id ?? null;  // optional → null
-        rzpKeyId         = result.rzp_key_id;
-        mockEnabledResult = result.mock_enabled;
-      }
-
-      if (mockEnabledResult) {
-        setStatus("paying");
-        return;
-      }
-
-      if (!rzpOrderId || !rzpKeyId) {
-        throw new Error("Payment gateway not configured. Please contact support.");
-      }
-
-      await handleRazorpayPayment(rzpOrderId, rzpKeyId, orderId, paymentId, orderNumber, guestToken);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Something went wrong";
-      setStatus("failed");
-      setErrorMsg(msg);
-      toast.error(msg);
-      inflight.current = false;
-    }
+    return handleCheckoutWithMockCapture();
   }
 
   async function handleCheckoutWithMockCapture() {
@@ -775,6 +779,8 @@ export function GstoreCheckoutScreen() {
       let rzpOrderId: string | null;
       let rzpKeyId: string;
       let mockEnabledResult: boolean;
+      let paymentSessionId: string | null = null;
+      let orderProvider: "cashfree" | "razorpay" = selectedGateway === "razorpay" ? "razorpay" : "cashfree";
 
       if (isGuest) {
         const result = await createGstoreGuestOrderFn({
@@ -782,6 +788,7 @@ export function GstoreCheckoutScreen() {
             items:           checkoutItems,
             details,
             idempotency_key: idempotencyKey.current,
+            ...(selectedGateway ? { provider: selectedGateway } : {}),
           },
         });
         orderId          = result.order_id;
@@ -791,6 +798,8 @@ export function GstoreCheckoutScreen() {
         rzpOrderId       = result.rzp_order_id ?? null;  // optional → null
         rzpKeyId         = result.rzp_key_id;
         mockEnabledResult = result.mock_enabled;
+        paymentSessionId = result.payment_session_id ?? null;
+        orderProvider = result.provider ?? orderProvider;
       } else {
         // AuthState has no session field — fetch the token live at submit time
         const { data: { session: authSession } } = await supabase.auth.getSession();
@@ -800,6 +809,7 @@ export function GstoreCheckoutScreen() {
             details,
             access_token:    authSession?.access_token ?? "",
             idempotency_key: idempotencyKey.current,
+            ...(selectedGateway ? { provider: selectedGateway } : {}),
           },
         });
         orderId          = result.order_id;
@@ -808,6 +818,8 @@ export function GstoreCheckoutScreen() {
         rzpOrderId       = result.rzp_order_id ?? null;  // optional → null
         rzpKeyId         = result.rzp_key_id;
         mockEnabledResult = result.mock_enabled;
+        paymentSessionId = result.payment_session_id ?? null;
+        orderProvider = result.provider ?? orderProvider;
       }
 
       if (mockEnabledResult) {
@@ -815,6 +827,21 @@ export function GstoreCheckoutScreen() {
         setPendingOrder({ orderId, paymentId, orderNumber, ...(guestToken !== undefined && { guestToken }) });
         setStatus("paying");
         inflight.current = false;
+        return;
+      }
+
+      if (orderProvider === "cashfree") {
+        if (!paymentSessionId || !rzpOrderId) {
+          throw new Error("Cashfree checkout session was not created.");
+        }
+        await handleCashfreeGstorePayment(
+          paymentSessionId,
+          orderId,
+          paymentId,
+          orderNumber,
+          rzpOrderId,
+          guestToken,
+        );
         return;
       }
 
@@ -1379,18 +1406,35 @@ export function GstoreCheckoutScreen() {
                   ) : errorMsg ? (
                     <p className="text-xs mt-1 text-red-600">{errorMsg}</p>
                   ) : null}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStatus("idle");
-                      setErrorMsg(null);
-                      inflight.current = false;
-                      idempotencyKey.current = crypto.randomUUID();
-                    }}
-                    className="mt-2 text-xs underline text-red-600 hover:text-red-800 font-medium"
-                  >
-                    Try again →
-                  </button>
+                  {failedGateway === "cashfree" && rzpConfigured ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedGateway("razorpay");
+                        setFailedGateway(null);
+                        setStatus("idle");
+                        setErrorMsg(null);
+                        inflight.current = false;
+                        idempotencyKey.current = crypto.randomUUID();
+                      }}
+                      className="mt-2 text-xs underline text-red-600 hover:text-red-800 font-medium"
+                    >
+                      Try Razorpay →
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStatus("idle");
+                        setErrorMsg(null);
+                        inflight.current = false;
+                        idempotencyKey.current = crypto.randomUUID();
+                      }}
+                      className="mt-2 text-xs underline text-red-600 hover:text-red-800 font-medium"
+                    >
+                      Try again →
+                    </button>
+                  )}
                 </div>
               </div>
             )}
@@ -1438,7 +1482,7 @@ export function GstoreCheckoutScreen() {
                     </p>
                     {shippingMinor > 0 ? (
                       <p className="text-xs text-[#374151]">
-                        Express shipping is charged separately in INR ({formatInrPaise(shippingMinor)} via Razorpay).
+                        Express shipping is charged separately in INR ({formatInrPaise(shippingMinor)}).
                         Credits are not used for the shipping surcharge.
                       </p>
                     ) : null}
@@ -1456,16 +1500,29 @@ export function GstoreCheckoutScreen() {
                       Click "Pay" to open the test payment gateway with pre-filled test values.
                     </p>
                   </div>
-                ) : rzpConfigured ? (
-                  <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl px-4 py-3 space-y-1">
+                ) : gatewayAvailable ? (
+                  <div className="space-y-3">
                     {testMode ? (
                       <p className="text-xs font-semibold uppercase tracking-[0.12em] text-amber-700">
-                        Razorpay TEST MODE — no live charges
+                        SANDBOX TEST MODE — no live charges
                       </p>
                     ) : null}
-                    <p className="text-sm text-[#374151] font-medium">Accepted payment methods</p>
+                    <PaymentGatewaySelector
+                      gateways={gatewayList}
+                      value={selectedGateway}
+                      onChange={(id) => {
+                        setSelectedGateway(id);
+                        setFailedGateway(null);
+                        setErrorMsg(null);
+                      }}
+                      disabled={isLoading}
+                    />
                     <p className="text-sm text-[#6B7280]">UPI · Credit / Debit Cards · Net Banking · Wallets</p>
-                    <p className="text-xs text-[#9CA3AF] mt-1">Secured by Razorpay · 256-bit SSL encryption</p>
+                    <p className="text-xs text-[#9CA3AF]">
+                      {selectedGateway === "razorpay"
+                        ? "Secured by Razorpay · 256-bit SSL encryption"
+                        : "Secured by Cashfree · 256-bit SSL encryption"}
+                    </p>
                   </div>
                 ) : (
                   <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl px-4 py-3 space-y-1">
@@ -1481,7 +1538,7 @@ export function GstoreCheckoutScreen() {
             {/* ── Pay button ── */}
             {(status === "idle" || status === "failed" || status === "cancelled") &&
               !configLoading &&
-              (mockEnabled || rzpConfigured || creditsCheckout) && (
+              (mockEnabled || gatewayAvailable || creditsCheckout) && (
                 <button
                   type="button"
                   onClick={() => void handleCheckoutWithMockCapture()}
@@ -1497,7 +1554,9 @@ export function GstoreCheckoutScreen() {
                         ? shippingMinor > 0
                           ? `Place order · ${creditsDue} credits + ${formatInrPaise(shippingMinor)} shipping`
                           : `Place order · ${creditsDue} credits`
-                        : `Pay ${formatInrPaise(inrDueMinor)} with Razorpay`}
+                        : `Pay ${formatInrPaise(inrDueMinor)} with ${
+                            selectedGateway === "razorpay" ? "Razorpay" : "Cashfree"
+                          }`}
                     </>
                   )}
                 </button>
@@ -1507,8 +1566,12 @@ export function GstoreCheckoutScreen() {
             {status === "paying" && !mockEnabled && (
               <div className="text-center py-5">
                 <div className="animate-spin w-7 h-7 border-2 border-[#E5E7EB] border-t-[#111827] rounded-full mx-auto mb-3" />
-                <p className="text-sm text-[#6B7280]">Complete payment in the Razorpay window…</p>
-                <p className="mt-1 text-xs text-[#9CA3AF]">TEST MODE — use Razorpay test cards or UPI.</p>
+                <p className="text-sm text-[#6B7280]">
+                  Complete payment in the {selectedGateway === "razorpay" ? "Razorpay" : "Cashfree"} window…
+                </p>
+                <p className="mt-1 text-xs text-[#9CA3AF]">
+                  SANDBOX TEST MODE — use test cards or UPI. No live charges.
+                </p>
               </div>
             )}
 

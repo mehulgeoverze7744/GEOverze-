@@ -32,7 +32,11 @@ import type {
   WebhookEvent,
   WebhookResult,
   PaymentReference,
+  GatewayPaymentSnapshot,
 } from "./types";
+
+/** Canonical name requested by the multi-gateway architecture. */
+export type PaymentProvider = PaymentProviderInterface;
 
 // ── Main interface ────────────────────────────────────────────────────────────
 
@@ -138,6 +142,12 @@ export interface PaymentProviderInterface {
    */
   refundPayment(refund: RefundRequest): Promise<RefundResult>;
 
+  /**
+   * Fetches live payment/order/subscription status from the original gateway.
+   * Used for reconciliation when webhooks are delayed. Never invent status.
+   */
+  fetchPaymentStatus(reference: PaymentReference): Promise<GatewayPaymentSnapshot>;
+
   // ── Webhooks ────────────────────────────────────────────────────────────────
 
   /**
@@ -152,7 +162,11 @@ export interface PaymentProviderInterface {
    *   Stripe:   Stripe-Signature header with timestamp replay protection
    *   PayPal:   (varies by webhook type)
    */
-  verifyWebhookSignature(payload: string, signature: string): boolean | Promise<boolean>;
+  verifyWebhookSignature(
+    payload: string,
+    signature: string,
+    extra?: { timestamp?: string; headers?: Record<string, string> },
+  ): boolean | Promise<boolean>;
 
   /**
    * Processes a verified webhook event.

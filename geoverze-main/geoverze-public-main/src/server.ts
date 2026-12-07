@@ -67,6 +67,11 @@ export default {
           headers: { Location: location },
         });
       }
+      if (request.method === "POST" && pathname === "/api/webhooks/cashfree") {
+        const { handleCashfreeWebhookRequest } =
+          await import("./lib/payments/cashfreeWebhookHandler");
+        return handleCashfreeWebhookRequest(request);
+      }
       if (request.method === "POST" && pathname === "/api/webhooks/razorpay") {
         const { handleRazorpayWebhookRequest } =
           await import("./lib/payments/razorpayWebhookHandler");

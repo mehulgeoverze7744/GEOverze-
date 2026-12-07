@@ -34,6 +34,7 @@ test("matchesCarrierWebhookRoute accepts both POST webhook paths only", () => {
   assert.equal(matchesCarrierWebhookRoute("GET", "/api/webhooks/carrier"), false);
   assert.equal(matchesCarrierWebhookRoute("POST", "/api/webhooks/carrier/extra"), false);
   assert.equal(matchesCarrierWebhookRoute("POST", "/api/webhooks/razorpay"), false);
+  assert.equal(matchesCarrierWebhookRoute("POST", "/api/webhooks/cashfree"), false);
 });
 
 test("handleShiprocketWebhookHttpRequest rejects invalid webhook token", async () => {

@@ -35,8 +35,12 @@ import { selectUser, useAuthStore } from "@/stores/authStore";
 import {
   getAdminPaymentConfigFn,
   getAdminPaymentAuditLogFn,
-  type PaymentInfraConfig,
 } from "@/lib/payments/paymentServerFns";
+import {
+  getAdminGatewaySettingsFn,
+  getAdminPaymentHistoryFn,
+  updateAdminGatewaySettingsFn,
+} from "@/lib/payments/adminGatewaySettings.server";
 import { StorefrontNav } from "../storefront/StorefrontNav";
 import "../storefront/storefront.css";
 
@@ -149,10 +153,15 @@ export function GstorePaymentAdminScreen() {
   const [accessToken, setAccessToken]   = useState<string | null>(null);
   const [config, setConfig]             = useState<Awaited<ReturnType<typeof getAdminPaymentConfigFn>> | null>(null);
   const [auditLogs, setAuditLogs]       = useState<AuditLogRow[]>([]);
+  const [gatewaySettings, setGatewaySettings] = useState<Awaited<ReturnType<typeof getAdminGatewaySettingsFn>> | null>(null);
+  const [paymentHistory, setPaymentHistory] = useState<Awaited<ReturnType<typeof getAdminPaymentHistoryFn>> | null>(null);
+  const [historyProvider, setHistoryProvider] = useState<"all" | "cashfree" | "razorpay">("all");
+  const [historyStatus, setHistoryStatus] = useState("");
+  const [savingGateways, setSavingGateways] = useState(false);
   const [loading, setLoading]           = useState(false);
   const [logsLoading, setLogsLoading]   = useState(false);
   const [error, setError]               = useState<string | null>(null);
-  const [openSection, setOpenSection]   = useState<string | null>("providers");
+  const [openSection, setOpenSection]   = useState<string | null>("gateways");
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -189,10 +198,52 @@ export function GstorePaymentAdminScreen() {
     }
   }
 
+  async function loadGatewayAdmin(tok = accessToken) {
+    if (!tok) return;
+    try {
+      const [settings, history] = await Promise.all([
+        getAdminGatewaySettingsFn({ data: { access_token: tok } }),
+        getAdminPaymentHistoryFn({
+          data: {
+            access_token: tok,
+            provider: historyProvider,
+            ...(historyStatus ? { status: historyStatus } : {}),
+            limit: 50,
+          },
+        }),
+      ]);
+      setGatewaySettings(settings);
+      setPaymentHistory(history);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to load gateway settings");
+    }
+  }
+
+  async function saveGatewaySettings(patch: {
+    primary_gateway: "cashfree" | "razorpay";
+    cashfree_enabled: boolean;
+    razorpay_enabled: boolean;
+  }) {
+    if (!accessToken) return;
+    setSavingGateways(true);
+    try {
+      await updateAdminGatewaySettingsFn({
+        data: { access_token: accessToken, ...patch },
+      });
+      toast.success("Gateway settings saved. Existing transactions are unchanged.");
+      await loadGatewayAdmin(accessToken);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save gateway settings");
+    } finally {
+      setSavingGateways(false);
+    }
+  }
+
   useEffect(() => {
     if (accessToken) {
       void loadConfig(accessToken);
       void loadAuditLogs(accessToken);
+      void loadGatewayAdmin(accessToken);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessToken]);
@@ -270,6 +321,206 @@ export function GstorePaymentAdminScreen() {
               </div>
             </div>
           )}
+
+          {/* ── Live gateway settings (Cashfree primary / Razorpay secondary) ── */}
+          <section className="rounded-2xl border border-[#e8e8e8] overflow-hidden">
+            <button
+              onClick={() => toggleSection("gateways")}
+              className="w-full flex items-center justify-between px-6 py-4 bg-[#fafafa] hover:bg-[#f5f5f5] transition-colors text-left"
+            >
+              <div className="flex items-center gap-3">
+                <ShieldCheck className="h-5 w-5 text-[#555]" />
+                <div>
+                  <span className="font-bold text-[14px] text-black">Gateway settings</span>
+                  <span className="ml-2 text-[12px] text-[#777]">
+                    Cashfree primary · Razorpay secondary · sandbox only
+                  </span>
+                </div>
+              </div>
+              {openSection === "gateways" ? <ChevronDown className="h-4 w-4 text-[#999]" /> : <ChevronRight className="h-4 w-4 text-[#999]" />}
+            </button>
+            {openSection === "gateways" && (
+              <div className="p-6 space-y-5">
+                <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-2.5 text-[12px] text-amber-800">
+                  Live charges are blocked in this build. Changing primary/enable flags does not alter existing transactions or Hostinger production variables.
+                </div>
+                {gatewaySettings ? (
+                  <>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="rounded-xl border border-[#e8e8e8] p-4 space-y-2">
+                        <p className="text-[13px] font-bold text-black">Cashfree</p>
+                        <p className="text-[11px] text-[#777]">
+                          Role: {gatewaySettings.settings.primary_gateway === "cashfree" ? "Primary" : "Secondary"}
+                        </p>
+                        <p className="text-[11px] text-[#777]">
+                          Credentials: {gatewaySettings.cashfree.configured ? `configured (${gatewaySettings.cashfree.maskedAppId || "masked"})` : "not configured"}
+                        </p>
+                        <p className="text-[11px] text-[#777]">
+                          Environment: {gatewaySettings.cashfree.environment} · API {gatewaySettings.cashfree.apiVersion}
+                        </p>
+                        <p className="text-[11px] font-mono text-[#555]">{gatewaySettings.cashfree.webhookPath}</p>
+                        <label className="flex items-center gap-2 text-[12px]">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(gatewaySettings.settings.cashfree_enabled)}
+                            disabled={savingGateways}
+                            onChange={(e) =>
+                              void saveGatewaySettings({
+                                primary_gateway: gatewaySettings.settings.primary_gateway,
+                                cashfree_enabled: e.target.checked,
+                                razorpay_enabled: Boolean(gatewaySettings.settings.razorpay_enabled),
+                              })
+                            }
+                          />
+                          Enabled
+                        </label>
+                      </div>
+                      <div className="rounded-xl border border-[#e8e8e8] p-4 space-y-2">
+                        <p className="text-[13px] font-bold text-black">Razorpay</p>
+                        <p className="text-[11px] text-[#777]">
+                          Role: {gatewaySettings.settings.primary_gateway === "razorpay" ? "Primary" : "Secondary"}
+                        </p>
+                        <p className="text-[11px] text-[#777]">
+                          Credentials: {gatewaySettings.razorpay.configured ? `configured (${gatewaySettings.razorpay.maskedKeyId || "masked"})` : "not configured"}
+                        </p>
+                        <p className="text-[11px] text-[#777]">Mode: {gatewaySettings.razorpay.mode}</p>
+                        <p className="text-[11px] font-mono text-[#555]">{gatewaySettings.razorpay.webhookPath}</p>
+                        <label className="flex items-center gap-2 text-[12px]">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(gatewaySettings.settings.razorpay_enabled)}
+                            disabled={savingGateways}
+                            onChange={(e) =>
+                              void saveGatewaySettings({
+                                primary_gateway: gatewaySettings.settings.primary_gateway,
+                                cashfree_enabled: Boolean(gatewaySettings.settings.cashfree_enabled),
+                                razorpay_enabled: e.target.checked,
+                              })
+                            }
+                          />
+                          Enabled
+                        </label>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="text-[12px] font-semibold text-[#555]">
+                        Primary gateway
+                        <select
+                          className="ml-2 border border-[#ddd] rounded-lg px-2 py-1 text-[12px]"
+                          value={gatewaySettings.settings.primary_gateway}
+                          disabled={savingGateways}
+                          onChange={(e) =>
+                            void saveGatewaySettings({
+                              primary_gateway: e.target.value as "cashfree" | "razorpay",
+                              cashfree_enabled: Boolean(gatewaySettings.settings.cashfree_enabled),
+                              razorpay_enabled: Boolean(gatewaySettings.settings.razorpay_enabled),
+                            })
+                          }
+                        >
+                          <option value="cashfree" disabled={!gatewaySettings.settings.cashfree_enabled || !gatewaySettings.cashfree.configured}>
+                            Cashfree
+                          </option>
+                          <option value="razorpay" disabled={!gatewaySettings.settings.razorpay_enabled || !gatewaySettings.razorpay.configured}>
+                            Razorpay
+                          </option>
+                        </select>
+                      </label>
+                      <span className="text-[11px] text-[#999]">
+                        Environment: {gatewaySettings.environment} · live blocked: {gatewaySettings.liveBlocked ? "yes" : "no"}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2 items-center">
+                      <select
+                        className="border border-[#ddd] rounded-lg px-2 py-1 text-[12px]"
+                        value={historyProvider}
+                        onChange={(e) => setHistoryProvider(e.target.value as "all" | "cashfree" | "razorpay")}
+                      >
+                        <option value="all">All providers</option>
+                        <option value="cashfree">Cashfree</option>
+                        <option value="razorpay">Razorpay</option>
+                      </select>
+                      <select
+                        className="border border-[#ddd] rounded-lg px-2 py-1 text-[12px]"
+                        value={historyStatus}
+                        onChange={(e) => setHistoryStatus(e.target.value)}
+                      >
+                        <option value="">All statuses</option>
+                        <option value="pending">pending</option>
+                        <option value="succeeded">succeeded</option>
+                        <option value="failed">failed</option>
+                        <option value="paid">paid</option>
+                      </select>
+                      <button
+                        type="button"
+                        className="border border-[#ddd] rounded-lg px-3 py-1 text-[12px] font-semibold"
+                        onClick={() => void loadGatewayAdmin()}
+                      >
+                        Filter history
+                      </button>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-[11px] border-collapse">
+                        <thead>
+                          <tr className="border-b border-[#eee] text-[10px] text-[#777] text-left bg-[#fafafa]">
+                            <th className="px-3 py-2">Source</th>
+                            <th className="px-3 py-2">Provider</th>
+                            <th className="px-3 py-2">Status</th>
+                            <th className="px-3 py-2">Amount</th>
+                            <th className="px-3 py-2">Created</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#f5f5f5]">
+                          {(paymentHistory?.membership ?? []).map((row) => {
+                            const rec = row as {
+                              id: string;
+                              provider: string;
+                              status: string;
+                              charge_amount_minor: number;
+                              created_at: string;
+                            };
+                            return (
+                            <tr key={`m-${rec.id}`}>
+                              <td className="px-3 py-2">Membership</td>
+                              <td className="px-3 py-2">{rec.provider}</td>
+                              <td className="px-3 py-2">{rec.status}</td>
+                              <td className="px-3 py-2">INR {(Number(rec.charge_amount_minor) / 100).toFixed(2)}</td>
+                              <td className="px-3 py-2 text-[#999]">{new Date(rec.created_at).toLocaleString("en-IN")}</td>
+                            </tr>
+                            );
+                          })}
+                          {(paymentHistory?.gstore ?? []).map((row) => {
+                            const rec = row as {
+                              id: string;
+                              provider: string;
+                              status: string;
+                              amount_minor: number;
+                              created_at: string;
+                            };
+                            return (
+                            <tr key={`g-${rec.id}`}>
+                              <td className="px-3 py-2">Gstore</td>
+                              <td className="px-3 py-2">{rec.provider}</td>
+                              <td className="px-3 py-2">{rec.status}</td>
+                              <td className="px-3 py-2">INR {(Number(rec.amount_minor) / 100).toFixed(2)}</td>
+                              <td className="px-3 py-2 text-[#999]">{new Date(rec.created_at).toLocaleString("en-IN")}</td>
+                            </tr>
+                            );
+                          })}
+                          {!paymentHistory?.membership?.length && !paymentHistory?.gstore?.length ? (
+                            <tr>
+                              <td colSpan={5} className="px-3 py-6 text-center text-[#aaa]">No payment rows for this filter.</td>
+                            </tr>
+                          ) : null}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-[13px] text-[#777]">Sign in as an admin to load gateway settings.</p>
+                )}
+              </div>
+            )}
+          </section>
 
           {/* ── Payment Providers ── */}
           <section className="rounded-2xl border border-[#e8e8e8] overflow-hidden">

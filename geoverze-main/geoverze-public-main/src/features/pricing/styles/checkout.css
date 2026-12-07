@@ -715,6 +715,64 @@ body:has(#gvrze-checkout) header[data-scrolled="true"] {
   opacity: 0.75;
 }
 
+/* ── Payment method selector ─────────────────────────────────────────────── */
+.checkout-gateway {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: none;
+}
+
+.checkout-gateway__legend {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #172338;
+  margin-bottom: 0.55rem;
+}
+
+.checkout-gateway__list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.checkout-gateway__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #dce5ed;
+  border-radius: 0.75rem;
+  background: #f7fafc;
+  cursor: pointer;
+}
+
+.checkout-gateway__option input {
+  margin-top: 0.2rem;
+  accent-color: #1e3a5f;
+}
+
+.checkout-gateway__option span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.checkout-gateway__option strong {
+  font-size: 0.88rem;
+  color: #172338;
+}
+
+.checkout-gateway__option em {
+  font-style: normal;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.checkout-gateway__option--selected {
+  background: #fff;
+  border-color: #1e3a5f;
+  box-shadow: 0 0 0 1px #1e3a5f;
+}
+
 /* ── Retry link inside error box ─────────────────────────────────────────── */
 .checkout-retry-link {
   display: inline-flex;

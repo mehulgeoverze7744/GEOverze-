@@ -251,6 +251,10 @@ export class StripeAdapter implements PaymentProviderInterface {
     throw new Error("StripeAdapter: verifyWebhookSignature not implemented.");
   }
 
+  async fetchPaymentStatus(_reference: PaymentReference): Promise<import("../types").GatewayPaymentSnapshot> {
+    throw new Error("StripeAdapter: fetchPaymentStatus not implemented.");
+  }
+
   async processWebhook(event: WebhookEvent): Promise<WebhookResult> {
     // TODO: Handle Stripe webhook events
     //

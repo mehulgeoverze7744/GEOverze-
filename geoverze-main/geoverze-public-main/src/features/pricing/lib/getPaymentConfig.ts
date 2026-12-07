@@ -48,6 +48,9 @@ export type PaymentConfig = {
    * the server environment. Determined at request time, not at build time.
    */
   mockEnabled: boolean;
+  cashfreeEnabled: boolean;
+  cashfreeConfigured: boolean;
+  defaultGateway: "cashfree" | "razorpay" | null;
   /**
    * True when a Razorpay Key ID is present and mock mode is off.
    */
@@ -65,15 +68,22 @@ export type PaymentConfig = {
 export const getPaymentConfig = createServerFn({ method: "GET" }).handler(
   async (): Promise<PaymentConfig> => {
     const rzp = await import("@/lib/payments/razorpayServer");
+    const { isCashfreeServerConfigured } = await import("@/lib/payments/cashfreeEnv");
+    const { getPaymentOrchestrator } = await import("@/lib/payments/PaymentOrchestrator");
     const diag = rzp.getRazorpayDiagnostics();
     const razorpayConfigured = diag.keyIdPresent && diag.keySecretPresent;
+    const cashfreeConfigured = isCashfreeServerConfigured();
     const autoMockDev =
-      process.env["NODE_ENV"] === "development" && !razorpayConfigured;
+      process.env["NODE_ENV"] === "development" && !razorpayConfigured && !cashfreeConfigured;
     const mockEnabled = isMockPaymentsExplicit() || autoMockDev;
-    const testMode = razorpayConfigured && diag.mode === "test";
+    const testMode = (razorpayConfigured && diag.mode === "test") || cashfreeConfigured;
+    const defaultGateway = getPaymentOrchestrator().defaultProvider(razorpayConfigured);
 
     return {
       mockEnabled,
+      cashfreeEnabled: cashfreeConfigured && !mockEnabled,
+      cashfreeConfigured,
+      defaultGateway: mockEnabled ? null : defaultGateway,
       razorpayEnabled: razorpayConfigured && !mockEnabled,
       testMode: testMode && !mockEnabled,
       razorpayKeyId: diag.razorpayKeyId,

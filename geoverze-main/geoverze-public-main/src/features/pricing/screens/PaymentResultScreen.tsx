@@ -260,7 +260,7 @@ export function PaymentResultScreen() {
         : kind === "confirmed"
           ? "Confirmed"
           : kind === "pending"
-            ? "Awaiting Razorpay"
+            ? "Awaiting gateway confirmation"
             : kind === "failed"
               ? "Unsuccessful"
               : "—";
@@ -271,7 +271,7 @@ export function PaymentResultScreen() {
       : "/pricing";
 
   let heading = "Confirming your membership";
-  let body = "We are verifying your subscription authorization with Razorpay and GVRZE billing.";
+  let body = "We are verifying your subscription authorization with the original payment gateway and GVRZE billing.";
   let Icon = Clock;
   let iconRingClass = "pr-icon-ring pr-icon-ring--processing";
   let primaryLabel = "Check status";
@@ -329,7 +329,7 @@ export function PaymentResultScreen() {
     secondaryTo = "/";
   } else if (kind === "signin") {
     heading = "Sign in to confirm payment";
-    body = "Your Razorpay payment needs a signed-in session before we can show membership status.";
+    body = "Your payment needs a signed-in session before we can show membership status.";
     Icon = ShieldCheck;
     iconRingClass = "pr-icon-ring pr-icon-ring--existing";
     primaryLabel = "Sign in";
@@ -342,8 +342,8 @@ export function PaymentResultScreen() {
     body = statusQuery.isError
       ? customerFacingPaymentError(statusQuery.error)
       : timedOut
-        ? "Razorpay is still processing this authorization. Use Check status instead of paying again — your membership will appear here once confirmed."
-        : "We are verifying your subscription authorization with Razorpay and GVRZE billing.";
+        ? "Your payment gateway is still processing this authorization. Use Check status instead of paying again — your membership will appear here once confirmed."
+        : "We are verifying your subscription authorization with the original payment gateway and GVRZE billing.";
     Icon = Clock;
     iconRingClass =
       timedOut || statusQuery.isError

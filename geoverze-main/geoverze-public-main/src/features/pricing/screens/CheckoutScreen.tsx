@@ -44,7 +44,7 @@ import {
   Shield,
   Tag,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -63,6 +63,17 @@ import {
   CheckoutSessionError,
 } from "../lib/createCheckoutSession";
 import { verifyRazorpaySubscriptionFn } from "../lib/subscriptionServerFns";
+import {
+  createMembershipCheckoutFn,
+  getCheckoutGatewaysFn,
+  markMembershipPaymentFailedFn,
+  verifyMembershipPaymentFn,
+} from "@/lib/payments/membershipGatewayCheckout.server";
+import { PaymentGatewaySelector } from "../components/PaymentGatewaySelector";
+import { openCashfreeCheckout } from "../lib/cashfree-client";
+import type { CustomerGatewayId } from "@/lib/payments/types";
+import type { GatewayAvailability } from "@/lib/payments/gatewaySelection";
+import { gatewayFailureMessage } from "@/lib/payments/gatewaySelection";
 import {
   customerFacingPaymentError,
   normalizeRazorpayCheckoutResponse,
@@ -165,7 +176,18 @@ export function CheckoutScreen() {
   // razorpayEnabled comes from the server runtime check (process.env).
   // This unifies mock + razorpay config reads so changing a Vercel env var
   // is reflected immediately on the next page load — no rebuild needed.
-  const { mockEnabled, razorpayEnabled: razorpayReady, testMode, configLoading } = usePaymentConfig();
+  const {
+    mockEnabled,
+    razorpayEnabled: razorpayReady,
+    cashfreeEnabled,
+    defaultGateway,
+    gatewayAvailable,
+    testMode,
+    configLoading,
+  } = usePaymentConfig();
+  const [gatewayList, setGatewayList] = useState<GatewayAvailability[]>([]);
+  const [selectedGateway, setSelectedGateway] = useState<CustomerGatewayId | null>(null);
+  const [failedGateway, setFailedGateway] = useState<CustomerGatewayId | null>(null);
 
   /* UI state */
   const [cycle, setCycle] = useState<BillingCycle>(initialCycle);
@@ -252,6 +274,20 @@ export function CheckoutScreen() {
 
   /* Duplicate-payment guard */
   const inflight = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getCheckoutGatewaysFn().then((result) => {
+      if (cancelled) return;
+      setGatewayList(result.gateways);
+      setSelectedGateway((current) => current ?? result.defaultProvider);
+    }).catch(() => {
+      if (!cancelled) setSelectedGateway(defaultGateway);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [defaultGateway]);
 
   /* ── GST calculation ──────────────────────────────────────────────────── */
   function getApproxRupees(): number {
@@ -394,6 +430,109 @@ export function CheckoutScreen() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleCashfreePay() {
+    if (!plan || !price || !user || inflight.current) return;
+    if (!paymentAllowed) return;
+    if (!validate()) return;
+
+    inflight.current = true;
+    setLoading(true);
+    setPaymentError(null);
+
+    try {
+      const { data: auth } = await supabase.auth.getSession();
+      const session = await createMembershipCheckoutFn({
+        data: {
+          access_token: auth.session?.access_token ?? "",
+          plan_tier: plan.id as "basic" | "pro" | "advance",
+          billing_interval: cycle,
+          provider: "cashfree",
+          ...(couponApplied && coupon.trim()
+            ? { coupon_code: coupon.trim().toUpperCase() }
+            : {}),
+          billing_details: {
+            display_name: billingDetails.displayName.trim(),
+            line1: billingDetails.line1.trim(),
+            city: billingDetails.city.trim(),
+            state: billingDetails.state.trim(),
+            pincode: billingDetails.pincode.trim(),
+            ...(billingDetails.line2.trim() ? { line2: billingDetails.line2.trim() } : {}),
+          },
+        },
+      });
+
+      if (session.checkout_blocked || session.already_active) {
+        inflight.current = false;
+        setLoading(false);
+        setPaymentError(
+          membershipNotice.title ||
+            "You already have an active GVRZE membership. Payment was not started.",
+        );
+        return;
+      }
+      if (!session.payment_session_id) {
+        throw new Error("Cashfree did not return a checkout session. Try Razorpay instead.");
+      }
+
+      const result = await openCashfreeCheckout({
+        paymentSessionId: session.payment_session_id,
+        mode: session.cashfree_mode,
+      });
+      if (result.error) {
+        setFailedGateway("cashfree");
+        await markMembershipPaymentFailedFn({
+          data: {
+            access_token: auth.session?.access_token ?? "",
+            subscription_id: session.subscription_id,
+            provider: "cashfree",
+            reason: result.error.message ?? "cashfree_checkout_failed",
+          },
+        }).catch(() => undefined);
+        throw new Error(gatewayFailureMessage("cashfree", result.error.message));
+      }
+
+      try {
+        await verifyMembershipPaymentFn({
+          data: {
+            access_token: auth.session?.access_token ?? "",
+            provider: "cashfree",
+            subscription_id: session.subscription_id,
+            ...(session.provider_order_id ? { provider_order_id: session.provider_order_id } : {}),
+            ...(session.provider_subscription_id
+              ? { provider_subscription_id: session.provider_subscription_id }
+              : {}),
+            ...(session.upgrade_payment_id ? { upgrade_payment_id: session.upgrade_payment_id } : {}),
+          },
+        });
+        void navigate({
+          to: "/pricing/payment-result",
+          search: { status: "success", plan: plan.id, cycle, subscription_id: session.subscription_id },
+        });
+      } catch {
+        void navigate({
+          to: "/pricing/payment-result",
+          search: { status: "processing", plan: plan.id, cycle, subscription_id: session.subscription_id },
+        });
+      }
+    } catch (err) {
+      inflight.current = false;
+      const msg = err instanceof Error ? err.message : "Cashfree checkout failed.";
+      setPaymentError(msg);
+      setFailedGateway("cashfree");
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleGatewayPay() {
+    if (selectedGateway === "cashfree") {
+      void handleCashfreePay();
+      return;
+    }
+    void handleRazorpayPay();
   }
 
   /* ── RAZORPAY payment handler ─────────────────────────────────────────── */
@@ -789,8 +928,10 @@ export function CheckoutScreen() {
 
                 <p className="checkout-renew-note">
                   {isUpgrade && proration
-                    ? `⬆ Upgrade payment today: ${formatInrRupees(proration.upgradeRupees)} (prorated). Then renews at ${price?.amount} ${price?.cadence} from ${billingData?.renewsLabel ?? "next billing date"}.`
-                    : `🔄 Renews automatically ${cycle === "annual" ? "annually" : "every month"}. Cancel anytime from your billing dashboard.`}
+                    ? `⬆ Upgrade payment today: ${formatInrRupees(proration.upgradeRupees)} (prorated). Then ${price?.amount} ${price?.cadence} from ${billingData?.renewsLabel ?? "next billing date"}. Automatic renewal depends on the gateway mandate you complete.`
+                    : selectedGateway === "razorpay"
+                      ? `Pay with Razorpay. Automatic renewal is used when a Razorpay subscription mandate is created; otherwise this is a one-time payment.`
+                      : `Pay with Cashfree (default). Automatic renewal is used when a Cashfree mandate is created; otherwise this is a one-time payment you renew manually.`}
                 </p>
               </article>
 
@@ -951,6 +1092,39 @@ export function CheckoutScreen() {
                   </div>
                 ) : null}
 
+                {!configLoading && !mockEnabled && gatewayList.length > 0 ? (
+                  <PaymentGatewaySelector
+                    gateways={gatewayList}
+                    value={selectedGateway}
+                    onChange={(id) => {
+                      setSelectedGateway(id);
+                      setPaymentError(null);
+                    }}
+                    disabled={loading}
+                  />
+                ) : null}
+
+                {failedGateway === "cashfree" && razorpayReady ? (
+                  <div className="checkout-unavailable" role="status">
+                    <Info className="checkout-unavailable__icon" size={16} strokeWidth={1.8} />
+                    <div>
+                      Cashfree could not complete this payment. You can retry with Razorpay as a new transaction — the failed Cashfree payment is kept and is not marked successful.
+                      <button
+                        type="button"
+                        className="checkout-retry-link"
+                        onClick={() => {
+                          setSelectedGateway("razorpay");
+                          setPaymentError(null);
+                          inflight.current = false;
+                          setLoading(false);
+                        }}
+                      >
+                        <RefreshCw size={11} aria-hidden /> Try Razorpay
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+
                 {/* Terms */}
                 <div className="checkout-terms-row">
                   <input id="checkout-terms" type="checkbox" className="checkout-terms-checkbox"
@@ -1039,13 +1213,13 @@ export function CheckoutScreen() {
                   </button>
                 ) : null}
 
-                {/* ── CTA: RAZORPAY ───────────────────────────────────── */}
-                {!configLoading && !mockEnabled && razorpayReady && user && paymentAllowed ? (
+                {/* ── CTA: selected gateway ───────────────────────────────────── */}
+                {!configLoading && !mockEnabled && gatewayAvailable && user && paymentAllowed ? (
                   <button
                     type="button"
                     className={`checkout-pay-btn${loading ? " checkout-pay-btn--loading" : ""}`}
-                    disabled={loading || !agreed || !paymentAllowed}
-                    onClick={() => void handleRazorpayPay()}
+                    disabled={loading || !agreed || !paymentAllowed || !selectedGateway}
+                    onClick={() => handleGatewayPay()}
                     aria-busy={loading}
                     aria-label={
                       loading
@@ -1064,8 +1238,8 @@ export function CheckoutScreen() {
                   </button>
                 ) : null}
 
-                {/* ── UNAVAILABLE notice — only when neither mock nor Razorpay ── */}
-                {!configLoading && !mockEnabled && !razorpayReady ? (
+                {/* ── UNAVAILABLE notice — only when neither mock nor a live gateway ── */}
+                {!configLoading && !mockEnabled && !gatewayAvailable ? (
                   <div className="checkout-unavailable" role="status">
                     <Info className="checkout-unavailable__icon" size={16} strokeWidth={1.8} />
                     <div>
@@ -1104,7 +1278,7 @@ export function CheckoutScreen() {
                   <Shield size={12} strokeWidth={1.8} aria-hidden />
                   {mockEnabled
                     ? "TEST MODE — No real payment processed. Subscription records are labeled is_mock=true."
-                    : "Payments processed securely by Razorpay. Card details are never stored by GVRZE."}
+                    : "Sandbox payments only. Cashfree is primary; Razorpay is the alternative. Card details are never stored by GVRZE."}
                 </p>
               </section>
             </div>
