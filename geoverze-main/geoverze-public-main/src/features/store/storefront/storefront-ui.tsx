@@ -11,6 +11,26 @@ export const SF_SHELL = "mx-auto w-full max-w-[1440px] px-[clamp(16px,3.75vw,54p
 /** Inter, used for section headings and navigation in the design. */
 export const SF_UI_FONT = "[font-family:var(--sf-font-ui)]";
 
+type StorefrontSectionHeaderProps = {
+  headingId: string;
+  title: string;
+};
+
+/** Best Sellers–style section title row: left heading + compact Explore More pill. */
+export function StorefrontSectionHeader({ headingId, title }: StorefrontSectionHeaderProps) {
+  return (
+    <div className="flex items-center justify-between gap-3 sm:gap-4">
+      <h2
+        id={headingId}
+        className={`min-w-0 text-[18px] font-semibold leading-none text-black md:text-[20px] ${SF_UI_FONT}`}
+      >
+        {title}
+      </h2>
+      <ExploreMoreLink variant="compact" />
+    </div>
+  );
+}
+
 type StorefrontCardPriceProps = {
   children: ReactNode;
   className?: string;

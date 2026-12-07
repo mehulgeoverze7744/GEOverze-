@@ -23,7 +23,7 @@ import {
   storefrontTeeById,
   teeHasSpecialColourBadge,
 } from "./storefront-product-data";
-import { ExploreMoreLink, SF_SHELL, SF_UI_FONT, StorefrontCardPrice } from "./storefront-ui";
+import { SF_SHELL, SF_UI_FONT, StorefrontCardPrice, StorefrontSectionHeader } from "./storefront-ui";
 
 type BestSeller = {
   /** Exact product name from the Figma "Best Sellers" frame. */
@@ -224,15 +224,7 @@ export function StorefrontBestSellers() {
       className="bg-[#f6f6f6] py-[clamp(40px,6vw,88px)]"
     >
       <div className={SF_SHELL}>
-        <div className="flex items-center justify-between gap-3 sm:gap-4">
-          <h2
-            id="sf-best-sellers"
-            className={`min-w-0 text-[18px] font-semibold leading-none text-black md:text-[20px] ${SF_UI_FONT}`}
-          >
-            Best Sellers
-          </h2>
-          <ExploreMoreLink variant="compact" />
-        </div>
+        <StorefrontSectionHeader headingId="sf-best-sellers" title="Best Sellers" />
         <ul className="mt-[clamp(12px,1.75vw,22px)] grid grid-cols-2 gap-x-3 gap-y-9 lg:grid-cols-4">
           {BEST_SELLERS.map((item) => (
             <BestSellerCard key={item.name} item={item} />
