@@ -599,13 +599,6 @@ function MerchCategoryShelf({ slug }: { slug: "tshirts" | "hoodies" }) {
   );
 }
 
-const STICKER_CARE = [
-  "Apply to a clean, dry, dust-free surface.",
-  "Press from the centre outward to clear air bubbles.",
-  "Wipe with a damp cloth only — do not dishwasher or soak.",
-  "Indoor and outdoor vinyl; avoid prolonged abrasive scrubbing.",
-];
-
 function accessoryCareCopy(category: Product["category"]): string[] {
   if (category === "mugs") {
     return [
@@ -723,6 +716,7 @@ function StorefrontAccessoryProductPage({ product }: { product: Product }) {
       name={product.name}
       categoryLabel={category?.label ?? "Accessories"}
       categorySlug={product.category === "accessories" ? "accessories" : product.category}
+      productCategory={product.category}
       priceLabel={accessoryPriceLabel(product)}
       images={images}
       hideSizes
@@ -764,7 +758,8 @@ function StorefrontStickerProductPage({ product }: { product: Product }) {
       slug={product.slug}
       name={product.name}
       categoryLabel="Stickers"
-      categorySlug="accessories"
+      categorySlug="stickers"
+      productCategory="stickers"
       galleryImageFit="contain"
       galleryAspectClassName="aspect-square max-h-[min(88vw,640px)] sm:max-h-[640px]"
       gallerySurfaceClassName="bg-white"
@@ -784,7 +779,6 @@ function StorefrontStickerProductPage({ product }: { product: Product }) {
               "Laptop, bottle and notebook safe",
             ]
       }
-      washcare={STICKER_CARE}
       related={related}
     />
   );

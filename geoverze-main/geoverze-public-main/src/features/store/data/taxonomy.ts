@@ -292,3 +292,8 @@ export function browseMerchandisePriorityTier(
   if (group === "merch") return 2;
   return 2;
 }
+
+/** Sticker collections are not washable — hide Washcare on PDP info tabs. */
+export function productDetailShowsWashcareTab(category: StoreCategoryId): boolean {
+  return category !== "stickers";
+}

@@ -194,8 +194,23 @@ body:has(#gvrze-storefront) footer .mt-16.border-t {
  * Tabbed description / shipping / care copy on PDPs uses Montserrat body.
  * Without an explicit weight, the block can read bolder than product titles intend.
  */
-#gvrze-storefront.gvrze-storefront-product .sfpp-desc-body {
+#gvrze-storefront.gvrze-storefront-product .sfpp-desc-tab {
+  font-weight: 600;
+}
+
+#gvrze-storefront.gvrze-storefront-product .sfpp-desc-body,
+#gvrze-storefront.gvrze-storefront-product .product-info-content {
   font-weight: 400;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #666666;
+}
+
+@media (min-width: 640px) {
+  #gvrze-storefront.gvrze-storefront-product .sfpp-desc-body,
+  #gvrze-storefront.gvrze-storefront-product .product-info-content {
+    font-size: 15px;
+  }
 }
 
 #gvrze-storefront.gvrze-storefront-product .sfpp-desc-body :where(strong, b) {
@@ -203,7 +218,12 @@ body:has(#gvrze-storefront) footer .mt-16.border-t {
 }
 
 #gvrze-storefront.gvrze-storefront-product .sfpp-desc-body .sfpp-desc-subhead {
-  font-weight: 600;
+  font-weight: 400;
+  color: #666666;
+}
+
+#gvrze-storefront.gvrze-storefront-product .product-info-bullet {
+  background-color: #888888;
 }
 
 /*

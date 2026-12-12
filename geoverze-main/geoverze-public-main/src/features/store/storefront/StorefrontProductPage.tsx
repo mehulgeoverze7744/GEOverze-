@@ -13,7 +13,7 @@
 
 import "./storefront.css";
 
-import { useState, useRef, useEffect, useLayoutEffect, type MouseEvent } from "react";
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, type MouseEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Bookmark, BookmarkCheck, Lock, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -23,6 +23,10 @@ import { cn } from "@/lib/utils";
 import { useStoreStore } from "@/stores/storeStore";
 import { membershipDiscountLabel } from "../lib/membershipDiscount";
 
+import {
+  productDetailShowsWashcareTab,
+  type StoreCategoryId,
+} from "../data/taxonomy";
 import { defaultOptions } from "../lib/cart";
 import { resolveStoreProduct } from "../lib/resolveStoreProduct";
 import { useStoreActions } from "../lib/useStoreActions";
@@ -122,6 +126,8 @@ export type StorefrontProductPageProps = {
   related?: SFRelatedProduct[];
   /** Category slug used in the breadcrumb. Defaults to "tshirts". */
   categorySlug?: string;
+  /** Canonical catalogue category — drives Washcare visibility (hidden for stickers). */
+  productCategory?: StoreCategoryId;
   /** PRIME vs BASIC — selects the T-shirt measurement chart in the size guide. */
   tshirtCollectionLine?: "prime" | "basics";
   /** Lookbook preview — blurred gallery, disabled purchase, wishlist still works. */
@@ -246,7 +252,7 @@ function TabButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "pb-3 text-[12px] font-medium tracking-wide transition-colors duration-150",
+        "sfpp-desc-tab pb-3 text-[12px] font-semibold tracking-wide transition-colors duration-150",
         active ? "border-b-2 border-black text-black" : "text-[#888888] hover:text-black",
       )}
     >
@@ -395,6 +401,7 @@ export function StorefrontProductPage({
   washcare,
   related = [],
   categorySlug = "tshirts",
+  productCategory,
   tshirtCollectionLine,
   comingSoon = false,
   specialColour = false,
@@ -653,6 +660,27 @@ export function StorefrontProductPage({
     "Iron on low heat. Do not iron directly on the print.",
     "Do not dry clean.",
   ];
+
+  const resolvedProductCategory: StoreCategoryId =
+    productCategory ?? (categorySlug as StoreCategoryId);
+  const showWashcareTab = productDetailShowsWashcareTab(resolvedProductCategory);
+
+  const infoTabs = useMemo(() => {
+    const tabs: { id: Tab; label: string }[] = [
+      { id: "description", label: "Product Description" },
+      { id: "shipping", label: "Shipping" },
+    ];
+    if (showWashcareTab) {
+      tabs.push({ id: "washcare", label: careTabLabel });
+    }
+    return tabs;
+  }, [careTabLabel, showWashcareTab]);
+
+  useEffect(() => {
+    if (!showWashcareTab && activeTab === "washcare") {
+      setActiveTab("description");
+    }
+  }, [activeTab, showWashcareTab]);
 
   return (
     <div id="gvrze-storefront" className="gvrze-storefront-product">
@@ -994,13 +1022,7 @@ export function StorefrontProductPage({
 
             <section className="sfpp-desc-card rounded-[11px] bg-[#f6f6f6] p-5 sm:p-7">
               <div className="sfpp-desc-tabs flex shrink-0 gap-6 border-b border-[#e0e0e0] pb-0.5">
-                {(
-                  [
-                    { id: "description", label: "Product Description" },
-                    { id: "shipping", label: "Shipping" },
-                    { id: "washcare", label: careTabLabel },
-                  ] as { id: Tab; label: string }[]
-                ).map(({ id, label }) => (
+                {infoTabs.map(({ id, label }) => (
                   <TabButton
                     key={id}
                     label={label}
@@ -1010,22 +1032,20 @@ export function StorefrontProductPage({
                 ))}
               </div>
 
-              <div className="sfpp-desc-body mt-5 space-y-5 font-normal text-[13px] leading-relaxed text-[#444] sm:text-[14px]">
+              <div className="sfpp-desc-body product-info-content mt-5 space-y-5">
                 {activeTab === "description" && (
                   <>
                     {description && (
-                      <p className="whitespace-pre-line font-normal">{description}</p>
+                      <p className="whitespace-pre-line">{description}</p>
                     )}
 
                     {highlights && highlights.length > 0 && (
                       <div>
-                        <p className="sfpp-desc-subhead mb-2 font-semibold text-black">
-                          Product Highlights
-                        </p>
-                        <ul className="space-y-2">
+                        <p className="sfpp-desc-subhead mb-2">Product Highlights</p>
+                        <ul className="space-y-2.5">
                           {highlights.map((h, i) => (
                             <li key={i} className="flex gap-2.5">
-                              <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-black" />
+                              <span className="product-info-bullet mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" />
                               <span>{h}</span>
                             </li>
                           ))}
@@ -1035,24 +1055,22 @@ export function StorefrontProductPage({
 
                     {stylingTip && (
                       <div>
-                        <p className="sfpp-desc-subhead mb-1 font-semibold text-black">
-                          Styling Recommendation
-                        </p>
-                        <p className="font-normal">{stylingTip}</p>
+                        <p className="sfpp-desc-subhead mb-1.5">Styling Recommendation</p>
+                        <p>{stylingTip}</p>
                       </div>
                     )}
                   </>
                 )}
 
                 {activeTab === "shipping" && (
-                  <p className="whitespace-pre-line font-normal">{DEFAULT_SHIPPING}</p>
+                  <p className="whitespace-pre-line">{DEFAULT_SHIPPING}</p>
                 )}
 
-                {activeTab === "washcare" && (
-                  <ul className="space-y-2">
+                {showWashcareTab && activeTab === "washcare" && (
+                  <ul className="space-y-2.5">
                     {washcareList.map((item, i) => (
                       <li key={i} className="flex gap-2.5">
-                        <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-black" />
+                        <span className="product-info-bullet mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -1155,6 +1173,7 @@ export function StorefrontTeeProductPage({ tee }: { tee: StorefrontTeeProduct })
         tone: r.tone,
       }))}
       categorySlug="tshirts"
+      productCategory="tshirts"
       tshirtCollectionLine={storefrontTeeCollectionLine(tee.id)}
       sizes={[...TSHIRT_SELECTABLE_SIZES]}
       showQuantity

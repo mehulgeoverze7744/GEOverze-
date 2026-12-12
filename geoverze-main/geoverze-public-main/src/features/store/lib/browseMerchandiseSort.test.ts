@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { browseMerchandisePriorityTier } from "../data/taxonomy.ts";
+import {
+  browseMerchandisePriorityTier,
+  productDetailShowsWashcareTab,
+} from "../data/taxonomy.ts";
+
+test("productDetailShowsWashcareTab hides Washcare for sticker category only", () => {
+  assert.equal(productDetailShowsWashcareTab("tshirts"), true);
+  assert.equal(productDetailShowsWashcareTab("hoodies"), true);
+  assert.equal(productDetailShowsWashcareTab("accessories"), true);
+  assert.equal(productDetailShowsWashcareTab("stickers"), false);
+});
 
 test("browseMerchandisePriorityTier uses category metadata", () => {
   assert.equal(browseMerchandisePriorityTier("tshirts", "merch"), 0);
