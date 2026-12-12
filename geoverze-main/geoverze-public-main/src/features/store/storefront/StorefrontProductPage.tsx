@@ -252,7 +252,7 @@ function TabButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "sfpp-desc-tab pb-3 text-[12px] font-semibold tracking-wide transition-colors duration-150",
+        "sfpp-desc-tab pb-3 text-[12px] tracking-wide transition-colors duration-150",
         active ? "border-b-2 border-black text-black" : "text-[#888888] hover:text-black",
       )}
     >

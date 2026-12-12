@@ -191,34 +191,44 @@ body:has(#gvrze-storefront) footer .mt-16.border-t {
 }
 
 /*
- * Tabbed description / shipping / care copy on PDPs uses Montserrat body.
- * Without an explicit weight, the block can read bolder than product titles intend.
+ * PDP info tabs: Montserrat body at weight 400. Homepage showcase previously
+ * registered Montserrat with only 700/800, so weight 400 was synthesized
+ * bold after navigation — load full weights on /gstore and forbid synthesis here.
  */
 #gvrze-storefront.gvrze-storefront-product .sfpp-desc-tab {
+  font-family: var(--sf-font-body);
   font-weight: 600;
+  font-synthesis: none;
 }
 
 #gvrze-storefront.gvrze-storefront-product .sfpp-desc-body,
 #gvrze-storefront.gvrze-storefront-product .product-info-content {
+  font-family: var(--sf-font-body);
   font-weight: 400;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.7;
+  color: #666666;
+  font-synthesis: none;
+}
+
+#gvrze-storefront.gvrze-storefront-product .product-info-content :where(
+    p,
+    li,
+    span,
+    ul,
+    ol,
+    div,
+    strong,
+    b,
+    em,
+    i
+  ) {
+  font-weight: 400 !important;
   color: #666666;
 }
 
-@media (min-width: 640px) {
-  #gvrze-storefront.gvrze-storefront-product .sfpp-desc-body,
-  #gvrze-storefront.gvrze-storefront-product .product-info-content {
-    font-size: 15px;
-  }
-}
-
-#gvrze-storefront.gvrze-storefront-product .sfpp-desc-body :where(strong, b) {
-  font-weight: 400;
-}
-
 #gvrze-storefront.gvrze-storefront-product .sfpp-desc-body .sfpp-desc-subhead {
-  font-weight: 400;
+  font-weight: 400 !important;
   color: #666666;
 }
 

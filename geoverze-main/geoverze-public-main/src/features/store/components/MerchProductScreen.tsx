@@ -63,7 +63,7 @@ export const MerchProductScreen = memo(function MerchProductScreen({
         highlights={[
           "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
           "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
-          "Premium Screen Printing — sharp, fade-resistant graphics that last wash after wash.",
+          "Premium DTF printing — sharp, fade-resistant Direct-to-Film artwork that holds up wash after wash.",
           "Versatile Streetwear — pairs easily with denim, cargo pants, or joggers.",
         ]}
         categorySlug={categorySlug}
@@ -95,7 +95,7 @@ export const MerchProductScreen = memo(function MerchProductScreen({
         highlights={[
           "Premium French Terry fleece — thick, warm, and built for all-season wear.",
           "Heavyweight construction — structured hood, ribbed cuffs and hem.",
-          "Premium Screen Printing — sharp, fade-resistant graphics that last wash after wash.",
+          "Premium DTF printing — sharp, fade-resistant Direct-to-Film artwork that holds up wash after wash.",
           "Streetwear essential — pairs with joggers, cargo trousers, or denim.",
         ]}
         categorySlug={categorySlug}

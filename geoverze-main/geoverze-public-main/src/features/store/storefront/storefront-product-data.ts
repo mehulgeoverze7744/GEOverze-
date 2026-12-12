@@ -138,10 +138,13 @@ const WASHCARE_STANDARD = [
   "Do not dry clean.",
 ];
 
+const HIGHLIGHT_DTF_PRINTING =
+  "Premium DTF printing — sharp, fade-resistant Direct-to-Film artwork that holds up wash after wash.";
+
 const HIGHLIGHTS_STANDARD = [
   "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
   "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
-  "Premium Screen Printing — sharp, fade-resistant graphics that last wash after wash.",
+  HIGHLIGHT_DTF_PRINTING,
   "Versatile Streetwear — pairs easily with denim, cargo pants, or joggers.",
 ];
 
@@ -199,7 +202,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
       "Geographic coordinates and compass-inspired detailing across the design.",
       "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
       "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
-      "Premium Screen Printing — sharp, fade-resistant graphics that last wash after wash.",
+      HIGHLIGHT_DTF_PRINTING,
       "Comfortable everyday streetwear — pairs easily with denim, cargo pants, or joggers.",
     ],
     stylingTip:
@@ -260,7 +263,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
       "Abstract topographic artwork on the front for a layered graphic composition.",
       "Oversized relaxed silhouette — premium streetwear fit.",
       "Premium-looking ribbed crew neckline with GVRZE label.",
-      "Premium Screen Printing — sharp, fade-resistant graphics that last wash after wash.",
+      HIGHLIGHT_DTF_PRINTING,
     ],
     stylingTip:
       "Style with white or off-white trousers for a tonal look, or contrast with dark denim. Layer an open overshirt for transitional weather.",
@@ -314,7 +317,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
       "Large celestial globe artwork on the back with vertical GVRZE typography.",
       "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
       "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
-      "Premium Screen Printing — sharp, fade-resistant graphics that last wash after wash.",
+      HIGHLIGHT_DTF_PRINTING,
     ],
     stylingTip:
       "Style ORBIT with black straight-leg trousers or dark denim for a tonal contrast-forward fit. Layer an open overshirt for transitional weather.",
@@ -364,7 +367,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
       "Minimal GVRZE chest logo on the front.",
       "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
       "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
-      "Premium Screen Printing — sharp, fade-resistant graphics that last wash after wash.",
+      HIGHLIGHT_DTF_PRINTING,
     ],
     stylingTip:
       "Pair IGNITE with black cargo trousers or washed denim. Keep jewellery minimal so the back artwork stays the statement.",
@@ -413,7 +416,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
       "Minimal black GVRZE chest wordmark on the front.",
       "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
       "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
-      "Premium Screen Printing — sharp, fade-resistant graphics that last wash after wash.",
+      HIGHLIGHT_DTF_PRINTING,
     ],
     stylingTip:
       "Style EDEN with black cargo trousers or washed denim so the ivory base and back artwork stay the focus.",
@@ -463,7 +466,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
       "Minimal cream GVRZE chest wordmark on the front.",
       "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
       "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
-      "Premium Screen Printing — sharp, fade-resistant graphics that last wash after wash.",
+      HIGHLIGHT_DTF_PRINTING,
     ],
     stylingTip:
       "Style PACE with black cargo trousers or washed denim so the racing red base and checkerboard artwork stay the statement.",
@@ -516,7 +519,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
       "Expansive monochromatic Earth illustration on the back, with orbital paths, stars and a mountain landscape.",
       "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
       "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
-      "Premium Screen Printing — sharp, fade-resistant graphics that last wash after wash.",
+      HIGHLIGHT_DTF_PRINTING,
     ],
     stylingTip:
       "Style ECLIPSE with black cargo trousers or washed charcoal denim so the monochrome artwork stays the statement.",
