@@ -62,7 +62,7 @@ export const MerchProductScreen = memo(function MerchProductScreen({
         description={apparelSpec.description}
         highlights={[
           "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
-          "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
+          "240 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
           "Premium DTF printing — sharp, fade-resistant Direct-to-Film artwork that holds up wash after wash.",
           "Versatile Streetwear — pairs easily with denim, cargo pants, or joggers.",
         ]}

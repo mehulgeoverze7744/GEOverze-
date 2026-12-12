@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { STOREFRONT_TEES } from "./storefront-product-data.ts";
+import { STOREFRONT_TEES, storefrontTeeCollectionLine } from "./storefront-product-data.ts";
 
 const SCREEN_PRINT = /screen\s*[- ]?print/i;
 
@@ -37,4 +37,34 @@ test("tees that list print-method highlights use DTF wording", () => {
     );
   }
   assert.ok(withPrintHighlight > 0, "expected at least one DTF print highlight line");
+});
+
+test("prime signature tees list 240 GSM in product highlights", () => {
+  let count = 0;
+  for (const tee of STOREFRONT_TEES) {
+    if (storefrontTeeCollectionLine(tee.id) !== "prime") continue;
+    count += 1;
+    assert.ok(
+      tee.highlights.some((line) => /240\s*GSM/i.test(line)),
+      `prime tee ${tee.id} missing 240 GSM`,
+    );
+    assert.ok(
+      !tee.highlights.some((line) => /260\s*GSM/i.test(line)),
+      `prime tee ${tee.id} still lists 260 GSM`,
+    );
+  }
+  assert.ok(count > 0, "expected prime tees in catalogue");
+});
+
+test("basics signature tees list 180 GSM in product highlights", () => {
+  let count = 0;
+  for (const tee of STOREFRONT_TEES) {
+    if (storefrontTeeCollectionLine(tee.id) !== "basics") continue;
+    count += 1;
+    assert.ok(
+      tee.highlights.some((line) => /180\s*GSM/i.test(line)),
+      `basics tee ${tee.id} missing 180 GSM`,
+    );
+  }
+  assert.ok(count > 0, "expected basics tees in catalogue");
 });

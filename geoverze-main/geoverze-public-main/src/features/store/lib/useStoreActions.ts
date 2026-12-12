@@ -62,7 +62,14 @@ export function useStoreActions() {
       : toCartLine(product, options ?? defaultOptions(product), quantity);
 
     add(line);
-  const paymentNote =
+    if (
+      typeof window !== "undefined" &&
+      window.location.pathname.startsWith("/gstore") &&
+      !window.location.pathname.startsWith("/gstore/checkout")
+    ) {
+      useCartStore.getState().setCartDrawerOpen(true);
+    }
+    const paymentNote =
     line.unitAmount === null
       ? "Ready to checkout with credits."
       : hybridPayment === "credits"

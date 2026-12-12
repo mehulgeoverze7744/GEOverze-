@@ -31,6 +31,9 @@ export type CartLine = {
 type CartState = {
   lines: CartLine[];
   saved: CartLine[];
+  /** Slide-over bag panel on Gstore storefront (nav cart icon / add-to-bag). */
+  cartDrawerOpen: boolean;
+  setCartDrawerOpen: (open: boolean) => void;
   add: (line: CartLine) => void;
   setQuantity: (id: string, quantity: number) => void;
   remove: (id: string) => void;
@@ -45,6 +48,8 @@ export const useCartStore = create<CartState>()(
     (set) => ({
       lines: [],
       saved: [],
+      cartDrawerOpen: false,
+      setCartDrawerOpen: (open) => set({ cartDrawerOpen: open }),
       add: (line) =>
         set((state) => {
           if (isCartLinePurchaseLocked(line)) return state;

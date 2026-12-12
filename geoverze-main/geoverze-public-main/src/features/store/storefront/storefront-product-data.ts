@@ -141,12 +141,17 @@ const WASHCARE_STANDARD = [
 const HIGHLIGHT_DTF_PRINTING =
   "Premium DTF printing — sharp, fade-resistant Direct-to-Film artwork that holds up wash after wash.";
 
+const PRIME_GSM_HIGHLIGHT =
+  "240 GSM Heavyweight Quality — substantial feel with structure that holds its shape.";
+
 const HIGHLIGHTS_STANDARD = [
   "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
-  "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
+  PRIME_GSM_HIGHLIGHT,
   HIGHLIGHT_DTF_PRINTING,
   "Versatile Streetwear — pairs easily with denim, cargo pants, or joggers.",
 ];
+
+const BASICS_FABRIC_HIGHLIGHT = "180 GSM premium cotton construction.";
 
 /** Authoritative tee definitions (includes composite BASICS parents). */
 export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
@@ -201,7 +206,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
       "Distinctive front and back graphic artwork with GVRZE signature branding.",
       "Geographic coordinates and compass-inspired detailing across the design.",
       "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
-      "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
+      PRIME_GSM_HIGHLIGHT,
       HIGHLIGHT_DTF_PRINTING,
       "Comfortable everyday streetwear — pairs easily with denim, cargo pants, or joggers.",
     ],
@@ -263,6 +268,8 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
       "Abstract topographic artwork on the front for a layered graphic composition.",
       "Oversized relaxed silhouette — premium streetwear fit.",
       "Premium-looking ribbed crew neckline with GVRZE label.",
+      "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
+      PRIME_GSM_HIGHLIGHT,
       HIGHLIGHT_DTF_PRINTING,
     ],
     stylingTip:
@@ -316,7 +323,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
       "Minimal GVRZE chest branding and a celestial star emblem on the front.",
       "Large celestial globe artwork on the back with vertical GVRZE typography.",
       "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
-      "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
+      PRIME_GSM_HIGHLIGHT,
       HIGHLIGHT_DTF_PRINTING,
     ],
     stylingTip:
@@ -366,7 +373,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
       "Subtle orbital elements and signature GVRZE wordmark.",
       "Minimal GVRZE chest logo on the front.",
       "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
-      "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
+      PRIME_GSM_HIGHLIGHT,
       HIGHLIGHT_DTF_PRINTING,
     ],
     stylingTip:
@@ -415,7 +422,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
       "Expressive Earth illustration on the back, surrounded by flowers, botanical elements and butterflies.",
       "Minimal black GVRZE chest wordmark on the front.",
       "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
-      "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
+      PRIME_GSM_HIGHLIGHT,
       HIGHLIGHT_DTF_PRINTING,
     ],
     stylingTip:
@@ -465,7 +472,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
       "Matching checkerboard sleeve detailing.",
       "Minimal cream GVRZE chest wordmark on the front.",
       "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
-      "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
+      PRIME_GSM_HIGHLIGHT,
       HIGHLIGHT_DTF_PRINTING,
     ],
     stylingTip:
@@ -518,7 +525,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
       "Monochrome world-map artwork across the front.",
       "Expansive monochromatic Earth illustration on the back, with orbital paths, stars and a mountain landscape.",
       "100% Cotton Comfort — breathable, pre-shrunk fabric built for all-day wear.",
-      "260 GSM Heavyweight Quality — substantial feel with structure that holds its shape.",
+      PRIME_GSM_HIGHLIGHT,
       HIGHLIGHT_DTF_PRINTING,
     ],
     stylingTip:
@@ -616,7 +623,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
     description:
       "VANTA — BUILT FOR EXPLORERS. MADE FOR EVERYWHERE.\n\nA statement in simplicity. VANTA brings together contemporary oversized streetwear and understated design, created for those who see the world differently.\n\nFeaturing a relaxed heavyweight silhouette, a minimal front and a distinctive blurred GVRZE graphic across the back, VANTA represents the beginning of every journey.\n\nThe back artwork carries the message:\n\n\"BUILD FOR EXPLORERS, MADE FOR EVERYWHERE.\"\n\nFinished with the signature GVRZE identity and Chapter 01 — The Journey detailing.",
     highlights: [
-      "Premium heavyweight cotton construction.",
+      BASICS_FABRIC_HIGHLIGHT,
       "Relaxed oversized silhouette.",
       "Minimal front design.",
       "Distinctive blurred GVRZE back graphic.",
@@ -707,7 +714,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
     description:
       "MONOGRAM — MAKE YOUR MARK.\n\nBold identity meets understated streetwear.\n\nMONOGRAM is designed around an oversized silhouette and a striking signature GVRZE typographic graphic that stretches across the back. Its minimal front balances the bold rear artwork, creating a statement piece that doesn't need to say too much.\n\nCrafted for everyday exploration, MONOGRAM brings together expressive typography, premium heavyweight construction and timeless colourways.",
     highlights: [
-      "Premium heavyweight cotton construction.",
+      BASICS_FABRIC_HIGHLIGHT,
       "Relaxed oversized fit.",
       "Bold oversized GVRZE back typography.",
       "Minimal, clean front.",
@@ -798,7 +805,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
     description:
       "EARTHFORM — KNOW EARTH. THINK GLOBAL.\n\nA statement rooted in perspective.\n\nEARTHFORM brings together expressive typography and everyday streetwear through a bold graphic that speaks to the way we see our world. Featuring the signature KNOW EARTH, THINK GLOBAL artwork across the back, this design makes a statement through typography while keeping the front clean and minimal.\n\nBuilt around a relaxed oversized silhouette, EARTHFORM is made for everyday exploration, global perspectives and those who see beyond borders.",
     highlights: [
-      "Premium heavyweight cotton construction.",
+      BASICS_FABRIC_HIGHLIGHT,
       "Relaxed oversized fit.",
       "Bold KNOW EARTH, THINK GLOBAL back graphic.",
       "Minimal front design.",
@@ -889,7 +896,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
     description:
       "FLUX — MADE TO MOVE WITH YOU.\n\nAn expression of movement, individuality and modern streetwear.\n\nFLUX brings the GVRZE identity to life through expressive outlined typography across the back. Its bold graphic treatment creates a distinctive visual statement, balanced by a clean and minimal front.\n\nDesigned around an oversized silhouette, FLUX is an everyday essential for those who embrace change, move differently and make their own direction.",
     highlights: [
-      "Premium heavyweight cotton construction.",
+      BASICS_FABRIC_HIGHLIGHT,
       "Relaxed oversized silhouette.",
       "Signature outlined GVRZE back artwork.",
       "Minimal front design.",
@@ -980,6 +987,7 @@ export const STOREFRONT_TEE_SOURCE: readonly StorefrontTeeProduct[] = [
     description:
       "VERTICAL — MAKE YOUR PRESENCE KNOWN.\n\nA statement in simplicity. An identity without compromise.\n\nVERTICAL brings the GVRZE identity into focus with bold, vertically arranged typography across the back. Its clean front keeps the design understated, while the oversized rear graphic makes an unmistakable statement.\n\nBuilt around a relaxed streetwear silhouette, VERTICAL balances minimalism with expressive design. Made for those who prefer to stand out without saying too much.",
     highlights: [
+      BASICS_FABRIC_HIGHLIGHT,
       "Oversized streetwear silhouette.",
       "Signature vertical GVRZE back typography.",
       "Minimal, clean front.",

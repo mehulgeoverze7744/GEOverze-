@@ -163,6 +163,8 @@ function MemberDiscountHint() {
 
 const DEFAULT_SHIPPING = `Orders are dispatched within 1–2 business days of payment confirmation. Delivery takes 5–7 business days across India. We currently deliver across India only. International shipping is not available at this time. Tracking details are sent via email once your order is packed.`;
 
+const TSHIRT_SHIPPING = `Orders are dispatched within 1–2 business days of payment confirmation. Delivery takes 7–10 business days across India. We currently deliver across India only. International shipping is not available at this time. Tracking details are sent via email once your order is packed.`;
+
 // ─── Small sub-components ─────────────────────────────────────────────────────
 
 function SizeButton({
@@ -1061,7 +1063,9 @@ export function StorefrontProductPage({
                 )}
 
                 {activeTab === "shipping" && (
-                  <p className="whitespace-pre-line">{DEFAULT_SHIPPING}</p>
+                  <p className="whitespace-pre-line">
+                    {categorySlug === "tshirts" ? TSHIRT_SHIPPING : DEFAULT_SHIPPING}
+                  </p>
                 )}
 
                 {showWashcareTab && activeTab === "washcare" && (

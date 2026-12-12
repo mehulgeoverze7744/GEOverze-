@@ -20,6 +20,7 @@ import { GeostoreSearchButton } from "../components/GeostoreSearchButton";
 import { useStoreCreditsState } from "../lib/useStoreCredits";
 import { ENABLE_TRY_ON_STUDIO } from "../tryon/tryOnFlags";
 import { SF_ASSETS } from "./storefront-assets";
+import { StorefrontCartSheet } from "./StorefrontCartSheet";
 import { SF_SHELL, SF_UI_FONT } from "./storefront-ui";
 
 import "./storefront-drawer.css";
@@ -97,6 +98,7 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
     pathname.startsWith("/gstore/browse") || pathname.startsWith("/gstore/category");
   const tryOnActive = ENABLE_TRY_ON_STUDIO && pathname.startsWith("/gstore/try-on");
   const cartCount = useCartStore(selectCartCount);
+  const setCartDrawerOpen = useCartStore((s) => s.setCartDrawerOpen);
   const wishlistCount = useStoreStore(selectWishlistCount);
   const signedIn = useAuthStore(selectIsSignedIn);
   const { balance, authReady } = useStoreCreditsState();
@@ -207,8 +209,9 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
                 <span className={BADGE}>{wishlistCount > 99 ? "99+" : wishlistCount}</span>
               ) : null}
             </Link>
-            <Link
-              to="/gstore/cart"
+            <button
+              type="button"
+              onClick={() => setCartDrawerOpen(true)}
               aria-label={cartCount > 0 ? `Cart, ${cartCount} items` : "Cart"}
               className={CART_ICON_BUTTON}
             >
@@ -216,7 +219,7 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
               {cartCount > 0 ? (
                 <span className={BADGE}>{cartCount > 99 ? "99+" : cartCount}</span>
               ) : null}
-            </Link>
+            </button>
             {signedIn ? (
               <Link
                 to="/dashboard"
@@ -250,6 +253,8 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
           </div>
         </div>
       </div>
+
+      <StorefrontCartSheet />
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent

@@ -19,7 +19,7 @@ import {
 // whenever #gvrze-storefront is in the DOM, so both switch out cleanly.
 import "../storefront/storefront.css";
 import { StorefrontNav } from "../storefront/StorefrontNav";
-import { SF_SHELL, SF_UI_FONT } from "../storefront/storefront-ui";
+import { SF_SHELL, SF_STORE_CTA_BUTTON, SF_UI_FONT } from "../storefront/storefront-ui";
 import { useCartStore } from "@/stores/cartStore";
 import { useStoreStore } from "@/stores/storeStore";
 
@@ -102,7 +102,7 @@ export function CartScreen() {
 
       {/* ── Cart content — dark background preserves the existing dark-theme UI ── */}
       <div
-        className="bg-background text-foreground min-h-[calc(100dvh-64px)] pb-[var(--space-section-sm)]"
+        className="min-h-[calc(100dvh-64px)] bg-[#f5f6f8] pb-[var(--space-section-sm)] text-[#111827]"
         id="gvrze-cart-content"
       >
         <PageHeader
@@ -115,16 +115,23 @@ export function CartScreen() {
           {!hydrated ? (
             <EmptyState icon={ShoppingBag} title="Loading cart…" />
           ) : lines.length === 0 ? (
-            <EmptyState
-              icon={ShoppingBag}
-              title="Your cart is empty"
-              description="Explore the collection and add something worth carrying."
-              action={
-                <GeoButton asChild variant="solid">
-                  <Link to="/gstore/browse">Browse the catalogue</Link>
-                </GeoButton>
-              }
-            />
+            <div className="flex flex-col items-center justify-center px-4 py-[clamp(48px,12vw,120px)] text-center">
+              <span className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-full border border-[#e5e7eb] bg-white text-[#6b7280]">
+                <ShoppingBag className="h-6 w-6" strokeWidth={1.35} aria-hidden />
+              </span>
+              <h2 className={`text-lg font-medium tracking-tight text-[#111827] ${SF_UI_FONT}`}>
+                Your cart is empty
+              </h2>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#6b7280]">
+                Explore the collection and add something worth carrying.
+              </p>
+              <Link
+                to="/gstore/browse"
+                className={cn(SF_STORE_CTA_BUTTON, "mt-8 max-w-xs")}
+              >
+                Browse the catalogue
+              </Link>
+            </div>
           ) : (
             <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
               <div className="space-y-4">
@@ -138,64 +145,63 @@ export function CartScreen() {
                   />
                 ))}
               </div>
-              <AnimatedSection className="h-fit rounded-2xl border border-bronze/15 bg-charcoal/50 p-6">
-                <h2 className="text-sm uppercase tracking-[0.2em] text-foreground/50">Summary</h2>
+              <AnimatedSection className="h-fit rounded-2xl border border-[#e5e7eb] bg-white p-6 shadow-sm">
+                <h2 className="text-sm uppercase tracking-[0.2em] text-[#6b7280]">Summary</h2>
                 <dl className="mt-5 space-y-3 text-sm">
-                  <div className="flex justify-between text-foreground/60">
+                  <div className="flex justify-between text-[#4b5563]">
                     <dt>Subtotal</dt>
-                    <dd>{money(totals.subtotal)}</dd>
+                    <dd className="font-medium text-[#111827]">{money(totals.subtotal)}</dd>
                   </div>
                   {totals.stickerShipping > 0 ? (
-                    <div className="flex justify-between text-foreground/60">
+                    <div className="flex justify-between text-[#4b5563]">
                       <dt>Sticker shipping</dt>
-                      <dd>{money(totals.stickerShipping)}</dd>
+                      <dd className="font-medium text-[#111827]">{money(totals.stickerShipping)}</dd>
                     </div>
                   ) : null}
                   {totals.shipping - totals.stickerShipping > 0 ? (
-                    <div className="flex justify-between text-foreground/60">
+                    <div className="flex justify-between text-[#4b5563]">
                       <dt>Express delivery</dt>
-                      <dd>{money(totals.shipping - totals.stickerShipping)}</dd>
+                      <dd className="font-medium text-[#111827]">
+                        {money(totals.shipping - totals.stickerShipping)}
+                      </dd>
                     </div>
                   ) : totals.stickerShipping === 0 ? (
-                    <div className="flex justify-between text-foreground/60">
+                    <div className="flex justify-between text-[#4b5563]">
                       <dt>Shipping</dt>
-                      <dd>{totals.shipping === 0 ? "Free" : money(totals.shipping)}</dd>
+                      <dd className="font-medium text-[#111827]">
+                        {totals.shipping === 0 ? "Free" : money(totals.shipping)}
+                      </dd>
                     </div>
                   ) : null}
                   {totals.creditsDue > 0 ? (
-                    <div className="flex justify-between text-bronze">
+                    <div className="flex justify-between text-[#111827]">
                       <dt>Credits</dt>
-                      <dd className="inline-flex items-center gap-1">
+                      <dd className="inline-flex items-center gap-1 font-medium">
                         <Coins className="h-3.5 w-3.5" /> {totals.creditsDue}
                       </dd>
                     </div>
                   ) : null}
-                  <div className="flex justify-between border-t border-bronze/10 pt-3 text-base text-foreground">
-                    <dt>Total</dt>
-                    <dd>{money(totals.total)}</dd>
+                  <div className="flex justify-between border-t border-[#e5e7eb] pt-3 text-base">
+                    <dt className="font-medium text-[#111827]">Total</dt>
+                    <dd className="font-semibold text-[#111827]">{money(totals.total)}</dd>
                   </div>
                 </dl>
-                <GeoButton
-                  asChild
-                  variant="solid"
-                  className="mt-6 w-full uppercase tracking-[0.14em]"
+                <Link
+                  to="/gstore/checkout"
+                  search={{
+                    buyNow: undefined,
+                    slug: undefined,
+                    qty: undefined,
+                    Size: undefined,
+                    Colour: undefined,
+                    Design: undefined,
+                    CustomDesign: undefined,
+                    Instructions: undefined,
+                  }}
+                  className={cn(SF_STORE_CTA_BUTTON, "mt-6")}
                 >
-                  <Link
-                    to="/gstore/checkout"
-                    search={{
-                      buyNow: undefined,
-                      slug: undefined,
-                      qty: undefined,
-                      Size: undefined,
-                      Colour: undefined,
-                      Design: undefined,
-                      CustomDesign: undefined,
-                      Instructions: undefined,
-                    }}
-                  >
-                    Checkout
-                  </Link>
-                </GeoButton>
+                  Checkout
+                </Link>
               </AnimatedSection>
             </div>
           )}

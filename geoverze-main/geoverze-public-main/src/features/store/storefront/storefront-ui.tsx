@@ -11,6 +11,10 @@ export const SF_SHELL = "mx-auto w-full max-w-[1440px] px-[clamp(16px,3.75vw,54p
 /** Inter, used for section headings and navigation in the design. */
 export const SF_UI_FONT = "[font-family:var(--sf-font-ui)]";
 
+/** Primary Gstore CTA — black fill, white label (cart, bag, catalogue). */
+export const SF_STORE_CTA_BUTTON =
+  "inline-flex h-11 w-full items-center justify-center rounded-[26px] bg-black px-6 text-[13px] font-semibold uppercase tracking-[0.14em] text-white transition-colors duration-150 hover:bg-[#222222] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25 focus-visible:ring-offset-2";
+
 type StorefrontSectionHeaderProps = {
   headingId: string;
   title: string;
