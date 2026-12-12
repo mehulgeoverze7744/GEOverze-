@@ -84,6 +84,8 @@ import {
 import { persistGuestToken } from "../lib/gstoreGuestOrderAccess";
 import {
   formatInrPaise,
+  cartHasGstoreStickerSlugs,
+  computeShippingBreakdown,
   computeShippingMinor,
   computeTaxMinor,
   computeOrderTotalMinor,
@@ -92,7 +94,6 @@ import {
   gstoreLaunchOfferSavingsTotalMinor,
   gstoreTeeCompareAtMinorForSlug,
   type GstoreShippingMethod,
-  GSTORE_EXPRESS_SHIPPING_MINOR,
 } from "../lib/gstoreProductPrices";
 import { StorefrontLaunchOfferPrice } from "../storefront/StorefrontLaunchOfferPrice";
 import {
@@ -390,6 +391,7 @@ export function GstoreCheckoutScreen() {
     const p = getProductPrice(item.slug);
     return p?.physical ?? true;
   });
+  const hasStickers = cartHasGstoreStickerSlugs(checkoutItems.map((item) => item.slug));
 
   const subtotalMinor = creditsCheckout
     ? 0
@@ -406,7 +408,8 @@ export function GstoreCheckoutScreen() {
   // Product prices are GST-inclusive selling prices (launch offer where applicable).
   // taxMinor = GST extracted from the inclusive subtotal (display/reporting only).
   // totalMinor = inclusive subtotal + shipping — GST is NOT added again.
-  const shippingMinor = computeShippingMinor(shippingMethod, subtotalMinor, hasPhysical);
+  const shippingBreakdown = computeShippingBreakdown(shippingMethod, hasPhysical, hasStickers);
+  const shippingMinor = shippingBreakdown.totalMinor;
   const discountMinor = user
     ? computeMembershipDiscountMinor(subtotalMinor, gstoreDiscountBps)
     : 0;
@@ -1319,10 +1322,10 @@ export function GstoreCheckoutScreen() {
 
             <div className="space-y-3">
               {SHIPPING_OPTIONS.map(opt => {
-                const previewShipping = computeShippingMinor(opt.value, subtotalMinor, hasPhysical);
+                const previewBreakdown = computeShippingBreakdown(opt.value, hasPhysical, hasStickers);
+                const previewShipping = previewBreakdown.totalMinor;
                 const isFree = previewShipping === 0;
                 const isSelected = shippingMethod === opt.value;
-                const showExpressSurcharge = opt.value === "express" && hasPhysical;
 
                 return (
                   <label
@@ -1351,11 +1354,11 @@ export function GstoreCheckoutScreen() {
                           <span className="text-emerald-600 text-xs font-semibold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                             FREE
                           </span>
-                        ) : showExpressSurcharge ? (
+                        ) : (
                           <span className="text-[#111827] text-xs font-semibold bg-[#F3F4F6] px-2 py-0.5 rounded-full border border-[#E5E7EB]">
-                            +{formatInrPaise(GSTORE_EXPRESS_SHIPPING_MINOR)}
+                            +{formatInrPaise(previewShipping)}
                           </span>
-                        ) : null}
+                        )}
                       </div>
                       <p className="text-xs text-[#6B7280] mt-0.5">{opt.note}</p>
                     </div>
@@ -1733,14 +1736,34 @@ export function GstoreCheckoutScreen() {
                   </span>
                 </div>
               ) : null}
-              <div className="flex justify-between">
-                <span className="text-[#6B7280]">
-                  Shipping ({SHIPPING_OPTIONS.find(o => o.value === shippingMethod)?.label ?? shippingMethod})
-                </span>
-                <span className={shippingMinor === 0 ? "text-emerald-600 font-semibold" : "text-[#374151] font-medium"}>
-                  {shippingMinor === 0 ? "FREE" : formatInrPaise(shippingMinor)}
-                </span>
-              </div>
+              {shippingBreakdown.stickerShippingMinor > 0 ? (
+                <div className="flex justify-between">
+                  <span className="text-[#6B7280]">Sticker shipping</span>
+                  <span className="text-[#374151] font-medium">
+                    {formatInrPaise(shippingBreakdown.stickerShippingMinor)}
+                  </span>
+                </div>
+              ) : null}
+              {shippingBreakdown.deliverySurchargeMinor > 0 ? (
+                <div className="flex justify-between">
+                  <span className="text-[#6B7280]">
+                    Express delivery ({SHIPPING_OPTIONS.find(o => o.value === "express")?.label ?? "Express"})
+                  </span>
+                  <span className="text-[#374151] font-medium">
+                    {formatInrPaise(shippingBreakdown.deliverySurchargeMinor)}
+                  </span>
+                </div>
+              ) : null}
+              {shippingBreakdown.stickerShippingMinor === 0 &&
+              shippingBreakdown.deliverySurchargeMinor === 0 &&
+              hasPhysical ? (
+                <div className="flex justify-between">
+                  <span className="text-[#6B7280]">
+                    Shipping ({SHIPPING_OPTIONS.find(o => o.value === shippingMethod)?.label ?? shippingMethod})
+                  </span>
+                  <span className="text-emerald-600 font-semibold">FREE</span>
+                </div>
+              ) : null}
               {!creditsCheckout ? (
                 <div className="flex justify-between">
                   <span className="text-[#6B7280]">GST (included)</span>

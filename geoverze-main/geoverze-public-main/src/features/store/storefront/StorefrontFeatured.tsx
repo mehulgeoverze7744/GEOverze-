@@ -9,7 +9,7 @@ export function StorefrontFeatured() {
       <Link
         to="/gstore/category/$slug"
         params={{ slug: "tshirts" }}
-        aria-label="Featured collection — shop now"
+        aria-label="Featured collection — shop T-shirts"
         className="group/featured relative block h-[clamp(340px,39.24vw,565px)] overflow-hidden bg-[#2a6f9e]"
       >
         <picture className="absolute inset-0 block h-full w-full">
@@ -39,9 +39,6 @@ export function StorefrontFeatured() {
           />
           <span className="relative text-[clamp(1.25rem,1.95vw,1.75rem)] font-bold text-white">
             FEATURED COLLECTION
-          </span>
-          <span className="relative mt-3 text-[clamp(1rem,1.4vw,1.25rem)] font-medium text-white">
-            Shop Now
           </span>
         </div>
       </Link>

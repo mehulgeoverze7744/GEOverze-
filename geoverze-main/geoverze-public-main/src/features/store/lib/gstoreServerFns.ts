@@ -42,6 +42,7 @@ const GstoreShippingCountrySchema = z
   .refine(isIndiaShippingDestination, { message: INDIA_SHIPPING_ONLY_MESSAGE });
 import {
   getProductPrice,
+  cartHasGstoreStickerSlugs,
   computeShippingMinor,
   isGstoreShippingMethod,
   computeTaxMinor,
@@ -340,6 +341,9 @@ export const createGstoreOrderFn = createServerFn({ method: "POST" })
       (sum, i) => sum + i.line_total_minor, 0,
     );
     const hasPhysical = validatedItems.some((i) => i.physical);
+    const hasStickers = cartHasGstoreStickerSlugs(
+      validatedItems.map((i) => i.product_slug),
+    );
     if (!isGstoreShippingMethod(details.shippingMethod)) {
       throw new Error("Invalid delivery method.");
     }
@@ -347,6 +351,7 @@ export const createGstoreOrderFn = createServerFn({ method: "POST" })
       details.shippingMethod,
       subtotalMinor,
       hasPhysical,
+      hasStickers,
     );
     const sb = makeSupabaseClient(access_token);
     const membershipDiscount = await quoteMembershipDiscount(sb, subtotalMinor);
@@ -987,6 +992,7 @@ export const createGstoreGuestOrderFn = createServerFn({ method: "POST" })
       const p = getProductPrice(item.slug);
       return p?.physical ?? true;
     });
+    const hasStickers = cartHasGstoreStickerSlugs(data.items.map((item) => item.slug));
 
     for (const item of data.items) {
       const product = getProductPrice(item.slug);
@@ -1013,7 +1019,12 @@ export const createGstoreGuestOrderFn = createServerFn({ method: "POST" })
     if (!isGstoreShippingMethod(data.details.shippingMethod ?? "standard")) {
       throw new Error("Invalid delivery method.");
     }
-    const shippingMinor = computeShippingMinor(data.details.shippingMethod ?? "standard", subtotalMinor, hasPhysical);
+    const shippingMinor = computeShippingMinor(
+      data.details.shippingMethod ?? "standard",
+      subtotalMinor,
+      hasPhysical,
+      hasStickers,
+    );
     const taxMinor      = computeTaxMinor(subtotalMinor, shippingMinor); // extracted, not added
     const totalMinor    = computeOrderTotalMinor(subtotalMinor, shippingMinor, 0);
 

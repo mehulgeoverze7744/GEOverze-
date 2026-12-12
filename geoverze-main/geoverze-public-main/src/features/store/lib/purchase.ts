@@ -7,6 +7,10 @@
 import type { CartLine } from "@/stores/cartStore";
 
 import type { Order, OrderLine } from "../data/orders";
+import {
+  cartHasGstoreStickerSlugs,
+  computeShippingBreakdown,
+} from "./gstoreProductPrices";
 
 export const SHIPPING_METHODS = [
   { id: "standard", label: "Standard Delivery — FREE", note: "Delivery within 7 days", amount: 0 },
@@ -21,6 +25,8 @@ export type Totals = {
   /** Money value of cash-priced lines, in minor units. */
   subtotal: number;
   shipping: number;
+  /** Sticker flat shipping portion (paise), when applicable. */
+  stickerShipping: number;
   tax: number;
   /** Money discount from applying credits, in minor units. */
   creditDiscount: number;
@@ -59,11 +65,13 @@ export function computeTotals(
   const subtotal = cashLines.reduce((n, l) => n + lineMoney(l), 0);
   const creditsDue = creditOnly.reduce((n, l) => n + lineCredits(l), 0);
   const needsShipping = cashLines.some((l) => l.category !== "" && isPhysical(l.category));
-
-  const shipping =
+  const hasStickers = cartHasGstoreStickerSlugs(cashLines.map((l) => l.slug));
+  const shippingBreakdown =
     needsShipping && subtotal > 0
-      ? (SHIPPING_METHODS.find((m) => m.id === options.shipping)?.amount ?? 0)
-      : 0;
+      ? computeShippingBreakdown(options.shipping, true, hasStickers)
+      : { stickerShippingMinor: 0, deliverySurchargeMinor: 0, totalMinor: 0 };
+  const shipping = shippingBreakdown.totalMinor;
+  const stickerShipping = shippingBreakdown.stickerShippingMinor;
   const tax = Math.round(subtotal * TAX_RATE);
 
   const spendable = Math.max(0, options.balance - creditsDue);
@@ -73,6 +81,7 @@ export function computeTotals(
   return {
     subtotal,
     shipping,
+    stickerShipping,
     tax,
     creditDiscount,
     total: Math.max(0, subtotal + shipping + tax - creditDiscount),

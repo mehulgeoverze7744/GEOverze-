@@ -654,10 +654,26 @@ export type GstoreShippingMethod = "standard" | "express";
 
 export const GSTORE_EXPRESS_SHIPPING_MINOR = 15_000; // ₹150
 
+/**
+ * Flat standard shipping (once per order) when live sticker collections are in the cart.
+ * Must match `gstore_sticker_standard_shipping_minor()` in Postgres.
+ */
+export const GSTORE_STICKER_STANDARD_SHIPPING_MINOR = 4_900; // ₹49
+
 export const GSTORE_SHIPPING_COSTS: Record<GstoreShippingMethod, number> = {
   standard: 0,
   express: GSTORE_EXPRESS_SHIPPING_MINOR,
 };
+
+export type GstoreShippingBreakdown = {
+  stickerShippingMinor: number;
+  deliverySurchargeMinor: number;
+  totalMinor: number;
+};
+
+export function cartHasGstoreStickerSlugs(slugs: readonly string[]): boolean {
+  return slugs.some((slug) => isGstoreStickerSlug(slug));
+}
 
 /** @deprecated Free standard delivery — no minimum order threshold. */
 export const FREE_SHIPPING_THRESHOLD_MINOR = 0;
@@ -680,6 +696,30 @@ export function gstoreDeliveryEstimateLabel(method: GstoreShippingMethod): strin
 }
 
 /**
+ * INR shipping breakdown for physical Gstore orders.
+ * Sticker flat shipping applies once per cart (not per sticker line). Express surcharge is order-wide.
+ */
+export function computeShippingBreakdown(
+  method: string,
+  hasPhysical: boolean,
+  hasStickers: boolean,
+): GstoreShippingBreakdown {
+  if (!hasPhysical) {
+    return { stickerShippingMinor: 0, deliverySurchargeMinor: 0, totalMinor: 0 };
+  }
+
+  const stickerShippingMinor = hasStickers ? GSTORE_STICKER_STANDARD_SHIPPING_MINOR : 0;
+  const deliverySurchargeMinor =
+    isGstoreShippingMethod(method) && method === "express" ? GSTORE_EXPRESS_SHIPPING_MINOR : 0;
+
+  return {
+    stickerShippingMinor,
+    deliverySurchargeMinor,
+    totalMinor: stickerShippingMinor + deliverySurchargeMinor,
+  };
+}
+
+/**
  * Compute the INR shipping surcharge for physical Gstore orders.
  * Subtotal is ignored (kept for call-site compatibility). Digital-only carts: ₹0.
  */
@@ -687,10 +727,9 @@ export function computeShippingMinor(
   method: string,
   _subtotalMinor: number,
   hasPhysical: boolean,
+  hasStickers = false,
 ): number {
-  if (!hasPhysical) return 0;
-  if (!isGstoreShippingMethod(method)) return 0;
-  return GSTORE_SHIPPING_COSTS[method];
+  return computeShippingBreakdown(method, hasPhysical, hasStickers).totalMinor;
 }
 
 /**

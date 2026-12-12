@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   computeOrderTotalMinor,
+  computeShippingBreakdown,
   computeShippingMinor,
   computeTaxMinor,
   GSTORE_BASICS_MONOGRAM_EARTHFORM_LAUNCH_PRICE_MINOR,
@@ -10,11 +11,14 @@ import {
   GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR,
   GSTORE_BASICS_TEE_PRICE_MINOR,
   GSTORE_EXPRESS_SHIPPING_MINOR,
+  GSTORE_STICKER_STANDARD_SHIPPING_MINOR,
+  GSTORE_STICKER_PRICE_MINOR,
   GSTORE_PRIME_BLOOM_PRICE_MINOR,
   GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR,
   GSTORE_PRIME_TEE_PRICE_MINOR,
   GSTORE_GST_RATE,
   GSTORE_STICKER_CREDITS,
+  cartHasGstoreStickerSlugs,
   getProductPrice,
   gstoreTeeCompareAtMinorForSlug,
   gstoreTeeLaunchSavingsMinorForSlug,
@@ -131,12 +135,41 @@ test("GST is extracted from inclusive launch subtotal and never added again", ()
   assert.equal(computeOrderTotalMinor(subtotal, shipping), subtotal);
 });
 
-test("Gstore shipping: standard free, express ₹150, digital none", () => {
+test("Gstore shipping: tee-only standard free, express ₹150, digital none", () => {
   assert.equal(computeShippingMinor("standard", GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR, true), 0);
   assert.equal(
     computeShippingMinor("express", GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR, true),
     GSTORE_EXPRESS_SHIPPING_MINOR,
   );
+  assert.equal(computeShippingMinor("standard", 0, false), 0);
+});
+
+test("sticker-only cart: flat sticker shipping once on standard", () => {
+  const breakdown = computeShippingBreakdown("standard", true, true);
+  assert.equal(breakdown.stickerShippingMinor, GSTORE_STICKER_STANDARD_SHIPPING_MINOR);
+  assert.equal(breakdown.deliverySurchargeMinor, 0);
+  assert.equal(breakdown.totalMinor, GSTORE_STICKER_STANDARD_SHIPPING_MINOR);
+  assert.equal(
+    computeOrderTotalMinor(GSTORE_STICKER_PRICE_MINOR * 2, breakdown.totalMinor),
+    GSTORE_STICKER_PRICE_MINOR * 2 + GSTORE_STICKER_STANDARD_SHIPPING_MINOR,
+  );
+});
+
+test("mixed tee + sticker cart: sticker flat once plus optional express", () => {
+  const slugs = ["vanta", "different-by-default"];
+  assert.equal(cartHasGstoreStickerSlugs(slugs), true);
+  const standard = computeShippingBreakdown("standard", true, true);
+  assert.equal(standard.totalMinor, GSTORE_STICKER_STANDARD_SHIPPING_MINOR);
+  const express = computeShippingBreakdown("express", true, true);
+  assert.equal(
+    express.totalMinor,
+    GSTORE_STICKER_STANDARD_SHIPPING_MINOR + GSTORE_EXPRESS_SHIPPING_MINOR,
+  );
+});
+
+test("tee-only cart never receives sticker shipping", () => {
+  assert.equal(cartHasGstoreStickerSlugs(["eclipse", "vanta"]), false);
+  assert.equal(computeShippingMinor("standard", GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR, true, false), 0);
 });
 
 test("sticker collections are ₹150 GST-inclusive", () => {

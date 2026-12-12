@@ -145,10 +145,23 @@ export function CartScreen() {
                     <dt>Subtotal</dt>
                     <dd>{money(totals.subtotal)}</dd>
                   </div>
-                  <div className="flex justify-between text-foreground/60">
-                    <dt>Shipping</dt>
-                    <dd>{totals.shipping === 0 ? "Free" : money(totals.shipping)}</dd>
-                  </div>
+                  {totals.stickerShipping > 0 ? (
+                    <div className="flex justify-between text-foreground/60">
+                      <dt>Sticker shipping</dt>
+                      <dd>{money(totals.stickerShipping)}</dd>
+                    </div>
+                  ) : null}
+                  {totals.shipping - totals.stickerShipping > 0 ? (
+                    <div className="flex justify-between text-foreground/60">
+                      <dt>Express delivery</dt>
+                      <dd>{money(totals.shipping - totals.stickerShipping)}</dd>
+                    </div>
+                  ) : totals.stickerShipping === 0 ? (
+                    <div className="flex justify-between text-foreground/60">
+                      <dt>Shipping</dt>
+                      <dd>{totals.shipping === 0 ? "Free" : money(totals.shipping)}</dd>
+                    </div>
+                  ) : null}
                   {totals.creditsDue > 0 ? (
                     <div className="flex justify-between text-bronze">
                       <dt>Credits</dt>
