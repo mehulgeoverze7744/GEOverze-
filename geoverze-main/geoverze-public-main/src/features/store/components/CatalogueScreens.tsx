@@ -78,7 +78,7 @@ import {
   type Product,
 } from "../data/products";
 import { STORE_CATEGORIES, categoryById, isComingSoonCategory } from "../data/taxonomy";
-import { filterProducts, sortProducts } from "../lib/filter";
+import { filterProducts, sortBrowseAllProducts, sortProducts } from "../lib/filter";
 import { defaultOptions } from "../lib/cart";
 import { money } from "../lib/format";
 import {
@@ -336,7 +336,7 @@ export function StoreBrowse() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const results = useMemo(() => {
-    const base = sortProducts(
+    const base = sortBrowseAllProducts(
       filterProducts(BROWSE_PRODUCTS, {
         group: "all",
         category,

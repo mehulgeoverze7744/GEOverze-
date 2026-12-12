@@ -2,6 +2,7 @@
 import type { Product } from "../data/products";
 import { isProductListed } from "../data/products";
 import {
+  browseMerchandisePriorityTier as merchandiseTier,
   PRICE_BANDS,
   type AvailabilityId,
   type CreditFilterId,
@@ -88,6 +89,29 @@ export function sortProducts(products: readonly Product[], sort: StoreSortId): P
     default:
       return list.sort((a, b) => b.popularity - a.popularity);
   }
+}
+
+export function browseMerchandisePriorityTier(product: Product) {
+  return merchandiseTier(product.category, product.group);
+}
+
+/**
+ * Collections / All Products sort: tiered merchandise priority, then existing sort within each tier.
+ * Apply after filters so pagination sees T-shirts before stickers.
+ */
+export function sortBrowseAllProducts(
+  products: readonly Product[],
+  sort: StoreSortId = "popular",
+): Product[] {
+  const withinTier = sortProducts(products, sort);
+  const ranked = withinTier.map((product, index) => ({ product, index }));
+  ranked.sort((a, b) => {
+    const tierDelta =
+      browseMerchandisePriorityTier(a.product) - browseMerchandisePriorityTier(b.product);
+    if (tierDelta !== 0) return tierDelta;
+    return a.index - b.index;
+  });
+  return ranked.map((entry) => entry.product);
 }
 
 export function bestSellers(products: readonly Product[], limit?: number): readonly Product[] {

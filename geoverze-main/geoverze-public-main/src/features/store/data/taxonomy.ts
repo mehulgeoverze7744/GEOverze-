@@ -275,3 +275,20 @@ export const STORE_SORTS = [
 ] as const;
 
 export type StoreSortId = (typeof STORE_SORTS)[number]["id"];
+
+/** Collections / All Products shelf tiers — lower sorts first. */
+export type BrowseMerchandisePriorityTier = 0 | 1 | 2;
+
+/**
+ * Merchandise priority for the All Products browse shelf (Collections nav).
+ * New catalogue items with category `tshirts` automatically sort first.
+ */
+export function browseMerchandisePriorityTier(
+  category: StoreCategoryId,
+  group: StoreGroupId,
+): BrowseMerchandisePriorityTier {
+  if (category === "tshirts") return 0;
+  if (category === "stickers" || category === "accessories") return 1;
+  if (group === "merch") return 2;
+  return 2;
+}
