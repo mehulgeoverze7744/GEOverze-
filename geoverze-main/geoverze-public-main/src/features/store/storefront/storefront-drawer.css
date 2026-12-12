@@ -1,11 +1,12 @@
 /*
- * GStore mobile navigation drawer only.
- * Other sheets (site GeoDrawer, dialogs) keep their own chrome.
+ * Gstore storefront side sheets (hamburger menu + bag drawer).
+ * Shared frosted viewport scrim; panel chrome differs per sheet.
  */
 
 .sf-glass-drawer-overlay,
 .sf-glass-drawer-overlay.overlay-scrim,
-.overlay-scrim:has(+ .sf-glass-drawer) {
+.overlay-scrim:has(+ .sf-glass-drawer),
+.overlay-scrim:has(+ .sf-cart-drawer) {
   background-color: rgb(23 35 53 / 0.28) !important;
   backdrop-filter: blur(16px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
@@ -197,8 +198,38 @@
   }
 }
 
+/* Bag drawer — crisp white panel; viewport blur comes from the shared scrim above. */
+.sf-cart-drawer {
+  isolation: isolate;
+  background-color: #fff !important;
+  border-left: 1px solid #e5e7eb !important;
+  box-shadow:
+    -20px 0 48px rgb(23 35 53 / 0.12),
+    -4px 0 18px rgb(23 35 53 / 0.06) !important;
+}
+
+/* Custom header close — hide the default Sheet chrome button. */
+.sf-cart-drawer > button.absolute {
+  display: none;
+}
+
+/* Mobile: full-viewport bag (unchanged presentation vs prior full-screen cart). */
+@media (max-width: 639px) {
+  .sf-cart-drawer {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (min-width: 640px) {
+  .sf-cart-drawer {
+    max-width: 28rem;
+  }
+}
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .overlay-scrim:has(+ .sf-glass-drawer),
+  .overlay-scrim:has(+ .sf-cart-drawer),
   .sf-glass-drawer-overlay.overlay-scrim {
     background-color: rgb(23 35 53 / 0.48);
   }

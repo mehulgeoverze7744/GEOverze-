@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ShoppingBag, X } from "lucide-react";
+import { useEffect } from "react";
 
 import {
   Sheet,
@@ -71,15 +72,25 @@ export function StorefrontCartSheet() {
     balance: balance ?? 0,
   });
 
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent
         side="right"
         className={cn(
-          "flex w-full flex-col gap-0 border-l border-[#e5e7eb] bg-white p-0 sm:max-w-md",
+          "sf-cart-drawer flex w-full max-w-full flex-col gap-0 p-0",
+          "transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-[350ms]",
           SF_UI_FONT,
         )}
-        overlayClassName="bg-black/25 backdrop-blur-[2px]"
+        overlayClassName="sf-glass-drawer-overlay overlay-scrim bg-[rgb(23_35_53/0.28)] backdrop-blur-[16px] backdrop-saturate-150"
       >
         <SheetHeader className="flex-row items-center justify-between space-y-0 border-b border-[#e5e7eb] px-5 py-4 text-left">
           <div className="min-w-0 flex-1">
