@@ -165,12 +165,15 @@ export const useStoreStore = create<StoreState>()(
         }
       },
       view: (slug) =>
-        set((state) => ({
-          recentlyViewed: [slug, ...state.recentlyViewed.filter((entry) => entry !== slug)].slice(
-            0,
-            8,
-          ),
-        })),
+        set((state) => {
+          if (state.recentlyViewed[0] === slug) return state;
+          return {
+            recentlyViewed: [
+              slug,
+              ...state.recentlyViewed.filter((entry) => entry !== slug),
+            ].slice(0, 8),
+          };
+        }),
       rememberSearch: (query) => {
         const normalized = query.trim().replace(/\s+/g, " ");
         if (!normalized) return;

@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { useAuthStore } from "@/stores/authStore";
 import { useStoreStore } from "@/stores/storeStore";
 
+import { isMissingUserStoreWishlistTableError } from "./user-store-wishlist-errors";
 import { deleteWishlistItem, fetchServerWishlist, insertWishlistItem } from "./user-store-wishlist";
 
 /** Union local + server slugs, preserving server order then local-only additions. */
@@ -15,10 +16,30 @@ export function mergeWishlist(local: string[], server: string[]): string[] {
 }
 
 let lastHydratedUserId: string | null = null;
+let wishlistServerUnavailable = false;
+
+/** True when Supabase wishlist table is missing or unreachable — local wishlist still works. */
+export function isStoreWishlistServerAvailable() {
+  return !wishlistServerUnavailable;
+}
+
+function markWishlistServerUnavailable(error: unknown) {
+  if (!isMissingUserStoreWishlistTableError(error)) return false;
+  wishlistServerUnavailable = true;
+  console.warn(
+    "Gstore wishlist: public.user_store_wishlist is not available. Using local wishlist only until the migration is applied.",
+  );
+  return true;
+}
 
 /** Hydrate store wishlist from Supabase, merging with scoped localStorage. */
 export async function hydrateStoreWishlist(user: User) {
   if (lastHydratedUserId === user.id) return;
+
+  if (wishlistServerUnavailable) {
+    lastHydratedUserId = user.id;
+    return;
+  }
 
   const local = useStoreStore
     .getState()
@@ -34,16 +55,21 @@ export async function hydrateStoreWishlist(user: User) {
       try {
         await insertWishlistItem(user.id, slug);
       } catch (error) {
+        if (markWishlistServerUnavailable(error)) break;
         console.error(`Failed to push wishlist item "${slug}"`, error);
       }
     }
 
-    if (authUserStill(user.id)) {
+    if (authUserStill(user.id) && !wishlistServerUnavailable) {
       useStoreStore.getState().replaceWishlist(merged);
-      lastHydratedUserId = user.id;
     }
   } catch (error) {
+    markWishlistServerUnavailable(error);
     console.error("Failed to hydrate Gstore wishlist", error);
+  } finally {
+    if (authUserStill(user.id)) {
+      lastHydratedUserId = user.id;
+    }
   }
 }
 
@@ -57,6 +83,12 @@ export function resetStoreWishlistHydration() {
 
 /** Sync a wishlist toggle to Supabase when authenticated. */
 export async function syncWishlistToggle(userId: string, slug: string, saved: boolean) {
-  if (saved) await insertWishlistItem(userId, slug);
-  else await deleteWishlistItem(userId, slug);
+  if (wishlistServerUnavailable) return;
+  try {
+    if (saved) await insertWishlistItem(userId, slug);
+    else await deleteWishlistItem(userId, slug);
+  } catch (error) {
+    if (markWishlistServerUnavailable(error)) return;
+    throw error;
+  }
 }

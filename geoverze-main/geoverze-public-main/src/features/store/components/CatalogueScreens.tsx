@@ -903,8 +903,8 @@ export function ProductScreen() {
   const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
-    if (product) view(product.slug);
-  }, [product, view]);
+    view(slug);
+  }, [slug, view]);
 
   // Storefront signature tees (BLOOM, TERRA, ORBIT, ECLIPSE)
   // get the clean-white storefront design. This check is placed after all hooks
