@@ -7,19 +7,23 @@ import { useStoreStore } from "@/stores/storeStore";
 
 import { isPurchaseLocked, type Product } from "../data/products";
 import { cartLineIdForProduct, defaultOptions, toCartLine } from "./cart";
-import { resolveStoreProduct } from "./resolveStoreProduct";
-import { isProductionRewardSlug } from "./rewards";
 import {
+  gstorePaymentMethodFromOptions,
   productSupportsDualPayment,
   toGstoreDualPaymentCartLine,
   type GstorePaymentMethod,
 } from "./gstoreDualPricing";
+import { resolveStoreProduct } from "./resolveStoreProduct";
+import { isProductionRewardSlug } from "./rewards";
+import { isSlugInWishlist, wishlistItemMissingOptions } from "./wishlist";
 
 export function useStoreActions() {
   const add = useCartStore((s) => s.add);
   const remove = useCartStore((s) => s.remove);
   const toggleWishlist = useStoreStore((s) => s.toggleWishlist);
-  const wishlist = useStoreStore((s) => s.wishlist);
+  const addWishlistFromCartLine = useStoreStore((s) => s.addWishlistFromCartLine);
+  const removeWishlistItem = useStoreStore((s) => s.removeWishlistItem);
+  const wishlistItems = useStoreStore((s) => s.wishlistItems);
   const navigate = useNavigate();
 
   const addProduct = (
@@ -63,13 +67,13 @@ export function useStoreActions() {
 
     add(line);
     const paymentNote =
-    line.unitAmount === null
-      ? "Ready to checkout with credits."
-      : hybridPayment === "credits"
+      line.unitAmount === null
         ? "Ready to checkout with credits."
-        : product.price === null
-          ? "Ready to claim with credits."
-          : "Waiting in your cart.";
+        : hybridPayment === "credits"
+          ? "Ready to checkout with credits."
+          : product.price === null
+            ? "Ready to claim with credits."
+            : "Waiting in your cart.";
     toast.success(`${product.name} added`, {
       id: "gstore-add-to-bag",
       duration: 3000,
@@ -77,12 +81,8 @@ export function useStoreActions() {
       action: {
         label: "View cart",
         onClick: () => {
-          const path =
-            typeof window !== "undefined" ? window.location.pathname : "";
-          if (
-            path.startsWith("/gstore") &&
-            !path.startsWith("/gstore/checkout")
-          ) {
+          const path = typeof window !== "undefined" ? window.location.pathname : "";
+          if (path.startsWith("/gstore") && !path.startsWith("/gstore/checkout")) {
             useCartStore.getState().setCartDrawerOpen(true);
           } else {
             void navigate({ to: "/gstore/cart" });
@@ -101,12 +101,91 @@ export function useStoreActions() {
   };
 
   const wishlistToggle = (slug: string) => {
-    const saved = wishlist.includes(slug);
+    const saved = isSlugInWishlist(wishlistItems, slug);
     toggleWishlist(slug);
     toast[saved ? "message" : "success"](saved ? "Removed from wishlist" : "Saved to wishlist", {
       description: resolveStoreProduct(slug)?.name ?? "",
     });
   };
 
-  return { addProduct, removeProduct, wishlistToggle, wishlist };
+  const saveCartLineForLater = (lineId: string) => {
+    const line = useCartStore.getState().lines.find((row) => row.id === lineId);
+    if (!line) return;
+    useCartStore.getState().remove(lineId);
+    addWishlistFromCartLine(line);
+    toast.success("SAVED TO WISHLIST", {
+      id: "gstore-save-for-later",
+      duration: 3000,
+      description: line.name,
+    });
+  };
+
+  const moveWishlistItemToBag = (itemId: string) => {
+    const item = wishlistItems.find((row) => row.id === itemId);
+    if (!item) return;
+    const product =
+      resolveStoreProduct(item.slug) ??
+      resolveStoreProduct(item.slug.replace(/^gstore-/, ""));
+    if (!product) {
+      toast.error("This product is no longer available.");
+      removeWishlistItem(itemId);
+      return;
+    }
+
+    const missing = wishlistItemMissingOptions(product, item.options);
+    if (missing.length > 0) {
+      toast.message("Choose your options", {
+        description: `Select ${missing.join(" and ")} on the product page before moving to your bag.`,
+        action: {
+          label: "View product",
+          onClick: () =>
+            void navigate({ to: "/gstore/product/$slug", params: { slug: product.slug } }),
+        },
+      });
+      return;
+    }
+
+    if (isPurchaseLocked(product)) {
+      toast.message("Coming soon", {
+        description: `${product.name} isn’t available to purchase yet.`,
+      });
+      return;
+    }
+
+    if (product.stock === "sold-out") {
+      toast.error(`${product.name} is sold out`, { description: "We restock most items weekly." });
+      return;
+    }
+
+    const payment = productSupportsDualPayment(product)
+      ? gstorePaymentMethodFromOptions(item.options)
+      : undefined;
+
+    removeWishlistItem(itemId);
+    addProduct(product, item.options, item.quantity, payment);
+  };
+
+  const removeFromWishlist = (itemId: string) => {
+    const item = wishlistItems.find((row) => row.id === itemId);
+    if (!item) return;
+    const product = resolveStoreProduct(item.slug);
+    removeWishlistItem(itemId);
+    toast.message("Removed from wishlist", {
+      duration: 3000,
+      description: product?.name ?? item.slug,
+    });
+  };
+
+  const wishlist = wishlistItems.map((entry) => entry.slug);
+
+  return {
+    addProduct,
+    removeProduct,
+    wishlistToggle,
+    wishlist,
+    wishlistItems,
+    saveCartLineForLater,
+    moveWishlistItemToBag,
+    removeFromWishlist,
+  };
 }

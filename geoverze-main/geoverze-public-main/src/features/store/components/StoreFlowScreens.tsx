@@ -25,7 +25,7 @@ import { useStoreStore } from "@/stores/storeStore";
 
 import { CartLineRow } from "./CartLineRow";
 import { OrderCard } from "./OrderCard";
-import { ProductCard } from "./ProductCard";
+import { WishlistItemCard } from "./WishlistItemCard";
 import { StorefrontRewardsCatalog } from "./StorefrontRewardsCatalog";
 import { isCartLinePurchaseLocked, isRetiredProductSlug } from "../data/catalogAvailability";
 import { type Product } from "../data/products";
@@ -75,7 +75,7 @@ export function CartScreen() {
   const saved = useCartStore((s) => s.saved);
   const setQuantity = useCartStore((s) => s.setQuantity);
   const remove = useCartStore((s) => s.remove);
-  const saveForLater = useCartStore((s) => s.saveForLater);
+  const { saveCartLineForLater } = useStoreActions();
   const moveToCart = useCartStore((s) => s.moveToCart);
   const removeSaved = useCartStore((s) => s.removeSaved);
   const balance = useStoreCredits();
@@ -141,7 +141,7 @@ export function CartScreen() {
                     line={line}
                     onQuantity={setQuantity}
                     onRemove={remove}
-                    onSave={saveForLater}
+                    onSave={saveCartLineForLater}
                   />
                 ))}
               </div>
@@ -412,15 +412,18 @@ export function RewardsScreen() {
 
 /** Saved items. */
 export function WishlistScreen() {
-  const balance = useStoreCredits();
-  const { addProduct, wishlistToggle, wishlist } = useStoreActions();
-  const entitlements = useEntitlements();
+  const { wishlistItems, moveWishlistItemToBag, removeFromWishlist } = useStoreActions();
   const { products: catalogueProducts } = useStoreCatalogue();
   const hydrated = useStorePersistHydrated();
-  const items = wishlist
-    .map((id) => catalogueProductBySlug(catalogueProducts, id) ?? resolveStoreProduct(id))
-    .filter(
-      (product): product is Product => Boolean(product) && !isRetiredProductSlug(product.slug),
+  const rows = wishlistItems
+    .map((entry) => {
+      const product =
+        catalogueProductBySlug(catalogueProducts, entry.slug) ?? resolveStoreProduct(entry.slug);
+      if (!product || isRetiredProductSlug(product.slug)) return null;
+      return { entry, product };
+    })
+    .filter((row): row is { entry: (typeof wishlistItems)[number]; product: Product } =>
+      Boolean(row),
     );
 
   /*
@@ -435,8 +438,7 @@ export function WishlistScreen() {
       {/* ── Storefront nav — same icon buttons as homepage / category pages ── */}
       <StorefrontNav variant="solid" />
 
-      {/* ── Wishlist content — dark background preserves existing dark-theme UI ── */}
-      <div className="bg-background text-foreground min-h-[calc(100dvh-64px)] pb-[var(--space-section-sm)]">
+      <div className="min-h-[calc(100dvh-64px)] bg-[#f5f6f8] pb-[var(--space-section-sm)] text-[#111827]">
         <PageHeader
           eyebrow="Gstore"
           title="Wishlist"
@@ -446,30 +448,30 @@ export function WishlistScreen() {
         <SectionContainer size="wide">
           {!hydrated ? (
             <EmptyState icon={Heart} title="Loading wishlist…" />
-          ) : items.length === 0 ? (
-            <EmptyState
-              icon={Heart}
-              title="Wishlist is empty"
-              description="Tap the heart on any product to save it here. Wishlist and cart work independently."
-              action={
-                <GeoButton asChild variant="solid">
-                  <Link to="/gstore">Explore Gstore</Link>
-                </GeoButton>
-              }
-            />
+          ) : rows.length === 0 ? (
+            <div className="flex flex-col items-center justify-center px-4 py-[clamp(48px,12vw,120px)] text-center">
+              <span className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-full border border-[#e5e7eb] bg-white text-[#6b7280]">
+                <Heart className="h-6 w-6" strokeWidth={1.35} aria-hidden />
+              </span>
+              <h2 className={`text-lg font-medium tracking-tight text-[#111827] ${SF_UI_FONT}`}>
+                Wishlist is empty
+              </h2>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#6b7280]">
+                Tap the heart on any product to save it here. Wishlist and cart work independently.
+              </p>
+              <Link to="/gstore/browse" className={cn(SF_STORE_CTA_BUTTON, "mt-8 max-w-xs")}>
+                Explore Gstore
+              </Link>
+            </div>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {items.map((product) => (
-                <ProductCard
-                  key={product.slug}
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {rows.map(({ entry, product }) => (
+                <WishlistItemCard
+                  key={entry.id}
+                  item={entry}
                   product={product}
-                  saved
-                  owned={isProductOwned(entitlements, product.slug)}
-                  affordable={
-                    balance !== null && product.credits !== null && product.credits <= balance
-                  }
-                  onToggleWishlist={wishlistToggle}
-                  onAdd={(p) => addProduct(p)}
+                  onMoveToBag={moveWishlistItemToBag}
+                  onRemove={removeFromWishlist}
                 />
               ))}
             </div>

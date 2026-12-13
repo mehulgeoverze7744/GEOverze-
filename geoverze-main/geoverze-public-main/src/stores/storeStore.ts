@@ -9,6 +9,13 @@ import { create } from "zustand";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 
 import { syncWishlistToggle } from "@/features/store/data/sync-store-wishlist";
+import { cartLineIdForProduct, defaultOptions } from "@/features/store/lib/cart";
+import {
+  type WishlistItem,
+  wishlistItemFromCartLine,
+  wishlistItemFromProduct,
+} from "@/features/store/lib/wishlist";
+import { resolveStoreProduct } from "@/features/store/lib/resolveStoreProduct";
 import {
   emptyStoreSnapshot,
   getActiveStorePersistScope,
@@ -19,11 +26,12 @@ import {
   switchStorePersistScope,
   type PersistedStoreSnapshot,
 } from "@/features/store/lib/store-store-persistence";
+import type { CartLine } from "@/stores/cartStore";
 import { GVRZE_PERSIST_NAMES, readMigratingValue } from "@/lib/persist-key-migration";
 import { useAuthStore } from "@/stores/authStore";
 
 type PersistedStoreState = {
-  wishlist: string[];
+  wishlistItems: WishlistItem[];
   recentlyViewed: string[];
   recentSearches: string[];
 };
@@ -32,6 +40,8 @@ type StoreState = PersistedStoreState & {
   toggleWishlist: (slug: string) => void;
   removeWishlist: (slug: string) => void;
   replaceWishlist: (slugs: string[]) => void;
+  addWishlistFromCartLine: (line: CartLine) => void;
+  removeWishlistItem: (id: string) => void;
   view: (slug: string) => void;
   rememberSearch: (query: string) => void;
   clearRecentSearches: () => void;
@@ -42,7 +52,7 @@ const MAX_RECENT_SEARCHES = 8;
 
 function snapshotFromState(state: StoreState): PersistedStoreSnapshot {
   return {
-    wishlist: state.wishlist,
+    wishlistItems: state.wishlistItems,
     recentlyViewed: state.recentlyViewed,
     recentSearches: state.recentSearches,
   };
@@ -53,6 +63,10 @@ function maybeSyncWishlist(userId: string | undefined, slug: string, saved: bool
   void syncWishlistToggle(userId, slug, saved).catch((error) =>
     console.error("Gstore wishlist sync failed", error),
   );
+}
+
+function slugStillInWishlist(items: WishlistItem[], slug: string): boolean {
+  return items.some((entry) => entry.slug === slug);
 }
 
 const scopedStorage: StateStorage = {
@@ -70,24 +84,85 @@ export const useStoreStore = create<StoreState>()(
     (set, get) => ({
       ...emptyStoreSnapshot,
       toggleWishlist: (slug) => {
-        const wasSaved = get().wishlist.includes(slug);
-        set((state) => ({
-          wishlist: wasSaved
-            ? state.wishlist.filter((entry) => entry !== slug)
-            : [slug, ...state.wishlist],
-        }));
+        const items = get().wishlistItems;
+        const hasSlug = slugStillInWishlist(items, slug);
+        if (hasSlug) {
+          const next = items.filter((entry) => entry.slug !== slug);
+          set({ wishlistItems: next });
+          persistActiveStoreSnapshot(snapshotFromState(get()));
+          maybeSyncWishlist(useAuthStore.getState().user?.id, slug, false);
+          return;
+        }
+
+        const product = resolveStoreProduct(slug);
+        const entry = product
+          ? wishlistItemFromProduct(product)
+          : { id: slug, slug, options: {}, quantity: 1 };
+        if (items.some((row) => row.id === entry.id)) return;
+
+        set({ wishlistItems: [entry, ...items] });
         persistActiveStoreSnapshot(snapshotFromState(get()));
-        maybeSyncWishlist(useAuthStore.getState().user?.id, slug, !wasSaved);
+        maybeSyncWishlist(useAuthStore.getState().user?.id, slug, true);
       },
       removeWishlist: (slug) => {
-        if (!get().wishlist.includes(slug)) return;
-        set((state) => ({ wishlist: state.wishlist.filter((entry) => entry !== slug) }));
+        if (!slugStillInWishlist(get().wishlistItems, slug)) return;
+        set((state) => ({
+          wishlistItems: state.wishlistItems.filter((entry) => entry.slug !== slug),
+        }));
         persistActiveStoreSnapshot(snapshotFromState(get()));
         maybeSyncWishlist(useAuthStore.getState().user?.id, slug, false);
       },
       replaceWishlist: (slugs) => {
-        set({ wishlist: [...new Set(slugs)] });
+        const current = get().wishlistItems;
+        const seen = new Set<string>();
+        const next: WishlistItem[] = [];
+
+        for (const slug of slugs) {
+          const existing = current.filter((entry) => entry.slug === slug);
+          if (existing.length > 0) {
+            for (const row of existing) {
+              if (seen.has(row.id)) continue;
+              next.push(row);
+              seen.add(row.id);
+            }
+          } else {
+            const product = resolveStoreProduct(slug);
+            if (!product) continue;
+            const row = wishlistItemFromProduct(product);
+            if (seen.has(row.id)) continue;
+            next.push(row);
+            seen.add(row.id);
+          }
+        }
+
+        set({ wishlistItems: next });
         persistActiveStoreSnapshot(snapshotFromState(get()));
+      },
+      addWishlistFromCartLine: (line) => {
+        const entry = wishlistItemFromCartLine(line);
+        const items = get().wishlistItems;
+        if (items.some((row) => row.id === entry.id)) {
+          set({
+            wishlistItems: items.map((row) =>
+              row.id === entry.id ? { ...entry, quantity: row.quantity } : row,
+            ),
+          });
+        } else {
+          set({ wishlistItems: [entry, ...items] });
+        }
+        persistActiveStoreSnapshot(snapshotFromState(get()));
+        maybeSyncWishlist(useAuthStore.getState().user?.id, line.slug, true);
+      },
+      removeWishlistItem: (id) => {
+        const items = get().wishlistItems;
+        const target = items.find((row) => row.id === id);
+        if (!target) return;
+        const next = items.filter((row) => row.id !== id);
+        set({ wishlistItems: next });
+        persistActiveStoreSnapshot(snapshotFromState(get()));
+        if (!slugStillInWishlist(next, target.slug)) {
+          maybeSyncWishlist(useAuthStore.getState().user?.id, target.slug, false);
+        }
       },
       view: (slug) =>
         set((state) => ({
@@ -121,12 +196,34 @@ export const useStoreStore = create<StoreState>()(
     }),
     {
       name: GVRZE_PERSIST_NAMES.storeScoped,
-      // Must match persistActiveStoreSnapshot's written version, or hydrate
-      // discards the snapshot (zustand persist requires migrate when versions differ).
-      version: 3,
+      version: 4,
+      migrate: (persisted, version) => {
+        const state = persisted as PersistedStoreState & { wishlist?: string[] };
+        if (version >= 4 && Array.isArray(state.wishlistItems)) {
+          return state as unknown as StoreState;
+        }
+        const legacySlugs = Array.isArray(state.wishlist) ? state.wishlist : [];
+        const wishlistItems: WishlistItem[] = [];
+        const seen = new Set<string>();
+        for (const slug of legacySlugs) {
+          const product = resolveStoreProduct(slug);
+          if (!product) continue;
+          const opts = defaultOptions(product);
+          const id = cartLineIdForProduct(product, opts);
+          if (seen.has(id)) continue;
+          wishlistItems.push({ id, slug: product.slug, options: opts, quantity: 1 });
+          seen.add(id);
+        }
+        return {
+          ...state,
+          wishlistItems,
+          recentlyViewed: state.recentlyViewed ?? [],
+          recentSearches: state.recentSearches ?? [],
+        } as unknown as StoreState;
+      },
       storage: createJSONStorage(() => scopedStorage),
       partialize: (state) => ({
-        wishlist: state.wishlist,
+        wishlistItems: state.wishlistItems,
         recentlyViewed: state.recentlyViewed,
         recentSearches: state.recentSearches,
       }),
@@ -142,7 +239,7 @@ export function activateStorePersistScope(nextScope: string) {
   let loaded = loadStoreSnapshotForActiveScope();
   if (
     nextScope === "anon" &&
-    loaded.wishlist.length === 0 &&
+    loaded.wishlistItems.length === 0 &&
     loaded.recentlyViewed.length === 0 &&
     loaded.recentSearches.length === 0
   ) {
@@ -151,15 +248,23 @@ export function activateStorePersistScope(nextScope: string) {
   }
 
   useStoreStore.setState({
-    wishlist: loaded.wishlist,
+    wishlistItems: loaded.wishlistItems,
     recentlyViewed: loaded.recentlyViewed,
     recentSearches: loaded.recentSearches,
   });
   persistActiveStoreSnapshot(loaded);
 }
 
-export const selectWishlist = (s: StoreState) => s.wishlist;
-export const selectWishlistCount = (s: StoreState) => s.wishlist.length;
+export const selectWishlistItems = (s: StoreState) => s.wishlistItems;
+export const selectWishlistCount = (s: StoreState) => s.wishlistItems.length;
+/** Unique product slugs saved (heart toggle checks any variant of a slug). */
+export const selectWishlist = (s: StoreState) => {
+  const slugs: string[] = [];
+  for (const entry of s.wishlistItems) {
+    if (!slugs.includes(entry.slug)) slugs.push(entry.slug);
+  }
+  return slugs;
+};
 export const selectRecentlyViewed = (s: StoreState) => s.recentlyViewed;
 export const selectRecentSearches = (s: StoreState) => s.recentSearches;
 
@@ -169,12 +274,12 @@ function bootstrapLegacyStoreSnapshot() {
 
   const current = loadStoreSnapshotForActiveScope();
   if (
-    current.wishlist.length > 0 ||
+    current.wishlistItems.length > 0 ||
     current.recentlyViewed.length > 0 ||
     current.recentSearches.length > 0
   ) {
     useStoreStore.setState({
-      wishlist: current.wishlist,
+      wishlistItems: current.wishlistItems,
       recentlyViewed: current.recentlyViewed,
       recentSearches: current.recentSearches,
     });
@@ -184,7 +289,7 @@ function bootstrapLegacyStoreSnapshot() {
   const legacy = readLegacyStoreSnapshot();
   if (
     !legacy ||
-    (legacy.wishlist.length === 0 &&
+    (legacy.wishlistItems.length === 0 &&
       legacy.recentlyViewed.length === 0 &&
       legacy.recentSearches.length === 0)
   ) {
@@ -193,7 +298,7 @@ function bootstrapLegacyStoreSnapshot() {
 
   persistActiveStoreSnapshot(legacy);
   useStoreStore.setState({
-    wishlist: legacy.wishlist,
+    wishlistItems: legacy.wishlistItems,
     recentlyViewed: legacy.recentlyViewed,
     recentSearches: legacy.recentSearches,
   });

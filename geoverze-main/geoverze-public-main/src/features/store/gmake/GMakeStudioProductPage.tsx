@@ -12,7 +12,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { useStoreStore } from "@/stores/storeStore";
+import { selectWishlist, useStoreStore } from "@/stores/storeStore";
 
 import { getProductPrice } from "../lib/gstoreProductPrices";
 import { StorefrontNav } from "../storefront/StorefrontNav";
@@ -42,7 +42,7 @@ export function GMakeStudioProductPage({ tee }: { tee: StorefrontTeeProduct }) {
   const [colorId, setColorId] = useState(defaultColorId);
   const [gender, setGender] = useState<"men" | "women">("men");
   const navigate = useNavigate();
-  const wishlist = useStoreStore((state) => state.wishlist);
+  const wishlist = useStoreStore((state) => selectWishlist(state));
   const toggleWishlist = useStoreStore((state) => state.toggleWishlist);
   const saved = wishlist.includes(tee.id);
 

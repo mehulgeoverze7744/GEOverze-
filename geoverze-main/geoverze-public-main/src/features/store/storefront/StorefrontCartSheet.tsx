@@ -19,6 +19,7 @@ import { resolveCartLine } from "../lib/cart";
 import { money } from "../lib/format";
 import { computeTotals } from "../lib/purchase";
 import { useStoreCredits } from "../lib/useStoreCredits";
+import { useStoreActions } from "../lib/useStoreActions";
 import { SF_STORE_CTA_BUTTON, SF_UI_FONT } from "./storefront-ui";
 
 const checkoutSearch = {
@@ -100,7 +101,7 @@ export function StorefrontCartSheet() {
   const setOpen = useCartStore((s) => s.setCartDrawerOpen);
   const lines = useCartStore((s) => s.lines);
   const remove = useCartStore((s) => s.remove);
-  const saveForLater = useCartStore((s) => s.saveForLater);
+  const { saveCartLineForLater } = useStoreActions();
   const balance = useStoreCredits();
 
   function handleRemove(lineId: string) {
@@ -115,14 +116,7 @@ export function StorefrontCartSheet() {
   }
 
   function handleSaveForLater(lineId: string) {
-    const line = lines.find((l) => l.id === lineId);
-    if (!line) return;
-    saveForLater(lineId);
-    toast.success("Saved for later", {
-      id: "gstore-save-for-later",
-      duration: 3000,
-      description: resolveCartLine(line).name,
-    });
+    saveCartLineForLater(lineId);
   }
 
   const totals = computeTotals(lines, {

@@ -20,7 +20,10 @@ let lastHydratedUserId: string | null = null;
 export async function hydrateStoreWishlist(user: User) {
   if (lastHydratedUserId === user.id) return;
 
-  const local = [...useStoreStore.getState().wishlist];
+  const local = useStoreStore
+    .getState()
+    .wishlistItems.map((entry) => entry.slug)
+    .filter((slug, index, slugs) => slugs.indexOf(slug) === index);
 
   try {
     const server = await fetchServerWishlist(user.id);

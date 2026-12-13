@@ -2,14 +2,14 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { selectWishlist, useStoreStore } from "@/stores/storeStore";
+import { selectWishlistCount, useStoreStore } from "@/stores/storeStore";
 
 import { geostoreActionLinkClass } from "./geostore-action-link";
 
 /** Fixed Gstore wishlist icon — first control in the header action row. */
 export function GeostoreWishlistButton({ className }: { className?: string }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const wishlistCount = useStoreStore((state) => selectWishlist(state).length);
+  const wishlistCount = useStoreStore(selectWishlistCount);
   const onWishlistPage = pathname === "/gstore/wishlist";
 
   return (

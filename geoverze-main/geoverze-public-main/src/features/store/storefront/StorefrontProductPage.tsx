@@ -433,9 +433,9 @@ export function StorefrontProductPage({
   setGalleryIndexRef.current = setSelectedImageIdx;
 
   const navigate = useNavigate();
-  const wishlistItems = useStoreStore((s) => s.wishlist);
+  const wishlistSlugs = useStoreStore((s) => s.wishlistItems.map((row) => row.slug));
   const wishlistToggleFn = useStoreStore((s) => s.toggleWishlist);
-  const isSaved = wishlistItems.includes(slug);
+  const isSaved = wishlistSlugs.includes(slug);
   const { addProduct } = useStoreActions();
   const product = resolveStoreProduct(slug);
   const hybridCreditPrice = product ? resolveGstoreCreditPrice(product.slug) : null;
