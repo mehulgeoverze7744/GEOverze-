@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, X } from "lucide-react";
+import { Bookmark, ShoppingBag, Trash2, X } from "lucide-react";
 import { useEffect } from "react";
+import { toast } from "sonner";
 
 import {
   Sheet,
@@ -31,14 +32,25 @@ const checkoutSearch = {
   Instructions: undefined,
 } as const;
 
-function CartDrawerLine({ line }: { line: CartLine }) {
+function CartDrawerLine({
+  line,
+  onRemove,
+  onSaveForLater,
+}: {
+  line: CartLine;
+  onRemove: (lineId: string) => void;
+  onSaveForLater: (lineId: string) => void;
+}) {
   const display = resolveCartLine(line);
   const image = productImageForSlug(display.slug);
   const lineTotal =
     line.unitAmount !== null ? line.unitAmount * line.quantity : null;
+  const optionSummary = Object.entries(display.options)
+    .map(([k, v]) => `${k}: ${v}`)
+    .join(" · ");
 
   return (
-  <>
+    <div className="flex w-full gap-3">
       {image ? (
         <img
           src={image.src}
@@ -49,22 +61,69 @@ function CartDrawerLine({ line }: { line: CartLine }) {
         <span className="h-16 w-16 shrink-0 rounded-lg bg-[#f3f4f6]" />
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-[#111827]">{display.name}</p>
-        <p className="mt-0.5 text-xs text-[#6b7280]">Qty {line.quantity}</p>
-        <p className="mt-1 text-sm font-medium text-[#111827]">
-          {lineTotal !== null ? money(lineTotal) : "—"}
-        </p>
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-[#111827]">{display.name}</p>
+            {optionSummary ? (
+              <p className="mt-0.5 text-[11px] text-[#6b7280]">{optionSummary}</p>
+            ) : null}
+            <p className="mt-0.5 text-xs text-[#6b7280]">Qty {line.quantity}</p>
+            <p className="mt-1 text-sm font-medium text-[#111827]">
+              {lineTotal !== null ? money(lineTotal) : "—"}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onRemove(line.id)}
+            aria-label={`Remove ${display.name} from cart`}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#e5e7eb] text-[#6b7280] transition-colors hover:border-[#d1d5db] hover:text-[#111827]"
+          >
+            <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => onSaveForLater(line.id)}
+          className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[#6b7280] transition-colors hover:text-[#111827]"
+        >
+          <Bookmark className="h-3 w-3" strokeWidth={1.75} />
+          Save for later
+        </button>
       </div>
-    </>
+    </div>
   );
 }
 
-/** Right-hand bag panel — opened from the storefront nav cart icon or after add-to-bag. */
+/** Right-hand bag panel — opened from the storefront nav cart icon or View cart actions. */
 export function StorefrontCartSheet() {
   const open = useCartStore((s) => s.cartDrawerOpen);
   const setOpen = useCartStore((s) => s.setCartDrawerOpen);
   const lines = useCartStore((s) => s.lines);
+  const remove = useCartStore((s) => s.remove);
+  const saveForLater = useCartStore((s) => s.saveForLater);
   const balance = useStoreCredits();
+
+  function handleRemove(lineId: string) {
+    const line = lines.find((l) => l.id === lineId);
+    remove(lineId);
+    if (line) {
+      toast.message(`${resolveCartLine(line).name} removed`, {
+        description: "Removed from your cart.",
+        duration: 3000,
+      });
+    }
+  }
+
+  function handleSaveForLater(lineId: string) {
+    const line = lines.find((l) => l.id === lineId);
+    if (!line) return;
+    saveForLater(lineId);
+    toast.success("Saved for later", {
+      id: "gstore-save-for-later",
+      duration: 3000,
+      description: resolveCartLine(line).name,
+    });
+  }
 
   const totals = computeTotals(lines, {
     shipping: "standard",
@@ -129,8 +188,12 @@ export function StorefrontCartSheet() {
             <>
               <ul className="divide-y divide-[#e5e7eb]">
                 {lines.map((line) => (
-                  <li key={line.id} className="flex gap-3 py-4 first:pt-0">
-                    <CartDrawerLine line={line} />
+                  <li key={line.id} className="py-4 first:pt-0">
+                    <CartDrawerLine
+                      line={line}
+                      onRemove={handleRemove}
+                      onSaveForLater={handleSaveForLater}
+                    />
                   </li>
                 ))}
               </ul>

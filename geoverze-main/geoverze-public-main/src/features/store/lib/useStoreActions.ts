@@ -62,13 +62,6 @@ export function useStoreActions() {
       : toCartLine(product, options ?? defaultOptions(product), quantity);
 
     add(line);
-    if (
-      typeof window !== "undefined" &&
-      window.location.pathname.startsWith("/gstore") &&
-      !window.location.pathname.startsWith("/gstore/checkout")
-    ) {
-      useCartStore.getState().setCartDrawerOpen(true);
-    }
     const paymentNote =
     line.unitAmount === null
       ? "Ready to checkout with credits."
@@ -78,8 +71,24 @@ export function useStoreActions() {
           ? "Ready to claim with credits."
           : "Waiting in your cart.";
     toast.success(`${product.name} added`, {
+      id: "gstore-add-to-bag",
+      duration: 3000,
       description: paymentNote,
-      action: { label: "View cart", onClick: () => void navigate({ to: "/gstore/cart" }) },
+      action: {
+        label: "View cart",
+        onClick: () => {
+          const path =
+            typeof window !== "undefined" ? window.location.pathname : "";
+          if (
+            path.startsWith("/gstore") &&
+            !path.startsWith("/gstore/checkout")
+          ) {
+            useCartStore.getState().setCartDrawerOpen(true);
+          } else {
+            void navigate({ to: "/gstore/cart" });
+          }
+        },
+      },
     });
   };
 
