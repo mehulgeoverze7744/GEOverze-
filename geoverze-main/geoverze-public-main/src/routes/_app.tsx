@@ -14,6 +14,7 @@ import { useAuthStore } from "@/stores/authStore";
 
 import "@/features/profile/styles/account-pages-light.css";
 import "@/features/profile/styles/account-earth-blur.css";
+import "@/features/profile/styles/account-typography.css";
 
 function AccountChrome({ children }: { children: ReactNode }) {
   return (

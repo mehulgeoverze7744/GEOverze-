@@ -1,0 +1,46 @@
+/*
+ * Account-area typography weights (Quiz History, Settings, Billing, nav).
+ * Uses existing system font — no size changes.
+ */
+#gvrze-account {
+  --acct-fw-muted: 500;
+  --acct-fw-ui: 600;
+  --acct-fw-title: 700;
+  --acct-fw-hero: 800;
+}
+
+/* Secondary copy under account routes */
+#gvrze-account .settings-description,
+#gvrze-account .hr-description,
+#gvrze-account .bm-lede,
+#gvrze-account .bm-note,
+#gvrze-account .bm-plan-copy,
+#gvrze-account .bm-section-copy,
+#gvrze-account .bm-credit-copy,
+#gvrze-account .bm-credit-row__label,
+#gvrze-account .bm-credit-row__unit,
+#gvrze-account .settings-row-subtitle,
+#gvrze-account .hr-empty-body,
+#gvrze-account .hr-reward-note,
+#gvrze-account .hr-count {
+  font-weight: var(--acct-fw-muted);
+}
+
+/* Account nav — already charcoal; reinforce semibold */
+header[data-surface="account"] nav[aria-label="Main"] a {
+  font-weight: var(--acct-fw-ui);
+}
+
+/* Primary buttons in account shell */
+#gvrze-account .bm-btn,
+#gvrze-account .dashboard-cta-expedition,
+#gvrze-account .dashboard-cta-secondary,
+#gvrze-account .profile-edit-save,
+#gvrze-account .profile-edit-cancel {
+  font-weight: var(--acct-fw-ui);
+}
+
+#gvrze-account .bm-btn--solid,
+#gvrze-account .dashboard-cta-expedition {
+  font-weight: var(--acct-fw-title);
+}

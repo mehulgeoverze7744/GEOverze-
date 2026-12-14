@@ -78,7 +78,7 @@ div.bm > * {
 .bm-title {
   margin: 0.4rem 0 0;
   font-size: clamp(1.55rem, 2.8vw, 2.05rem);
-  font-weight: 300;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.12;
   color: #111827;
@@ -88,6 +88,7 @@ div.bm > * {
   margin: 0.4rem 0 0;
   max-width: 34rem;
   font-size: 0.84rem;
+  font-weight: 500;
   line-height: 1.5;
   color: #64748b;
 }
@@ -95,6 +96,7 @@ div.bm > * {
 .bm-note {
   margin: 0.35rem 0 0;
   font-size: 0.72rem;
+  font-weight: 500;
   line-height: 1.45;
   color: #94a3b8;
 }
@@ -288,7 +290,7 @@ div.bm > * {
 .bm-label {
   margin: 0;
   font-size: 0.62rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #b88a62;
@@ -322,7 +324,7 @@ div.bm > * {
 .bm-plan-name {
   margin: 0.85rem 0 0;
   font-size: clamp(1.55rem, 2.4vw, 1.95rem);
-  font-weight: 450;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.1;
   color: #111827;
@@ -332,6 +334,7 @@ div.bm > * {
   margin: 0.4rem 0 0;
   max-width: 28rem;
   font-size: 0.84rem;
+  font-weight: 500;
   line-height: 1.5;
   color: #64748b;
 }
@@ -340,7 +343,7 @@ div.bm > * {
 .bm-price {
   margin: 1rem 0 0;
   font-size: 1.15rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: #111827;
 }
@@ -348,7 +351,7 @@ div.bm > * {
 .bm-price span {
   margin-left: 0.2rem;
   font-size: 0.78rem;
-  font-weight: 450;
+  font-weight: 500;
   letter-spacing: 0;
   color: #64748b;
 }
@@ -365,6 +368,7 @@ div.bm > * {
 
 .bm-meta dt {
   font-size: 0.62rem;
+  font-weight: 600;
   letter-spacing: 0.04em;
   color: #94a3b8;
 }
@@ -372,7 +376,7 @@ div.bm > * {
 .bm-meta dd {
   margin: 0.28rem 0 0;
   font-size: 0.86rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.01em;
   text-transform: capitalize;
   color: #1f2937;
@@ -397,7 +401,7 @@ div.bm > * {
   border-radius: 999px;
   border: 1px solid transparent;
   font-size: 0.8rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
   transition:
@@ -510,7 +514,7 @@ div.bm > * {
 .bm-credit-row__label {
   font-size: 0.775rem;
   color: #64748b;
-  font-weight: 400;
+  font-weight: 600;
   margin: 0;
 }
 
@@ -523,7 +527,7 @@ div.bm > * {
 
 .bm-credit-row__value strong {
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 700;
   color: #111827;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -539,7 +543,7 @@ div.bm > * {
 .bm-credit-value {
   margin: 0.7rem 0 0;
   font-size: clamp(2.15rem, 4vw, 2.65rem);
-  font-weight: 300;
+  font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 0.95;
   color: #111827;
@@ -581,7 +585,7 @@ div.bm > * {
 .bm-section-title {
   margin: 0.28rem 0 0;
   font-size: 1.05rem;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: #111827;
 }
@@ -632,7 +636,7 @@ div.bm > * {
 
 .bm-invoice-name {
   font-size: 0.9rem;
-  font-weight: 520;
+  font-weight: 600;
   letter-spacing: -0.015em;
   color: #1f2937;
 }
@@ -654,7 +658,7 @@ div.bm > * {
   align-items: center;
   gap: 0.5rem;
   font-size: 0.88rem;
-  font-weight: 500;
+  font-weight: 600;
   color: #111827;
 }
 

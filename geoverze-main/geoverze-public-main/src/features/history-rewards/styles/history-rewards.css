@@ -26,6 +26,7 @@
 
 #gvrze-quiz-history .hr-eyebrow {
   font-size: 0.58rem;
+  font-weight: 600;
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--hr-muted);
@@ -34,7 +35,7 @@
 #gvrze-quiz-history .hr-title {
   margin-top: 0.55rem;
   font-size: clamp(1.4rem, 2.6vw, 1.75rem);
-  font-weight: 300;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--hr-ink);
@@ -50,6 +51,7 @@
   margin-top: 0.45rem;
   max-width: 34rem;
   font-size: 0.8125rem;
+  font-weight: 500;
   line-height: 1.55;
 }
 
@@ -93,7 +95,7 @@
 #gvrze-quiz-history .hr-stat-value,
 #gvrze-quiz-history .hr-stat-value--accent {
   font-size: clamp(1.15rem, 2vw, 1.35rem);
-  font-weight: 300;
+  font-weight: 700;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   color: var(--hr-ink);
@@ -109,6 +111,7 @@
 #gvrze-quiz-history .hr-stat-label {
   margin-top: 0.35rem;
   font-size: 0.55rem;
+  font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--hr-muted);
@@ -239,6 +242,7 @@
 #gvrze-quiz-history .hr-panel-label {
   margin-bottom: 0.85rem;
   font-size: 0.58rem;
+  font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--hr-muted);
@@ -263,6 +267,7 @@
       no-repeat right 0.65rem center,
     var(--hr-bg);
   font-size: 0.68rem;
+  font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--hr-ink);
   cursor: pointer;
@@ -299,6 +304,7 @@
   border: 1px solid var(--hr-line);
   background: var(--hr-bg);
   font-size: 0.75rem;
+  font-weight: 500;
   color: var(--hr-ink);
   outline: none;
 }
@@ -328,6 +334,7 @@
   border-bottom: 1px solid var(--hr-line);
   background: var(--hr-surface);
   font-size: 0.55rem;
+  font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--hr-muted);
@@ -364,9 +371,18 @@
 }
 
 #gvrze-account #gvrze-quiz-history .hr-table-title,
-#gvrze-quiz-history .hr-table-title,
+#gvrze-quiz-history .hr-table-title {
+  color: var(--hr-ink);
+  font-weight: 600;
+}
+
 #gvrze-quiz-history .hr-table-score {
   color: var(--hr-ink);
+  font-weight: 600;
+}
+
+#gvrze-quiz-history .hr-table-meta {
+  font-weight: 500;
 }
 
 #gvrze-account #gvrze-quiz-history .hr-table-meta,
@@ -556,7 +572,7 @@
 #gvrze-quiz-history .hr-reward-value {
   margin-top: 0.5rem;
   font-size: clamp(1.75rem, 3vw, 2.25rem);
-  font-weight: 300;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--hr-ink);
   background: none;
@@ -587,6 +603,7 @@
 
 #gvrze-quiz-history .hr-empty-title {
   font-size: 0.68rem;
+  font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--hr-ink);

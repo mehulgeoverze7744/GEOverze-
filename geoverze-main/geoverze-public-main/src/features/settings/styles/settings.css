@@ -23,6 +23,7 @@
 
 .settings-eyebrow {
   font-size: 0.58rem;
+  font-weight: 600;
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--ss-muted);
@@ -31,7 +32,7 @@
 .settings-title {
   margin-top: 0.55rem;
   font-size: clamp(1.45rem, 2.8vw, 1.85rem);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--ss-ink);
@@ -41,6 +42,7 @@
   margin-top: 0.45rem;
   max-width: 32rem;
   font-size: 0.8125rem;
+  font-weight: 500;
   line-height: 1.55;
   color: var(--ss-muted);
 }
@@ -51,6 +53,7 @@
   gap: 0.35rem;
   margin-bottom: 1rem;
   font-size: 0.75rem;
+  font-weight: 600;
   color: var(--ss-muted);
   transition: color 160ms ease;
 }
@@ -75,6 +78,7 @@
   margin-bottom: 0.5rem;
   padding-left: 0.15rem;
   font-size: 0.58rem;
+  font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ss-muted);
@@ -171,6 +175,7 @@
   display: block;
   margin-top: 0.25rem;
   font-size: 0.8125rem;
+  font-weight: 500;
   line-height: 1.4;
   color: var(--ss-muted);
 }
