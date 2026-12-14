@@ -11,7 +11,6 @@ import { SectionContainer } from "@/components/shared/SectionContainer";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase/client";
 
-import { paymentMethods } from "../data/billing";
 import { useMyBilling } from "../hooks/useMyBilling";
 import { usePricingCatalog } from "../hooks/usePricingCatalog";
 import { isRazorpayConfigured } from "../lib/checkout";
@@ -21,15 +20,6 @@ import {
 } from "../lib/mock-payment";
 import { cancelRazorpaySubscriptionFn } from "../lib/subscriptionServerFns";
 import "../styles/billing-membership.css";
-
-const PAYMENT_EMOJIS: Record<string, string> = {
-  cards: "💳",
-  upi: "📱",
-  netbanking: "🏦",
-  wallet: "👛",
-  international: "🌍",
-  future: "💰",
-};
 
 const UNAVAILABLE_BILLING =
   "Payment management activates once GVRZE's Razorpay integration is live.";
@@ -568,42 +558,6 @@ export function SubscriptionScreen() {
           ) : null}
         </section>
         )}
-
-        <section className="bm-section" aria-labelledby="payment-methods-heading">
-          <div className="bm-section-head">
-            <div>
-              <p className="bm-label">Payment methods</p>
-              <h2 id="payment-methods-heading" className="bm-section-title">
-                Not connected yet
-              </h2>
-              <p className="bm-section-copy">
-                No saved payment methods are stored on your account. Provider integration arrives
-                with the payments phase.
-              </p>
-            </div>
-          </div>
-          <div className="bm-methods">
-            {paymentMethods.map((method) => (
-              <article key={method.id} className="bm-method">
-                <span className="bm-method-icon" aria-hidden="true">
-                  {PAYMENT_EMOJIS[method.id] ?? "💳"}
-                </span>
-                <div>
-                  <h3 className="bm-method-name">{method.label}</h3>
-                  <p className="bm-method-copy">{method.description}</p>
-                </div>
-                <p
-                  className={cn(
-                    "bm-method-status",
-                    method.availability !== "planned" && "is-later",
-                  )}
-                >
-                  {method.availability === "planned" ? "Coming soon" : "Later"}
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
       </SectionContainer>
 
       {/* ── Cancellation confirmation / success modal ─────────────────────── */}

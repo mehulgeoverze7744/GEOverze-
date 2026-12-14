@@ -50,14 +50,21 @@ export function pickVerifiedOrderPayment(
 export function resolveReconcileEventType(input: {
   razorpaySubscriptionStatus: string;
   payment: ReconcilePaymentSnapshot | null;
+  /**
+   * When healing billing for an already-active membership, require a verified payment
+   * from Razorpay — do not mark billing succeeded without a gateway payment id.
+   */
+  requireVerifiedPayment?: boolean;
 }): "subscription.activated" | "subscription.charged" | null {
   const status = input.razorpaySubscriptionStatus.trim().toLowerCase();
   const paymentOk = paymentReadyForMembershipActivation(input.payment);
+  const requirePayment = input.requireVerifiedPayment === true;
 
   if (RAZORPAY_SUB_ACTIVE.has(status)) {
     if (paymentOk) {
       return status === "active" ? "subscription.activated" : "subscription.charged";
     }
+    if (requirePayment) return null;
     // Razorpay reports an active subscription — trust API status when reconcile has no payment row yet.
     if (status === "active" && !input.payment) {
       return "subscription.activated";

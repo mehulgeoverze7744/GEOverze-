@@ -64,6 +64,14 @@ test("resolveReconcileEventType maps active subscription with authorized payment
     }),
     "subscription.activated",
   );
+  assert.equal(
+    resolveReconcileEventType({
+      razorpaySubscriptionStatus: "active",
+      payment: null,
+      requireVerifiedPayment: true,
+    }),
+    null,
+  );
 });
 
 test("pickVerifiedOrderPayment prefers amount-matched captured payment", () => {

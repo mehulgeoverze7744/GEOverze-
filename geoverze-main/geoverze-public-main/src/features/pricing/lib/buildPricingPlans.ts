@@ -2,7 +2,7 @@ import type { PlanPromotionRow, SubscriptionPlanRow } from "../data/fetchSubscri
 import type { BillingCycle, PlanPrice, PricingPlan, TierId } from "../data/plans";
 import { TIER_ORDER, TIER_PRESENTATION } from "../data/plans";
 import { formatInrRupees } from "./formatInr";
-import { GST_CONFIG } from "./gstConfig";
+import { subscriptionGstUiEnabled } from "./gstConfig";
 
 /**
  * NOTE on catalog amounts:
@@ -13,10 +13,16 @@ import { GST_CONFIG } from "./gstConfig";
 
 const EMPTY_PROVIDER_IDS = { stripe: null, razorpay: null } as const;
 
-/** GST suffix appended to prices on the pricing page. */
-const GST_SUFFIX = GST_CONFIG.taxInclusive
-  ? " incl. GST"
-  : " + GST";
+/** Optional GST suffix on pricing plan notes (hidden until registration is ready). */
+function gstPricingSuffix(): string {
+  if (!subscriptionGstUiEnabled()) return "";
+  return " incl. GST";
+}
+
+function appendGstNote(rest: string): string {
+  const suffix = gstPricingSuffix();
+  return suffix ? `${suffix}. ${rest}` : rest;
+}
 
 function findPromotion(
   promotions: PlanPromotionRow[],
@@ -40,8 +46,8 @@ function buildMonthlyPrice(plan: SubscriptionPlanRow, promotions: PlanPromotionR
   if (promo) {
     const standard = plan.monthly_price_cents;
     const introNote = promo.intro_period_months
-      ? `First ${promo.intro_period_months} months, then ${formatInrRupees(standard)}/month.${GST_SUFFIX}. Billed monthly, cancel anytime.`
-      : `${GST_SUFFIX}. Billed monthly, cancel anytime.`;
+      ? `First ${promo.intro_period_months} months, then ${formatInrRupees(standard)}/month. ${appendGstNote("Billed monthly, cancel anytime.")}`
+      : appendGstNote("Billed monthly, cancel anytime.");
 
     return {
       amount: formatInrRupees(promo.price_cents),
@@ -55,7 +61,7 @@ function buildMonthlyPrice(plan: SubscriptionPlanRow, promotions: PlanPromotionR
   return {
     amount: formatInrRupees(plan.monthly_price_cents),
     cadence: "/ month",
-    note: `${GST_SUFFIX}. Billed monthly, cancel anytime.`,
+    note: appendGstNote("Billed monthly, cancel anytime."),
     providerPriceId: { ...EMPTY_PROVIDER_IDS },
   };
 }
@@ -75,8 +81,8 @@ function buildAnnualPrice(plan: SubscriptionPlanRow): PlanPrice {
   const savings = twelveMonthlyCost - plan.annual_price_cents;
   const note =
     savings > 0
-      ? `Save ${formatInrRupees(savings)} vs twelve monthly payments.${GST_SUFFIX}. Billed annually, cancel anytime.`
-      : `${GST_SUFFIX}. Billed annually, cancel anytime.`;
+      ? `Save ${formatInrRupees(savings)} vs twelve monthly payments. ${appendGstNote("Billed annually, cancel anytime.")}`
+      : appendGstNote("Billed annually, cancel anytime.");
 
   return {
     amount: formatInrRupees(plan.annual_price_cents),

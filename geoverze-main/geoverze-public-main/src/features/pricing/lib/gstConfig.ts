@@ -54,6 +54,17 @@ export const GST_CONFIG: GstConfig = {
 };
 
 /**
+ * Subscription checkout / pricing GST copy and tax breakdown tables.
+ * When false, UI shows catalog INR prices only; charge amounts stay tax-inclusive.
+ * Re-enable after GST registration documentation is in place.
+ */
+export const SUBSCRIPTION_GST_UI_ENABLED = false;
+
+export function subscriptionGstUiEnabled(): boolean {
+  return SUBSCRIPTION_GST_UI_ENABLED;
+}
+
+/**
  * Calculates the GST breakdown for a given catalog rupee amount.
  *
  * @param catalogRupees  - The catalog price in whole rupees (from subscription_plans).
