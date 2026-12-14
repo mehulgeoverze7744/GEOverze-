@@ -10,11 +10,7 @@ import { ImpGameHeader } from "../components/ImpGameHeader";
 import { ResultsOverlay } from "../components/ResultsOverlay";
 import { RoleRevealOverlay } from "../components/RoleRevealOverlay";
 import { VotingPanel } from "../components/VotingPanel";
-import type {
-  ImpRoomState,
-  ImpVoteStatusActive,
-  ImpVoteStatusReveal,
-} from "../types";
+import type { ImpRoomState, ImpVoteStatusActive, ImpVoteStatusReveal } from "../types";
 import { isRevealVoteStatus } from "../types";
 
 type ImposterGameScreenProps = {
@@ -23,11 +19,7 @@ type ImposterGameScreenProps = {
   onRestart: () => Promise<void>;
 };
 
-export function ImposterGameScreen({
-  state,
-  onStateUpdate,
-  onRestart,
-}: ImposterGameScreenProps) {
+export function ImposterGameScreen({ state, onStateUpdate, onRestart }: ImposterGameScreenProps) {
   const user = useAuthStore(selectUser);
   const myUserId = user?.id ?? "";
   const [roleAcknowledged, setRoleAcknowledged] = useState(false);
@@ -43,10 +35,7 @@ export function ImposterGameScreen({
 
   // ── Role reveal (shown once at game start until dismissed) ──────────────────
   const showRoleReveal =
-    room.status === "playing" &&
-    room.phase === "clue" &&
-    !!private_info &&
-    !roleAcknowledged;
+    room.status === "playing" && room.phase === "clue" && !!private_info && !roleAcknowledged;
 
   // ── Results overlay ─────────────────────────────────────────────────────────
   const showResults = room.phase === "reveal" && !!reveal;
@@ -62,10 +51,7 @@ export function ImposterGameScreen({
     <PageShell>
       {/* Role reveal overlay */}
       {showRoleReveal && private_info && (
-        <RoleRevealOverlay
-          privateInfo={private_info}
-          onDismiss={() => setRoleAcknowledged(true)}
-        />
+        <RoleRevealOverlay privateInfo={private_info} onDismiss={() => setRoleAcknowledged(true)} />
       )}
 
       {/* Results overlay */}
@@ -80,20 +66,13 @@ export function ImposterGameScreen({
         />
       )}
 
-      <SectionContainer
-        size="default"
-        className="pt-4 pb-8 space-y-5"
-      >
+      <SectionContainer size="default" className="pt-4 pb-8 space-y-5">
         {/* Header */}
         <ImpGameHeader room={room} participantCount={participants.length} />
 
         {/* Phase content */}
         {room.phase === "clue" && (
-          <CluePhasePanel
-            roomState={state}
-            myUserId={myUserId}
-            onStateUpdate={onStateUpdate}
-          />
+          <CluePhasePanel roomState={state} myUserId={myUserId} onStateUpdate={onStateUpdate} />
         )}
 
         {room.phase === "discussion" && (
@@ -114,13 +93,12 @@ export function ImposterGameScreen({
           />
         )}
 
-        {(room.phase === "finalizing" || room.phase === "voting") &&
-          !activeVoteStatus && (
-            <div className="flex flex-col items-center gap-3 py-16 text-foreground/50">
-              <Loader2 className="h-7 w-7 animate-spin" aria-hidden />
-              <p className="text-[0.88rem]">Calculating results…</p>
-            </div>
-          )}
+        {(room.phase === "finalizing" || room.phase === "voting") && !activeVoteStatus && (
+          <div className="flex flex-col items-center gap-3 py-16 text-foreground/50">
+            <Loader2 className="h-7 w-7 animate-spin" aria-hidden />
+            <p className="text-[0.88rem]">Calculating results…</p>
+          </div>
+        )}
       </SectionContainer>
     </PageShell>
   );

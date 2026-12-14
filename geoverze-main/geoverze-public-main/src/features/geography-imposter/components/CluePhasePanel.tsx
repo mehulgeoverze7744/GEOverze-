@@ -22,9 +22,7 @@ function ClueRow({ participant, clue, isCurrent, isMe }: ClueRowProps) {
   return (
     <div
       className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-colors ${
-        isCurrent
-          ? "bg-bronze/10 ring-1 ring-bronze/30"
-          : "bg-foreground/[0.03]"
+        isCurrent ? "bg-bronze/10 ring-1 ring-bronze/30" : "bg-foreground/[0.03]"
       }`}
     >
       <div
@@ -188,11 +186,7 @@ export function CluePhasePanel({ roomState, myUserId, onStateUpdate }: CluePhase
               onClick={() => void handleSubmit()}
               disabled={!clueInput.trim() || submitting}
             >
-              {submitting ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              ) : (
-                "Submit"
-              )}
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : "Submit"}
             </GeoButton>
           </div>
           <p className="text-[0.72rem] text-foreground/40">

@@ -4,12 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { GeoButton } from "@/components/shared";
-import type {
-  ImpParticipant,
-  ImpReveal,
-  ImpRoomState,
-  ImpVoteStatusReveal,
-} from "../types";
+import type { ImpParticipant, ImpReveal, ImpRoomState, ImpVoteStatusReveal } from "../types";
 
 type ResultsOverlayProps = {
   roomState: ImpRoomState;
@@ -72,9 +67,7 @@ export function ResultsOverlay({
               <UserX className="h-8 w-8 text-red-400" strokeWidth={1.6} aria-hidden />
             )}
           </div>
-          <h1
-            className={`text-2xl font-bold ${iCaught ? "text-emerald-400" : "text-red-400"}`}
-          >
+          <h1 className={`text-2xl font-bold ${iCaught ? "text-emerald-400" : "text-red-400"}`}>
             {iCaught ? "Imposter Caught!" : "Imposter Escaped!"}
           </h1>
           <p className="mt-2 text-[0.84rem] text-foreground/60">
@@ -113,9 +106,7 @@ export function ResultsOverlay({
               <p className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-emerald-400/70">
                 Actual word
               </p>
-              <p className="mt-1.5 text-[1.1rem] font-bold text-foreground">
-                {reveal.actual_word}
-              </p>
+              <p className="mt-1.5 text-[1.1rem] font-bold text-foreground">{reveal.actual_word}</p>
             </div>
             <div className="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-center">
               <p className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-red-400/70">
@@ -150,9 +141,7 @@ export function ResultsOverlay({
                     <div
                       key={p.user_id}
                       className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${
-                        isImp
-                          ? "bg-red-500/10 border border-red-500/20"
-                          : "bg-foreground/[0.03]"
+                        isImp ? "bg-red-500/10 border border-red-500/20" : "bg-foreground/[0.03]"
                       }`}
                     >
                       <span className="text-[0.82rem] font-medium flex-1 text-foreground">
@@ -229,11 +218,7 @@ export function ResultsOverlay({
               onClick={() => void handleRestart()}
               disabled={restarting}
             >
-              {restarting ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              ) : (
-                "Play Again"
-              )}
+              {restarting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : "Play Again"}
             </GeoButton>
           )}
           <GeoButton

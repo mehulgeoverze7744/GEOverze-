@@ -113,10 +113,7 @@ export function ImposterHubScreen() {
 
   return (
     <PageShell>
-      <SectionContainer
-        size="wide"
-        className="pt-6 pb-[var(--space-section-sm)]"
-      >
+      <SectionContainer size="wide" className="pt-6 pb-[var(--space-section-sm)]">
         <AnimatedSection>
           <Link
             to="/play"

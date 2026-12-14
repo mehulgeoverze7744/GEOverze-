@@ -23,8 +23,8 @@ export interface ImpRoom {
   host_user_id: string;
   status: ImpRoomStatus;
   phase: ImpGamePhase | null;
-  current_round: number;       // 0 = not started; 1-3 = active
-  current_clue_index: number;  // index into clue_order_N
+  current_round: number; // 0 = not started; 1-3 = active
+  current_clue_index: number; // index into clue_order_N
   phase_deadline: string | null;
   imposter_caught: boolean | null;
   max_players: number;
@@ -66,11 +66,23 @@ export interface ImpClue {
 
 // ── Chat ────────────────────────────────────────────────────────────────────
 
+export type ImpChatMessageKind = "text" | "emoji" | "sticker" | "reply";
+
+export interface ImpChatReplyRef {
+  id: string;
+  user_id: string;
+  body_preview: string;
+}
+
 export interface ImpChatMessage {
   id: string;
   user_id: string;
   body: string;
   created_at: string;
+  /** Omitted on legacy rows — treated as `text`. */
+  kind?: ImpChatMessageKind;
+  sticker_id?: string | null;
+  reply_to?: ImpChatReplyRef | null;
 }
 
 // ── Private info (own role + word only) ──────────────────────────────────────

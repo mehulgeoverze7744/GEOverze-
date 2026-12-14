@@ -23,10 +23,7 @@ import { cn } from "@/lib/utils";
 import { useStoreStore } from "@/stores/storeStore";
 import { membershipDiscountLabel } from "../lib/membershipDiscount";
 
-import {
-  productDetailShowsWashcareTab,
-  type StoreCategoryId,
-} from "../data/taxonomy";
+import { productDetailShowsWashcareTab, type StoreCategoryId } from "../data/taxonomy";
 import { defaultOptions } from "../lib/cart";
 import { resolveStoreProduct } from "../lib/resolveStoreProduct";
 import { useStoreActions } from "../lib/useStoreActions";
@@ -196,7 +193,8 @@ function SizeButton({
         selected
           ? "bg-black text-white"
           : "border border-[#d0d0d0] bg-white text-black hover:border-black",
-        disabled && "cursor-not-allowed border-[#e8e8e8] bg-[#f5f5f5] text-[#b0b0b0] hover:border-[#e8e8e8]",
+        disabled &&
+          "cursor-not-allowed border-[#e8e8e8] bg-[#f5f5f5] text-[#b0b0b0] hover:border-[#e8e8e8]",
       )}
     >
       {label}
@@ -288,9 +286,7 @@ function ColorSwatch({
 function RelatedCard({ product }: { product: SFRelatedProduct }) {
   const { addProduct } = useStoreActions();
   const relatedSellingMinor =
-    getProductPrice(product.slug)?.priceMinor ??
-    resolveStoreProduct(product.slug)?.price ??
-    null;
+    getProductPrice(product.slug)?.priceMinor ?? resolveStoreProduct(product.slug)?.price ?? null;
   const relatedMrpMinor = gstoreTeeCompareAtMinorForSlug(product.slug);
   const productLink = {
     to: "/gstore/product/$slug" as const,
@@ -314,12 +310,7 @@ function RelatedCard({ product }: { product: SFRelatedProduct }) {
         )}
         style={product.imageContain ? undefined : { backgroundColor: product.tone ?? "#f0f0f0" }}
       >
-        <Link
-          {...productLink}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="absolute inset-0 block"
-        >
+        <Link {...productLink} tabIndex={-1} aria-hidden="true" className="absolute inset-0 block">
           <img
             src={product.image}
             alt={product.imageAlt}
@@ -410,8 +401,7 @@ export function StorefrontProductPage({
   galleryAspectClassName = "aspect-[562/748] max-lg:aspect-[562/684]",
   gallerySurfaceClassName = "bg-[#f6f6f6]",
 }: StorefrontProductPageProps) {
-  const colorPickerColors =
-    enableColorSelector && colors && colors.length > 1 ? colors : undefined;
+  const colorPickerColors = enableColorSelector && colors && colors.length > 1 ? colors : undefined;
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [selectedColorId, setSelectedColorId] = useState<string | null>(
     colorPickerColors?.[0]?.id ?? null,
@@ -484,7 +474,9 @@ export function StorefrontProductPage({
     return images.filter((img) => Boolean(img.src));
   })();
 
-  const mainImage = galleryImages[selectedImageIdx] ?? galleryImages[0] ?? images[0] ?? { src: "", alt: name };
+  const mainImage = galleryImages[selectedImageIdx] ??
+    galleryImages[0] ??
+    images[0] ?? { src: "", alt: name };
   const galleryCount = galleryImages.length;
   galleryIndexRef.current = selectedImageIdx;
   galleryCountRef.current = galleryCount;
@@ -623,8 +615,7 @@ export function StorefrontProductPage({
     const options: Record<string, string> = {};
     if (selectedSize) options["Size"] = selectedSize;
     const colorLabel =
-      colorPickerColors?.find((entry) => entry.id === selectedColorId)?.label ??
-      defaultColourLabel;
+      colorPickerColors?.find((entry) => entry.id === selectedColorId)?.label ?? defaultColourLabel;
     if (colorLabel) options["Colour"] = colorLabel;
     addProduct(product, options, quantity, dualPayment ? paymentMethod : undefined);
   }
@@ -716,7 +707,10 @@ export function StorefrontProductPage({
           className={`${SF_SHELL} sfpp-product-grid grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-10`}
         >
           {/* ── Left: Gallery ──────────────────────────────────────────────── */}
-          <div ref={leftColRef} className="sfpp-left-col flex min-w-0 w-full flex-col gap-4 sm:flex-row">
+          <div
+            ref={leftColRef}
+            className="sfpp-left-col flex min-w-0 w-full flex-col gap-4 sm:flex-row"
+          >
             {/* Vertical thumbnail strip (desktop: col, mobile: row at bottom) */}
             {galleryImages.length > 1 && (
               <div
@@ -789,6 +783,7 @@ export function StorefrontProductPage({
                   src={mainImage.src}
                   alt={mainImage.alt}
                   priority
+                  hoverMagnifier
                   comingSoon={comingSoon}
                   fit={galleryImageFit}
                   surfaceClassName={gallerySurfaceClassName}
@@ -810,7 +805,9 @@ export function StorefrontProductPage({
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   {categorySlug !== "tshirts" ? (
-                    <p className={`text-[10px] uppercase tracking-[0.2em] text-[#888] ${SF_UI_FONT}`}>
+                    <p
+                      className={`text-[10px] uppercase tracking-[0.2em] text-[#888] ${SF_UI_FONT}`}
+                    >
                       {categoryLabel}
                     </p>
                   ) : null}
@@ -904,7 +901,9 @@ export function StorefrontProductPage({
               {!dualPayment ? <MemberDiscountHint /> : null}
               {dualPayment && paymentMethod === "inr" ? <MemberDiscountHint /> : null}
               {comingSoon ? (
-                <p className={`mt-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-black/40 ${SF_UI_FONT}`}>
+                <p
+                  className={`mt-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-black/40 ${SF_UI_FONT}`}
+                >
                   Coming soon
                 </p>
               ) : null}
@@ -933,8 +932,7 @@ export function StorefrontProductPage({
               {!colorPickerColors && defaultColourLabel && !comingSoon ? (
                 <div className="mt-5">
                   <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-[#555]">
-                    Colour:{" "}
-                    <span className="normal-case text-black">{defaultColourLabel}</span>
+                    Colour: <span className="normal-case text-black">{defaultColourLabel}</span>
                   </p>
                 </div>
               ) : null}
@@ -966,9 +964,7 @@ export function StorefrontProductPage({
                         key={s}
                         label={s}
                         selected={selectedSize === s}
-                        compactMobile={
-                          categorySlug === "tshirts" || categorySlug === "hoodies"
-                        }
+                        compactMobile={categorySlug === "tshirts" || categorySlug === "hoodies"}
                         onClick={() => setSelectedSize(s)}
                       />
                     ))}
@@ -1034,9 +1030,7 @@ export function StorefrontProductPage({
               <div className="sfpp-desc-body product-info-content mt-5 space-y-5">
                 {activeTab === "description" && (
                   <>
-                    {description && (
-                      <p className="whitespace-pre-line">{description}</p>
-                    )}
+                    {description && <p className="whitespace-pre-line">{description}</p>}
 
                     {highlights && highlights.length > 0 && (
                       <div>

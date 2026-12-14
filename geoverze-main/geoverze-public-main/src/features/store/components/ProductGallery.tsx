@@ -3,6 +3,7 @@ import { useState } from "react";
 import { CoverArt } from "@/features/play/components/CoverArt";
 import { cn } from "@/lib/utils";
 
+import { HoverMagnifierImage } from "./HoverMagnifierImage";
 import { globeGalleryExtras } from "../data/globeGalleries";
 import {
   mugGalleryFillsFrame,
@@ -84,19 +85,27 @@ export function ProductGallery({ product }: { product: Product }) {
               mugGalleryFrameAspect(product.slug),
             )}
           >
-            <MugPhoto
+            <HoverMagnifierImage
               src={activeMug.src}
               alt={activeMug.alt}
-              fillsFrame={mugFillsFrame}
-              objectPosition={activeMug.objectPosition}
+              containerClassName="absolute inset-0"
+              imgClassName={cn(
+                "absolute inset-0 h-full w-full",
+                mugFillsFrame ? "object-cover" : "object-contain",
+                !activeMug.objectPosition && "object-center",
+              )}
+              {...(activeMug.objectPosition
+                ? { style: { objectPosition: activeMug.objectPosition } }
+                : {})}
             />
           </div>
         ) : globePhoto && activeGlobe ? (
           <div className="relative aspect-[16/10] w-full bg-[#0b0a09]">
-            <img
+            <HoverMagnifierImage
               src={activeGlobe.src}
               alt={activeGlobe.alt}
-              className={cn(
+              containerClassName="absolute inset-0"
+              imgClassName={cn(
                 "absolute inset-0 h-full w-full",
                 globePhoto.fillFrame ? "object-cover" : "object-contain",
               )}
@@ -105,10 +114,11 @@ export function ProductGallery({ product }: { product: Product }) {
           </div>
         ) : stickerSheet ? (
           <div className="relative aspect-square w-full bg-white p-3 sm:p-4">
-            <img
+            <HoverMagnifierImage
               src={stickerSheet.src}
               alt={stickerSheet.alt}
-              className={cn(
+              containerClassName="absolute inset-0"
+              imgClassName={cn(
                 "absolute inset-0 h-full w-full",
                 stickerSheet.fillFrame
                   ? "object-cover object-center"

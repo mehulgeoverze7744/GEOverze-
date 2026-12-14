@@ -7,7 +7,10 @@ import type { ImpRoomState } from "../types";
 // When you run `supabase gen types --local` these casts can be removed.
 function rpc(fn: string, args: Record<string, unknown> = {}) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (supabase as any).rpc(fn, args) as Promise<{ data: unknown; error: { message: string } | null }>;
+  return (supabase as any).rpc(fn, args) as Promise<{
+    data: unknown;
+    error: { message: string } | null;
+  }>;
 }
 
 function parseState(data: unknown): ImpRoomState {
@@ -89,18 +92,32 @@ export async function submitImpClue(roomId: string, clue: string): Promise<ImpRo
   return parseState(data);
 }
 
-export async function sendImpMessage(roomId: string, body: string): Promise<void> {
-  const { error } = await rpc("send_imp_message", {
-    _room_id: roomId,
-    _body: body,
-  });
+export type SendImpChatPayload = {
+  body?: string;
+  kind?: "text" | "emoji" | "sticker" | "reply";
+  stickerId?: string;
+  replyToId?: string;
+};
+
+export async function sendImpMessage(
+  roomId: string,
+  payload: string | SendImpChatPayload,
+): Promise<void> {
+  const args =
+    typeof payload === "string"
+      ? { _room_id: roomId, _body: payload, _kind: "text" }
+      : {
+          _room_id: roomId,
+          _body: payload.body ?? "",
+          _kind: payload.kind ?? "text",
+          _sticker_id: payload.stickerId ?? null,
+          _reply_to_id: payload.replyToId ?? null,
+        };
+  const { error } = await rpc("send_imp_message", args);
   if (error) throw new Error(error.message);
 }
 
-export async function submitImpVote(
-  roomId: string,
-  targetUserId: string,
-): Promise<ImpRoomState> {
+export async function submitImpVote(roomId: string, targetUserId: string): Promise<ImpRoomState> {
   const { data, error } = await rpc("submit_imp_vote", {
     _room_id: roomId,
     _target_user_id: targetUserId,

@@ -68,14 +68,14 @@ export function RoleRevealOverlay({ privateInfo, onDismiss }: RoleRevealOverlayP
           </p>
           {isImposter && (
             <p className="mt-3 text-[0.78rem] text-foreground/50 leading-relaxed">
-              You have a <em>related but different</em> word. Give plausible clues without
-              revealing that your word differs from the others.
+              You have a <em>related but different</em> word. Give plausible clues without revealing
+              that your word differs from the others.
             </p>
           )}
           {!isImposter && (
             <p className="mt-3 text-[0.78rem] text-foreground/50 leading-relaxed">
-              Give clever clues for this word. One player among you has a different but
-              related word — figure out who!
+              Give clever clues for this word. One player among you has a different but related word
+              — figure out who!
             </p>
           )}
         </div>

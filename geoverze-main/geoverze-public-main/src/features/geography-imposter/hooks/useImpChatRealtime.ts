@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 import { supabase } from "@/lib/supabase/client";
+import { parseImpChatRow } from "../chat/parseImpChatRow";
 import type { ImpChatMessage } from "../types";
 
 /**
@@ -29,15 +30,8 @@ export function useImpChatRealtime(
           filter: `room_id=eq.${roomId}`,
         },
         (payload) => {
-          const row = payload.new as {
-            id: string;
-            user_id: string;
-            body: string;
-            created_at: string;
-          };
-          onMessagesRef.current([
-            { id: row.id, user_id: row.user_id, body: row.body, created_at: row.created_at },
-          ]);
+          const parsed = parseImpChatRow(payload.new as Record<string, unknown>);
+          if (parsed) onMessagesRef.current([parsed]);
         },
       )
       .subscribe();

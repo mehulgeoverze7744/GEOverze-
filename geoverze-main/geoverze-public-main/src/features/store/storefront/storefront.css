@@ -211,18 +211,9 @@ body:has(#gvrze-storefront) footer .mt-16.border-t {
   font-synthesis: none;
 }
 
-#gvrze-storefront.gvrze-storefront-product .product-info-content :where(
-    p,
-    li,
-    span,
-    ul,
-    ol,
-    div,
-    strong,
-    b,
-    em,
-    i
-  ) {
+#gvrze-storefront.gvrze-storefront-product
+  .product-info-content
+  :where(p, li, span, ul, ol, div, strong, b, em, i) {
   font-weight: 400 !important;
   color: #666666;
 }
@@ -308,6 +299,12 @@ body:has(#gvrze-storefront) footer .mt-16.border-t {
   background: #ffffff;
 }
 
+.sfpp-hover-magnifier img {
+  image-rendering: auto;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
 #gvrze-storefront.gvrze-storefront-product .sfpp-sticker-sheet-image {
   display: flex;
   align-items: center;
@@ -323,7 +320,9 @@ body:has(#gvrze-storefront) footer .mt-16.border-t {
 }
 
 @media (min-width: 1024px) {
-  #gvrze-storefront.gvrze-storefront-product .sfpp-main-image-stage--contain .sfpp-sticker-sheet-image {
+  #gvrze-storefront.gvrze-storefront-product
+    .sfpp-main-image-stage--contain
+    .sfpp-sticker-sheet-image {
     aspect-ratio: 1 / 1;
     max-height: 640px;
   }
@@ -655,4 +654,3 @@ body:has(#gvrze-storefront) footer .mt-16.border-t {
     padding-bottom: 0.25rem;
   }
 }
-
