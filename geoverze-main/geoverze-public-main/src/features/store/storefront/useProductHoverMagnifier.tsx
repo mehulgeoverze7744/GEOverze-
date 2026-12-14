@@ -45,6 +45,18 @@ function cssUrl(src: string): string {
   return `url("${src.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}")`;
 }
 
+function effectiveObjectFit(img: HTMLImageElement, fallback: ObjectFitMode): ObjectFitMode {
+  const painted = getComputedStyle(img).objectFit;
+  if (painted === "contain") return "contain";
+  if (painted === "cover") return "cover";
+  return fallback;
+}
+
+function resolveZoomSrc(img: HTMLImageElement, fallback: string): string {
+  const resolved = img.currentSrc || img.src;
+  return resolved || fallback;
+}
+
 type UseProductHoverMagnifierOptions = {
   enabled: boolean;
   containerRef: RefObject<HTMLElement | null>;
@@ -115,7 +127,7 @@ export function useProductHoverMagnifier({
       const container = containerRef.current;
       const img = imageRef.current;
       const card = cardRef.current;
-      const zoomSrc = zoomSrcRef.current;
+      const zoomSrc = resolveZoomSrc(img, zoomSrcRef.current);
       if (!container || !img || !card || !zoomSrc) return;
       if (!img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0) {
         card.style.opacity = "0";
@@ -134,7 +146,7 @@ export function useProductHoverMagnifier({
         imgRect.height,
         img.naturalWidth,
         img.naturalHeight,
-        fit,
+        effectiveObjectFit(img, fit),
       );
 
       const paintedLeft = imgRect.left + rendered.x;
@@ -166,8 +178,8 @@ export function useProductHoverMagnifier({
       const zoomedW = paintedW * ZOOM;
       const zoomedH = paintedH * ZOOM;
 
-      let posX = relX * zoomedW - cardW / 2;
-      let posY = relY * zoomedH - cardH / 2;
+      let posX = cardW / 2 - relX * zoomedW;
+      let posY = cardH / 2 - relY * zoomedH;
       posX = clamp(posX, cardW - zoomedW, 0);
       posY = clamp(posY, cardH - zoomedH, 0);
 
