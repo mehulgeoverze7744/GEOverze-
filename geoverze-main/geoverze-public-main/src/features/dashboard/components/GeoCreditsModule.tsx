@@ -6,12 +6,12 @@ import { GeoButton } from "@/components/shared/GeoButton";
 import { CreditProgressBar } from "@/features/progression/components/CreditProgressBar";
 import { useCreditHistory } from "@/features/progression/hooks/useCreditHistory";
 import { REDEMPTION } from "@/features/progression/data/player";
-import { useProgressionStore } from "@/stores/progressionStore";
+import { useAccountCredits } from "@/lib/account/useAccountData";
 import { cn } from "@/lib/utils";
 
 /** Premium reward currency module for GVRZE Credits. */
 export function GeoCreditsModule({ className }: { className?: string }) {
-  const walletBalance = useProgressionStore((s) => s.player.credits);
+  const walletBalance = useAccountCredits();
   const { monthlyEarned } = useCreditHistory();
 
   return (

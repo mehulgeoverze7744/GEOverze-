@@ -1,6 +1,5 @@
 /** Authoritative store credit balance from user_progression. */
-import { selectIsSignedIn, useAuthStore } from "@/stores/authStore";
-import { useProgressionStore } from "@/stores/progressionStore";
+import { useAccountData } from "@/lib/account/useAccountData";
 
 export type StoreCreditsState = {
   /** Whole credits when signed in; null when logged out or auth is still resolving. */
@@ -15,14 +14,11 @@ export function useStoreCredits(): number | null {
 
 /** Balance plus auth semantics for UI that needs loading/logged-out handling. */
 export function useStoreCreditsState(): StoreCreditsState {
-  const status = useAuthStore((s) => s.status);
-  const signedIn = status === "signed-in";
-  const authReady = status !== "unknown";
-  const credits = useProgressionStore((s) => s.player.credits);
+  const { authenticated, authLoading, player } = useAccountData();
 
   return {
-    balance: signedIn ? credits : null,
-    signedIn,
-    authReady,
+    balance: authenticated ? player.credits : null,
+    signedIn: authenticated,
+    authReady: !authLoading,
   };
 }

@@ -15,7 +15,7 @@ import { libraryTierLabel } from "@/features/library/lib/access-tier";
 import { formatJoinDate, useProfile } from "@/features/profile/lib/useProfile";
 import { useCreditHistory } from "@/features/progression/hooks/useCreditHistory";
 import { REDEMPTION } from "@/features/progression/data/player";
-import { selectPlayer, useProgressionStore } from "@/stores/progressionStore";
+import { useAccountPlayer } from "@/lib/account/useAccountData";
 import { cn } from "@/lib/utils";
 
 import { QUICK_STATUS_CARD_IMAGE } from "../lib/dashboardAssets";
@@ -29,7 +29,7 @@ import { DashboardEarthBackground } from "./DashboardEarthBackground";
  */
 export function DashboardHero({ className }: { className?: string }) {
   const profile = useProfile();
-  const player = useProgressionStore(selectPlayer);
+  const player = useAccountPlayer();
   const { monthlyEarned, loading: creditsLoading } = useCreditHistory();
   const { tier, displayName, loading: planLoading, signedIn } = useLibrarySubscriptionTier();
   const planName =

@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
 
 import { SF_ASSETS } from "@/features/store/storefront/storefront-assets";
-import { selectPlayer, useProgressionStore } from "@/stores/progressionStore";
+import { useAccountCredits } from "@/lib/account/useAccountData";
 import { cn } from "@/lib/utils";
 
 import "./dashboard-geostore-widget.css";
 
 /** Promotional Gstore banner — live credits plus the storefront hero. */
 export function DashboardGeostoreCard({ className }: { className?: string }) {
-  const credits = useProgressionStore(selectPlayer).credits;
+  const credits = useAccountCredits();
   const creditLabel = Number.isFinite(credits) ? Math.max(0, credits).toLocaleString() : "0";
 
   return (

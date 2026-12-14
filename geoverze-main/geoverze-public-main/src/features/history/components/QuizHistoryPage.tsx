@@ -14,11 +14,11 @@ import { Link } from "@tanstack/react-router";
 
 import {
   MODE_FILTERS,
-  QUIZ_RUNS,
   RANGE_FILTERS,
   RESULT_FILTERS,
   SORT_OPTIONS,
 } from "../data/history";
+import { useQuizRunHistory } from "../hooks/useQuizRunHistory";
 import { DEFAULT_FILTERS, filterRuns, summarise, type HistoryFilters } from "../lib/filter";
 import { QuizRunRow } from "./QuizRunRow";
 
@@ -30,7 +30,8 @@ import { QuizRunRow } from "./QuizRunRow";
  */
 export function QuizHistoryPage() {
   const [filters, setFilters] = useState<HistoryFilters>(DEFAULT_FILTERS);
-  const runs = useMemo(() => filterRuns(QUIZ_RUNS, filters), [filters]);
+  const { runs: sourceRuns, loading } = useQuizRunHistory();
+  const runs = useMemo(() => filterRuns(sourceRuns, filters), [filters, sourceRuns]);
   const summary = useMemo(() => summarise(runs), [runs]);
 
   const patch = <K extends keyof HistoryFilters>(key: K, value: HistoryFilters[K]) =>

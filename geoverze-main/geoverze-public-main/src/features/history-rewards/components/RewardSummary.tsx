@@ -6,11 +6,11 @@ import { CreditProgressBar } from "@/features/progression/components/CreditProgr
 import { REDEMPTION } from "@/features/progression/data/player";
 import { useCreditHistory } from "@/features/progression/hooks/useCreditHistory";
 import { RewardsCategoryShelf } from "@/features/store/components/RewardsCategoryShelf";
-import { selectPlayer, useProgressionStore } from "@/stores/progressionStore";
+import { useAccountPlayer } from "@/lib/account/useAccountData";
 
 /** Rewards tab — credits balance and monthly redemption progress. */
 export function RewardSummary() {
-  const player = useProgressionStore(selectPlayer);
+  const player = useAccountPlayer();
   const { monthlyEarned, loading } = useCreditHistory();
 
   return (

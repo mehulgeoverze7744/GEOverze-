@@ -2,12 +2,12 @@ import { Shuffle } from "lucide-react";
 
 import { AnimatedCounter, GeoButton, SectionContainer } from "@/components/shared";
 import { useStreakStats } from "@/features/progression/hooks/useStreakStats";
-import { selectPlayer, useProgressionStore } from "@/stores/progressionStore";
+import { useAccountPlayer } from "@/lib/account/useAccountData";
 import { GameCard } from "./GameCard";
 
 /** Lobby hero: heading, stat pills and the random-quiz CTA. */
 export function PlayHero({ onRandom }: { onRandom: () => void }) {
-  const player = useProgressionStore(selectPlayer);
+  const player = useAccountPlayer();
   const { stats: streak } = useStreakStats();
   const stats = [
     {

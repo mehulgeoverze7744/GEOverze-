@@ -10,9 +10,10 @@ export const creditHistoryQueryKey = ["creditHistory"] as const;
 
 export function useCreditHistory() {
   const signedIn = useAuthStore(selectIsSignedIn);
+  const userId = useAuthStore((s) => s.user?.id);
 
   const query = useQuery({
-    queryKey: creditHistoryQueryKey,
+    queryKey: [...creditHistoryQueryKey, userId] as const,
     queryFn: fetchCreditLedgerEntries,
     enabled: signedIn,
     staleTime: 30_000,

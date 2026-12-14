@@ -4,7 +4,7 @@ import { CalendarRange, Flame, Gift, Lock, Trophy } from "lucide-react";
 import { GeoButton } from "@/components/shared";
 import { isWeeklyChallengesAvailable } from "@/features/progression/lib/availability";
 import { MetaChip } from "./Badges";
-import { useProgressionStore } from "@/stores/progressionStore";
+import { useAccountPlayer } from "@/lib/account/useAccountData";
 
 const TASKS = [
   { label: "Finish four ranked rounds", done: 3, total: 4 },
@@ -17,7 +17,7 @@ const TASKS = [
  * scoring logic behind it yet.
  */
 export function WeeklyChallenge({ onPlay }: { onPlay: () => void }) {
-  const currentStreak = useProgressionStore((s) => s.player.currentStreak);
+  const currentStreak = useAccountPlayer().currentStreak;
   const done = TASKS.filter((t) => t.done >= t.total).length;
   const locked = !isWeeklyChallengesAvailable();
 

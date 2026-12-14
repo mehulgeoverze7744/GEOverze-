@@ -2,26 +2,29 @@
 import { useMemo } from "react";
 
 import { useCreditProductAchievements } from "@/features/dashboard/hooks/useCreditProductAchievements";
-import { QUIZ_RUNS } from "@/features/history/data/history";
-import { summarise } from "@/features/history/lib/filter";
-import { selectPlayer, useProgressionStore } from "@/stores/progressionStore";
+import { GUEST_HISTORY_REWARDS_SUMMARY } from "@/lib/account/guestDefaults";
+import { useAccountPlayer } from "@/lib/account/useAccountData";
+import { selectIsSignedIn, useAuthStore } from "@/stores/authStore";
 
 export function useHistoryRewardsSummary() {
-  const player = useProgressionStore(selectPlayer);
+  const signedIn = useAuthStore(selectIsSignedIn);
+  const player = useAccountPlayer();
   const { achievements } = useCreditProductAchievements();
 
   return useMemo(() => {
-    const historyStats = summarise(QUIZ_RUNS);
+    if (!signedIn) {
+      return { ...GUEST_HISTORY_REWARDS_SUMMARY };
+    }
     const badgesUnlocked = achievements.length;
 
     return {
       quizzesCompleted: player.totalQuizzes,
       accuracy: player.accuracy,
-      wins: historyStats.wins,
-      creditsEarned: historyStats.credits,
+      wins: 0,
+      creditsEarned: 0,
       badgesUnlocked,
       badgesTotal: badgesUnlocked,
       badgeCompletion: badgesUnlocked > 0 ? 100 : 0,
     };
-  }, [achievements.length, player.accuracy, player.totalQuizzes]);
+  }, [achievements.length, player.accuracy, player.totalQuizzes, signedIn]);
 }

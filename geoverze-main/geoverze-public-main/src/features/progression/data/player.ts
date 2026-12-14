@@ -23,22 +23,10 @@ export type PlayerSnapshot = {
   favoriteCategory: string;
 };
 
-export const PLAYER: PlayerSnapshot = {
-  level: 14,
-  levelTitle: "Cartographer",
-  xp: 18_420,
-  xpIntoLevel: 620,
-  xpForLevel: 1_000,
-  credits: 63,
-  monthlyGoal: 100,
-  currentStreak: 0,
-  longestStreak: 0,
-  accuracy: 87.4,
-  totalQuizzes: 248,
-  countriesExplored: 141,
-  countriesTotal: 195,
-  favoriteCategory: "Flags",
-};
+import { GUEST_PLAYER_SNAPSHOT } from "@/lib/account/guestDefaults";
+
+/** Default progression snapshot (guest / signed-out demo mode). */
+export const PLAYER: PlayerSnapshot = { ...GUEST_PLAYER_SNAPSHOT };
 
 /** Monthly credit tracker shown across progression surfaces. */
 export const MONTHLY_CREDITS = {

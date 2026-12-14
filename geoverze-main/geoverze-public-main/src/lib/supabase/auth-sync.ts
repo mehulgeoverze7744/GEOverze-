@@ -29,6 +29,9 @@ import {
   type MotionPreference,
   type UnitSystem,
 } from "@/stores/preferencesStore";
+import { GUEST_PLAYER_SNAPSHOT } from "@/lib/account/guestDefaults";
+import { invalidateAccountQueries } from "@/lib/account/invalidateAccountQueries";
+import { resetAccountLocalState } from "@/lib/account/resetAccountLocalState";
 import { useProgressionStore } from "@/stores/progressionStore";
 
 import { registerProgressSyncFlush } from "@/features/library/data/library-progress-sync";
@@ -92,7 +95,10 @@ async function hydrateProgression(user: User) {
     return;
   }
 
-  if (!data) return; // No row yet — placeholder store values remain
+  if (!data) {
+    useProgressionStore.getState().setPlayer({ ...GUEST_PLAYER_SNAPSHOT });
+    return;
+  }
 
   if (useAuthStore.getState().user?.id !== user.id) return;
 
@@ -288,7 +294,7 @@ function applyScope(previousUserId: string | null | undefined, nextUserId: strin
     activateLibraryPersistScope(nextScope);
     resetLibraryHydration();
     resetLibrarySubscriptionTierTracking();
-    appQueryClient?.removeQueries({ queryKey: ["billing"] });
+    invalidateAccountQueries(appQueryClient);
   }
 
   const prevStoreScope = storeAuthScope(previousUserId);
@@ -296,6 +302,7 @@ function applyScope(previousUserId: string | null | undefined, nextUserId: strin
   if (nextStoreScope !== prevStoreScope) {
     activateStorePersistScope(nextStoreScope);
     resetStoreWishlistHydration();
+    useProgressionStore.getState().reset();
   }
 }
 
@@ -330,6 +337,7 @@ function applySession(
     store.setRole(null);
     syncNotifications(null);
     useProfileStore.getState().reset();
+    resetAccountLocalState(appQueryClient);
     return;
   }
 
@@ -340,7 +348,11 @@ function applySession(
   const { setSession } = useAuthStore.getState();
 
   const current = useAuthStore.getState().user;
-  if (decision.clearPreviousProfile) useProfileStore.getState().reset();
+  if (decision.clearPreviousProfile) {
+    useProfileStore.getState().reset();
+    useProgressionStore.getState().reset();
+    invalidateAccountQueries(appQueryClient);
+  }
 
   // Keep an already hydrated identity when the same account emits another
   // auth event. Replacing the session with id + email was the flicker.
@@ -436,6 +448,7 @@ export async function signOut() {
   if (error) console.error("Sign out failed", error);
   useAuthStore.getState().clear();
   useProfileStore.getState().reset();
+  resetAccountLocalState(appQueryClient);
 }
 
 /** Reload the signed-in user's profile row. Does not schedule itself again on failure. */

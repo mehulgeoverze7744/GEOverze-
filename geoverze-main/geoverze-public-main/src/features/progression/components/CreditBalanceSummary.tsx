@@ -4,12 +4,12 @@ import { AnimatedCounter } from "@/components/shared";
 import { GameCard } from "@/features/play/components/GameCard";
 import { MetaChip } from "@/features/play/components/Badges";
 import { selectIsSignedIn, useAuthStore } from "@/stores/authStore";
-import { useProgressionStore } from "@/stores/progressionStore";
+import { useAccountCredits } from "@/lib/account/useAccountData";
 
 /** Available wallet balance from user_progression.credits. */
 export function CreditBalanceSummary() {
   const signedIn = useAuthStore(selectIsSignedIn);
-  const balance = useProgressionStore((s) => s.player.credits);
+  const balance = useAccountCredits();
 
   if (!signedIn) return null;
 

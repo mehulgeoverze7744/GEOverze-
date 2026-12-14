@@ -1,17 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { LEARNING_PROGRESS } from "@/features/dashboard/data/dashboard";
 import { useStreakStats } from "@/features/progression/hooks/useStreakStats";
 import { useEntitlements } from "@/hooks/useEntitlements";
-import { selectPlayer, useProgressionStore } from "@/stores/progressionStore";
-import { selectUser, useAuthStore } from "@/stores/authStore";
+import { useAccountPlayer } from "@/lib/account/useAccountData";
+import { selectIsSignedIn, selectUser, useAuthStore } from "@/stores/authStore";
 
 import { fetchAdvancedAnalytics } from "../data/fetchAdvancedAnalytics";
-import { PROFILE_STATS, RECORD_STATS } from "../data/stats";
+import { guestExplorerAnalytics } from "./guestExplorerAnalytics";
 
 /** Aggregated explorer analytics from live quiz attempts when Pro, else standard stats. */
 export function useExplorerAnalytics() {
-  const player = useProgressionStore(selectPlayer);
+  const signedIn = useAuthStore(selectIsSignedIn);
+  const player = useAccountPlayer();
   const { stats: streak } = useStreakStats();
   const { can } = useEntitlements();
   const user = useAuthStore(selectUser);
@@ -19,17 +19,13 @@ export function useExplorerAnalytics() {
   const advancedQuery = useQuery({
     queryKey: ["advanced-analytics", user?.id],
     queryFn: () => fetchAdvancedAnalytics(user!.id),
-    enabled: Boolean(user?.id) && can.advancedAnalytics,
+    enabled: signedIn && Boolean(user?.id) && can.advancedAnalytics,
     staleTime: 30_000,
   });
 
-  const hoursLearned = PROFILE_STATS.find((s) => s.id === "hours");
-  const questionsAnswered = RECORD_STATS.find((s) => s.id === "questions");
-  const averageScore = RECORD_STATS.find((s) => s.id === "average-score");
-  const winRate = RECORD_STATS.find((s) => s.id === "win-rate");
-  const soloWins = RECORD_STATS.find((s) => s.id === "solo-wins");
-  const pvpWins = RECORD_STATS.find((s) => s.id === "pvp-wins");
-  const multiplayerWins = RECORD_STATS.find((s) => s.id === "multiplayer-wins");
+  if (!signedIn) {
+    return guestExplorerAnalytics();
+  }
 
   const countriesRemaining = player.countriesTotal - player.countriesExplored;
   const explorationPct = Math.round((player.countriesExplored / player.countriesTotal) * 100);
@@ -56,13 +52,7 @@ export function useExplorerAnalytics() {
         label: track.label,
         value: track.accuracy,
         detail: `${track.quizzes} quizzes · ${track.accuracy}%`,
-      })) ??
-      LEARNING_PROGRESS.map((track) => ({
-        id: track.id,
-        label: track.label,
-        value: track.value,
-        detail: track.detail,
-      })),
+      })) ?? [],
     strengths: advanced?.strengths ?? [],
     weaknesses: advanced?.weaknesses ?? [],
     exploration: {
@@ -72,25 +62,25 @@ export function useExplorerAnalytics() {
       pct: explorationPct,
     },
     gameModes: [
-      { id: "solo", label: "Solo", wins: advanced?.soloCount ?? soloWins?.value ?? 0 },
-      { id: "pvp", label: "PvP", wins: advanced?.pvpCount ?? pvpWins?.value ?? 0 },
+      { id: "solo", label: "Solo", wins: advanced?.soloCount ?? 0 },
+      { id: "pvp", label: "PvP", wins: advanced?.pvpCount ?? 0 },
       {
         id: "multiplayer",
         label: "Multiplayer",
-        wins: advanced?.multiplayerCount ?? multiplayerWins?.value ?? 0,
+        wins: advanced?.multiplayerCount ?? 0,
       },
     ],
-    winRate: winRate?.value ?? 0,
+    winRate: 0,
     consistency: {
       current: streak.current,
       longest: streak.longest,
       recentActivity: streak.week.map((day) => day.done),
     },
     supporting: {
-      hoursLearned: hoursLearned?.value ?? 0,
-      hoursDecimals: hoursLearned?.decimals ?? 1,
-      questionsAnswered: advanced?.answered ?? questionsAnswered?.value ?? 0,
-      averageScore: advanced?.accuracy ?? averageScore?.value ?? 0,
+      hoursLearned: 0,
+      hoursDecimals: 1,
+      questionsAnswered: advanced?.answered ?? player.totalQuizzes,
+      averageScore: advanced?.accuracy ?? player.accuracy,
     },
   };
 }
