@@ -34,11 +34,15 @@ const CART_ICON_BUTTON = ICON_BUTTON;
 const BADGE =
   "absolute right-0.5 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-black px-1 text-[10px] font-semibold leading-none text-white";
 
-const STORE_LINKS: { label: string; to: NavLink }[] = [
-  { label: "Rewards", to: "/gstore/rewards" },
+/** Account / bag links — shown first in the Gstore menu drawer. */
+const PRIORITY_STORE_LINKS: { label: string; to: NavLink }[] = [
   { label: "Orders", to: "/gstore/orders" },
   { label: "Wishlist", to: "/gstore/wishlist" },
   { label: "Cart", to: "/gstore/cart" },
+];
+
+const STORE_LINKS: { label: string; to: NavLink }[] = [
+  { label: "Rewards", to: "/gstore/rewards" },
 ];
 
 const ACCOUNT_LINKS: { label: string; to: NavLink }[] = [
@@ -282,6 +286,20 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
 
           <div className="flex-1 px-7 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             <nav aria-label="Gstore menu" className="flex flex-col">
+              {PRIORITY_STORE_LINKS.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={closeMenu}
+                  className={DRAWER_LINK}
+                >
+                  {item.label}
+                  {item.to === "/gstore/cart" && cartCount > 0 ? ` (${cartCount})` : null}
+                  {item.to === "/gstore/wishlist" && wishlistCount > 0
+                    ? ` (${wishlistCount})`
+                    : null}
+                </Link>
+              ))}
               <Link
                 to="/gstore/category/$slug"
                 params={{ slug: "tshirts" }}
@@ -326,10 +344,6 @@ export function StorefrontNav({ variant = "overlay" }: StorefrontNavProps) {
                   className={DRAWER_LINK}
                 >
                   {item.label}
-                  {item.to === "/gstore/cart" && cartCount > 0 ? ` (${cartCount})` : null}
-                  {item.to === "/gstore/wishlist" && wishlistCount > 0
-                    ? ` (${wishlistCount})`
-                    : null}
                 </Link>
               ))}
             </nav>
