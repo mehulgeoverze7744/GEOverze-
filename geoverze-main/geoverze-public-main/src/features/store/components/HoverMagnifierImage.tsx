@@ -3,11 +3,13 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 import { useProductHoverMagnifier } from "../storefront/useProductHoverMagnifier";
+import type { ObjectFitMode } from "../storefront/objectFitImageBounds";
 
 type HoverMagnifierImageProps = {
   src: string;
   alt: string;
   enabled?: boolean;
+  fit?: ObjectFitMode;
   containerClassName?: string;
   imgClassName?: string;
   style?: CSSProperties;
@@ -18,6 +20,7 @@ export function HoverMagnifierImage({
   src,
   alt,
   enabled = true,
+  fit = "cover",
   containerClassName,
   imgClassName,
   style,
@@ -30,16 +33,21 @@ export function HoverMagnifierImage({
     setReady(false);
   }, [src]);
 
-  const { magnifierHandlers, magnifierLens } = useProductHoverMagnifier({
+  const { magnifierHandlers, magnifierOverlay } = useProductHoverMagnifier({
     enabled: enabled && ready && Boolean(src),
     containerRef,
     imageRef,
     src,
+    fit,
   });
 
   return (
     <>
-      <div ref={containerRef} className={containerClassName} {...magnifierHandlers}>
+      <div
+        ref={containerRef}
+        className={cn("relative overflow-hidden", containerClassName)}
+        {...magnifierHandlers}
+      >
         <img
           ref={imageRef}
           src={src}
@@ -50,8 +58,8 @@ export function HoverMagnifierImage({
           className={imgClassName}
           style={style}
         />
+        {magnifierOverlay}
       </div>
-      {magnifierLens}
     </>
   );
 }

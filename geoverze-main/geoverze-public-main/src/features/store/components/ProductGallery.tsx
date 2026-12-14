@@ -88,6 +88,7 @@ export function ProductGallery({ product }: { product: Product }) {
             <HoverMagnifierImage
               src={activeMug.src}
               alt={activeMug.alt}
+              fit={mugFillsFrame ? "cover" : "contain"}
               containerClassName="absolute inset-0"
               imgClassName={cn(
                 "absolute inset-0 h-full w-full",
@@ -104,6 +105,7 @@ export function ProductGallery({ product }: { product: Product }) {
             <HoverMagnifierImage
               src={activeGlobe.src}
               alt={activeGlobe.alt}
+              fit={globePhoto.fillFrame ? "cover" : "contain"}
               containerClassName="absolute inset-0"
               imgClassName={cn(
                 "absolute inset-0 h-full w-full",
@@ -117,6 +119,7 @@ export function ProductGallery({ product }: { product: Product }) {
             <HoverMagnifierImage
               src={stickerSheet.src}
               alt={stickerSheet.alt}
+              fit={stickerSheet.fillFrame ? "cover" : "contain"}
               containerClassName="absolute inset-0"
               imgClassName={cn(
                 "absolute inset-0 h-full w-full",

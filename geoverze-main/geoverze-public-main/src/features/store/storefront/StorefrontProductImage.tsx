@@ -41,11 +41,12 @@ export function StorefrontProductImage({
   const [shownSrc, setShownSrc] = useState(src);
   const [retryKey, setRetryKey] = useState(0);
 
-  const { magnifierHandlers, magnifierLens } = useProductHoverMagnifier({
+  const { magnifierHandlers, magnifierOverlay } = useProductHoverMagnifier({
     enabled: hoverMagnifier && !comingSoon && status === "ready",
     containerRef,
     imageRef,
     src: shownSrc,
+    fit,
   });
 
   useEffect(() => {
@@ -105,6 +106,9 @@ export function StorefrontProductImage({
           src={shownSrc}
           alt={alt}
           draggable={false}
+          style={
+            hoverMagnifier ? { WebkitTouchCallout: "none", WebkitUserSelect: "none" } : undefined
+          }
           decoding="async"
           {...(priority ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
           onLoad={() => setStatus("ready")}
@@ -123,6 +127,8 @@ export function StorefrontProductImage({
           )}
         />
 
+        {magnifierOverlay}
+
         {status === "error" ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#f0f0f0] px-4 text-center">
             <p className="text-[12px] text-[#555]">Image could not load.</p>
@@ -139,7 +145,6 @@ export function StorefrontProductImage({
           </div>
         ) : null}
       </div>
-      {magnifierLens}
     </>
   );
 }

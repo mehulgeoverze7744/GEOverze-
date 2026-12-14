@@ -289,7 +289,7 @@ body:has(#gvrze-storefront) footer .mt-16.border-t {
 /* Product photos must respect their container. The storefront-wide
    `img { max-width: none }` is scoped away here so intrinsic image
    widths cannot inflate the layout. */
-#gvrze-storefront.gvrze-storefront-product .sfpp-product-grid img,
+#gvrze-storefront.gvrze-storefront-product .sfpp-product-grid img:not(.sfpp-inline-magnifier__layer),
 #gvrze-storefront.gvrze-storefront-product .sfpp-related img {
   max-width: 100%;
 }
@@ -299,10 +299,16 @@ body:has(#gvrze-storefront) footer .mt-16.border-t {
   background: #ffffff;
 }
 
-.sfpp-hover-magnifier img {
+.sfpp-inline-magnifier {
   image-rendering: auto;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+}
+
+#gvrze-storefront.gvrze-storefront-product .sfpp-magnifier-touch-active {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 #gvrze-storefront.gvrze-storefront-product .sfpp-sticker-sheet-image {
@@ -348,7 +354,7 @@ body:has(#gvrze-storefront) footer .mt-16.border-t {
 
   /* Full-width image, no horizontal crop. Height follows the photo's
      own aspect ratio so nothing is clipped sideways. */
-  #gvrze-storefront.gvrze-storefront-product .sfpp-main-image img {
+  #gvrze-storefront.gvrze-storefront-product .sfpp-main-image > .sfpp-main-image-stage img {
     width: 100%;
     max-width: 100%;
     height: auto;
