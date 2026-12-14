@@ -18,7 +18,7 @@ function AnalyticsCard({
   className?: string;
   children: ReactNode;
 }) {
-  return <div className={cn("explorer-analytics-card rounded-2xl p-5 sm:p-6", className)}>{children}</div>;
+  return <div className={cn("explorer-analytics-card p-5 sm:p-6", className)}>{children}</div>;
 }
 
 function PanelHeading({
@@ -56,7 +56,7 @@ function HeroMetric({
   detail?: string;
 }) {
   return (
-    <div className="explorer-analytics-hero-metric rounded-xl px-4 py-5 sm:px-5">
+    <div className="explorer-analytics-hero-metric px-4 py-5 sm:px-5 sm:py-6">
       <div className="flex items-start justify-between gap-3">
         <p className="explorer-analytics-hero-label text-[0.58rem] font-semibold uppercase tracking-[0.24em]">
           {label}

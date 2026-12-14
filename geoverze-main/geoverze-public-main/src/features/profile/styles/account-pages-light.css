@@ -482,9 +482,12 @@ body:has(header[data-surface="account"]):not(:has(div.bm)) footer span[aria-labe
 
 /* Profile hero — no starfield card; the page plate is the sky */
 #gvrze-account .profile-hero {
-  background: rgb(255 255 255 / 0.9);
-  border-color: #d8dee6;
-  box-shadow: 0 14px 36px -22px rgb(23 25 29 / 0.24);
+  background: rgb(255 255 255 / 0.94);
+  border-color: #e5e7eb;
+  border-radius: 1.375rem;
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 16px 40px -28px rgb(15 23 42 / 0.22);
   backdrop-filter: none;
 }
 

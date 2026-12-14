@@ -5,11 +5,13 @@
 .explorer-analytics {
   --ea-bg: #ffffff;
   --ea-line: #e5e7eb;
-  --ea-ink: #111111;
-  --ea-muted: #667085;
+  --ea-ink: #111827;
+  --ea-muted: #6b7280;
   --ea-icon: #4a86b8;
-  --ea-bar: #a9cce8;
-  --ea-track: #4b5563;
+  --ea-bar: #93c5fd;
+  --ea-track: #e5e7eb;
+  --ea-radius: 1.375rem;
+  --ea-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -24px rgb(15 23 42 / 0.18);
 }
 
 .explorer-analytics,
@@ -32,7 +34,8 @@
 .explorer-analytics-card {
   border: 1px solid var(--ea-line);
   background: var(--ea-bg);
-  box-shadow: none;
+  border-radius: var(--ea-radius);
+  box-shadow: var(--ea-shadow);
   opacity: 1;
 }
 
@@ -50,8 +53,13 @@
 .explorer-analytics-hero-metric {
   border: 1px solid var(--ea-line);
   background: var(--ea-bg);
-  box-shadow: none;
+  border-radius: var(--ea-radius);
+  box-shadow: var(--ea-shadow);
   opacity: 1;
+  min-height: 7.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 #gvrze-account .explorer-analytics-hero-label,
@@ -70,6 +78,9 @@
   color: var(--ea-ink);
   background: none;
   -webkit-text-fill-color: var(--ea-ink);
+  font-size: clamp(1.65rem, 3vw, 2.125rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
 }
 
 #gvrze-account .explorer-analytics-hero-suffix,
@@ -101,6 +112,7 @@
 .explorer-analytics-inner {
   border: 1px solid var(--ea-line);
   background: var(--ea-bg);
+  border-radius: 1rem;
   box-shadow: none;
   opacity: 1;
 }

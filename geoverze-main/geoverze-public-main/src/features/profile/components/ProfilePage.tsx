@@ -4,7 +4,6 @@ import { MapPin, Pencil, Settings2, Share2 } from "lucide-react";
 import { PageShell } from "@/components/layout/PageShell";
 import { AnimatedBadge } from "@/components/shared/AnimatedBadge";
 import { AnimatedSection } from "@/components/shared/AnimatedSection";
-import { GeoButton } from "@/components/shared/GeoButton";
 import { SectionContainer } from "@/components/shared/SectionContainer";
 import { UserAvatar } from "@/features/auth/components/UserAvatar";
 import { formatJoinDate, useProfile } from "@/features/profile/lib/useProfile";
@@ -23,35 +22,19 @@ export function ProfilePage() {
 
   return (
     <PageShell>
+      <div id="gvrze-profile-page" className="min-w-0">
       <SectionContainer className="min-w-0 pt-[var(--space-section-sm)]">
         <AnimatedSection className="overflow-x-clip">
           <section className="profile-hero" aria-label="Profile">
-            <div className="profile-hero-bg" aria-hidden="true" />
-            <div className="profile-hero-scrim" aria-hidden="true" />
-
             <div className="profile-hero-toolbar">
-              <GeoButton
-                asChild
-                variant="secondary"
-                size="sm"
-                className="profile-hero-btn-secondary"
-              >
-                <Link to="/profile/edit">
-                  <Pencil className="mr-1.5 h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                  Edit profile
-                </Link>
-              </GeoButton>
-              <GeoButton
-                asChild
-                variant="secondary"
-                size="sm"
-                className="profile-hero-btn-secondary"
-              >
-                <Link to="/settings" search={{} as never}>
-                  <Settings2 className="mr-1.5 h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                  Settings
-                </Link>
-              </GeoButton>
+              <Link to="/profile/edit" className="profile-ios-btn">
+                <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                Edit profile
+              </Link>
+              <Link to="/settings" search={{} as never} className="profile-ios-btn">
+                <Settings2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                Settings
+              </Link>
             </div>
 
             <div className="profile-hero-layout">
@@ -59,7 +42,7 @@ export function ProfilePage() {
                 <div className="profile-hero-avatar-frame">
                   {profile.identityPending ? (
                     <span
-                      className="block h-full w-full animate-pulse rounded-full bg-bronze/15 motion-reduce:animate-none"
+                      className="block h-full w-full animate-pulse rounded-full bg-gray-200 motion-reduce:animate-none"
                       aria-hidden
                     />
                   ) : (
@@ -76,7 +59,7 @@ export function ProfilePage() {
                 <div className="profile-hero-info min-w-0">
                   {profile.identityPending ? (
                     <span
-                      className="block h-8 w-48 animate-pulse rounded-md bg-bronze/10 motion-reduce:animate-none"
+                      className="block h-8 w-48 animate-pulse rounded-md bg-gray-200 motion-reduce:animate-none"
                       aria-hidden
                     />
                   ) : (
@@ -90,7 +73,7 @@ export function ProfilePage() {
                       {profile.identityError}{" "}
                       <button
                         type="button"
-                        className="text-bronze underline underline-offset-2"
+                        className="text-[#1e3a5f] underline underline-offset-2"
                         onClick={() => profile.retryProfile()}
                       >
                         Retry
@@ -104,7 +87,7 @@ export function ProfilePage() {
                     {profile.country ? (
                       <span className="inline-flex items-center gap-2">
                         <MapPin
-                          className="h-3.5 w-3.5 text-bronze/90"
+                          className="profile-meta-icon h-3.5 w-3.5"
                           strokeWidth={1.5}
                           aria-hidden="true"
                         />
@@ -145,6 +128,7 @@ export function ProfilePage() {
       <SectionContainer className="mt-[var(--space-section-sm)] min-w-0 pb-[var(--space-section-sm)]">
         <ExplorerAnalytics />
       </SectionContainer>
+      </div>
     </PageShell>
   );
 }
