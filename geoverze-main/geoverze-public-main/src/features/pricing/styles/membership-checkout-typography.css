@@ -1,0 +1,287 @@
+/*
+ * Membership checkout & confirmation — iOS-inspired typography weights.
+ * Scoped to checkout, payment result, and mock gateway only.
+ * Uses existing system / project font stack (no new font files).
+ */
+#gvrze-checkout,
+#gvrze-payment-result,
+.mock-gateway-modal {
+  --co-fw-hero: 750;
+  --co-fw-status: 750;
+  --co-fw-section: 700;
+  --co-fw-price: 700;
+  --co-fw-label: 650;
+  --co-fw-cycle: 650;
+  --co-fw-input: 575;
+  --co-fw-body: 575;
+  --co-fw-support: 525;
+  --co-fw-crumb: 600;
+  --co-fw-cta: 700;
+  --co-fw-badge: 700;
+  --co-fw-feature: 575;
+  --co-text-main: #172338;
+  --co-text-support: #475569;
+}
+
+/* ── Breadcrumbs ─────────────────────────────────────────────────────────── */
+#gvrze-checkout .checkout-crumb a,
+#gvrze-checkout .checkout-crumb span {
+  font-weight: var(--co-fw-crumb);
+}
+
+/* ── Order summary (left card) ───────────────────────────────────────────── */
+#gvrze-checkout .checkout-summary__kicker {
+  font-weight: var(--co-fw-badge);
+}
+
+#gvrze-checkout .checkout-summary__plan-name {
+  font-weight: var(--co-fw-hero);
+}
+
+#gvrze-checkout .checkout-summary__positioning {
+  font-weight: var(--co-fw-support);
+  color: var(--co-text-support);
+}
+
+#gvrze-checkout .checkout-summary__price-amount {
+  font-weight: var(--co-fw-price);
+}
+
+#gvrze-checkout .checkout-summary__price-cadence {
+  font-weight: var(--co-fw-body);
+  color: var(--co-text-support);
+}
+
+#gvrze-checkout .checkout-summary__compare-at {
+  font-weight: var(--co-fw-support);
+}
+
+#gvrze-checkout .checkout-gst-row {
+  font-weight: var(--co-fw-support);
+}
+
+#gvrze-checkout .checkout-gst-row--total {
+  font-weight: var(--co-fw-section);
+}
+
+#gvrze-checkout .checkout-gst-row--total strong {
+  font-weight: var(--co-fw-price);
+}
+
+#gvrze-checkout .checkout-summary__promo-badge {
+  font-weight: var(--co-fw-body);
+}
+
+#gvrze-checkout .checkout-summary__note {
+  font-weight: var(--co-fw-support);
+  color: var(--co-text-support);
+}
+
+#gvrze-checkout .checkout-summary__feature {
+  font-weight: var(--co-fw-feature);
+  color: var(--co-text-support);
+}
+
+#gvrze-checkout .checkout-renew-note {
+  font-weight: var(--co-fw-support);
+  color: var(--co-text-support);
+}
+
+#gvrze-checkout .checkout-mock-banner {
+  font-weight: var(--co-fw-support);
+}
+
+#gvrze-checkout .checkout-mock-banner strong {
+  font-weight: var(--co-fw-section);
+}
+
+/* ── Membership form card (right) ────────────────────────────────────────── */
+#gvrze-checkout .checkout-form-card__title {
+  font-weight: var(--co-fw-status);
+}
+
+#gvrze-checkout .checkout-membership-notice__title {
+  font-weight: var(--co-fw-status);
+}
+
+#gvrze-checkout .checkout-membership-notice__body {
+  font-weight: var(--co-fw-support);
+}
+
+#gvrze-checkout .checkout-cycle-label {
+  font-weight: var(--co-fw-section);
+  color: var(--co-text-main);
+}
+
+#gvrze-checkout .checkout-cycle-tab {
+  font-weight: var(--co-fw-cycle);
+}
+
+#gvrze-checkout .checkout-cycle-tab[aria-pressed="true"] {
+  font-weight: var(--co-fw-section);
+}
+
+#gvrze-checkout .checkout-cycle-save-pill {
+  font-weight: var(--co-fw-badge);
+}
+
+#gvrze-checkout .checkout-coupon-apply-btn {
+  font-weight: var(--co-fw-cycle);
+}
+
+#gvrze-checkout .checkout-coupon-feedback {
+  font-weight: var(--co-fw-body);
+}
+
+#gvrze-checkout .checkout-billing-toggle {
+  font-weight: var(--co-fw-section);
+}
+
+#gvrze-checkout .checkout-billing-toggle__required {
+  font-weight: var(--co-fw-badge);
+}
+
+#gvrze-checkout .checkout-billing-collapsed-hint {
+  font-weight: var(--co-fw-support);
+}
+
+#gvrze-checkout label {
+  font-weight: var(--co-fw-label) !important;
+  color: var(--co-text-support) !important;
+}
+
+#gvrze-checkout input[type="text"],
+#gvrze-checkout input[type="email"],
+#gvrze-checkout input[type="number"],
+#gvrze-checkout input[type="tel"],
+#gvrze-checkout input {
+  font-weight: var(--co-fw-input) !important;
+  color: var(--co-text-main) !important;
+}
+
+#gvrze-checkout .checkout-terms-label {
+  font-weight: var(--co-fw-support);
+}
+
+#gvrze-checkout .checkout-pay-btn {
+  font-weight: var(--co-fw-cta);
+}
+
+#gvrze-checkout .checkout-gateway__legend {
+  font-weight: var(--co-fw-section);
+}
+
+#gvrze-checkout .checkout-gateway__option strong {
+  font-weight: var(--co-fw-body);
+}
+
+#gvrze-checkout .checkout-gateway__option em {
+  font-weight: var(--co-fw-support);
+}
+
+#gvrze-checkout .checkout-unavailable {
+  font-weight: var(--co-fw-body);
+}
+
+#gvrze-checkout .checkout-back-link {
+  font-weight: var(--co-fw-crumb);
+}
+
+#gvrze-checkout .checkout-secure-note {
+  font-weight: var(--co-fw-support);
+}
+
+#gvrze-checkout .checkout-retry-link {
+  font-weight: var(--co-fw-cycle);
+}
+
+/* ── Payment result / order confirmation ─────────────────────────────────── */
+#gvrze-payment-result .pr-heading {
+  font-weight: var(--co-fw-hero);
+}
+
+#gvrze-payment-result .pr-body {
+  font-weight: var(--co-fw-support);
+}
+
+#gvrze-payment-result .pr-redirect-note {
+  font-weight: var(--co-fw-cycle);
+}
+
+#gvrze-payment-result .pr-detail-chip {
+  font-weight: var(--co-fw-body);
+}
+
+#gvrze-payment-result .pr-mock-badge {
+  font-weight: var(--co-fw-crumb);
+}
+
+#gvrze-payment-result .pr-details dt {
+  font-weight: var(--co-fw-label);
+  color: var(--co-text-support);
+}
+
+#gvrze-payment-result .pr-details dd {
+  font-weight: var(--co-fw-section);
+}
+
+#gvrze-payment-result .pr-btn {
+  font-weight: var(--co-fw-cta);
+}
+
+#gvrze-payment-result .pr-help {
+  font-weight: var(--co-fw-support);
+}
+
+/* ── Mock payment gateway overlay ────────────────────────────────────────── */
+.mock-gateway-title {
+  font-weight: var(--co-fw-status);
+}
+
+.mock-gateway-plan-name {
+  font-weight: var(--co-fw-section);
+}
+
+.mock-gateway-plan-cycle {
+  font-weight: var(--co-fw-support);
+}
+
+.mock-gateway-price-total {
+  font-weight: var(--co-fw-price);
+}
+
+.mock-gateway-gst-row {
+  font-weight: var(--co-fw-support);
+}
+
+.mock-gateway-gst-row--total {
+  font-weight: var(--co-fw-section);
+}
+
+.mock-gateway-notice {
+  font-weight: var(--co-fw-support);
+}
+
+.mock-gateway-banner {
+  font-weight: var(--co-fw-badge);
+}
+
+.mock-gateway-btn {
+  font-weight: var(--co-fw-cta);
+}
+
+.mock-gateway-result-heading {
+  font-weight: var(--co-fw-status);
+}
+
+.mock-gateway-result-body {
+  font-weight: var(--co-fw-support);
+}
+
+.mock-gateway-invoice-chip {
+  font-weight: var(--co-fw-body);
+}
+
+.mock-gateway-invoice-chip strong {
+  font-weight: var(--co-fw-section);
+}

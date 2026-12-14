@@ -3,8 +3,11 @@ import { ArrowRight, Crown, Lock, Trophy, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import creatorStudioArt from "@/assets/profile/upgrade-creator-studio.jpg";
+import creatorStudioArtWebp from "@/assets/profile/upgrade-creator-studio.webp";
 import multiplayerArt from "@/assets/profile/upgrade-multiplayer.jpg";
+import multiplayerArtWebp from "@/assets/profile/upgrade-multiplayer.webp";
 import tournamentsArt from "@/assets/profile/upgrade-tournaments.jpg";
+import tournamentsArtWebp from "@/assets/profile/upgrade-tournaments.webp";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const LOCKED_FEATURES: {
@@ -13,6 +16,7 @@ const LOCKED_FEATURES: {
   subtitle: string;
   icon: LucideIcon;
   art: string;
+  artWebp: string;
 }[] = [
   {
     id: "tournaments",
@@ -20,6 +24,7 @@ const LOCKED_FEATURES: {
     subtitle: "Compete globally",
     icon: Trophy,
     art: tournamentsArt,
+    artWebp: tournamentsArtWebp,
   },
   {
     id: "multiplayer",
@@ -27,6 +32,7 @@ const LOCKED_FEATURES: {
     subtitle: "Play with friends",
     icon: Users,
     art: multiplayerArt,
+    artWebp: multiplayerArtWebp,
   },
   {
     id: "creator-studio",
@@ -34,6 +40,7 @@ const LOCKED_FEATURES: {
     subtitle: "Create & publish",
     icon: Crown,
     art: creatorStudioArt,
+    artWebp: creatorStudioArtWebp,
   },
 ];
 
@@ -58,13 +65,17 @@ function UpgradeCard({
       tabIndex={inert ? -1 : undefined}
       aria-hidden={inert ? true : undefined}
     >
-      <img
-        src={feature.art}
-        alt=""
-        aria-hidden="true"
-        className="profile-upgrade-card-art"
-        draggable={false}
-      />
+      <picture className="profile-upgrade-card-picture" aria-hidden="true">
+        <source srcSet={feature.artWebp} type="image/webp" />
+        <img
+          src={feature.art}
+          alt=""
+          className="profile-upgrade-card-art"
+          draggable={false}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
       <span className="profile-upgrade-card-overlay" aria-hidden="true" />
       <span className="profile-upgrade-card-head">
         <span className="profile-upgrade-card-icon-wrap" aria-hidden="true">

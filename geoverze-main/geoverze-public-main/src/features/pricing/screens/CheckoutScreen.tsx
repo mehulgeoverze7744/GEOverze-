@@ -110,6 +110,7 @@ import {
 import { MockPaymentGateway } from "../components/MockPaymentGateway";
 import { usePaymentConfig } from "../hooks/usePaymentConfig";
 import "../styles/checkout.css";
+import "../styles/membership-checkout-typography.css";
 
 /* ── URL param parsing ───────────────────────────────────────────────────── */
 

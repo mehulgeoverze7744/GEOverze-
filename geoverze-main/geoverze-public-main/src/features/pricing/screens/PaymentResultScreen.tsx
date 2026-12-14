@@ -25,6 +25,7 @@ import {
   readPendingRazorpaySubscriptionVerify,
 } from "../lib/razorpayCheckoutVerifySession";
 import "../styles/payment-result.css";
+import "../styles/membership-checkout-typography.css";
 
 type HintedStatus = "processing" | "success" | "failed" | "cancelled" | "existing";
 

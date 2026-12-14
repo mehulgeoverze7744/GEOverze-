@@ -41,6 +41,7 @@ import { GST_CONFIG, subscriptionGstUiEnabled } from "../lib/gstConfig";
 import { refreshProgression } from "@/lib/supabase/auth-sync";
 import { useAuthStore } from "@/stores/authStore";
 import "../styles/mock-payment.css";
+import "../styles/membership-checkout-typography.css";
 
 type GatewayState = "ready" | "processing" | "success" | "failed" | "cancelled";
 

@@ -56,8 +56,8 @@ function HeroMetric({
   detail?: string;
 }) {
   return (
-    <div className="explorer-analytics-hero-metric px-4 py-5 sm:px-5 sm:py-6">
-      <div className="flex items-start justify-between gap-3">
+    <div className="explorer-analytics-hero-metric">
+      <div className="explorer-analytics-hero-head">
         <p className="explorer-analytics-hero-label text-[0.58rem] font-semibold uppercase tracking-[0.24em]">
           {label}
         </p>
@@ -67,7 +67,7 @@ function HeroMetric({
           aria-hidden="true"
         />
       </div>
-      <p className="explorer-analytics-hero-value mt-3 text-[clamp(1.35rem,2.4vw,1.85rem)] font-light leading-none">
+      <p className="explorer-analytics-hero-value font-light leading-none">
         {detail ? (
           <>
             <AnimatedCounter value={value} decimals={decimals} />
@@ -77,7 +77,15 @@ function HeroMetric({
           <AnimatedCounter value={value} decimals={decimals} suffix={suffix} />
         )}
       </p>
-      {detail ? <p className="explorer-analytics-hero-detail mt-2 text-xs">{detail}</p> : null}
+      <p
+        className={cn(
+          "explorer-analytics-hero-detail text-xs",
+          !detail && "explorer-analytics-hero-detail--placeholder",
+        )}
+        aria-hidden={!detail}
+      >
+        {detail ?? "\u00a0"}
+      </p>
     </div>
   );
 }
@@ -138,11 +146,11 @@ export function ExplorerAnalytics() {
         </div>
       </AnimatedSection>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <AnimatedSection delay={0}>
+      <div className="explorer-analytics-hero-grid">
+        <AnimatedSection delay={0} className="explorer-analytics-hero-cell">
           <HeroMetric label="Total quizzes" value={data.hero.totalQuizzes} icon={Zap} />
         </AnimatedSection>
-        <AnimatedSection delay={40}>
+        <AnimatedSection delay={40} className="explorer-analytics-hero-cell">
           <HeroMetric
             label="Accuracy"
             value={data.hero.accuracy}
@@ -151,7 +159,7 @@ export function ExplorerAnalytics() {
             icon={Target}
           />
         </AnimatedSection>
-        <AnimatedSection delay={80}>
+        <AnimatedSection delay={80} className="explorer-analytics-hero-cell">
           <HeroMetric
             label="Countries explored"
             value={data.hero.countriesExplored}
@@ -159,7 +167,7 @@ export function ExplorerAnalytics() {
             detail={`of ${data.hero.countriesTotal}`}
           />
         </AnimatedSection>
-        <AnimatedSection delay={120}>
+        <AnimatedSection delay={120} className="explorer-analytics-hero-cell">
           <HeroMetric
             label="Current streak"
             value={data.hero.currentStreak}
