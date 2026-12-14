@@ -18,7 +18,7 @@ import { StreakTracker } from "./StreakTracker";
 export function DashboardPage() {
   return (
     <PageShell>
-      <div className="dashboard-layout">
+      <div id="gvrze-dashboard-page" className="dashboard-layout">
         <SectionContainer
           size="dashboard"
           className="dashboard-order-hero pt-[var(--space-section-sm)]"
