@@ -29,6 +29,58 @@ body:has(div.bm) .gvrze-account-bg {
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  overflow: hidden;
+  /* Image lives on ::before so blur never hits foreground content. */
+  background-image: none;
+}
+
+/*
+ * Subtle Earth/orbit plate blur (billing only). Negative inset + slight scale
+ * prevents softened edges from exposing gaps behind the plate.
+ */
+body:has(div.bm) .gvrze-account-bg::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #eef2f5;
+  background-image: url("/assets/gvrze-profile-bg.jpg");
+  background-image: -webkit-image-set(
+    url("/assets/gvrze-profile-bg.webp") type("image/webp"),
+    url("/assets/gvrze-profile-bg.jpg") type("image/jpeg")
+  );
+  background-image: image-set(
+    url("/assets/gvrze-profile-bg.webp") type("image/webp"),
+    url("/assets/gvrze-profile-bg.jpg") type("image/jpeg")
+  );
+  background-size: cover;
+  background-position: 72% center;
+  background-repeat: no-repeat;
+  transform: scale(1.03);
+  filter: blur(2.5px);
+  -webkit-filter: blur(2.5px);
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  body:has(div.bm) .gvrze-account-bg::before {
+    background-position: 80% 42%;
+  }
+}
+
+@media (max-width: 767px) {
+  body:has(div.bm) .gvrze-account-bg::before {
+    background-image: url("/assets/gvrze-profile-bg-sm.webp");
+    background-image: -webkit-image-set(
+      url("/assets/gvrze-profile-bg-sm.webp") type("image/webp"),
+      url("/assets/gvrze-profile-bg.jpg") type("image/jpeg")
+    );
+    background-image: image-set(
+      url("/assets/gvrze-profile-bg-sm.webp") type("image/webp"),
+      url("/assets/gvrze-profile-bg.jpg") type("image/jpeg")
+    );
+    background-position: 92% 38%;
+  }
 }
 
 /* ── Page shell ──────────────────────────────────────────────────────────── */
