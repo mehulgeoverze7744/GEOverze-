@@ -277,36 +277,60 @@
 
 /* ── Membership feature scroll cards ─────────────────────────────────────── */
 .profile-upgrade-viewport {
+  --profile-upgrade-gap: 0.65rem;
+  --profile-upgrade-card-width: clamp(8.25rem, 38vw, 10.5rem);
   position: relative;
   z-index: 1;
-  flex-shrink: 0;
-  width: min(100%, 22rem);
+  flex: 1 1 auto;
+  width: 100%;
   min-width: 0;
-  overflow: hidden;
-  padding-bottom: 0.2rem;
+  max-width: min(100%, 36rem);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.35rem;
+  cursor: grab;
+  touch-action: pan-x;
+  scrollbar-width: thin;
+  scrollbar-color: #c5d0dc transparent;
+}
+
+.profile-upgrade-viewport::-webkit-scrollbar {
+  height: 5px;
+}
+
+.profile-upgrade-viewport::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #c5d0dc;
+}
+
+.profile-upgrade-viewport--dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  user-select: none;
+}
+
+.profile-upgrade-viewport--dragging .profile-upgrade-card {
+  pointer-events: none;
 }
 
 .profile-upgrade-track {
   display: flex;
   width: max-content;
+  min-width: 100%;
   align-items: stretch;
-  padding-left: var(--profile-upgrade-overlap);
-  animation: profile-upgrade-scroll 42s linear infinite;
-  will-change: transform;
+  gap: var(--profile-upgrade-gap);
+  padding-inline: 0.15rem 1.25rem;
 }
 
-.profile-upgrade-viewport:hover .profile-upgrade-track,
-.profile-upgrade-viewport:focus-within .profile-upgrade-track {
-  animation-play-state: paused;
-}
-
-@keyframes profile-upgrade-scroll {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
+.profile-upgrade-track--static {
+  width: 100%;
+  max-width: 100%;
+  flex-wrap: wrap;
+  padding-inline: 0;
 }
 
 .profile-upgrade-card {
@@ -317,9 +341,11 @@
   overflow: hidden;
   flex-direction: column;
   flex: 0 0 auto;
-  width: clamp(8rem, 22vw, 10.25rem);
+  width: var(--profile-upgrade-card-width);
   min-height: 8.5rem;
-  margin-left: calc(-1 * var(--profile-upgrade-overlap));
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
+  margin-left: 0;
   padding: 0.75rem 0.8rem 0.8rem;
   border-radius: 1rem;
   border: 1px solid var(--profile-ios-line);
@@ -354,24 +380,21 @@
   height: 100%;
   object-fit: cover;
   object-position: center 42%;
-  opacity: 0.48;
-  filter: saturate(0.92) contrast(1.02);
+  opacity: 1;
+  filter: none;
   transform: translateZ(0);
   backface-visibility: hidden;
 }
 
-.profile-upgrade-card-overlay {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: linear-gradient(
-    165deg,
-    rgb(255 255 255 / 0.72) 0%,
-    rgb(255 255 255 / 0.58) 38%,
-    rgb(255 255 255 / 0.88) 72%,
-    rgb(255 255 255 / 0.96) 100%
-  );
+.profile-upgrade-card-copy {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.45rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 0.55rem;
+  background: rgb(255 255 255 / 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .profile-upgrade-card-head {
@@ -401,9 +424,7 @@
 }
 
 .profile-upgrade-card-title {
-  position: relative;
-  z-index: 1;
-  margin-top: 0.6rem;
+  display: block;
   font-size: 0.8125rem;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -412,8 +433,7 @@
 }
 
 .profile-upgrade-card-sub {
-  position: relative;
-  z-index: 1;
+  display: block;
   margin-top: 0.2rem;
   font-size: 0.6875rem;
   font-weight: 500;
@@ -469,51 +489,50 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .profile-upgrade-track {
-    animation: none;
-    width: 100%;
-    max-width: 100%;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    padding-left: 0;
-  }
-
   .profile-upgrade-viewport {
     overflow: visible;
-    width: 100%;
+    cursor: default;
+    scroll-snap-type: none;
   }
 
   .profile-upgrade-card {
-    margin-left: 0;
-    width: min(100%, 10.25rem);
+    width: min(100%, 10.5rem);
   }
 }
 
 @media (max-width: 767px) {
-  .profile-hero {
-    --profile-upgrade-overlap: 0.75rem;
-  }
-
   .profile-hero-layout {
     padding-top: 0.5rem;
   }
 
   .profile-upgrade-viewport {
-    width: 100%;
+    --profile-upgrade-card-width: clamp(7.75rem, 78vw, 10.25rem);
+    max-width: 100%;
+    scroll-snap-type: x mandatory;
   }
 
   .profile-upgrade-card {
-    width: clamp(7.5rem, 42vw, 9rem);
+    scroll-snap-align: center;
     min-height: 7.75rem;
+  }
+
+  .profile-upgrade-track {
+    padding-inline: max(0.15rem, calc((100% - var(--profile-upgrade-card-width)) / 2)) 1rem;
   }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
   .profile-upgrade-viewport {
-    width: min(100%, 20rem);
+    max-width: min(100%, 32rem);
   }
 
   .profile-hero-identity {
     max-width: min(100%, 50%);
+  }
+}
+
+@media (min-width: 1024px) {
+  .profile-upgrade-viewport {
+    max-width: min(100%, 38rem);
   }
 }

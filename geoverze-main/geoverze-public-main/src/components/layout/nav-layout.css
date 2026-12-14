@@ -9,6 +9,17 @@
  * so they pin beneath the site header while scrolling.
  */
 
+/*
+ * Main nav link typography — Let's Play reference (uppercase chrome labels).
+ * Consumed by play + account light-theme header overrides.
+ */
+:root {
+  --gvrze-nav-main-weight: 800;
+  --gvrze-nav-main-tracking: 0.18em;
+  --gvrze-nav-main-ink: #172033;
+  --gvrze-nav-main-ink-active: #111111;
+}
+
 .gvrze-site-header {
   position: sticky;
   top: 0;

@@ -92,18 +92,23 @@ header[data-surface="account"] .gvrze-home-wordmark {
   }
 }
 
-header[data-surface="account"] nav[aria-label="Main"] a {
-  color: #172033;
-  font-weight: 800;
-  letter-spacing: 0.18em;
+/* Main nav — match Let's Play (bold 800, 0.18em tracking, same active underline). */
+body:has(#gvrze-account) header[data-surface="account"] nav[aria-label="Main"] a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--gvrze-nav-main-ink);
+  font-weight: var(--gvrze-nav-main-weight);
+  letter-spacing: var(--gvrze-nav-main-tracking);
+  line-height: 1;
 }
 
-header[data-surface="account"] nav[aria-label="Main"] a:hover,
-header[data-surface="account"] nav[aria-label="Main"] a[data-status="active"] {
-  color: #111111;
+body:has(#gvrze-account) header[data-surface="account"] nav[aria-label="Main"] a:hover,
+body:has(#gvrze-account) header[data-surface="account"] nav[aria-label="Main"] a[data-status="active"] {
+  color: var(--gvrze-nav-main-ink-active);
+  font-weight: var(--gvrze-nav-main-weight);
 }
 
-header[data-surface="account"] nav[aria-label="Main"] a[data-status="active"] {
+body:has(#gvrze-account) header[data-surface="account"] nav[aria-label="Main"] a[data-status="active"] {
   text-decoration: underline;
   text-underline-offset: 7px;
   text-decoration-thickness: 1px;

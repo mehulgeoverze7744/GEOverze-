@@ -26,10 +26,7 @@
   font-weight: var(--acct-fw-muted);
 }
 
-/* Account nav — already charcoal; reinforce semibold */
-header[data-surface="account"] nav[aria-label="Main"] a {
-  font-weight: var(--acct-fw-ui);
-}
+/* Main nav chrome: account-pages-light.css (Play-matched weight). */
 
 /* Primary buttons in account shell */
 #gvrze-account .bm-btn,

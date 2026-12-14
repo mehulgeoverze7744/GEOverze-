@@ -85,15 +85,16 @@ body:has(#lets-play-page) header .gvrze-home-wordmark {
 body:has(#lets-play-page) header nav[aria-label="Main"] a {
   display: inline-flex;
   align-items: center;
-  color: #172033;
-  font-weight: 800;
-  letter-spacing: 0.18em;
+  color: var(--gvrze-nav-main-ink);
+  font-weight: var(--gvrze-nav-main-weight);
+  letter-spacing: var(--gvrze-nav-main-tracking);
   line-height: 1;
 }
 
 body:has(#lets-play-page) header nav[aria-label="Main"] a:hover,
 body:has(#lets-play-page) header nav[aria-label="Main"] a[data-status="active"] {
-  color: #111111;
+  color: var(--gvrze-nav-main-ink-active);
+  font-weight: var(--gvrze-nav-main-weight);
 }
 
 body:has(#lets-play-page) header nav[aria-label="Main"] a[data-status="active"] {
