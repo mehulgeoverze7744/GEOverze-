@@ -96,7 +96,7 @@ import {
   type MockSession,
 } from "../lib/mock-payment";
 import { formatInrRupees } from "../lib/formatInr";
-import { GST_CONFIG, calcGst } from "../lib/gstConfig";
+import { GST_CONFIG, calcGst, subscriptionGstUiEnabled } from "../lib/gstConfig";
 import {
   calcClientProration,
   generateUpgradeIdempotencyKey,
@@ -853,11 +853,12 @@ export function CheckoutScreen() {
                       <span>Upgrade amount</span>
                       <span>{formatInrRupees(proration.upgradeRupees)}</span>
                     </div>
-                    {/* GST breakdown on upgrade amount */}
-                    <div className="checkout-gst-row" style={{ opacity: 0.7 }}>
-                      <span>of which {GST_CONFIG.taxLabel}</span>
-                      <span>{formatInrRupees(proration.gst.gstRupees)}</span>
-                    </div>
+                    {subscriptionGstUiEnabled() ? (
+                      <div className="checkout-gst-row" style={{ opacity: 0.7 }}>
+                        <span>of which {GST_CONFIG.taxLabel}</span>
+                        <span>{formatInrRupees(proration.gst.gstRupees)}</span>
+                      </div>
+                    ) : null}
                     <div className="checkout-gst-row checkout-gst-row--total">
                       <span>Upgrade payment today</span>
                       <strong>{formatInrRupees(proration.upgradeRupees)}</strong>
@@ -870,8 +871,8 @@ export function CheckoutScreen() {
                   </div>
                 ) : null}
 
-                {/* ── Standard GST breakdown (new subscription) ───────────── */}
-                {!isUpgrade && approxRupees > 0 ? (
+                {/* ── Tax breakdown (hidden until SUBSCRIPTION_GST_UI_ENABLED) ── */}
+                {!isUpgrade && approxRupees > 0 && subscriptionGstUiEnabled() ? (
                   <div className="checkout-gst-table" aria-label="Tax breakdown">
                     <div className="checkout-gst-row">
                       <span>Subscription ({cycle === "annual" ? "annual" : "monthly"})</span>
@@ -1136,8 +1137,12 @@ export function CheckoutScreen() {
                     and{" "}
                     <Link to="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>
                     {isUpgrade && proration
-                      ? `, and I authorise GVRZE to charge ${formatInrRupees(proration.upgradeRupees)} today as a prorated upgrade payment (incl. ${GST_CONFIG.ratePercent}% GST), then ${price?.amount} ${price?.cadence} from ${billingData?.renewsLabel ?? "next renewal"}.`
-                      : `, and I authorise GVRZE to charge ${price?.amount} ${price?.cadence} (incl. ${GST_CONFIG.ratePercent}% GST). My subscription renews automatically until I cancel.`}
+                      ? subscriptionGstUiEnabled()
+                        ? `, and I authorise GVRZE to charge ${formatInrRupees(proration.upgradeRupees)} today as a prorated upgrade payment (incl. ${GST_CONFIG.ratePercent}% GST), then ${price?.amount} ${price?.cadence} from ${billingData?.renewsLabel ?? "next renewal"}.`
+                        : `, and I authorise GVRZE to charge ${formatInrRupees(proration.upgradeRupees)} today as a prorated upgrade payment, then ${price?.amount} ${price?.cadence} from ${billingData?.renewsLabel ?? "next renewal"}.`
+                      : subscriptionGstUiEnabled()
+                        ? `, and I authorise GVRZE to charge ${price?.amount} ${price?.cadence} (incl. ${GST_CONFIG.ratePercent}% GST). My subscription renews automatically until I cancel.`
+                        : `, and I authorise GVRZE to charge ${price?.amount} ${price?.cadence}. My subscription renews automatically until I cancel.`}
                   </label>
                 </div>
 

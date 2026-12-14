@@ -21,6 +21,7 @@ import {
   shouldSkipProcessedWebhook,
   type RazorpayWebhookEnvelope,
 } from "./razorpayWebhookLogic";
+import { normalizeRazorpayPaymentId } from "./membershipRazorpayReconcileLogic";
 import { getRazorpayWebhookSecret } from "./razorpayServer";
 
 function serviceClient() {
@@ -145,6 +146,23 @@ export async function handleRazorpayWebhookRequest(request: Request): Promise<Re
       eventType === "payment.failed" &&
       (isMembershipOrderWebhook(envelope) || subRefs.rzpSubscriptionId || subRefs.internalSubscriptionId)
     ) {
+      if (subRefs.internalSubscriptionId) {
+        const failureReason =
+          typeof subRefs.failureDetail === "string" && subRefs.failureDetail.trim().length > 0
+            ? subRefs.failureDetail.trim().slice(0, 500)
+            : "Razorpay payment.failed";
+        const payId = normalizeRazorpayPaymentId(subRefs.rzpPaymentId);
+        const patch: { status: string; failure_reason: string; provider_payment_id?: string } = {
+          status: "failed",
+          failure_reason: failureReason,
+        };
+        if (payId) patch.provider_payment_id = payId;
+        await supabase
+          .from("billing_payments")
+          .update(patch)
+          .eq("subscription_id", subRefs.internalSubscriptionId)
+          .eq("status", "pending");
+      }
       const { scheduleMembershipEmailFromVerifiedEvent } =
         await import("@/lib/notifications/membershipEmails.server");
       scheduleMembershipEmailFromVerifiedEvent({

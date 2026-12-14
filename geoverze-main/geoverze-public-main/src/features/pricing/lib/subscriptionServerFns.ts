@@ -637,6 +637,17 @@ export const verifyRazorpaySubscriptionFn = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     const confirmed = (result ?? {}) as { success?: boolean; idempotent?: boolean };
 
+    if (confirmed.idempotent === true) {
+      const { reconcileMembershipFromRazorpay } = await import(
+        "@/lib/payments/membershipRazorpayReconcile.server"
+      );
+      await reconcileMembershipFromRazorpay({
+        userClient: sb,
+        subscriptionId: data.subscription_id,
+        providerPaymentId: data.rzp_payment_id,
+      });
+    }
+
     const { data: refreshed } = await sb
       .from("user_subscriptions")
       .select("status, plan_tier, billing_interval, current_period_end")

@@ -13,7 +13,13 @@ export { resolveEntitlements, meetsMinTier, minTierLabel } from "./lib/entitleme
 export type { Entitlements } from "./lib/entitlements";
 export { isRazorpayConfigured, checkoutHref } from "./lib/checkout";
 export { formatInrRupees, formatInrPaise, formatMinorAmount } from "./lib/formatInr";
-export { GST_CONFIG, calcGst, gstBreakdownSummary } from "./lib/gstConfig";
+export {
+  GST_CONFIG,
+  calcGst,
+  gstBreakdownSummary,
+  subscriptionGstUiEnabled,
+  SUBSCRIPTION_GST_UI_ENABLED,
+} from "./lib/gstConfig";
 export type { GstConfig } from "./lib/gstConfig";
 export { isMockPaymentEnabled } from "./lib/mock-payment";
 export { MockPaymentGateway } from "./components/MockPaymentGateway";

@@ -54,6 +54,21 @@ export const GST_CONFIG: GstConfig = {
 };
 
 /**
+ * Subscription checkout / pricing GST copy and tax breakdown tables.
+ * Set to false while GST registration documentation is not available.
+ * Re-enable after registration and tax advisor sign-off.
+ *
+ * When false: no GST labels, breakdowns, or GSTIN collection in subscription UI.
+ * Backend still stores base/gst/charge minor splits (inclusive catalog prices) for
+ * future invoices — charge_amount_minor always matches the displayed plan price.
+ */
+export const SUBSCRIPTION_GST_UI_ENABLED = false;
+
+export function subscriptionGstUiEnabled(): boolean {
+  return SUBSCRIPTION_GST_UI_ENABLED;
+}
+
+/**
  * Calculates the GST breakdown for a given catalog rupee amount.
  *
  * @param catalogRupees  - The catalog price in whole rupees (from subscription_plans).

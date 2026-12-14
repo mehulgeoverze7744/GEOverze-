@@ -29,6 +29,58 @@ body:has(div.bm) .gvrze-account-bg {
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  overflow: hidden;
+  /* Image on ::before so blur never hits foreground content. */
+  background-image: none;
+}
+
+/*
+ * Subtle Earth/orbit plate blur (billing only). Negative inset + slight scale
+ * prevents softened edges from exposing gaps behind the plate.
+ */
+body:has(div.bm) .gvrze-account-bg::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #eef2f5;
+  background-image: url("/assets/gvrze-profile-bg.jpg");
+  background-image: -webkit-image-set(
+    url("/assets/gvrze-profile-bg.webp") type("image/webp"),
+    url("/assets/gvrze-profile-bg.jpg") type("image/jpeg")
+  );
+  background-image: image-set(
+    url("/assets/gvrze-profile-bg.webp") type("image/webp"),
+    url("/assets/gvrze-profile-bg.jpg") type("image/jpeg")
+  );
+  background-size: cover;
+  background-position: 72% center;
+  background-repeat: no-repeat;
+  transform: scale(1.03);
+  filter: blur(2.5px);
+  -webkit-filter: blur(2.5px);
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  body:has(div.bm) .gvrze-account-bg::before {
+    background-position: 80% 42%;
+  }
+}
+
+@media (max-width: 767px) {
+  body:has(div.bm) .gvrze-account-bg::before {
+    background-image: url("/assets/gvrze-profile-bg-sm.webp");
+    background-image: -webkit-image-set(
+      url("/assets/gvrze-profile-bg-sm.webp") type("image/webp"),
+      url("/assets/gvrze-profile-bg.jpg") type("image/jpeg")
+    );
+    background-image: image-set(
+      url("/assets/gvrze-profile-bg-sm.webp") type("image/webp"),
+      url("/assets/gvrze-profile-bg.jpg") type("image/jpeg")
+    );
+    background-position: 92% 38%;
+  }
 }
 
 /* ── Page shell ──────────────────────────────────────────────────────────── */
@@ -690,74 +742,6 @@ div.bm > * {
   color: #94a3b8;
 }
 
-/* ── Payment methods grid ────────────────────────────────────────────────── */
-.bm-methods {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.7rem;
-}
-
-.bm-method {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.7rem 0.75rem;
-  min-height: 7.1rem;
-  padding: 0.95rem 1rem;
-  border-radius: var(--bm-radius-sm);
-  border: 1px solid #e2e8f0;
-  background: #ffffff;
-  box-shadow:
-    0 1px 3px rgb(0 0 0 / 0.03),
-    0 2px 8px rgb(0 0 0 / 0.04);
-  backdrop-filter: none;
-}
-
-.bm-method-icon {
-  display: grid;
-  place-items: center;
-  overflow: visible;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.65rem;
-  border: 1px solid #dce5ed;
-  background: #f0f6fb;
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-  font-size: 1.375rem;
-  font-style: normal;
-  font-weight: 400;
-  font-variant-emoji: emoji;
-  line-height: 1;
-}
-
-.bm-method-name {
-  margin: 0.05rem 0 0;
-  font-size: 0.92rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: #111827;
-}
-
-.bm-method-copy {
-  margin: 0.28rem 0 0;
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: #64748b;
-}
-
-.bm-method-status {
-  grid-column: 2;
-  align-self: end;
-  font-size: 0.56rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #b88a62;
-}
-
-.bm-method-status.is-later {
-  color: #94a3b8;
-}
-
 /* ── Cancelling status badge variant ────────────────────────────────────── */
 .bm-status--cancelling {
   border-color: #fed7aa;
@@ -1232,14 +1216,10 @@ div.bm > * {
     grid-template-columns: 1fr 1fr;
   }
 
-  .bm-methods {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 
 @media (max-width: 720px) {
-  .bm-top,
-  .bm-methods {
+  .bm-top {
     grid-template-columns: 1fr;
   }
 

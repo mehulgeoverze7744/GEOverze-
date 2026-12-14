@@ -31,7 +31,13 @@ function serviceClient(): SupabaseClient | null {
 
 const PENDING_DB_STATUSES = new Set(["pending", "incomplete", "past_due"]);
 
-export type ReconcileMembershipOutcome = "activated" | "authorized_pending" | "unchanged" | "unavailable";
+export type ReconcileMembershipOutcome =
+  | "activated"
+  | "billing_reconciled"
+  | "billing_failed"
+  | "authorized_pending"
+  | "unchanged"
+  | "unavailable";
 
 export type ReconcilePendingSummary = {
   subscriptionId: string;
@@ -56,6 +62,44 @@ async function loadCapturedPayment(paymentId: string): Promise<RazorpayPayment |
   }
 }
 
+async function hasPendingBillingPayment(
+  userClient: SupabaseClient,
+  subscriptionId: string,
+): Promise<boolean> {
+  const { data, error } = await userClient
+    .from("billing_payments")
+    .select("id")
+    .eq("subscription_id", subscriptionId)
+    .eq("status", "pending")
+    .limit(1)
+    .maybeSingle();
+  if (error) return false;
+  return Boolean(data?.id);
+}
+
+async function markPendingBillingFailed(input: {
+  service: SupabaseClient;
+  subscriptionId: string;
+  failureReason: string;
+  providerPaymentId?: string | null;
+}): Promise<void> {
+  const patch: {
+    status: string;
+    failure_reason: string;
+    provider_payment_id?: string;
+  } = {
+    status: "failed",
+    failure_reason: input.failureReason.slice(0, 500),
+  };
+  const payId = normalizeRazorpayPaymentId(input.providerPaymentId);
+  if (payId) patch.provider_payment_id = payId;
+  await input.service
+    .from("billing_payments")
+    .update(patch)
+    .eq("subscription_id", input.subscriptionId)
+    .eq("status", "pending");
+}
+
 /**
  * When the user's row is still pending, pull Razorpay truth and apply the canonical webhook RPC.
  */
@@ -71,7 +115,12 @@ export async function reconcileMembershipFromRazorpay(input: {
     .maybeSingle();
   if (subError || !sub) return "unavailable";
   if (sub.provider_name !== "razorpay") return "unchanged";
-  if (!PENDING_DB_STATUSES.has(sub.status)) return "unchanged";
+
+  const membershipAlreadyActive =
+    sub.status === "active" || sub.status === "trialing";
+  const healStaleBilling =
+    membershipAlreadyActive && (await hasPendingBillingPayment(input.userClient, input.subscriptionId));
+  if (!PENDING_DB_STATUSES.has(sub.status) && !healStaleBilling) return "unchanged";
 
   const providerId = sub.provider_subscription_id ?? "";
   if (!providerId.startsWith("sub_") && !providerId.startsWith("order_")) {
@@ -164,6 +213,7 @@ export async function reconcileMembershipFromRazorpay(input: {
   const eventType = resolveReconcileEventType({
     razorpaySubscriptionStatus: razorpaySubStatus,
     payment: paymentSnapshot(payment),
+    requireVerifiedPayment: healStaleBilling,
   });
 
   const verifiedPaymentId = normalizeRazorpayPaymentId(payment?.id);
@@ -183,6 +233,19 @@ export async function reconcileMembershipFromRazorpay(input: {
       }
       return "authorized_pending";
     }
+    if (healStaleBilling && payment?.status === "failed") {
+      await markPendingBillingFailed({
+        service,
+        subscriptionId: input.subscriptionId,
+        failureReason: "Razorpay reported payment failed",
+        providerPaymentId: payment.id,
+      });
+      return "billing_failed";
+    }
+    return "unchanged";
+  }
+
+  if (healStaleBilling && !verifiedPaymentId) {
     return "unchanged";
   }
 
@@ -198,19 +261,63 @@ export async function reconcileMembershipFromRazorpay(input: {
     return "unchanged";
   }
   const payload = (applied ?? {}) as { success?: boolean; status?: string };
-  if (payload.success !== true || payload.status !== "active") {
+  if (payload.success !== true) {
+    return "unchanged";
+  }
+  if (!healStaleBilling && payload.status !== "active") {
     return "unchanged";
   }
 
-  scheduleMembershipEmailFromVerifiedEvent({
-    providerEvent: eventType,
-    subscriptionId: input.subscriptionId,
-    providerSubscriptionId: providerId,
-    providerPaymentId: verifiedPaymentId,
-    checkout: "membership",
-  });
+  if (!healStaleBilling) {
+    scheduleMembershipEmailFromVerifiedEvent({
+      providerEvent: eventType,
+      subscriptionId: input.subscriptionId,
+      providerSubscriptionId: providerId,
+      providerPaymentId: verifiedPaymentId,
+      checkout: "membership",
+    });
+    return "activated";
+  }
 
-  return "activated";
+  return "billing_reconciled";
+}
+
+/** Pending billing rows whose membership may already be active (stale history). */
+export async function reconcileAllStaleBillingPaymentsForUser(
+  userClient: SupabaseClient,
+): Promise<ReconcilePendingSummary[]> {
+  const { data: authData, error: authError } = await userClient.auth.getUser();
+  if (authError || !authData.user) return [];
+
+  const { data: pendingRows, error: pendingError } = await userClient
+    .from("billing_payments")
+    .select("subscription_id, provider_payment_id")
+    .eq("user_id", authData.user.id)
+    .eq("provider", "razorpay")
+    .eq("status", "pending")
+    .not("subscription_id", "is", null);
+  if (pendingError || !pendingRows?.length) return [];
+
+  const bySubscription = new Map<string, string | null>();
+  for (const row of pendingRows) {
+    const subId = row.subscription_id as string;
+    if (!subId || bySubscription.has(subId)) continue;
+    bySubscription.set(
+      subId,
+      normalizeRazorpayPaymentId(row.provider_payment_id as string | null),
+    );
+  }
+
+  const results: ReconcilePendingSummary[] = [];
+  for (const [subscriptionId, providerPaymentId] of bySubscription) {
+    const outcome = await reconcileMembershipFromRazorpay({
+      userClient,
+      subscriptionId,
+      providerPaymentId,
+    });
+    results.push({ subscriptionId, outcome });
+  }
+  return results;
 }
 
 /** Reconcile every pending Razorpay membership row for the signed-in user (billing recovery). */
@@ -220,29 +327,39 @@ export async function reconcileAllPendingMembershipsForUser(
   const { data: authData, error: authError } = await userClient.auth.getUser();
   if (authError || !authData.user) return [];
 
+  const results: ReconcilePendingSummary[] = [];
+  const seen = new Set<string>();
+
+  const stale = await reconcileAllStaleBillingPaymentsForUser(userClient);
+  for (const row of stale) {
+    seen.add(row.subscriptionId);
+    results.push(row);
+  }
+
   const { data: subs, error: subsError } = await userClient
     .from("user_subscriptions")
     .select("id")
     .eq("user_id", authData.user.id)
     .eq("provider_name", "razorpay")
     .in("status", ["pending", "incomplete", "past_due"]);
-  if (subsError || !subs?.length) return [];
-
-  const results: ReconcilePendingSummary[] = [];
-  for (const sub of subs) {
-    const { data: billing } = await userClient
-      .from("billing_payments")
-      .select("provider_payment_id")
-      .eq("subscription_id", sub.id)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const outcome = await reconcileMembershipFromRazorpay({
-      userClient,
-      subscriptionId: sub.id,
-      providerPaymentId: normalizeRazorpayPaymentId(billing?.provider_payment_id),
-    });
-    results.push({ subscriptionId: sub.id, outcome });
+  if (!subsError && subs?.length) {
+    for (const sub of subs) {
+      if (seen.has(sub.id)) continue;
+      const { data: billing } = await userClient
+        .from("billing_payments")
+        .select("provider_payment_id")
+        .eq("subscription_id", sub.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const outcome = await reconcileMembershipFromRazorpay({
+        userClient,
+        subscriptionId: sub.id,
+        providerPaymentId: normalizeRazorpayPaymentId(billing?.provider_payment_id),
+      });
+      results.push({ subscriptionId: sub.id, outcome });
+      seen.add(sub.id);
+    }
   }
   return results;
 }

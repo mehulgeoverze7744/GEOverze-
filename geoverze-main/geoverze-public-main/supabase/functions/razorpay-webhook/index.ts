@@ -177,6 +177,25 @@ Deno.serve(async (req: Request) => {
         }
       }
     } else if (eventType === "payment.failed" && isMembershipCommerce) {
+      const internalSubId = notes["internal_subscription_id"] || notes["subscription_id"] || null;
+      if (internalSubId) {
+        const payIdRaw = (payment["id"] as string) ?? "";
+        const payId = payIdRaw.startsWith("pay_") ? payIdRaw : null;
+        const failureReason =
+          typeof payment["error_description"] === "string" && payment["error_description"].trim()
+            ? String(payment["error_description"]).trim().slice(0, 500)
+            : "Razorpay payment.failed";
+        const patch: Record<string, string> = {
+          status: "failed",
+          failure_reason: failureReason,
+        };
+        if (payId) patch["provider_payment_id"] = payId;
+        await supabase
+          .from("billing_payments")
+          .update(patch)
+          .eq("subscription_id", internalSubId)
+          .eq("status", "pending");
+      }
       const rzpSub = paymentSubId || (subscription["id"] as string) || membershipOrderId;
       await bridgeMembershipEmail({
         providerEvent: "payment.failed",

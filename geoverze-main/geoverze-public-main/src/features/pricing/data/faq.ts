@@ -5,7 +5,7 @@ export const pricingFaq: FaqItem[] = [
     id: "how",
     question: "How do subscriptions work?",
     answer:
-      "Membership is a recurring plan billed monthly or annually through checkout when payments are enabled. Annual plans cost the equivalent of ten months. Prices, GST, and totals are shown before you pay.",
+      "Membership is a recurring plan billed monthly or annually through checkout when payments are enabled. Annual plans cost the equivalent of ten months. Prices and totals are shown in INR before you pay.",
   },
   {
     id: "upgrade",

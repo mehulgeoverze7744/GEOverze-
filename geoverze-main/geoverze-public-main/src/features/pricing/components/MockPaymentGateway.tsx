@@ -37,7 +37,7 @@ import {
   type MockSession,
 } from "../lib/mock-payment";
 import { formatInrRupees } from "../lib/formatInr";
-import { GST_CONFIG } from "../lib/gstConfig";
+import { GST_CONFIG, subscriptionGstUiEnabled } from "../lib/gstConfig";
 import { refreshProgression } from "@/lib/supabase/auth-sync";
 import { useAuthStore } from "@/stores/authStore";
 import "../styles/mock-payment.css";
@@ -238,20 +238,22 @@ export function MockPaymentGateway({
                 </span>
               </div>
 
-              <div className="mock-gateway-gst" aria-label="Tax breakdown">
-                <div className="mock-gateway-gst-row">
-                  <span>Subscription ({billingCycle === "annual" ? "annual" : "monthly"})</span>
-                  <span>{formatInrRupees(baseRupees)}</span>
+              {subscriptionGstUiEnabled() ? (
+                <div className="mock-gateway-gst" aria-label="Tax breakdown">
+                  <div className="mock-gateway-gst-row">
+                    <span>Subscription ({billingCycle === "annual" ? "annual" : "monthly"})</span>
+                    <span>{formatInrRupees(baseRupees)}</span>
+                  </div>
+                  <div className="mock-gateway-gst-row">
+                    <span>{GST_CONFIG.taxLabel}</span>
+                    <span>{formatInrRupees(gstRupees)}</span>
+                  </div>
+                  <div className="mock-gateway-gst-row mock-gateway-gst-row--total">
+                    <span>Total payable</span>
+                    <strong>{formatInrRupees(chargeRupees)}</strong>
+                  </div>
                 </div>
-                <div className="mock-gateway-gst-row">
-                  <span>{GST_CONFIG.taxLabel}</span>
-                  <span>{formatInrRupees(gstRupees)}</span>
-                </div>
-                <div className="mock-gateway-gst-row mock-gateway-gst-row--total">
-                  <span>Total payable</span>
-                  <strong>{formatInrRupees(chargeRupees)}</strong>
-                </div>
-              </div>
+              ) : null}
             </div>
 
             {/* Warning notice */}

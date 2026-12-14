@@ -10,6 +10,7 @@ import { geoButtonVariants } from "@/components/shared/geoButtonVariants";
 import { cn } from "@/lib/utils";
 
 import type { BillingCycle, PricingPlan } from "../data/plans";
+import { subscriptionGstUiEnabled } from "../lib/gstConfig";
 import { resolvePlanCardLinkAction } from "../lib/planCardAction";
 
 import "../../marketing/components/home-hero.css";
@@ -138,7 +139,9 @@ export const PlanCard = memo(function PlanCard({
 
         {!isFree && !locked ? (
           <p className="mt-2 text-center text-[0.6rem] text-foreground/35 tracking-wide">
-            Prices incl. 18% GST · Billed in INR
+            {subscriptionGstUiEnabled()
+              ? "Prices incl. 18% GST · Billed in INR"
+              : "Billed in INR"}
           </p>
         ) : null}
       </div>
