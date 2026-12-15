@@ -1,5 +1,7 @@
+import { companyPhone } from "@/config/site";
+
 export type ContactChannel = {
-  id: "general";
+  id: "phone" | "general";
   emoji: string;
   title: string;
   description: string;
@@ -7,6 +9,13 @@ export type ContactChannel = {
 };
 
 export const contactChannels: ContactChannel[] = [
+  {
+    id: "phone",
+    emoji: "📞",
+    title: "Phone",
+    description: companyPhone.phoneDisplay,
+    href: `tel:${companyPhone.phoneTel}`,
+  },
   {
     id: "general",
     emoji: "✉️",

@@ -77,6 +77,18 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
   },
 ];
 
+/** About Us leadership — not shown in the site footer. */
+export const companyLeadership = {
+  founderName: "Mehul Jitendra Pansare",
+  coFounders: ["Sarvadnya Mistry", "Nehal Bohara"] as const,
+} as const;
+
+/** Official contact phone — Contact Us page only. */
+export const companyPhone = {
+  phoneDisplay: "+91 8356910865",
+  phoneTel: "+918356910865",
+} as const;
+
 export type SocialLinkIcon = "x" | "instagram" | "youtube";
 
 export type SocialLink = {
