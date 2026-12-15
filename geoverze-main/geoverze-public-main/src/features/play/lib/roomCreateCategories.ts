@@ -1,7 +1,15 @@
 import { Sparkles } from "lucide-react";
 
-import { QUIZ_CATEGORIES, type QuizCategory } from "../data/categories";
-import { GAME_TYPES } from "../data/gameTypes";
+import { QUIZ_CATEGORIES, type QuizCategory } from "../data/categories.ts";
+import { GAME_TYPES, type GameType } from "../data/gameTypes.ts";
+
+/** Live party games surfaced on PvP / multiplayer create (not quiz catalogue rows). */
+export const ROOM_CREATE_LIVE_GAME_TYPE_IDS = ["draw-guess", "geography-imposter"] as const;
+
+export function getRoomCreateLiveGameTypes(): GameType[] {
+  const wanted = new Set<string>(ROOM_CREATE_LIVE_GAME_TYPE_IDS);
+  return GAME_TYPES.filter((type) => wanted.has(type.id) && type.to);
+}
 
 /** Categories browsable when creating PvP / multiplayer rooms (catalog + emoji-fun). */
 export function getRoomCreateCategories(): QuizCategory[] {

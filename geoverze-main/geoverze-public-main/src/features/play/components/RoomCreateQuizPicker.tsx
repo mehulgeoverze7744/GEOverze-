@@ -12,11 +12,15 @@ import {
 } from "@/components/shared";
 import { MetaChip } from "./Badges";
 import { CategoryCard } from "./CategoryCard";
+import { GameTypeCard } from "./GameTypeCard";
 import { QuizCard } from "./QuizCard";
 import type { QuizCategory } from "../data/categories";
 import { usePublishedQuizzes } from "../hooks/usePublishedQuizzes";
 import { categoryMeta, isKnownCategoryId } from "../lib/categoryMeta";
-import { getRoomCreateCategories } from "../lib/roomCreateCategories";
+import {
+  getRoomCreateCategories,
+  getRoomCreateLiveGameTypes,
+} from "../lib/roomCreateCategories";
 
 type RoomCreateQuizPickerProps = {
   hubTo: "/play/pvp" | "/play/multiplayer";
@@ -46,6 +50,7 @@ export function RoomCreateQuizPicker({
   const { quizzes, loading, error, refetch } = usePublishedQuizzes();
 
   const browseCategories = useMemo(() => getRoomCreateCategories(), []);
+  const liveGameTypes = useMemo(() => getRoomCreateLiveGameTypes(), []);
 
   const quizCountByCategory = useMemo(() => {
     const counts = new Map<string, number>();
@@ -132,19 +137,13 @@ export function RoomCreateQuizPicker({
         ) : null}
 
         <AnimatedSection className={beforeQuizGrid ? "mt-10" : "mt-10"}>
-          {loading && quizzes.length === 0 ? (
-            <div
-              className={
-                showingQuizzes
-                  ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-                  : "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
-              }
-            >
-              {Array.from({ length: showingQuizzes ? 6 : 8 }).map((_, i) => (
+          {showingQuizzes && loading && quizzes.length === 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
                 <SkeletonBlock key={i} className="h-52 rounded-2xl" />
               ))}
             </div>
-          ) : error ? (
+          ) : showingQuizzes && error ? (
             <EmptyState
               title="Could not load quizzes"
               description={error}
@@ -185,16 +184,65 @@ export function RoomCreateQuizPicker({
               />
             )
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {browseCategories.map((item) => (
-                <CategoryCard
-                  key={item.id}
-                  category={item}
-                  onPlay={openCategory}
-                  actionLabel="View quizzes"
-                  availableQuizCount={quizCountByCategory.get(item.id)}
-                />
-              ))}
+            <div className="space-y-12">
+              {liveGameTypes.length > 0 ? (
+                <div>
+                  <p className="eyebrow">Live games</p>
+                  <h2 className="mt-3 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                    Party &amp; deduction
+                  </h2>
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-foreground/60">
+                    Draw &amp; Guess and GeoSus use their own room lobbies — open a game to create or
+                    join with a code.
+                  </p>
+                  <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {liveGameTypes.map((type) => (
+                      <GameTypeCard key={type.id} type={type} />
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              <div>
+                <p className="eyebrow">Quiz categories</p>
+                <h2 className="mt-3 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                  Published quiz sets
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-foreground/60">
+                  Pick a category, then choose a quiz to open your PvP or multiplayer room.
+                </p>
+                {loading && quizzes.length === 0 ? (
+                  <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    {Array.from({ length: 8 }).map((_, i) => (
+                      <SkeletonBlock key={i} className="h-52 rounded-2xl" />
+                    ))}
+                  </div>
+                ) : error ? (
+                  <div className="mt-6">
+                    <EmptyState
+                      title="Could not load quizzes"
+                      description={error}
+                      action={
+                        <GeoButton variant="solid" size="md" onClick={() => void refetch()}>
+                          Try again
+                        </GeoButton>
+                      }
+                    />
+                  </div>
+                ) : (
+                  <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    {browseCategories.map((item) => (
+                      <CategoryCard
+                        key={item.id}
+                        category={item}
+                        onPlay={openCategory}
+                        actionLabel="View quizzes"
+                        availableQuizCount={quizCountByCategory.get(item.id)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </AnimatedSection>

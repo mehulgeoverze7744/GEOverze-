@@ -33,7 +33,7 @@ export function PvpCreateScreen() {
       category={category}
       metaChip="Create PvP room"
       headline="Choose a quiz category"
-      subtitle="Start by picking a category — the same sections as Let's Play — then select the quiz both players will run. You will receive a room code to share after creation."
+      subtitle="Open Draw & Guess or GeoSus for their own rooms, or browse quiz categories like Let's Play — then select the set both players will run. You will receive a room code to share after creation."
       creatingId={creatingId}
       onSelectQuiz={(quizId) => void createRoom(quizId)}
     />

@@ -66,7 +66,7 @@ export function MultiplayerCreateScreen() {
       category={category}
       metaChip="Create multiplayer room"
       headline="Choose a quiz category"
-      subtitle="Browse the same categories as Let's Play, choose a quiz for your room, and set capacity before creation. You will receive a room code to share."
+      subtitle="Open Draw & Guess or GeoSus for their own rooms, or browse quiz categories like Let's Play — choose a quiz, set capacity, and share your room code."
       creatingId={creatingId}
       onSelectQuiz={(quizId) => void createRoom(quizId)}
       beforeQuizGrid={category ? capacityPicker : undefined}
