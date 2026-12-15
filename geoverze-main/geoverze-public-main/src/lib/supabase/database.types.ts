@@ -1319,6 +1319,14 @@ export type Database = {
       }
     }
     Functions: {
+      activate_emoji_quiz_lifeline: {
+        Args: {
+          p_attempt_id: string
+          p_quiz_id: string
+          p_question_id: string
+        }
+        Returns: Json
+      }
       assign_random_quiz: {
         Args: { p_category_id: string; p_difficulty: string }
         Returns: Json

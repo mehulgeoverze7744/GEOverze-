@@ -1,15 +1,25 @@
 import { ArrowLeft, ArrowRight, Check, Flag, SkipForward } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import { GeoButton } from "@/components/shared";
-import { cn } from "@/lib/utils";
-import { useQuizStore, type QuizMode } from "@/stores/quizStore";
-import type { QuizSet } from "../data/types";
-import { saveQuizRun } from "../lib/quizRunPersist";
-import { resolveMediaSrcSync } from "../lib/mediaUrl";
-import { isEmojiRebusMedia } from "../lib/emojiMedia";
-import { correctLabels, isCorrect, isPlayable } from "../lib/session";
 import { useGameExit, useGameExitGuard } from "@/features/play/exit";
+import { useAccountCredits } from "@/lib/account/useAccountData";
+import { refreshProgression } from "@/lib/supabase/auth-sync";
+import { cn } from "@/lib/utils";
+import { selectIsSignedIn, selectUser, useAuthStore } from "@/stores/authStore";
+import { useQuizStore, type QuizMode } from "@/stores/quizStore";
+import { activateEmojiQuizLifeline } from "../data/activateEmojiLifeline";
+import type { Choice, QuizSet } from "../data/types";
+import { isEmojiRebusMedia } from "../lib/emojiMedia";
+import {
+  gradeEmojiLifelineAnswer,
+  isEmojiLifelineEligible,
+  lifelineOptionsForQuestion,
+} from "../lib/emojiLifeline";
+import { loadQuizRun, saveQuizRun } from "../lib/quizRunPersist";
+import { resolveMediaSrcSync } from "../lib/mediaUrl";
+import { correctLabels, isCorrect, isPlayable } from "../lib/session";
 import { QuestionRenderer } from "./QuestionRenderer";
 import { QuizHeader } from "./QuizHeader";
 import { QuizLayout } from "./QuizLayout";
@@ -50,6 +60,11 @@ export function QuizPlay({
   const previous = useQuizStore((s) => s.previous);
   const finish = useQuizStore((s) => s.finish);
 
+  const user = useAuthStore(selectUser);
+  const signedIn = useAuthStore(selectIsSignedIn);
+  const credits = useAccountCredits();
+  const persistScope = `${mode}:${set.id}`;
+
   const total = set.questions.length;
   const question = set.questions[Math.min(index, total - 1)]!;
   const recorded = answers[question.id];
@@ -57,12 +72,90 @@ export function QuizPlay({
   const [value, setValue] = useState<string[] | null>(null);
   const [locked, setLocked] = useState(false);
   const [questionStart, setQuestionStart] = useState(() => Date.now());
+  const [lifelineActivating, setLifelineActivating] = useState(false);
+  const [lifelineRevealedIds, setLifelineRevealedIds] = useState<string[]>(() => {
+    const saved = loadQuizRun(persistScope);
+    return saved?.lifelineRevealed ?? [];
+  });
+  const [lifelineOptionsByQuestion, setLifelineOptionsByQuestion] = useState<
+    Record<string, Choice[]>
+  >({});
+
+  const lifelineRevealed = lifelineRevealedIds.includes(question.id);
+  const lifelineEligible = isEmojiLifelineEligible(set.id, question);
+
   const { requestExit } = useGameExit();
   useGameExitGuard({ when: quizStatus === "active", onQuit: onExit, handlesNavigation: true });
 
   useEffect(() => {
+    const saved = loadQuizRun(persistScope);
+    if (saved?.lifelineRevealed?.length) {
+      setLifelineRevealedIds(saved.lifelineRevealed);
+    }
+  }, [attemptId, persistScope]);
+
+  useEffect(() => {
+    if (!lifelineRevealed || lifelineOptionsByQuestion[question.id]) return;
+    setLifelineOptionsByQuestion((prev) => ({
+      ...prev,
+      [question.id]: lifelineOptionsForQuestion(question, set.questions),
+    }));
+  }, [lifelineOptionsByQuestion, lifelineRevealed, question, set.questions]);
+
+  const activateLifeline = useCallback(async () => {
+    if (!lifelineEligible || lifelineRevealed || lifelineActivating) return;
+    if (!signedIn || !user?.id) {
+      toast.error("Sign in to use Smart Lifeline.");
+      return;
+    }
     if (!attemptId) return;
-    saveQuizRun(`${mode}:${set.id}`, {
+
+    setLifelineActivating(true);
+    try {
+      const result = await activateEmojiQuizLifeline({
+        attemptId,
+        quizId: set.id,
+        questionId: question.id,
+      });
+      if (result.insufficient_credits) {
+        toast.error("You don't have enough credits to use this lifeline.");
+        return;
+      }
+      if (!result.activated) {
+        toast.error("Could not activate lifeline. Please try again.");
+        return;
+      }
+      if (result.credits_spent > 0) {
+        toast.success("Lifeline activated! 1 credit used.");
+      }
+      void refreshProgression(user);
+      setLifelineRevealedIds((ids) =>
+        ids.includes(question.id) ? ids : [...ids, question.id],
+      );
+      setLifelineOptionsByQuestion((prev) => ({
+        ...prev,
+        [question.id]: lifelineOptionsForQuestion(question, set.questions),
+      }));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not activate lifeline.");
+    } finally {
+      setLifelineActivating(false);
+    }
+  }, [
+    attemptId,
+    lifelineActivating,
+    lifelineEligible,
+    lifelineRevealed,
+    question,
+    set.id,
+    set.questions,
+    signedIn,
+    user,
+  ]);
+
+  useEffect(() => {
+    if (!attemptId) return;
+    saveQuizRun(persistScope, {
       quizId: set.id,
       mode,
       index,
@@ -70,8 +163,9 @@ export function QuizPlay({
       startedAt,
       attemptId,
       status: quizStatus,
+      lifelineRevealed: lifelineRevealedIds,
     });
-  }, [answers, attemptId, index, mode, quizStatus, set.id, startedAt]);
+  }, [answers, attemptId, index, lifelineRevealedIds, mode, persistScope, quizStatus, set.id, startedAt]);
 
   // Re-entering a question shows its recorded result rather than a blank card.
   useEffect(() => {
@@ -92,18 +186,30 @@ export function QuizPlay({
         : value.length > 0 && value[0] !== "");
   const isLast = index >= total - 1;
 
+  const gradeCurrent = useCallback(() => {
+    if (lifelineEligible) {
+      return gradeEmojiLifelineAnswer(
+        question,
+        value,
+        lifelineRevealed,
+        lifelineOptionsByQuestion[question.id] ?? [],
+      );
+    }
+    return isCorrect(question, value);
+  }, [lifelineEligible, lifelineOptionsByQuestion, lifelineRevealed, question, value]);
+
   const commit = useCallback(
     (skipped: boolean) => {
       record({
         questionId: question.id,
         value: skipped ? null : value,
-        correct: skipped ? false : isCorrect(question, value),
+        correct: skipped ? false : gradeCurrent(),
         skipped,
         elapsedMs: Date.now() - questionStart,
       });
       setLocked(true);
     },
-    [question, record, value, questionStart],
+    [gradeCurrent, question.id, record, value, questionStart],
   );
 
   const advance = useCallback(() => {
@@ -134,8 +240,11 @@ export function QuizPlay({
       }
       if (locked || !/^[1-9]$/.test(event.key)) return;
       const slot = Number(event.key) - 1;
+      if (lifelineEligible && !lifelineRevealed) return;
       const options =
-        question.type === "single" || question.type === "multiple" || question.type === "image"
+        lifelineEligible && lifelineRevealed
+          ? (lifelineOptionsByQuestion[question.id] ?? []).map((o) => o.id)
+          : question.type === "single" || question.type === "multiple" || question.type === "image"
           ? question.options.map((o) => o.id)
           : question.type === "boolean"
             ? ["true", "false"]
@@ -155,7 +264,16 @@ export function QuizPlay({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [advance, canCheck, commit, locked, question]);
+  }, [
+    advance,
+    canCheck,
+    commit,
+    lifelineEligible,
+    lifelineOptionsByQuestion,
+    lifelineRevealed,
+    locked,
+    question,
+  ]);
 
   useEffect(() => {
     const nextQuestion = set.questions[index + 1];
@@ -174,10 +292,11 @@ export function QuizPlay({
   const feedback = useMemo(() => {
     if (!locked) return null;
     if (recorded?.skipped) return { tone: "skipped" as const, title: "Skipped" };
-    return isCorrect(question, value)
+    const ok = recorded?.correct ?? gradeCurrent();
+    return ok
       ? { tone: "correct" as const, title: "Correct" }
       : { tone: "wrong" as const, title: "Not quite" };
-  }, [locked, question, recorded?.skipped, value]);
+  }, [gradeCurrent, locked, recorded?.correct, recorded?.skipped]);
 
   return (
     <QuizLayout
@@ -204,6 +323,18 @@ export function QuizPlay({
             onSelect={(nextValue) => {
               if (!locked) setValue(nextValue);
             }}
+            emojiLifeline={
+              lifelineEligible
+                ? {
+                    revealed: lifelineRevealed,
+                    activating: lifelineActivating,
+                    credits: signedIn ? credits : null,
+                    signedIn,
+                    shuffledOptions: lifelineOptionsByQuestion[question.id] ?? null,
+                    onReveal: () => void activateLifeline(),
+                  }
+                : null
+            }
           />
 
           {feedback ? (

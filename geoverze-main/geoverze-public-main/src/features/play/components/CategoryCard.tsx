@@ -11,9 +11,15 @@ import { GameCard } from "./GameCard";
 export function CategoryCard({
   category,
   onPlay,
+  actionLabel = "Play",
+  availableQuizCount,
 }: {
   category: QuizCategory;
   onPlay: (category: QuizCategory) => void;
+  /** Overrides the default “Play” CTA — e.g. room creation flows. */
+  actionLabel?: string;
+  /** When set, shows published quiz count for this category. */
+  availableQuizCount?: number;
 }) {
   const artwork = CATEGORY_ARTWORK[category.id];
 
@@ -61,10 +67,17 @@ export function CategoryCard({
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.7rem] text-foreground/50">
-          <span className="inline-flex items-center gap-1.5">
-            <HelpCircle className="h-3.5 w-3.5 text-bronze/90" strokeWidth={1.8} />
-            {category.questions} questions
-          </span>
+          {availableQuizCount !== undefined ? (
+            <span className="inline-flex items-center gap-1.5">
+              <HelpCircle className="h-3.5 w-3.5 text-bronze/90" strokeWidth={1.8} />
+              {availableQuizCount} {availableQuizCount === 1 ? "quiz" : "quizzes"}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5">
+              <HelpCircle className="h-3.5 w-3.5 text-bronze/90" strokeWidth={1.8} />
+              {category.questions} questions
+            </span>
+          )}
           <span className="inline-flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5 text-bronze/90" strokeWidth={1.8} />~{category.minutes}{" "}
             min
@@ -90,7 +103,7 @@ export function CategoryCard({
           onClick={() => onPlay(category)}
         >
           <Play className="h-4 w-4" strokeWidth={2.4} />
-          Play
+          {actionLabel}
         </GeoButton>
       </div>
     </GameCard>

@@ -10,6 +10,8 @@ export type QuizRunSnapshot = {
   startedAt: number | null;
   attemptId: string | null;
   status: QuizStatus;
+  /** Emoji Smart Lifeline — question ids with options revealed this run. */
+  lifelineRevealed?: string[];
 };
 
 export function quizRunPersistKey(scope: string): string {

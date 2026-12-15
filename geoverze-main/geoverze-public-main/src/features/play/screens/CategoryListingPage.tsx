@@ -13,8 +13,8 @@ import {
 import { useBookmarksStore } from "@/stores/bookmarksStore";
 import { AssignmentDifficultyPicker } from "../components/AssignmentDifficultyPicker";
 import { QuizCard } from "../components/QuizCard";
-import { QUIZ_CATEGORIES } from "../data/categories";
 import { usePublishedQuizzes } from "../hooks/usePublishedQuizzes";
+import { categoryMeta } from "../lib/categoryMeta";
 import {
   ASSIGNMENT_DIFFICULTIES,
   assignRandomQuizFn,
@@ -26,22 +26,6 @@ function parseDifficulty(value: string | undefined): AssignmentDifficulty {
   return ASSIGNMENT_DIFFICULTIES.includes(value as AssignmentDifficulty)
     ? (value as AssignmentDifficulty)
     : "Adaptive";
-}
-
-function categoryMeta(categoryId: string) {
-  if (categoryId === "emoji-fun") {
-    return {
-      title: "Emoji & Fun Quizzes",
-      description:
-        "Decode emoji, letter and number rebuses for countries, capitals, landmarks and the words of the map.",
-    };
-  }
-  const match = QUIZ_CATEGORIES.find((category) => category.id === categoryId);
-  return {
-    title: match?.title ?? categoryId,
-    description:
-      match?.description ?? "Browse every published set in this section, then play a random quiz.",
-  };
 }
 
 function assignmentMessage(

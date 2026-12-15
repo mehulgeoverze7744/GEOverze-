@@ -1,7 +1,10 @@
 import { lazy, Suspense } from "react";
 
 import { SkeletonBlock } from "@/components/shared";
-import { QUESTION_TYPE_LABEL, type QuizQuestion } from "../data/types";
+import { QUESTION_TYPE_LABEL, type Choice, type QuizQuestion } from "../data/types";
+import { isEmojiLifelineEligible, lifelineCorrectOptionId } from "../lib/emojiLifeline";
+import { EmojiLifelineTypeInput } from "./EmojiLifelineTypeInput";
+import { EmojiSmartLifelineCard } from "./EmojiSmartLifelineCard";
 import { MultipleChoiceQuestion } from "./questions/MultipleChoiceQuestion";
 import { SingleChoiceQuestion } from "./questions/SingleChoiceQuestion";
 import { TrueFalseQuestion } from "./questions/TrueFalseQuestion";
@@ -27,13 +30,122 @@ const DragDropQuestion = lazy(() =>
  *
  * Screens hand a question here and never care what subject or format it is.
  */
+export type EmojiLifelineUiState = {
+  revealed: boolean;
+  activating: boolean;
+  credits: number | null;
+  signedIn: boolean;
+  shuffledOptions: Choice[] | null;
+  onReveal: () => void;
+};
+
 export function QuestionRenderer({
   question,
   value,
   locked,
   onSelect,
   quizId,
-}: QuestionViewProps & { quizId?: string }) {
+  emojiLifeline,
+}: QuestionViewProps & { quizId?: string; emojiLifeline?: EmojiLifelineUiState | null }) {
+  const lifelineActive =
+    emojiLifeline && isEmojiLifelineEligible(quizId, question);
+
+  const renderAnswers = () => {
+    if (lifelineActive && (question.type === "single" || question.type === "typed")) {
+      const options = emojiLifeline.shuffledOptions;
+      return (
+        <div className="space-y-4">
+          <EmojiLifelineTypeInput
+            question={question}
+            value={value}
+            locked={locked}
+            onSelect={onSelect}
+            optionsRevealed={emojiLifeline.revealed}
+            lifelineOptions={options ?? []}
+          />
+          <EmojiSmartLifelineCard
+            credits={emojiLifeline.credits}
+            signedIn={emojiLifeline.signedIn}
+            revealed={emojiLifeline.revealed}
+            activating={emojiLifeline.activating}
+            onReveal={emojiLifeline.onReveal}
+          />
+          {emojiLifeline.revealed && options && options.length > 0 ? (
+            <div className="pt-1">
+              <SingleChoiceQuestion
+                question={
+                  question.type === "single"
+                    ? { ...question, options }
+                    : {
+                        ...question,
+                        type: "single" as const,
+                        options,
+                        answerId: lifelineCorrectOptionId(options, question),
+                      }
+                }
+                value={value}
+                locked={locked}
+                onSelect={onSelect}
+              />
+            </div>
+          ) : null}
+        </div>
+      );
+    }
+
+    return (
+      <Suspense fallback={<SkeletonBlock className="h-40 w-full rounded-2xl" />}>
+        {question.type === "single" ? (
+          <SingleChoiceQuestion
+            question={question}
+            value={value}
+            locked={locked}
+            onSelect={onSelect}
+          />
+        ) : question.type === "multiple" ? (
+          <MultipleChoiceQuestion
+            question={question}
+            value={value}
+            locked={locked}
+            onSelect={onSelect}
+          />
+        ) : question.type === "boolean" ? (
+          <TrueFalseQuestion
+            question={question}
+            value={value}
+            locked={locked}
+            onSelect={onSelect}
+          />
+        ) : question.type === "image" ? (
+          <ImageSelectQuestion
+            question={question}
+            value={value}
+            locked={locked}
+            onSelect={onSelect}
+          />
+        ) : question.type === "map" ? (
+          <MapSelectQuestion
+            question={question}
+            value={value}
+            locked={locked}
+            onSelect={onSelect}
+          />
+        ) : question.type === "typed" ? (
+          <TypeAnswerQuestion
+            question={question}
+            value={value}
+            locked={locked}
+            onSelect={onSelect}
+          />
+        ) : question.type === "order" ? (
+          <OrderQuestion question={question} value={value} locked={locked} onSelect={onSelect} />
+        ) : (
+          <DragDropQuestion question={question} value={value} locked={locked} onSelect={onSelect} />
+        )}
+      </Suspense>
+    );
+  };
+
   return (
     <div className="rounded-[1.75rem] border border-[#E2E8F0] bg-white p-5 shadow-[0_18px_40px_-28px_rgb(15_23_42_/_0.45)] sm:p-8">
       <p className="text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-[#2b74c4]">
@@ -49,57 +161,7 @@ export function QuestionRenderer({
         </div>
       ) : null}
 
-      <div className="mt-6">
-        <Suspense fallback={<SkeletonBlock className="h-40 w-full rounded-2xl" />}>
-          {question.type === "single" ? (
-            <SingleChoiceQuestion
-              question={question}
-              value={value}
-              locked={locked}
-              onSelect={onSelect}
-            />
-          ) : question.type === "multiple" ? (
-            <MultipleChoiceQuestion
-              question={question}
-              value={value}
-              locked={locked}
-              onSelect={onSelect}
-            />
-          ) : question.type === "boolean" ? (
-            <TrueFalseQuestion
-              question={question}
-              value={value}
-              locked={locked}
-              onSelect={onSelect}
-            />
-          ) : question.type === "image" ? (
-            <ImageSelectQuestion
-              question={question}
-              value={value}
-              locked={locked}
-              onSelect={onSelect}
-            />
-          ) : question.type === "map" ? (
-            <MapSelectQuestion
-              question={question}
-              value={value}
-              locked={locked}
-              onSelect={onSelect}
-            />
-          ) : question.type === "typed" ? (
-            <TypeAnswerQuestion
-              question={question}
-              value={value}
-              locked={locked}
-              onSelect={onSelect}
-            />
-          ) : question.type === "order" ? (
-            <OrderQuestion question={question} value={value} locked={locked} onSelect={onSelect} />
-          ) : (
-            <DragDropQuestion question={question} value={value} locked={locked} onSelect={onSelect} />
-          )}
-        </Suspense>
-      </div>
+      <div className="mt-6">{renderAnswers()}</div>
     </div>
   );
 }

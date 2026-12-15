@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { MultiplayerCreateScreen } from "@/features/multiplayer";
+import { parseRoomCreateCategorySearch } from "@/features/play/lib/roomCreateSearch";
 
 const t = "Create Multiplayer Room — GVRZE";
-const d = "Pick a quiz and room size, then share your private multiplayer room code.";
+const d = "Browse quiz categories, pick a set and room size, then share your multiplayer room code.";
 
 export const Route = createFileRoute("/play/multiplayer/create")({
+  validateSearch: parseRoomCreateCategorySearch,
   head: () => ({
     meta: [
       { title: t },

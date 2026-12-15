@@ -18,6 +18,11 @@ export const CATEGORY_ARTWORK: Record<
     alt: "National flags flying outdoors at the United Nations in Geneva",
     objectPosition: "center center",
   },
+  "emoji-fun": {
+    src: "/assets/play/emoji-and-fun-quizzes.jpg",
+    alt: "Large colourful 3D emojis for visual geography quizzes",
+    objectPosition: "center center",
+  },
   maps: {
     src: "/assets/play/categories/maps.jpg",
     alt: "A printed map photographed with a compass resting on the paper",

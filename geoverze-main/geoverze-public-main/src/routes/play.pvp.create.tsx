@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { PvpCreateScreen } from "@/features/pvp";
+import { parseRoomCreateCategorySearch } from "@/features/play/lib/roomCreateSearch";
 
 const t = "Create PvP Room — GVRZE";
-const d = "Choose a published quiz and create a private GVRZE PvP room.";
+const d = "Choose a quiz category, then pick a set to create a private GVRZE PvP room.";
 
 export const Route = createFileRoute("/play/pvp/create")({
+  validateSearch: parseRoomCreateCategorySearch,
   head: () => ({
     meta: [
       { title: t },
