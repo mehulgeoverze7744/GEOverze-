@@ -5,10 +5,11 @@ import { toast } from "sonner";
 
 import { PageShell } from "@/components/layout/PageShell";
 import { AnimatedSection, GeoButton, SectionContainer } from "@/components/shared";
-import { MetaChip } from "@/features/play/components/Badges";
 import { SessionHero } from "@/features/play/components/SessionHero";
 import { thumbnailForGameType } from "@/features/play/data/sessionArtwork";
 import { joinImpRoom } from "../data/impRoomApi";
+import { GEOSUS_PLAY_ROOT, GEOSUS_PLAY_ROOM } from "../geosusPaths";
+import { geosus } from "../geosusTheme";
 
 export function ImposterJoinScreen() {
   const navigate = useNavigate();
@@ -25,7 +26,7 @@ export function ImposterJoinScreen() {
     try {
       const state = await joinImpRoom(trimmed);
       void navigate({
-        to: "/play/imposter/room",
+        to: GEOSUS_PLAY_ROOM,
         search: { room: state.room.id, code: state.room.room_code },
       });
     } catch (err) {
@@ -43,32 +44,30 @@ export function ImposterJoinScreen() {
       >
         <AnimatedSection>
           <Link
-            to="/play/imposter"
-            className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-bronze hover:text-bronze-glow"
+            to={GEOSUS_PLAY_ROOT}
+            className={geosus.link}
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden />
             Back
           </Link>
-          <div className="mt-5 overflow-hidden rounded-2xl border border-bronze/15">
+          <div className="mt-5 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
             <SessionHero
               thumbnail={thumbnailForGameType("geography-imposter")}
               className="h-36 sm:h-44"
             />
           </div>
-          <MetaChip tone="bronze" className="mt-5">
-            Join room
-          </MetaChip>
-          <h1 className="mt-4 text-[clamp(1.6rem,3.5vw,2.4rem)] font-semibold tracking-tight text-foreground">
-            Enter Room Code
+          <span className={`${geosus.chip} mt-5`}>Join room</span>
+          <h1 className={`mt-4 text-[clamp(1.6rem,3.5vw,2.4rem)] font-semibold tracking-tight ${geosus.text}`}>
+            Join GeoSus Room
           </h1>
-          <p className="mt-3 text-[0.88rem] leading-relaxed text-foreground/60">
+          <p className={`mt-3 text-[0.88rem] leading-relaxed ${geosus.muted}`}>
             Ask the room host for their 6-character code and type it below.
           </p>
         </AnimatedSection>
 
         <AnimatedSection className="mt-10 max-w-sm mx-auto space-y-4">
           <input
-            className="w-full rounded-2xl border border-foreground/15 bg-background px-5 py-4 text-center text-2xl font-bold uppercase tracking-[0.3em] placeholder:text-foreground/25 placeholder:tracking-normal focus:border-bronze/50 focus:outline-none"
+            className="w-full rounded-2xl border border-[#E5E7EB] bg-white px-5 py-4 text-center text-2xl font-bold uppercase tracking-[0.3em] text-[#171717] placeholder:text-[#667085]/40 placeholder:tracking-normal focus:border-[#2563EB]/40 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
             placeholder="ABC123"
             maxLength={6}
             value={code}

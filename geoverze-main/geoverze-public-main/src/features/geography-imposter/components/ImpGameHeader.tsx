@@ -5,6 +5,7 @@ import { SessionHero } from "@/features/play/components/SessionHero";
 import { thumbnailForGameType } from "@/features/play/data/sessionArtwork";
 import { cn } from "@/lib/utils";
 import type { ImpGamePhase, ImpRoom } from "../types";
+import { geosus, geosusCard } from "../geosusTheme";
 
 // ─────────────────────────────────────────────
 // Countdown hook
@@ -64,26 +65,26 @@ export function ImpGameHeader({ room, participantCount }: ImpGameHeaderProps) {
 
   const timerColor =
     countdown === null
-      ? "text-foreground/40"
+      ? geosus.muted
       : countdown <= 5
-        ? "text-red-400"
+        ? "text-[#DC2626]"
         : countdown <= 10
-          ? "text-amber-400"
-          : "text-emerald-400";
+          ? "text-amber-600"
+          : "text-[#16A34A]";
 
   return (
-    <div className="flex items-center justify-between gap-4 rounded-2xl game-surface px-4 py-3 text-sm">
-      <div className="h-9 w-14 shrink-0 overflow-hidden rounded-lg border border-bronze/25">
+    <div className={geosusCard("flex items-center justify-between gap-4 px-4 py-3 text-sm")}>
+      <div className="h-9 w-14 shrink-0 overflow-hidden rounded-lg border border-[#E5E7EB]">
         <SessionHero thumbnail={thumbnailForGameType("geography-imposter")} className="h-full" />
       </div>
       {/* Left: phase + round */}
       <div className="flex items-center gap-2 min-w-0">
-        <Shield className="h-4 w-4 shrink-0 text-bronze" strokeWidth={1.9} aria-hidden />
-        <span className="font-semibold truncate text-foreground">
+        <Shield className="h-4 w-4 shrink-0 text-[#2563EB]" strokeWidth={1.9} aria-hidden />
+        <span className={`font-semibold truncate ${geosus.text}`}>
           {phaseLabel(room.phase, room.current_round)}
         </span>
         {room.status === "playing" && room.phase !== "reveal" && room.phase !== "finalizing" && (
-          <span className="text-[0.72rem] text-foreground/50 hidden sm:inline">
+          <span className={`text-[0.72rem] hidden sm:inline ${geosus.muted}`}>
             · {room.difficulty}
           </span>
         )}
@@ -91,7 +92,7 @@ export function ImpGameHeader({ room, participantCount }: ImpGameHeaderProps) {
 
       {/* Right: player count + timer */}
       <div className="flex items-center gap-3 shrink-0">
-        <span className="flex items-center gap-1 text-foreground/60">
+        <span className={`flex items-center gap-1 ${geosus.muted}`}>
           <Users className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden />
           {participantCount}
         </span>

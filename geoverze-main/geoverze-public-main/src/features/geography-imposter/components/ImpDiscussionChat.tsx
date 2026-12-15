@@ -199,8 +199,8 @@ export function ImpDiscussionChat({
             className={cn(
               "rounded-full px-2.5 py-1 text-[0.68rem] font-medium transition-colors",
               stickerTab === cat
-                ? "bg-bronze/25 text-foreground"
-                : "bg-foreground/5 text-foreground/55 hover:bg-foreground/10",
+                ? "bg-[#2563EB]/15 text-[#171717]"
+                : "bg-[#F5F6F7] text-[#667085] hover:bg-[#E5E7EB]/80",
             )}
           >
             {IMP_STICKER_CATEGORY_LABELS[cat]}
@@ -214,7 +214,7 @@ export function ImpDiscussionChat({
             type="button"
             title={sticker.label}
             onClick={() => void sendSticker(sticker.id)}
-            className="flex aspect-square items-center justify-center rounded-xl border border-foreground/10 bg-foreground/[0.03] p-1.5 transition-colors hover:border-bronze/40 hover:bg-bronze/10"
+            className="flex aspect-square items-center justify-center rounded-xl border border-[#E5E7EB] bg-white p-1.5 transition-colors hover:border-[#2563EB]/35 hover:bg-[#2563EB]/5"
           >
             <img
               src={sticker.src}
@@ -237,14 +237,14 @@ export function ImpDiscussionChat({
         role="log"
         aria-live="polite"
         aria-label="Discussion messages"
-        className="imp-chat-message-list min-h-[10rem] flex-1 space-y-2 overflow-y-auto overscroll-contain rounded-xl border border-foreground/8 bg-foreground/[0.02] p-3 touch-pan-y"
+        className="imp-chat-message-list min-h-[10rem] flex-1 space-y-2 overflow-y-auto overscroll-contain rounded-xl border border-[#E5E7EB] bg-white p-3 touch-pan-y"
         onScroll={(event) => {
           const el = event.currentTarget;
           stickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 56;
         }}
       >
         {chat.length === 0 && (
-          <p className="py-6 text-center text-[0.78rem] text-foreground/30">
+          <p className="py-6 text-center text-[0.78rem] text-[#667085]">
             No messages yet. Start the discussion!
           </p>
         )}
@@ -266,11 +266,11 @@ export function ImpDiscussionChat({
               className={cn(
                 "group flex flex-col transition-colors duration-500",
                 isMe ? "items-end" : "items-start",
-                highlightId === msg.id && "rounded-lg bg-bronze/15 ring-1 ring-bronze/35",
+                highlightId === msg.id && "rounded-lg bg-[#2563EB]/10 ring-1 ring-[#2563EB]/25",
               )}
             >
               {!isMe && (
-                <span className="mb-0.5 px-1 text-[0.68rem] font-medium text-foreground/40">
+                <span className="mb-0.5 px-1 text-[0.68rem] font-medium text-[#667085]">
                   {getName(msg.user_id)}
                 </span>
               )}
@@ -289,10 +289,10 @@ export function ImpDiscussionChat({
                 <div
                   className={cn(
                     "overflow-hidden rounded-2xl text-[0.84rem] leading-snug",
-                    isReply && "border-l-2 border-bronze/50",
+                    isReply && "border-l-2 border-[#2563EB]/40",
                     isMe
-                      ? "rounded-tr-sm bg-bronze/20 text-foreground"
-                      : "rounded-tl-sm bg-foreground/[0.08] text-foreground/90",
+                      ? "rounded-tr-sm bg-[#2563EB]/15 text-[#171717]"
+                      : "rounded-tl-sm bg-[#F5F6F7] text-[#171717]",
                     kind === "sticker" ? "px-2 py-2" : "px-3 py-2",
                   )}
                 >
@@ -333,12 +333,12 @@ export function ImpDiscussionChat({
       </div>
 
       {replyTo ? (
-        <div className="flex items-start gap-2 rounded-xl border border-bronze/25 bg-bronze/10 px-3 py-2 text-[0.75rem]">
-          <div className="min-w-0 flex-1 border-l-2 border-bronze/50 pl-2">
-            <p className="font-semibold text-foreground/80">
+        <div className="flex items-start gap-2 rounded-xl border border-[#2563EB]/25 bg-[#2563EB]/8 px-3 py-2 text-[0.75rem]">
+          <div className="min-w-0 flex-1 border-l-2 border-[#2563EB]/40 pl-2">
+            <p className="font-semibold text-[#171717]">
               Replying to {getName(replyTo.user_id)}
             </p>
-            <p className="line-clamp-1 text-foreground/50">{previewText(replyTo)}</p>
+            <p className="line-clamp-1 text-[#667085]">{previewText(replyTo)}</p>
           </div>
           <button
             type="button"
@@ -447,7 +447,7 @@ export function ImpDiscussionChat({
           ref={inputRef}
           type="text"
           enterKeyHint="send"
-          className="min-w-0 flex-1 rounded-xl border border-foreground/15 bg-background px-3 py-2 text-base placeholder:text-foreground/30 focus:border-bronze/50 focus:outline-none sm:text-sm"
+          className="min-w-0 flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-base text-[#171717] placeholder:text-[#667085]/50 focus:border-[#2563EB]/40 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 sm:text-sm"
           placeholder={replyTo ? "Write your reply…" : "Type a message…"}
           maxLength={IMP_CHAT_TEXT_MAX}
           value={input}

@@ -15,11 +15,13 @@ import {
 
 import { PageShell } from "@/components/layout/PageShell";
 import { AnimatedSection, GeoButton, SectionContainer } from "@/components/shared";
-import { MetaChip } from "@/features/play/components/Badges";
 import { SessionHero } from "@/features/play/components/SessionHero";
 import { thumbnailForGameType } from "@/features/play/data/sessionArtwork";
 import { cn } from "@/lib/utils";
 import { selectUser, useAuthStore } from "@/stores/authStore";
+
+import { GEOSUS_PLAY_CREATE, GEOSUS_PLAY_JOIN } from "../geosusPaths";
+import { geosus } from "../geosusTheme";
 
 const HOW_IT_WORKS = [
   {
@@ -38,7 +40,7 @@ const HOW_IT_WORKS = [
     body: "After each round, discuss who gave suspiciously vague or slightly off clues.",
   },
   {
-    title: "Find the Imposter",
+    title: "Spot the imposter",
     icon: Vote,
     body: "After round 3, everyone votes for who they think is the imposter.",
   },
@@ -56,10 +58,6 @@ const STATUS_STRIP = [
   { icon: KeyRound, label: "Room Code Multiplayer" },
 ] as const;
 
-function lobbyCard(className?: string) {
-  return cn("lp-card rounded-[1.35rem]", className);
-}
-
 function ModeCard({
   to,
   icon: Icon,
@@ -68,7 +66,7 @@ function ModeCard({
   description,
   action,
 }: {
-  to: "/play/imposter/create" | "/play/imposter/join";
+  to: typeof GEOSUS_PLAY_CREATE | typeof GEOSUS_PLAY_JOIN;
   icon: typeof Shield;
   badge: string;
   title: string;
@@ -79,23 +77,24 @@ function ModeCard({
     <Link
       to={to}
       className={cn(
-        "lp-card group/card block h-full rounded-[1.35rem] p-6",
-        "transition-[transform,border-color,box-shadow] duration-200 motion-reduce:transition-none",
-        "hover:-translate-y-0.5 hover:border-bronze/50 hover:shadow-[0_0_28px_oklch(0.72_0.1_70/0.16)] motion-reduce:hover:translate-y-0",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze/50",
+        geosus.cardLg,
+        "group/card block h-full p-6",
+        "transition-[transform,box-shadow,border-color] duration-200 motion-reduce:transition-none",
+        "hover:-translate-y-0.5 hover:border-[#2563EB]/25 hover:shadow-md motion-reduce:hover:translate-y-0",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/35",
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="grid h-12 w-12 place-items-center rounded-xl border border-bronze/30 bg-bronze/12">
-          <Icon className="h-6 w-6 text-bronze" strokeWidth={1.7} aria-hidden />
+        <div className={geosus.iconTile}>
+          <Icon className="h-6 w-6 text-[#2563EB]" strokeWidth={1.7} aria-hidden />
         </div>
-        <span className="rounded-full border border-bronze/25 bg-bronze/10 px-2.5 py-1 text-[0.58rem] font-semibold uppercase tracking-[0.16em] text-bronze">
-          {badge}
-        </span>
+        <span className={geosus.chip}>{badge}</span>
       </div>
-      <h2 className="mt-5 text-[1.15rem] font-semibold tracking-tight text-foreground">{title}</h2>
-      <p className="mt-2 text-[0.82rem] leading-relaxed text-foreground/55">{description}</p>
-      <span className="mt-5 inline-flex items-center gap-1.5 text-[0.78rem] font-semibold uppercase tracking-[0.12em] text-bronze">
+      <h2 className={cn("mt-5 text-[1.15rem] font-semibold tracking-tight", geosus.text)}>
+        {title}
+      </h2>
+      <p className={cn("mt-2 text-[0.82rem] leading-relaxed", geosus.muted)}>{description}</p>
+      <span className="mt-5 inline-flex items-center gap-1.5 text-[0.78rem] font-semibold uppercase tracking-[0.12em] text-[#2563EB]">
         {action}
         <ArrowRight
           className="h-3.5 w-3.5 transition-transform duration-200 group-hover/card:translate-x-0.5 motion-reduce:group-hover/card:translate-x-0"
@@ -107,7 +106,7 @@ function ModeCard({
   );
 }
 
-/** /play/imposter — entry hub with Create / Join cards. */
+/** /play/geosus — entry hub with Create / Join cards. */
 export function ImposterHubScreen() {
   const user = useAuthStore(selectUser);
 
@@ -115,37 +114,44 @@ export function ImposterHubScreen() {
     <PageShell>
       <SectionContainer size="wide" className="pt-6 pb-[var(--space-section-sm)]">
         <AnimatedSection>
-          <Link
-            to="/play"
-            className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-bronze hover:text-bronze-glow"
-          >
-            ← Let's Play
+          <Link to="/play" className={geosus.link}>
+            ← Let&apos;s Play
           </Link>
 
-          <section className={cn(lobbyCard(), "relative mt-5 overflow-hidden")}>
-            <div className="pointer-events-none absolute inset-0 opacity-[0.34]">
+          <section
+            className={cn(
+              geosus.cardLg,
+              "relative mt-5 overflow-hidden",
+            )}
+          >
+            <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.38]">
               <SessionHero
                 thumbnail={thumbnailForGameType("geography-imposter")}
-                className="h-full min-h-[18rem] sm:min-h-[20rem]"
+                className="h-full min-h-[18rem] sm:min-h-[20rem] [&_img]:object-right"
               />
             </div>
-            <div className="absolute inset-0 bg-gradient-to-r from-[oklch(0.12_0.008_60/0.94)] via-[oklch(0.12_0.008_60/0.78)] to-[oklch(0.12_0.008_60/0.42)]" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white from-40% via-white/90 to-white/45 sm:from-45%" />
             <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(11rem,16rem)] lg:items-end lg:p-10">
               <div className="min-w-0">
-                <MetaChip tone="bronze">Social Deduction</MetaChip>
-                <h1 className="mt-4 bg-gradient-to-r from-bronze-glow via-foreground to-bronze bg-clip-text text-[clamp(2.4rem,6vw,4.1rem)] font-semibold tracking-tight text-transparent">
-                  GEOsus
+                <span className={geosus.chip}>Social deduction</span>
+                <h1
+                  className={cn(
+                    "mt-4 text-[clamp(2.4rem,6vw,4.1rem)] font-semibold tracking-tight",
+                    geosus.text,
+                  )}
+                >
+                  GeoSus
                 </h1>
-                <p className="mt-2 text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-bronze">
+                <p className="mt-2 text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-[#2563EB]">
                   Trust the clues. Question everyone.
                 </p>
-                <p className="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-foreground/68">
+                <p className={cn("mt-4 max-w-xl text-[0.95rem] leading-relaxed", geosus.muted)}>
                   One player gets a different word. Everyone gives clues. Can you spot the imposter
                   before they escape?
                 </p>
               </div>
               <div
-                className="hidden overflow-hidden rounded-2xl border border-bronze/25 lg:block"
+                className="hidden overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm lg:block"
                 aria-hidden
               >
                 <SessionHero
@@ -162,14 +168,14 @@ export function ImposterHubScreen() {
             {STATUS_STRIP.map((item) => (
               <li
                 key={item.label}
-                className="flex items-center gap-2 rounded-xl border border-white/8 bg-[oklch(0.145_0.008_60/0.7)] px-3 py-2.5 backdrop-blur-md"
+                className="flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 shadow-sm"
               >
                 <item.icon
-                  className="h-3.5 w-3.5 shrink-0 text-bronze"
+                  className="h-3.5 w-3.5 shrink-0 text-[#2563EB]"
                   strokeWidth={1.8}
                   aria-hidden
                 />
-                <span className="text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-foreground/70">
+                <span className={cn("text-[0.62rem] font-semibold uppercase tracking-[0.14em]", geosus.muted)}>
                   {item.label}
                 </span>
               </li>
@@ -181,7 +187,7 @@ export function ImposterHubScreen() {
           {user ? (
             <div className="grid gap-4 sm:grid-cols-2">
               <ModeCard
-                to="/play/imposter/create"
+                to={GEOSUS_PLAY_CREATE}
                 icon={Shield}
                 badge="Host"
                 title="Create a Room"
@@ -189,7 +195,7 @@ export function ImposterHubScreen() {
                 action="Create room"
               />
               <ModeCard
-                to="/play/imposter/join"
+                to={GEOSUS_PLAY_JOIN}
                 icon={Users}
                 badge="Join friends"
                 title="Join a Room"
@@ -198,11 +204,11 @@ export function ImposterHubScreen() {
               />
             </div>
           ) : (
-            <div className={cn(lobbyCard(), "px-6 py-8 text-center sm:px-10")}>
-              <Search className="mx-auto h-10 w-10 text-bronze/70" strokeWidth={1.5} aria-hidden />
-              <h2 className="mt-4 text-xl font-semibold text-foreground">Sign in to play</h2>
-              <p className="mx-auto mt-2 max-w-md text-[0.88rem] text-foreground/60">
-                GEOsus is a live multiplayer game. Please sign in to create or join a room.
+            <div className={cn(geosus.cardLg, "px-6 py-8 text-center sm:px-10")}>
+              <Search className="mx-auto h-10 w-10 text-[#2563EB]/80" strokeWidth={1.5} aria-hidden />
+              <h2 className={cn("mt-4 text-xl font-semibold", geosus.text)}>Sign in to play</h2>
+              <p className={cn("mx-auto mt-2 max-w-md text-[0.88rem]", geosus.muted)}>
+                GeoSus is a live multiplayer game. Please sign in to create or join a room.
               </p>
               <GeoButton asChild variant="solid" size="lg" className="mt-6">
                 <Link to="/auth/login">Sign in</Link>
@@ -212,38 +218,38 @@ export function ImposterHubScreen() {
         </AnimatedSection>
 
         <AnimatedSection className="mt-8">
-          <section className={cn(lobbyCard(), "p-5 sm:p-7")} aria-labelledby="how-geosus-works">
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-bronze">
+          <section className={cn(geosus.cardLg, "p-5 sm:p-7")} aria-labelledby="geosus-rules">
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[#2563EB]">
               Game guide
             </p>
             <h2
-              id="how-geosus-works"
-              className="mt-2 text-[1.35rem] font-semibold tracking-tight text-foreground"
+              id="geosus-rules"
+              className={cn("mt-2 text-[1.35rem] font-semibold tracking-tight", geosus.text)}
             >
-              How the Game Works
+              GeoSus Rules
             </h2>
             <ol className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-5">
               {HOW_IT_WORKS.map((step, i) => (
                 <li
                   key={step.title}
-                  className="relative rounded-2xl border border-white/8 bg-[oklch(0.17_0.008_62/0.65)] p-4 transition-colors hover:border-bronze/35"
+                  className="relative rounded-2xl border border-[#E5E7EB] bg-[#F5F6F7] p-4 transition-colors hover:border-[#2563EB]/25 hover:bg-white"
                 >
                   {i < HOW_IT_WORKS.length - 1 ? (
                     <span
                       aria-hidden
-                      className="absolute top-8 right-[-0.4rem] hidden h-px w-3 bg-bronze/35 xl:block"
+                      className="absolute right-[-0.4rem] top-8 hidden h-px w-3 bg-[#2563EB]/25 xl:block"
                     />
                   ) : null}
                   <div className="flex items-center gap-2.5">
-                    <span className="grid h-7 w-7 place-items-center rounded-full border border-bronze/35 bg-bronze/15 text-[0.7rem] font-bold text-bronze">
+                    <span className="grid h-7 w-7 place-items-center rounded-full border border-[#2563EB]/30 bg-[#2563EB]/10 text-[0.7rem] font-bold text-[#2563EB]">
                       {i + 1}
                     </span>
-                    <step.icon className="h-4 w-4 text-bronze" strokeWidth={1.8} aria-hidden />
+                    <step.icon className="h-4 w-4 text-[#2563EB]" strokeWidth={1.8} aria-hidden />
                   </div>
-                  <h3 className="mt-3 text-[0.92rem] font-semibold text-foreground">
+                  <h3 className={cn("mt-3 text-[0.92rem] font-semibold", geosus.text)}>
                     {step.title}
                   </h3>
-                  <p className="mt-1.5 text-[0.78rem] leading-relaxed text-foreground/58">
+                  <p className={cn("mt-1.5 text-[0.78rem] leading-relaxed", geosus.muted)}>
                     {step.body}
                   </p>
                 </li>

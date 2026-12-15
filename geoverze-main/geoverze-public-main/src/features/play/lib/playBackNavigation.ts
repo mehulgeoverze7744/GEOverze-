@@ -10,7 +10,7 @@ export type PlayBackTarget =
   | { to: "/play/pvp" }
   | { to: "/play/multiplayer" }
   | { to: "/play/draw-guess" }
-  | { to: "/play/imposter" }
+  | { to: "/play/geosus" }
   | { to: "/play/tournaments" }
   | { to: "/play/collections" }
   | { to: "/play/history" };
@@ -37,7 +37,8 @@ export function playBackFallback(
   if (pathname.startsWith("/play/pvp/")) return { to: "/play/pvp" };
   if (pathname.startsWith("/play/multiplayer/")) return { to: "/play/multiplayer" };
   if (pathname.startsWith("/play/draw-guess/")) return { to: "/play/draw-guess" };
-  if (pathname.startsWith("/play/imposter/")) return { to: "/play/imposter" };
+  if (pathname.startsWith("/play/geosus/")) return { to: "/play/geosus" };
+  if (pathname.startsWith("/play/imposter/")) return { to: "/play/geosus" };
   if (pathname.startsWith("/play/tournaments/")) return { to: "/play/tournaments" };
   if (pathname.startsWith("/play/collections/")) return { to: "/play/collections" };
   if (pathname.startsWith("/play/history/")) return { to: "/play/history" };

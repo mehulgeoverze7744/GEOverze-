@@ -87,6 +87,7 @@ import { Route as PlayCreditHistoryRouteImport } from './routes/play.credit-hist
 import { Route as PlayDailyChallengesRouteImport } from './routes/play.daily-challenges'
 import { Route as PlayDrawGuessRouteImport } from './routes/play.draw-guess'
 import { Route as PlayEventsRouteImport } from './routes/play.events'
+import { Route as PlayGeosusRouteImport } from './routes/play.geosus'
 import { Route as PlayImposterRouteImport } from './routes/play.imposter'
 import { Route as PlayLeaderboardRouteImport } from './routes/play.leaderboard'
 import { Route as PlayLevelSystemRouteImport } from './routes/play.level-system'
@@ -131,6 +132,10 @@ import { Route as PlayDrawGuessIndexRouteImport } from './routes/play.draw-guess
 import { Route as PlayDrawGuessCreateRouteImport } from './routes/play.draw-guess.create'
 import { Route as PlayDrawGuessJoinRouteImport } from './routes/play.draw-guess.join'
 import { Route as PlayDrawGuessRoomRouteImport } from './routes/play.draw-guess.room'
+import { Route as PlayGeosusIndexRouteImport } from './routes/play.geosus.index'
+import { Route as PlayGeosusCreateRouteImport } from './routes/play.geosus.create'
+import { Route as PlayGeosusJoinRouteImport } from './routes/play.geosus.join'
+import { Route as PlayGeosusRoomRouteImport } from './routes/play.geosus.room'
 import { Route as PlayHistoryIndexRouteImport } from './routes/play.history.index'
 import { Route as PlayHistoryMatchIdRouteImport } from './routes/play.history.$matchId'
 import { Route as PlayImposterIndexRouteImport } from './routes/play.imposter.index'
@@ -550,6 +555,11 @@ const PlayEventsRoute = PlayEventsRouteImport.update({
   path: '/events',
   getParentRoute: () => PlayRoute,
 } as any)
+const PlayGeosusRoute = PlayGeosusRouteImport.update({
+  id: '/geosus',
+  path: '/geosus',
+  getParentRoute: () => PlayRoute,
+} as any)
 const PlayImposterRoute = PlayImposterRouteImport.update({
   id: '/imposter',
   path: '/imposter',
@@ -773,6 +783,26 @@ const PlayDrawGuessRoomRoute = PlayDrawGuessRoomRouteImport.update({
   path: '/room',
   getParentRoute: () => PlayDrawGuessRoute,
 } as any)
+const PlayGeosusIndexRoute = PlayGeosusIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PlayGeosusRoute,
+} as any)
+const PlayGeosusCreateRoute = PlayGeosusCreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => PlayGeosusRoute,
+} as any)
+const PlayGeosusJoinRoute = PlayGeosusJoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => PlayGeosusRoute,
+} as any)
+const PlayGeosusRoomRoute = PlayGeosusRoomRouteImport.update({
+  id: '/room',
+  path: '/room',
+  getParentRoute: () => PlayGeosusRoute,
+} as any)
 const PlayHistoryIndexRoute = PlayHistoryIndexRouteImport.update({
   id: '/history/',
   path: '/history/',
@@ -987,6 +1017,7 @@ export interface FileRoutesByFullPath {
   '/play/daily-challenges': typeof PlayDailyChallengesRoute
   '/play/draw-guess': typeof PlayDrawGuessRouteWithChildren
   '/play/events': typeof PlayEventsRoute
+  '/play/geosus': typeof PlayGeosusRouteWithChildren
   '/play/imposter': typeof PlayImposterRouteWithChildren
   '/play/leaderboard': typeof PlayLeaderboardRoute
   '/play/level-system': typeof PlayLevelSystemRoute
@@ -1031,6 +1062,9 @@ export interface FileRoutesByFullPath {
   '/play/draw-guess/create': typeof PlayDrawGuessCreateRoute
   '/play/draw-guess/join': typeof PlayDrawGuessJoinRoute
   '/play/draw-guess/room': typeof PlayDrawGuessRoomRoute
+  '/play/geosus/create': typeof PlayGeosusCreateRoute
+  '/play/geosus/join': typeof PlayGeosusJoinRoute
+  '/play/geosus/room': typeof PlayGeosusRoomRoute
   '/play/history/$matchId': typeof PlayHistoryMatchIdRoute
   '/play/imposter/create': typeof PlayImposterCreateRoute
   '/play/imposter/join': typeof PlayImposterJoinRoute
@@ -1056,6 +1090,7 @@ export interface FileRoutesByFullPath {
   '/geolibrary/creators/': typeof GeolibraryCreatorsIndexRoute
   '/play/collections/': typeof PlayCollectionsIndexRoute
   '/play/draw-guess/': typeof PlayDrawGuessIndexRoute
+  '/play/geosus/': typeof PlayGeosusIndexRoute
   '/play/history/': typeof PlayHistoryIndexRoute
   '/play/imposter/': typeof PlayImposterIndexRoute
   '/play/multiplayer/': typeof PlayMultiplayerIndexRoute
@@ -1169,6 +1204,9 @@ export interface FileRoutesByTo {
   '/play/draw-guess/create': typeof PlayDrawGuessCreateRoute
   '/play/draw-guess/join': typeof PlayDrawGuessJoinRoute
   '/play/draw-guess/room': typeof PlayDrawGuessRoomRoute
+  '/play/geosus/create': typeof PlayGeosusCreateRoute
+  '/play/geosus/join': typeof PlayGeosusJoinRoute
+  '/play/geosus/room': typeof PlayGeosusRoomRoute
   '/play/history/$matchId': typeof PlayHistoryMatchIdRoute
   '/play/imposter/create': typeof PlayImposterCreateRoute
   '/play/imposter/join': typeof PlayImposterJoinRoute
@@ -1194,6 +1232,7 @@ export interface FileRoutesByTo {
   '/geolibrary/creators': typeof GeolibraryCreatorsIndexRoute
   '/play/collections': typeof PlayCollectionsIndexRoute
   '/play/draw-guess': typeof PlayDrawGuessIndexRoute
+  '/play/geosus': typeof PlayGeosusIndexRoute
   '/play/history': typeof PlayHistoryIndexRoute
   '/play/imposter': typeof PlayImposterIndexRoute
   '/play/multiplayer': typeof PlayMultiplayerIndexRoute
@@ -1278,6 +1317,7 @@ export interface FileRoutesById {
   '/play/daily-challenges': typeof PlayDailyChallengesRoute
   '/play/draw-guess': typeof PlayDrawGuessRouteWithChildren
   '/play/events': typeof PlayEventsRoute
+  '/play/geosus': typeof PlayGeosusRouteWithChildren
   '/play/imposter': typeof PlayImposterRouteWithChildren
   '/play/leaderboard': typeof PlayLeaderboardRoute
   '/play/level-system': typeof PlayLevelSystemRoute
@@ -1322,6 +1362,9 @@ export interface FileRoutesById {
   '/play/draw-guess/create': typeof PlayDrawGuessCreateRoute
   '/play/draw-guess/join': typeof PlayDrawGuessJoinRoute
   '/play/draw-guess/room': typeof PlayDrawGuessRoomRoute
+  '/play/geosus/create': typeof PlayGeosusCreateRoute
+  '/play/geosus/join': typeof PlayGeosusJoinRoute
+  '/play/geosus/room': typeof PlayGeosusRoomRoute
   '/play/history/$matchId': typeof PlayHistoryMatchIdRoute
   '/play/imposter/create': typeof PlayImposterCreateRoute
   '/play/imposter/join': typeof PlayImposterJoinRoute
@@ -1347,6 +1390,7 @@ export interface FileRoutesById {
   '/geolibrary/creators/': typeof GeolibraryCreatorsIndexRoute
   '/play/collections/': typeof PlayCollectionsIndexRoute
   '/play/draw-guess/': typeof PlayDrawGuessIndexRoute
+  '/play/geosus/': typeof PlayGeosusIndexRoute
   '/play/history/': typeof PlayHistoryIndexRoute
   '/play/imposter/': typeof PlayImposterIndexRoute
   '/play/multiplayer/': typeof PlayMultiplayerIndexRoute
@@ -1431,6 +1475,7 @@ export interface FileRouteTypes {
     | '/play/daily-challenges'
     | '/play/draw-guess'
     | '/play/events'
+    | '/play/geosus'
     | '/play/imposter'
     | '/play/leaderboard'
     | '/play/level-system'
@@ -1475,6 +1520,9 @@ export interface FileRouteTypes {
     | '/play/draw-guess/create'
     | '/play/draw-guess/join'
     | '/play/draw-guess/room'
+    | '/play/geosus/create'
+    | '/play/geosus/join'
+    | '/play/geosus/room'
     | '/play/history/$matchId'
     | '/play/imposter/create'
     | '/play/imposter/join'
@@ -1500,6 +1548,7 @@ export interface FileRouteTypes {
     | '/geolibrary/creators/'
     | '/play/collections/'
     | '/play/draw-guess/'
+    | '/play/geosus/'
     | '/play/history/'
     | '/play/imposter/'
     | '/play/multiplayer/'
@@ -1613,6 +1662,9 @@ export interface FileRouteTypes {
     | '/play/draw-guess/create'
     | '/play/draw-guess/join'
     | '/play/draw-guess/room'
+    | '/play/geosus/create'
+    | '/play/geosus/join'
+    | '/play/geosus/room'
     | '/play/history/$matchId'
     | '/play/imposter/create'
     | '/play/imposter/join'
@@ -1638,6 +1690,7 @@ export interface FileRouteTypes {
     | '/geolibrary/creators'
     | '/play/collections'
     | '/play/draw-guess'
+    | '/play/geosus'
     | '/play/history'
     | '/play/imposter'
     | '/play/multiplayer'
@@ -1721,6 +1774,7 @@ export interface FileRouteTypes {
     | '/play/daily-challenges'
     | '/play/draw-guess'
     | '/play/events'
+    | '/play/geosus'
     | '/play/imposter'
     | '/play/leaderboard'
     | '/play/level-system'
@@ -1765,6 +1819,9 @@ export interface FileRouteTypes {
     | '/play/draw-guess/create'
     | '/play/draw-guess/join'
     | '/play/draw-guess/room'
+    | '/play/geosus/create'
+    | '/play/geosus/join'
+    | '/play/geosus/room'
     | '/play/history/$matchId'
     | '/play/imposter/create'
     | '/play/imposter/join'
@@ -1790,6 +1847,7 @@ export interface FileRouteTypes {
     | '/geolibrary/creators/'
     | '/play/collections/'
     | '/play/draw-guess/'
+    | '/play/geosus/'
     | '/play/history/'
     | '/play/imposter/'
     | '/play/multiplayer/'
@@ -2386,6 +2444,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayEventsRouteImport
       parentRoute: typeof PlayRoute
     }
+    '/play/geosus': {
+      id: '/play/geosus'
+      path: '/geosus'
+      fullPath: '/play/geosus'
+      preLoaderRoute: typeof PlayGeosusRouteImport
+      parentRoute: typeof PlayRoute
+    }
     '/play/imposter': {
       id: '/play/imposter'
       path: '/imposter'
@@ -2693,6 +2758,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/play/draw-guess/room'
       preLoaderRoute: typeof PlayDrawGuessRoomRouteImport
       parentRoute: typeof PlayDrawGuessRoute
+    }
+    '/play/geosus/': {
+      id: '/play/geosus/'
+      path: '/'
+      fullPath: '/play/geosus/'
+      preLoaderRoute: typeof PlayGeosusIndexRouteImport
+      parentRoute: typeof PlayGeosusRoute
+    }
+    '/play/geosus/create': {
+      id: '/play/geosus/create'
+      path: '/create'
+      fullPath: '/play/geosus/create'
+      preLoaderRoute: typeof PlayGeosusCreateRouteImport
+      parentRoute: typeof PlayGeosusRoute
+    }
+    '/play/geosus/join': {
+      id: '/play/geosus/join'
+      path: '/join'
+      fullPath: '/play/geosus/join'
+      preLoaderRoute: typeof PlayGeosusJoinRouteImport
+      parentRoute: typeof PlayGeosusRoute
+    }
+    '/play/geosus/room': {
+      id: '/play/geosus/room'
+      path: '/room'
+      fullPath: '/play/geosus/room'
+      preLoaderRoute: typeof PlayGeosusRoomRouteImport
+      parentRoute: typeof PlayGeosusRoute
     }
     '/play/history/': {
       id: '/play/history/'
@@ -3088,6 +3181,24 @@ const PlayDrawGuessRouteWithChildren = PlayDrawGuessRoute._addFileChildren(
   PlayDrawGuessRouteChildren,
 )
 
+interface PlayGeosusRouteChildren {
+  PlayGeosusCreateRoute: typeof PlayGeosusCreateRoute
+  PlayGeosusJoinRoute: typeof PlayGeosusJoinRoute
+  PlayGeosusRoomRoute: typeof PlayGeosusRoomRoute
+  PlayGeosusIndexRoute: typeof PlayGeosusIndexRoute
+}
+
+const PlayGeosusRouteChildren: PlayGeosusRouteChildren = {
+  PlayGeosusCreateRoute: PlayGeosusCreateRoute,
+  PlayGeosusJoinRoute: PlayGeosusJoinRoute,
+  PlayGeosusRoomRoute: PlayGeosusRoomRoute,
+  PlayGeosusIndexRoute: PlayGeosusIndexRoute,
+}
+
+const PlayGeosusRouteWithChildren = PlayGeosusRoute._addFileChildren(
+  PlayGeosusRouteChildren,
+)
+
 interface PlayImposterRouteChildren {
   PlayImposterCreateRoute: typeof PlayImposterCreateRoute
   PlayImposterJoinRoute: typeof PlayImposterJoinRoute
@@ -3169,6 +3280,7 @@ interface PlayRouteChildren {
   PlayDailyChallengesRoute: typeof PlayDailyChallengesRoute
   PlayDrawGuessRoute: typeof PlayDrawGuessRouteWithChildren
   PlayEventsRoute: typeof PlayEventsRoute
+  PlayGeosusRoute: typeof PlayGeosusRouteWithChildren
   PlayImposterRoute: typeof PlayImposterRouteWithChildren
   PlayLeaderboardRoute: typeof PlayLeaderboardRoute
   PlayLevelSystemRoute: typeof PlayLevelSystemRoute
@@ -3198,6 +3310,7 @@ const PlayRouteChildren: PlayRouteChildren = {
   PlayDailyChallengesRoute: PlayDailyChallengesRoute,
   PlayDrawGuessRoute: PlayDrawGuessRouteWithChildren,
   PlayEventsRoute: PlayEventsRoute,
+  PlayGeosusRoute: PlayGeosusRouteWithChildren,
   PlayImposterRoute: PlayImposterRouteWithChildren,
   PlayLeaderboardRoute: PlayLeaderboardRoute,
   PlayLevelSystemRoute: PlayLevelSystemRoute,

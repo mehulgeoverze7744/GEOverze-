@@ -11,6 +11,7 @@ import { ResultsOverlay } from "../components/ResultsOverlay";
 import { RoleRevealOverlay } from "../components/RoleRevealOverlay";
 import { VotingPanel } from "../components/VotingPanel";
 import type { ImpRoomState, ImpVoteStatusActive, ImpVoteStatusReveal } from "../types";
+import { geosus } from "../geosusTheme";
 import { isRevealVoteStatus } from "../types";
 
 type ImposterGameScreenProps = {
@@ -66,7 +67,7 @@ export function ImposterGameScreen({ state, onStateUpdate, onRestart }: Imposter
         />
       )}
 
-      <SectionContainer size="default" className="pt-4 pb-8 space-y-5">
+      <SectionContainer size="default" className={`pt-4 pb-8 space-y-5 ${geosus.page}`}>
         {/* Header */}
         <ImpGameHeader room={room} participantCount={participants.length} />
 
@@ -94,7 +95,7 @@ export function ImposterGameScreen({ state, onStateUpdate, onRestart }: Imposter
         )}
 
         {(room.phase === "finalizing" || room.phase === "voting") && !activeVoteStatus && (
-          <div className="flex flex-col items-center gap-3 py-16 text-foreground/50">
+          <div className={`flex flex-col items-center gap-3 py-16 ${geosus.muted}`}>
             <Loader2 className="h-7 w-7 animate-spin" aria-hidden />
             <p className="text-[0.88rem]">Calculating results…</p>
           </div>

@@ -13,7 +13,7 @@ export type GameType = {
   imageSrc?: string;
   imageAlt?: string;
   objectPosition?: string;
-  to?: "/play/search" | "/play/catalogue" | "/play/draw-guess" | "/play/imposter";
+  to?: "/play/search" | "/play/catalogue" | "/play/draw-guess" | "/play/geosus";
   search?: GameTypeSearch;
 };
 
@@ -34,7 +34,7 @@ export const GAME_TYPES: readonly GameType[] = [
   },
   {
     id: "geography-imposter",
-    title: "GEOsus",
+    title: "GeoSus",
     description: "Find the imposter using geography clues before they fool everyone.",
     emoji: "🕵️‍♂️",
     art: "geography-imposter",
@@ -43,7 +43,7 @@ export const GAME_TYPES: readonly GameType[] = [
     imageSrc: "/assets/play/geography-imposter-thumbnail.jpg",
     imageAlt: "Antique globe on a wooden desk with warm ambient lighting",
     objectPosition: "center 42%",
-    to: "/play/imposter",
+    to: "/play/geosus",
   },
   {
     id: "emoji-fun",

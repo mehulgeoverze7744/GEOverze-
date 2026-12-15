@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 
 import { PageShell } from "@/components/layout/PageShell";
 import { AnimatedSection, GeoButton, SectionContainer } from "@/components/shared";
-import { MetaChip } from "@/features/play/components/Badges";
+import { GEOSUS_PLAY_ROOT } from "../geosusPaths";
+import { geosus } from "../geosusTheme";
 import { ParticipantAvatar } from "@/features/matchmaking/components/RoomPlayerAvatar";
 import { SessionHero } from "@/features/play/components/SessionHero";
 import { thumbnailForGameType } from "@/features/play/data/sessionArtwork";
@@ -68,7 +69,7 @@ export function ImposterLobbyScreen({
     return (
       <PageShell>
         <div className="flex min-h-screen items-center justify-center">
-          <Loader2 className="h-7 w-7 animate-spin text-bronze" aria-hidden />
+          <Loader2 className="h-7 w-7 animate-spin text-[#2563EB]" aria-hidden />
         </div>
       </PageShell>
     );
@@ -79,7 +80,7 @@ export function ImposterLobbyScreen({
       <PageShell>
         <SectionContainer size="narrow" className="pt-8 text-center">
           <p className="text-foreground/60">{error ?? "Room not found"}</p>
-          <Link to="/play/imposter" className="mt-4 inline-block text-bronze hover:underline">
+          <Link to={GEOSUS_PLAY_ROOT} className={`mt-4 inline-block ${geosus.link} normal-case`}>
             ← Back
           </Link>
         </SectionContainer>
@@ -97,14 +98,14 @@ export function ImposterLobbyScreen({
       >
         <AnimatedSection>
           <Link
-            to="/play/imposter"
-            className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-bronze hover:text-bronze-glow"
+            to={GEOSUS_PLAY_ROOT}
+            className={geosus.link}
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden />
             Leave
           </Link>
 
-          <div className="mt-5 overflow-hidden rounded-2xl border border-bronze/15">
+          <div className="mt-5 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
             <SessionHero
               thumbnail={thumbnailForGameType("geography-imposter")}
               className="h-36 sm:h-44"
@@ -113,11 +114,11 @@ export function ImposterLobbyScreen({
 
           <div className="mt-5 flex items-start justify-between gap-4 flex-wrap">
             <div>
-              <MetaChip tone="bronze">{STATUS_LABEL[room.status] ?? room.status}</MetaChip>
-              <h1 className="mt-3 text-[1.5rem] font-semibold tracking-tight text-foreground">
-                GEOsus
+              <span className={geosus.chip}>{STATUS_LABEL[room.status] ?? room.status}</span>
+              <h1 className={`mt-3 text-[1.5rem] font-semibold tracking-tight ${geosus.text}`}>
+                GeoSus Lobby
               </h1>
-              <p className="mt-1 text-[0.82rem] text-foreground/50 capitalize">
+              <p className={`mt-1 text-[0.82rem] capitalize ${geosus.muted}`}>
                 {room.difficulty} · {room.category?.replace(/_/g, " ") ?? "Mixed"}
               </p>
             </div>
@@ -126,9 +127,9 @@ export function ImposterLobbyScreen({
             <button
               type="button"
               onClick={copyCode}
-              className="flex items-center gap-2 rounded-xl border border-foreground/15 bg-foreground/[0.04] px-4 py-2.5 transition-colors hover:border-bronze/30"
+              className="flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 shadow-sm transition-colors hover:border-[#2563EB]/30"
             >
-              <span className="font-mono text-lg font-bold tracking-[0.2em] text-foreground">
+              <span className="font-mono text-lg font-bold tracking-[0.2em] text-[#171717]">
                 {code ?? "––––––"}
               </span>
               {copied ? (
@@ -153,7 +154,7 @@ export function ImposterLobbyScreen({
               return (
                 <div
                   key={p.user_id}
-                  className="flex items-center gap-3 rounded-xl border border-foreground/8 bg-foreground/[0.03] px-4 py-3"
+                  className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-white px-4 py-3 shadow-sm"
                 >
                   <ParticipantAvatar
                     participant={p}
@@ -165,7 +166,7 @@ export function ImposterLobbyScreen({
                   <span className="flex-1 text-[0.88rem] font-medium text-foreground">
                     {p.display_name}
                     {p.is_host && (
-                      <span className="ml-2 text-[0.65rem] font-semibold uppercase text-bronze">
+                        <span className="ml-2 text-[0.65rem] font-semibold uppercase text-[#2563EB]">
                         host
                       </span>
                     )}
@@ -222,7 +223,7 @@ export function ImposterLobbyScreen({
         <AnimatedSection className="mt-6 flex flex-col gap-3 sm:flex-row">
           {you ? (
             <GeoButton
-              variant={isReady ? "dark" : "solid"}
+              variant={isReady ? "outline" : "solid"}
               size="lg"
               className="flex-1"
               disabled={readyPending || room.status === "cancelled"}

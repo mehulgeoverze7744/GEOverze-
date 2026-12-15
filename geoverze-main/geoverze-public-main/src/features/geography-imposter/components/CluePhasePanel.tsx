@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { GeoButton } from "@/components/shared";
 import { submitImpClue } from "../data/impRoomApi";
 import type { ImpClue, ImpParticipant, ImpPrivateInfo, ImpRoom, ImpRoomState } from "../types";
+import { geosus, geosusCard } from "../geosusTheme";
 import { useCountdown } from "./ImpGameHeader";
 
 // ─────────────────────────────────────────────
@@ -21,13 +22,15 @@ type ClueRowProps = {
 function ClueRow({ participant, clue, isCurrent, isMe }: ClueRowProps) {
   return (
     <div
-      className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-colors ${
-        isCurrent ? "bg-bronze/10 ring-1 ring-bronze/30" : "bg-foreground/[0.03]"
+      className={`flex items-center gap-3 rounded-xl border px-4 py-3 transition-colors ${
+        isCurrent
+          ? geosus.selectActive + " border-transparent"
+          : "border-[#E5E7EB] bg-white"
       }`}
     >
       <div
         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[0.7rem] font-bold ${
-          isCurrent ? "bg-bronze/20 text-bronze" : "bg-foreground/10 text-foreground/50"
+          isCurrent ? "bg-[#2563EB]/15 text-[#2563EB]" : "bg-[#F5F6F7] text-[#667085]"
         }`}
       >
         {isCurrent ? (
@@ -40,20 +43,18 @@ function ClueRow({ participant, clue, isCurrent, isMe }: ClueRowProps) {
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className="text-[0.82rem] font-medium text-foreground truncate">
+        <p className={`text-[0.82rem] font-medium truncate ${geosus.text}`}>
           {participant.display_name}
-          {isMe ? <span className="ml-1 text-foreground/40">(you)</span> : null}
+          {isMe ? <span className={`ml-1 ${geosus.muted}`}>(you)</span> : null}
         </p>
         {clue && !clue.skipped ? (
-          <p className="mt-0.5 text-[0.88rem] font-semibold text-foreground/90">
-            "{clue.clue_text}"
-          </p>
+          <p className={`mt-0.5 text-[0.88rem] font-semibold ${geosus.text}`}>"{clue.clue_text}"</p>
         ) : clue?.skipped ? (
-          <p className="mt-0.5 text-[0.75rem] italic text-foreground/40">Skipped</p>
+          <p className={`mt-0.5 text-[0.75rem] italic ${geosus.muted}`}>Skipped</p>
         ) : isCurrent ? (
-          <p className="mt-0.5 text-[0.75rem] text-bronze/70 animate-pulse">Thinking…</p>
+          <p className="mt-0.5 text-[0.75rem] text-[#2563EB] animate-pulse">Thinking…</p>
         ) : (
-          <p className="mt-0.5 text-[0.75rem] text-foreground/30">Waiting…</p>
+          <p className={`mt-0.5 text-[0.75rem] ${geosus.muted}`}>Waiting…</p>
         )}
       </div>
     </div>
@@ -107,10 +108,10 @@ export function CluePhasePanel({ roomState, myUserId, onStateUpdate }: CluePhase
       {/* Header row */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-[0.95rem] font-semibold text-foreground">
+          <h2 className={`text-[0.95rem] font-semibold ${geosus.text}`}>
             Round {room.current_round} · Clue Submission
           </h2>
-          <p className="mt-0.5 text-[0.78rem] text-foreground/50">
+          <p className={`mt-0.5 text-[0.78rem] ${geosus.muted}`}>
             Each player gives one clue for their secret word.
           </p>
         </div>
@@ -118,10 +119,10 @@ export function CluePhasePanel({ roomState, myUserId, onStateUpdate }: CluePhase
           <span
             className={`text-[1.1rem] font-mono font-bold tabular-nums ${
               countdown <= 5
-                ? "text-red-400"
+                ? "text-[#DC2626]"
                 : countdown <= 10
-                  ? "text-amber-400"
-                  : "text-emerald-400"
+                  ? "text-amber-600"
+                  : "text-[#16A34A]"
             }`}
           >
             {countdown}s
@@ -131,11 +132,11 @@ export function CluePhasePanel({ roomState, myUserId, onStateUpdate }: CluePhase
 
       {/* Your word reminder */}
       {private_info && (
-        <div className="rounded-xl bg-foreground/[0.04] border border-foreground/10 px-4 py-3">
-          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.15em] text-foreground/40">
+        <div className={geosusCard("px-4 py-3")}>
+          <p className={geosus.label}>
             {private_info.role === "imposter" ? "Your word (imposter)" : "Your word"}
           </p>
-          <p className="mt-1 text-[1.05rem] font-bold text-foreground">
+          <p className={`mt-1 text-[1.05rem] font-bold ${geosus.text}`}>
             {private_info.received_word}
           </p>
         </div>
@@ -162,14 +163,14 @@ export function CluePhasePanel({ roomState, myUserId, onStateUpdate }: CluePhase
 
       {/* Clue input (only when it's my turn and I haven't submitted) */}
       {isMyTurn && !roundClues.some((c) => c.user_id === myUserId) && (
-        <div className="space-y-3 rounded-2xl border border-bronze/30 bg-bronze/[0.04] p-4">
-          <div className="flex items-center gap-2 text-[0.78rem] font-semibold text-bronze">
+        <div className="space-y-3 rounded-2xl border border-[#2563EB]/25 bg-[#2563EB]/5 p-4">
+          <div className="flex items-center gap-2 text-[0.78rem] font-semibold text-[#2563EB]">
             <Mic className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden />
             Your turn — give a clue!
           </div>
           <div className="flex gap-2">
             <input
-              className="flex-1 rounded-xl border border-foreground/15 bg-background px-3 py-2 text-sm placeholder:text-foreground/30 focus:border-bronze/50 focus:outline-none"
+              className="flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#667085]/50 focus:border-[#2563EB]/40 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
               placeholder="Enter your one-word or short clue…"
               maxLength={120}
               value={clueInput}
@@ -189,7 +190,7 @@ export function CluePhasePanel({ roomState, myUserId, onStateUpdate }: CluePhase
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : "Submit"}
             </GeoButton>
           </div>
-          <p className="text-[0.72rem] text-foreground/40">
+          <p className={`text-[0.72rem] ${geosus.muted}`}>
             Do not say the word itself. Max 120 characters.
           </p>
         </div>

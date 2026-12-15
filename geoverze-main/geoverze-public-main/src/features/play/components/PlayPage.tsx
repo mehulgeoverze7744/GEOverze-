@@ -78,8 +78,8 @@ export function PlayPage() {
       navigate({ to: "/play/draw-guess" });
       return;
     }
-    if (slide.action.to === "/play/imposter") {
-      navigate({ to: "/play/imposter" });
+    if (slide.action.to === "/play/geosus") {
+      navigate({ to: "/play/geosus" });
       return;
     }
     if (slide.action.to === "/play/catalogue") {

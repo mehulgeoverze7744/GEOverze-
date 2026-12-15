@@ -7,6 +7,7 @@ import { ParticipantAvatar } from "@/features/matchmaking/components/RoomPlayerA
 import { selectUser, useAuthStore } from "@/stores/authStore";
 import { submitImpVote } from "../data/impRoomApi";
 import type { ImpParticipant, ImpRoom, ImpRoomState, ImpVoteStatusActive } from "../types";
+import { geosus } from "../geosusTheme";
 import { useCountdown } from "./ImpGameHeader";
 
 type VotingPanelProps = {
@@ -45,18 +46,18 @@ export function VotingPanel({ roomState, myUserId, voteStatus, onStateUpdate }: 
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="flex items-center gap-2 text-[0.95rem] font-semibold text-foreground">
-            <Vote className="h-4 w-4 text-bronze" strokeWidth={1.9} aria-hidden />
+          <h2 className={`flex items-center gap-2 text-[0.95rem] font-semibold ${geosus.text}`}>
+            <Vote className="h-4 w-4 text-[#2563EB]" strokeWidth={1.9} aria-hidden />
             Vote for the Imposter
           </h2>
-          <p className="mt-1 text-[0.78rem] text-foreground/50">
+          <p className={`mt-1 text-[0.78rem] ${geosus.muted}`}>
             {voteStatus.voted_count} / {voteStatus.eligible_count} players have voted
           </p>
         </div>
         {countdown !== null && (
           <span
             className={`font-mono font-bold tabular-nums text-lg ${
-              countdown <= 10 ? "text-red-400" : "text-amber-400"
+              countdown <= 10 ? "text-[#DC2626]" : "text-amber-600"
             }`}
           >
             {countdown}s
@@ -65,12 +66,12 @@ export function VotingPanel({ roomState, myUserId, voteStatus, onStateUpdate }: 
       </div>
 
       {hasVoted ? (
-        <div className="flex items-center gap-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-4 py-3 text-[0.84rem] text-emerald-400">
+        <div className="flex items-center gap-3 rounded-xl border border-[#16A34A]/30 bg-[#F0FDF4] px-4 py-3 text-[0.84rem] text-[#16A34A]">
           <Check className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
           Your vote has been cast. Waiting for others…
         </div>
       ) : (
-        <p className="text-[0.82rem] text-foreground/60 leading-relaxed">
+        <p className={`text-[0.82rem] leading-relaxed ${geosus.muted}`}>
           Based on all the clues, who do you think is the <strong>imposter</strong>? They had a
           different but related word and tried to blend in.
         </p>
@@ -88,8 +89,8 @@ export function VotingPanel({ roomState, myUserId, voteStatus, onStateUpdate }: 
               onClick={() => setSelected(isSelected ? null : p.user_id)}
               className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all disabled:cursor-default ${
                 isSelected
-                  ? "border-bronze/50 bg-bronze/10 ring-1 ring-bronze/30"
-                  : "border-foreground/10 bg-foreground/[0.03] hover:border-foreground/20 hover:bg-foreground/[0.06]"
+                  ? geosus.selectActive + " text-[#171717]"
+                  : geosus.selectIdle
               } ${hasVoted ? "opacity-50" : ""}`}
             >
               <ParticipantAvatar
@@ -99,10 +100,10 @@ export function VotingPanel({ roomState, myUserId, voteStatus, onStateUpdate }: 
                 size={32}
                 alt=""
               />
-              <span className="text-[0.84rem] font-medium text-foreground">{p.display_name}</span>
+              <span className={`text-[0.84rem] font-medium ${geosus.text}`}>{p.display_name}</span>
               {isSelected && (
                 <Check
-                  className="ml-auto h-4 w-4 text-bronze shrink-0"
+                  className="ml-auto h-4 w-4 shrink-0 text-[#2563EB]"
                   strokeWidth={2}
                   aria-hidden
                 />
