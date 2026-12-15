@@ -46,10 +46,8 @@ export function AboutPage() {
 
             <AnimatedSection className="mt-14">
               <p className="eyebrow">Our leadership</p>
-              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <div className="sm:col-span-2 lg:col-span-3">
-                  <LeadershipProfileCard role="Founder" name={companyLeadership.founderName} />
-                </div>
+              <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <LeadershipProfileCard role="Founder" name={companyLeadership.founderName} />
                 {companyLeadership.coFounders.map((name) => (
                   <LeadershipProfileCard key={name} role="Co-Founder" name={name} />
                 ))}
