@@ -13,6 +13,7 @@ import { PlayerSlot, ReservedSlot } from "@/features/matchmaking/components/Play
 import { toMatchPlayer } from "@/features/pvp/lib/participantMapper";
 import { useQuizSet } from "@/features/quiz";
 import { selectUser, useAuthStore } from "@/stores/authStore";
+import { useGameExit } from "@/features/play/exit";
 import { leaveMultiplayerRoom } from "../data/multiplayerRoomApi";
 import type { MultiplayerRoomState } from "../types";
 
@@ -49,6 +50,7 @@ export function MultiplayerLobbyScreen({
   startMatch,
 }: MultiplayerLobbyScreenProps) {
   const navigate = useNavigate();
+  const { requestExit } = useGameExit();
   const user = useAuthStore(selectUser);
   const { set, loading: setLoading } = useQuizSet(state?.room.quiz_id);
   const [copied, setCopied] = useState(false);
@@ -297,7 +299,11 @@ export function MultiplayerLobbyScreen({
                   variant="ghost"
                   size="md"
                   className="mt-3 w-full"
-                  onClick={() => void leaveRoom()}
+                  onClick={() =>
+                    requestExit(() => {
+                      void navigate({ to: "/play/multiplayer", replace: true });
+                    })
+                  }
                 >
                   Leave room
                 </GeoButton>

@@ -1,5 +1,6 @@
 import { useSearch } from "@tanstack/react-router";
 
+import { useRoomSessionExitGuard } from "@/features/play/exit";
 import { RoomSyncBanner } from "@/features/rooms/components/RoomSyncBanner";
 import { useDrawRoom } from "../hooks/useDrawRoom";
 import { DrawGuessLobbyScreen } from "./DrawGuessLobbyScreen";
@@ -10,8 +11,12 @@ import type { DrawRoomState } from "../types";
 export function DrawGuessRoomScreen() {
   const { room: roomId, code } = useSearch({ from: "/play/draw-guess/room" });
   const { syncStatus, ...roomState } = useDrawRoom(roomId);
-
   const status = roomState.state?.room.status;
+
+  useRoomSessionExitGuard({
+    when: Boolean(roomState.state?.room) && status !== "cancelled" && !roomState.loading,
+    onLeaveRoom: roomState.leave,
+  });
   const inMatch = status === "playing" || status === "completed";
 
   return (

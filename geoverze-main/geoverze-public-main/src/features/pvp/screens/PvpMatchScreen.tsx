@@ -15,6 +15,7 @@ import { selectUser, useAuthStore } from "@/stores/authStore";
 import { refreshProgression } from "@/lib/supabase/auth-sync";
 import { useQuizStore } from "@/stores/quizStore";
 import { clearQuizRun, loadQuizRun, saveQuizRun } from "@/features/quiz/lib/quizRunPersist";
+import { useGameExitGuard } from "@/features/play/exit";
 import { PvpMatchResult } from "../components/PvpMatchResult";
 import { PvpOpponentPanel } from "../components/PvpOpponentPanel";
 import { submitPvpAttempt } from "../data/pvpRoomApi";
@@ -66,6 +67,15 @@ export function PvpMatchScreen({
   const youSubmitted = Boolean(you?.submitted_at);
   const opponentSubmitted = Boolean(opponent?.submitted_at);
   const rewardsSettled = Boolean(state?.room.rewards_settled_at);
+
+  useGameExitGuard({
+    when: state?.room.status === "playing" && quizStatus !== "active",
+    onQuit: () => {
+      reset();
+      void navigate({ to: "/play/pvp" });
+    },
+    handlesNavigation: true,
+  });
 
   useEffect(() => {
     if (!roomCompleted || !rewardsSettled || !user?.id) return;

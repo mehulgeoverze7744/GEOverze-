@@ -2,6 +2,7 @@ import { useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+import { useGameExitOptional } from "../exit";
 import { playBackFallback } from "../lib/playBackNavigation";
 
 /**
@@ -12,6 +13,7 @@ import { playBackFallback } from "../lib/playBackNavigation";
 export function GameBackButton() {
   const router = useRouter();
   const navigate = useNavigate();
+  const gameExit = useGameExitOptional();
   const location = useRouterState({
     select: (state) => ({
       pathname: state.location.pathname,
@@ -36,13 +38,7 @@ export function GameBackButton() {
     }
   }, [location.href]);
 
-  const goBack = () => {
-    if (busyRef.current) return;
-    busyRef.current = true;
-    window.setTimeout(() => {
-      busyRef.current = false;
-    }, 400);
-
+  const performBack = () => {
     if (stackRef.current.length >= 2 && router.history.canGoBack()) {
       router.history.back();
       return;
@@ -50,6 +46,23 @@ export function GameBackButton() {
 
     const target = playBackFallback(location.pathname, location.search);
     void navigate({ ...target, replace: true });
+  };
+
+  const goBack = () => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    window.setTimeout(() => {
+      busyRef.current = false;
+    }, 400);
+
+    if (gameExit?.isGuarded()) {
+      gameExit.requestExit(
+        gameExit.handlesNavigationAfterQuit() ? undefined : performBack,
+      );
+      return;
+    }
+
+    performBack();
   };
 
   return (

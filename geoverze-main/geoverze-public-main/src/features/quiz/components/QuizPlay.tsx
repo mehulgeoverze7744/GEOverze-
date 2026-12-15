@@ -9,7 +9,7 @@ import { saveQuizRun } from "../lib/quizRunPersist";
 import { resolveMediaSrcSync } from "../lib/mediaUrl";
 import { isEmojiRebusMedia } from "../lib/emojiMedia";
 import { correctLabels, isCorrect, isPlayable } from "../lib/session";
-import { ExitDialog } from "./ExitDialog";
+import { useGameExit, useGameExitGuard } from "@/features/play/exit";
 import { QuestionRenderer } from "./QuestionRenderer";
 import { QuizHeader } from "./QuizHeader";
 import { QuizLayout } from "./QuizLayout";
@@ -57,7 +57,8 @@ export function QuizPlay({
   const [value, setValue] = useState<string[] | null>(null);
   const [locked, setLocked] = useState(false);
   const [questionStart, setQuestionStart] = useState(() => Date.now());
-  const [exitOpen, setExitOpen] = useState(false);
+  const { requestExit } = useGameExit();
+  useGameExitGuard({ when: quizStatus === "active", onQuit: onExit, handlesNavigation: true });
 
   useEffect(() => {
     if (!attemptId) return;
@@ -188,7 +189,7 @@ export function QuizPlay({
           index={index}
           total={total}
           startedAt={startedAt}
-          onExit={() => setExitOpen(true)}
+          onExit={() => requestExit()}
         />
       }
     >
@@ -281,7 +282,6 @@ export function QuizPlay({
         {sidebar ? <aside className="space-y-4">{sidebar}</aside> : null}
       </div>
 
-      <ExitDialog open={exitOpen} onOpenChange={setExitOpen} onConfirm={onExit} />
     </QuizLayout>
   );
 }

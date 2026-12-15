@@ -10,6 +10,7 @@ import { ParticipantAvatar } from "@/features/matchmaking/components/RoomPlayerA
 import { SessionHero } from "@/features/play/components/SessionHero";
 import { thumbnailForGameType } from "@/features/play/data/sessionArtwork";
 import { selectUser, useAuthStore } from "@/stores/authStore";
+import { useGameExit } from "@/features/play/exit";
 import { leaveDrawRoom } from "../data/drawRoomApi";
 import type { DrawRoomState } from "../types";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,7 @@ export function DrawGuessLobbyScreen({
   startGame,
 }: DrawGuessLobbyScreenProps) {
   const navigate = useNavigate();
+  const { requestExit } = useGameExit();
   const user = useAuthStore(selectUser);
   const [copied, setCopied] = useState(false);
 
@@ -254,7 +256,15 @@ export function DrawGuessLobbyScreen({
               </GeoButton>
             ) : null}
 
-            <GeoButton variant="ghost" size="md" onClick={() => void leaveRoom()}>
+            <GeoButton
+              variant="ghost"
+              size="md"
+              onClick={() =>
+                requestExit(() => {
+                  void navigate({ to: "/play/draw-guess", replace: true });
+                })
+              }
+            >
               Leave room
             </GeoButton>
           </div>

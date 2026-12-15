@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { useRoomSessionExitGuard } from "@/features/play/exit";
 import { RoomSyncBanner } from "@/features/rooms/components/RoomSyncBanner";
 import { useImpRoom } from "../hooks/useImpRoom";
 import { ImposterGameScreen } from "./ImposterGameScreen";
@@ -15,8 +16,15 @@ export function ImposterRoomScreen({ roomId, code }: ImposterRoomScreenProps) {
   const [readyPending, setReadyPending] = useState(false);
   const [startPending, setStartPending] = useState(false);
 
-  const { state, loading, error, setState, toggleReady, startGame, restartGame, syncStatus } =
+  const { state, loading, error, setState, toggleReady, startGame, restartGame, leave, syncStatus } =
     useImpRoom(roomId, code);
+
+  const inRoom = Boolean(state?.room) && state!.room.status !== "cancelled";
+
+  useRoomSessionExitGuard({
+    when: inRoom && !loading,
+    onLeaveRoom: leave,
+  });
 
   const handleToggleReady = async (ready: boolean) => {
     setReadyPending(true);

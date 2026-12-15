@@ -9,6 +9,7 @@ import { GeoButton, SectionContainer } from "@/components/shared";
 import { dashboardQuizAttemptsQueryKey } from "@/features/dashboard/hooks/useDashboardQuizAttempts";
 import { quizProgressStatsQueryKey } from "@/features/dashboard/hooks/useQuizProgressStats";
 import { streakStatsQueryKey } from "@/features/progression/data/fetchStreakStats";
+import { useGameExitGuard } from "@/features/play/exit";
 import { QuizPlay } from "@/features/quiz/components/QuizPlay";
 import { useQuizSet } from "@/features/quiz";
 import { buildAnswerPayload } from "@/features/pvp/lib/buildAnswerPayload";
@@ -67,6 +68,15 @@ export function MultiplayerMatchScreen({
   const activeCount = state?.room.active_player_count ?? state?.participants.length ?? 0;
   const submittedCount = state?.participants.filter((p) => Boolean(p.submitted_at)).length ?? 0;
   const othersStillPlaying = youSubmitted && !roomCompleted && submittedCount < activeCount;
+
+  useGameExitGuard({
+    when: state?.room.status === "playing" && quizStatus !== "active",
+    onQuit: () => {
+      reset();
+      void navigate({ to: "/play/multiplayer" });
+    },
+    handlesNavigation: true,
+  });
 
   useEffect(() => {
     if (!roomCompleted || !rewardsSettled || !user?.id) return;
