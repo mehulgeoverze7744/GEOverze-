@@ -210,7 +210,7 @@ export async function processRazorpayWebhookEnvelope(input: {
       });
       if (refs.gstoreOrderId) {
         const { schedulePaidGstoreOrderPostPaymentEffects } =
-          await import("@/lib/shipping/gstorePaymentShipmentSchedule.server.ts");
+          await import("@/lib/shipping/gstorePaymentShipmentSchedule.server");
         schedulePaidGstoreOrderPostPaymentEffects(refs.gstoreOrderId);
       }
       return { ok: true, area: "gstore" };
