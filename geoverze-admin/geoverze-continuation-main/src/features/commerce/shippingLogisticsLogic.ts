@@ -78,26 +78,6 @@ export function computeLogisticsReady(input: {
   );
 }
 
-export function measurementsEqual(a: FulfillmentMeasurements, b: FulfillmentMeasurements): boolean {
-  return (
-    a.weight_g === b.weight_g &&
-    a.length_cm === b.length_cm &&
-    a.breadth_cm === b.breadth_cm &&
-    a.height_cm === b.height_cm
-  );
-}
-
-export function detectOrbitLogisticsMismatch(
-  canonical: FulfillmentMeasurements | null,
-  alias: FulfillmentMeasurements | null,
-): boolean {
-  if (!canonical || !alias) return false;
-  const canonicalAny = Object.values(canonical).some((v) => v !== null);
-  const aliasAny = Object.values(alias).some((v) => v !== null);
-  if (!canonicalAny && !aliasAny) return false;
-  return !measurementsEqual(canonical, alias);
-}
-
 export function bloomNeedsPhysicalVerification(weight_g: number | null): boolean {
   return weight_g === BLOOM_SUSPICIOUS_WEIGHT_G;
 }

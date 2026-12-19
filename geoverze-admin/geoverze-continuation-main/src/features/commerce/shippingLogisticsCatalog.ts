@@ -13,10 +13,11 @@ export type PurchasablePhysicalSku = {
   variantsLabel: string;
 };
 
+/** Live storefront ORBIT SKU; fulfils orders using legacy `new-age-tshirt` via price-catalog alias. */
 export const ORBIT_CANONICAL_FULFILLMENT_SLUG = "orbit-tshirt" as const;
-export const ORBIT_ALIAS_SLUG = "new-age-tshirt" as const;
 
-export const ORBIT_ALIAS_GROUP = [ORBIT_CANONICAL_FULFILLMENT_SLUG, ORBIT_ALIAS_SLUG] as const;
+/** Renamed from ORBIT; retained for orders and pricing only — excluded from shipping logistics catalogue. */
+export const ORBIT_LEGACY_ORDER_SLUG = "new-age-tshirt" as const;
 
 export const BLOOM_SLUG = "cherry-blossom-tshirt" as const;
 export const BLOOM_SUSPICIOUS_WEIGHT_G = 5;
@@ -31,9 +32,10 @@ export const NON_STOREFRONT_SHIPPING_LOGISTICS_SLUGS = [
   "meridian-tee",
   "latitude-longitude-tee",
   "tshirt-know-the-capital",
+  ORBIT_LEGACY_ORDER_SLUG,
 ] as const;
 
-/** Live storefront purchasable physical SKUs (22). Mirrors STOREFRONT_TEES + stickers + ORBIT legacy slug. */
+/** Live storefront purchasable physical SKUs (21). Mirrors STOREFRONT_TEES + shoppable stickers. */
 export const PURCHASABLE_PHYSICAL_SKUS: readonly PurchasablePhysicalSku[] = [
   { slug: "cherry-blossom-tshirt", name: "BLOOM", collection: "PRIME", variantsLabel: "Sizes S–XXL" },
   {
@@ -88,12 +90,6 @@ export const PURCHASABLE_PHYSICAL_SKUS: readonly PurchasablePhysicalSku[] = [
     collection: "BASICS",
     variantsLabel: "Sizes S–XXL · Starlight",
   },
-  {
-    slug: ORBIT_ALIAS_SLUG,
-    name: "ORBIT (legacy slug)",
-    collection: "PRIME",
-    variantsLabel: "Sizes S–XXL · alias",
-  },
   { slug: "off-the-map", name: "OFF THE MAP", collection: "Accessories", variantsLabel: "One size (sticker)" },
   { slug: ORBIT_CANONICAL_FULFILLMENT_SLUG, name: "ORBIT", collection: "PRIME", variantsLabel: "Sizes S–XXL" },
   { slug: "pace", name: "PACE", collection: "PRIME", variantsLabel: "Sizes S–XXL" },
@@ -130,14 +126,4 @@ const catalogBySlug = new Map(PURCHASABLE_PHYSICAL_SKUS.map((row) => [row.slug, 
 
 export function catalogMetaForSlug(slug: string): PurchasablePhysicalSku | undefined {
   return catalogBySlug.get(slug);
-}
-
-export function isOrbitAliasSlug(slug: string): boolean {
-  return (ORBIT_ALIAS_GROUP as readonly string[]).includes(slug);
-}
-
-export function orbitPartnerSlug(slug: string): string | null {
-  if (slug === ORBIT_CANONICAL_FULFILLMENT_SLUG) return ORBIT_ALIAS_SLUG;
-  if (slug === ORBIT_ALIAS_SLUG) return ORBIT_CANONICAL_FULFILLMENT_SLUG;
-  return null;
 }

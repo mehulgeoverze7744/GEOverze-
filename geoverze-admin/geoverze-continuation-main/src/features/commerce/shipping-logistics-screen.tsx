@@ -38,13 +38,7 @@ import {
   upsertGstoreProductFulfillment,
 } from "./shippingApi";
 import {
-  ORBIT_CANONICAL_FULFILLMENT_SLUG,
-  isOrbitAliasSlug,
-  orbitPartnerSlug,
-} from "./shippingLogisticsCatalog";
-import {
   assertAdminRpcShape,
-  detectOrbitLogisticsMismatch,
   filterShippingLogisticsRows,
   mergeCatalogWithFulfillment,
   shippingLogisticsCsvHeaders,
@@ -63,7 +57,6 @@ type EditDraft = {
   height_cm: string;
   hsn_code: string;
   admin_notes: string;
-  syncOrbitPartner: boolean;
 };
 
 function parseOptionalNumber(raw: string): number | null {
@@ -81,7 +74,6 @@ function rowToDraft(row: ShippingLogisticsRow): EditDraft {
     height_cm: row.height_cm === null ? "" : String(row.height_cm),
     hsn_code: row.hsn_code ?? "",
     admin_notes: row.admin_notes ?? "",
-    syncOrbitPartner: isOrbitAliasSlug(row.slug),
   };
 }
 
@@ -107,13 +99,6 @@ export function ShippingLogisticsScreen() {
   );
   const summary = useMemo(() => summarizeShippingLogistics(rows), [rows]);
 
-  const orbitMismatch = useMemo(() => {
-    const canonical = rows.find((r) => r.slug === ORBIT_CANONICAL_FULFILLMENT_SLUG);
-    const alias = rows.find((r) => r.slug === "new-age-tshirt");
-    if (!canonical || !alias) return false;
-    return detectOrbitLogisticsMismatch(canonical, alias);
-  }, [rows]);
-
   const columns = useMemo(
     () => [
       {
@@ -127,11 +112,6 @@ export function ShippingLogisticsScreen() {
             {row.bloom_verify_flag ? (
               <Badge variant="outline" className="mt-1 border-amber-500 text-amber-700">
                 Verify weight
-              </Badge>
-            ) : null}
-            {isOrbitAliasSlug(row.slug) ? (
-              <Badge variant="outline" className="mt-1">
-                ORBIT alias
               </Badge>
             ) : null}
           </div>
@@ -230,18 +210,6 @@ export function ShippingLogisticsScreen() {
       return;
     }
 
-    const partnerSlug = orbitPartnerSlug(editing.slug);
-    const partner = partnerSlug ? rows.find((r) => r.slug === partnerSlug) : null;
-    if (partner && !draft.syncOrbitPartner) {
-      const mismatch = detectOrbitLogisticsMismatch(cleaned, partner);
-      if (mismatch) {
-        toast.error(
-          `ORBIT logistics mismatch with ${partnerSlug}. Enable sync or align measurements with canonical ${ORBIT_CANONICAL_FULFILLMENT_SLUG}.`,
-        );
-        return;
-      }
-    }
-
     setSaving(true);
     try {
       const payload = {
@@ -257,12 +225,6 @@ export function ShippingLogisticsScreen() {
         product_slug: editing.slug,
         ...payload,
       });
-      if (draft.syncOrbitPartner && partnerSlug) {
-        await upsertGstoreProductFulfillment({
-          product_slug: partnerSlug,
-          ...payload,
-        });
-      }
       toast.success("Shipping logistics saved.");
       setEditing(null);
       setDraft(null);
@@ -340,17 +302,6 @@ export function ShippingLogisticsScreen() {
           />
         </StatGrid>
 
-        {orbitMismatch ? (
-          <Alert variant="destructive" className="mt-4">
-            <AlertTitle>ORBIT alias logistics mismatch</AlertTitle>
-            <AlertDescription>
-              Canonical fulfilment slug is <code>{ORBIT_CANONICAL_FULFILLMENT_SLUG}</code>. Legacy
-              orders may use <code>new-age-tshirt</code>. Align both records or enable sync when
-              editing either SKU.
-            </AlertDescription>
-          </Alert>
-        ) : null}
-
         <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <SearchBar value={query} onChange={setQuery} placeholder="Search name or SKU…" />
           <div className="flex flex-wrap gap-2">
@@ -424,15 +375,6 @@ export function ShippingLogisticsScreen() {
                   </AlertDescription>
                 </Alert>
               ) : null}
-              {isOrbitAliasSlug(editing.slug) ? (
-                <Alert>
-                  <AlertTitle>ORBIT alias pair</AlertTitle>
-                  <AlertDescription>
-                    Recommended canonical mapping: <code>{ORBIT_CANONICAL_FULFILLMENT_SLUG}</code>.
-                    Partner slug: <code>{orbitPartnerSlug(editing.slug)}</code>.
-                  </AlertDescription>
-                </Alert>
-              ) : null}
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Packed weight (g)" value={draft.weight_g} onChange={(v) => setDraft({ ...draft, weight_g: v })} />
                 <Field label="HSN (optional)" value={draft.hsn_code} onChange={(v) => setDraft({ ...draft, hsn_code: v })} />
@@ -449,16 +391,6 @@ export function ShippingLogisticsScreen() {
                   rows={3}
                 />
               </div>
-              {isOrbitAliasSlug(editing.slug) ? (
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={draft.syncOrbitPartner}
-                    onChange={(e) => setDraft({ ...draft, syncOrbitPartner: e.target.checked })}
-                  />
-                  Apply the same measurements to the paired ORBIT slug
-                </label>
-              ) : null}
             </div>
           ) : null}
           <DialogFooter>
