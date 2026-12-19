@@ -161,7 +161,11 @@ export async function handleRazorpayWebhookRequest(request: Request): Promise<Re
           .from("billing_payments")
           .update(patch)
           .eq("subscription_id", subRefs.internalSubscriptionId)
-          .eq("status", "pending");
+          .in("status", ["pending", "created"]);
+        await supabase.rpc("release_membership_checkout_attempt", {
+          p_subscription_id: subRefs.internalSubscriptionId,
+          p_reason: failureReason,
+        });
       }
       const { scheduleMembershipEmailFromVerifiedEvent } =
         await import("@/lib/notifications/membershipEmails.server");

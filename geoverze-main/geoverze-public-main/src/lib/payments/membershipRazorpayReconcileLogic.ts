@@ -8,6 +8,8 @@ export type ReconcilePaymentSnapshot = {
 };
 
 const RAZORPAY_SUB_ACTIVE = new Set(["active", "completed"]);
+const RAZORPAY_SUB_RELEASE_CHECKOUT = new Set(["halted", "cancelled", "expired", "completed"]);
+const TERMINAL_BILLING_STATUSES = new Set(["failed", "cancelled", "refunded"]);
 
 export function isInternalRazorpayPendingPlaceholder(id: string | null | undefined): boolean {
   return typeof id === "string" && id.startsWith("rzp_pending_");
@@ -76,4 +78,27 @@ export function resolveReconcileEventType(input: {
     return "subscription.charged";
   }
   return null;
+}
+
+/** Pending memberships with terminal billing or gateway failure must not block checkout. */
+export function shouldReleaseMembershipCheckout(input: {
+  dbSubscriptionStatus: string;
+  latestBillingStatus?: string | null;
+  razorpaySubscriptionStatus?: string | null;
+  razorpayPaymentStatus?: string | null;
+}): boolean {
+  const subStatus = input.dbSubscriptionStatus.trim().toLowerCase();
+  const isPendingDb = subStatus === "pending" || subStatus === "incomplete";
+  if (!isPendingDb) return false;
+
+  const bill = (input.latestBillingStatus ?? "").trim().toLowerCase();
+  if (TERMINAL_BILLING_STATUSES.has(bill)) return true;
+
+  const pay = (input.razorpayPaymentStatus ?? "").trim().toLowerCase();
+  if (pay === "failed") return true;
+
+  const rzpSub = (input.razorpaySubscriptionStatus ?? "").trim().toLowerCase();
+  if (RAZORPAY_SUB_RELEASE_CHECKOUT.has(rzpSub)) return true;
+
+  return false;
 }

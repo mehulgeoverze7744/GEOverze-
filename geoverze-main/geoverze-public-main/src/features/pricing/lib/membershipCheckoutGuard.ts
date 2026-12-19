@@ -32,7 +32,20 @@ export type MembershipCheckoutRecord = {
   current_period_end?: string | null;
   provider_name?: string | null;
   created_at?: string | null;
+  /** Latest billing_payments.status for this subscription (if known). */
+  latest_payment_status?: string | null;
 };
+
+const TERMINAL_PAYMENT_STATUSES = new Set(["failed", "cancelled", "refunded"]);
+
+/** Failed/cancelled attempts must not block a new checkout. */
+export function isUnresolvedCheckoutAttempt(row: MembershipCheckoutRecord): boolean {
+  if (!isPendingAuthorizationStatus(row.status)) return false;
+  const pay = (row.latest_payment_status ?? "").toLowerCase();
+  if (TERMINAL_PAYMENT_STATUSES.has(pay)) return false;
+  if (pay === "succeeded") return false;
+  return true;
+}
 
 function asPaidTier(value: string): TierId | null {
   if (value === "basic" || value === "pro" || value === "advance") return value;
@@ -85,7 +98,9 @@ export function pickMembershipForCheckout(
 ): MembershipCheckoutRecord | null {
   const entitled = rows.find((row) => isEntitledContinuingMembership(row));
   if (entitled) return entitled;
-  const pending = rows.find((row) => isPendingAuthorizationStatus(row.status));
+  const pending = rows.find(
+    (row) => isPendingAuthorizationStatus(row.status) && isUnresolvedCheckoutAttempt(row),
+  );
   if (pending) return pending;
   const retryable = rows.find((row) => isRetryableMembershipStatus(row.status));
   return retryable ?? null;
@@ -106,7 +121,9 @@ export function evaluateMembershipCheckoutIntent(input: {
   const existing = input.existing;
   if (!existing) return { action: "create", existing: null };
   if (isPendingAuthorizationStatus(existing.status)) {
-    // Unpaid checkout — not an active membership; allow Razorpay/Cashfree to resume or replace.
+    if (!isUnresolvedCheckoutAttempt(existing)) {
+      return { action: "create", existing: null };
+    }
     return { action: "resume_pending", existing };
   }
   if (isRetryableMembershipStatus(existing.status)) {

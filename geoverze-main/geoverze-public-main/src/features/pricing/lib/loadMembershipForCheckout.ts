@@ -33,5 +33,28 @@ export async function loadMembershipForCheckout(
     .limit(8);
 
   if (error) throw new Error(error.message);
-  return pickMembershipForCheckout((data ?? []) as MembershipCheckoutRecord[]);
+  const rows = (data ?? []) as MembershipCheckoutRecord[];
+  if (rows.length === 0) return null;
+
+  const subIds = rows.map((r) => r.id);
+  const { data: billingRows } = await sb
+    .from("billing_payments")
+    .select("subscription_id, status, created_at")
+    .eq("user_id", userId)
+    .in("subscription_id", subIds)
+    .order("created_at", { ascending: false });
+
+  const latestPayBySub = new Map<string, string>();
+  for (const bp of billingRows ?? []) {
+    const sid = bp.subscription_id as string;
+    if (!sid || latestPayBySub.has(sid)) continue;
+    latestPayBySub.set(sid, (bp.status as string) ?? "");
+  }
+
+  const enriched = rows.map((row) => ({
+    ...row,
+    latest_payment_status: latestPayBySub.get(row.id) ?? null,
+  }));
+
+  return pickMembershipForCheckout(enriched);
 }

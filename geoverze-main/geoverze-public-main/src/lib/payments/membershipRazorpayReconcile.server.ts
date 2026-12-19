@@ -12,6 +12,7 @@ import {
   paymentReadyForMembershipActivation,
   pickVerifiedOrderPayment,
   resolveReconcileEventType,
+  shouldReleaseMembershipCheckout,
 } from "./membershipRazorpayReconcileLogic";
 import {
   fetchRazorpayOrder,
@@ -77,6 +78,35 @@ async function hasPendingBillingPayment(
   return Boolean(data?.id);
 }
 
+async function releasePendingMembershipCheckout(input: {
+  service: SupabaseClient;
+  subscriptionId: string;
+  reason: string;
+}): Promise<void> {
+  await input.service.rpc("release_membership_checkout_attempt", {
+    p_subscription_id: input.subscriptionId,
+    p_reason: input.reason.slice(0, 500),
+  });
+}
+
+async function loadLatestBillingStatus(
+  userClient: SupabaseClient,
+  subscriptionId: string,
+): Promise<{ status: string; provider_payment_id: string | null } | null> {
+  const { data } = await userClient
+    .from("billing_payments")
+    .select("status, provider_payment_id")
+    .eq("subscription_id", subscriptionId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!data) return null;
+  return {
+    status: (data.status as string) ?? "",
+    provider_payment_id: (data.provider_payment_id as string | null) ?? null,
+  };
+}
+
 async function markPendingBillingFailed(input: {
   service: SupabaseClient;
   subscriptionId: string;
@@ -116,6 +146,23 @@ export async function reconcileMembershipFromRazorpay(input: {
   if (subError || !sub) return "unavailable";
   if (sub.provider_name !== "razorpay") return "unchanged";
 
+  const service = serviceClient();
+  const latestBillingEarly = await loadLatestBillingStatus(input.userClient, input.subscriptionId);
+  if (
+    service &&
+    shouldReleaseMembershipCheckout({
+      dbSubscriptionStatus: sub.status,
+      latestBillingStatus: latestBillingEarly?.status,
+    })
+  ) {
+    await releasePendingMembershipCheckout({
+      service,
+      subscriptionId: input.subscriptionId,
+      reason: `billing_${latestBillingEarly?.status ?? "terminal"}`,
+    });
+    return "billing_failed";
+  }
+
   const membershipAlreadyActive =
     sub.status === "active" || sub.status === "trialing";
   const healStaleBilling =
@@ -127,7 +174,6 @@ export async function reconcileMembershipFromRazorpay(input: {
     return "unchanged";
   }
 
-  const service = serviceClient();
   if (!service) return "unavailable";
 
   let razorpaySubStatus = "";
@@ -233,12 +279,34 @@ export async function reconcileMembershipFromRazorpay(input: {
       }
       return "authorized_pending";
     }
-    if (healStaleBilling && payment?.status === "failed") {
+    if (payment?.status === "failed") {
       await markPendingBillingFailed({
         service,
         subscriptionId: input.subscriptionId,
         failureReason: "Razorpay reported payment failed",
         providerPaymentId: payment.id,
+      });
+      if (PENDING_DB_STATUSES.has(sub.status)) {
+        await releasePendingMembershipCheckout({
+          service,
+          subscriptionId: input.subscriptionId,
+          reason: "razorpay_payment_failed",
+        });
+      }
+      return "billing_failed";
+    }
+    if (
+      shouldReleaseMembershipCheckout({
+        dbSubscriptionStatus: sub.status,
+        latestBillingStatus: latestBillingEarly?.status,
+        razorpaySubscriptionStatus: razorpaySubStatus,
+        razorpayPaymentStatus: payment?.status,
+      })
+    ) {
+      await releasePendingMembershipCheckout({
+        service,
+        subscriptionId: input.subscriptionId,
+        reason: `razorpay_sub_${razorpaySubStatus || "unknown"}`,
       });
       return "billing_failed";
     }

@@ -194,7 +194,11 @@ Deno.serve(async (req: Request) => {
           .from("billing_payments")
           .update(patch)
           .eq("subscription_id", internalSubId)
-          .eq("status", "pending");
+          .in("status", ["pending", "created"]);
+        await supabase.rpc("release_membership_checkout_attempt", {
+          p_subscription_id: internalSubId,
+          p_reason: failureReason,
+        });
       }
       const rzpSub = paymentSubId || (subscription["id"] as string) || membershipOrderId;
       await bridgeMembershipEmail({

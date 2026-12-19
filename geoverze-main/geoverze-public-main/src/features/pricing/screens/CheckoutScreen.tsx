@@ -680,9 +680,26 @@ export function CheckoutScreen() {
             setLoading(false);
             inflight.current = false;
             setPaymentError("Payment window closed. No charge was made — you can try again.");
+            void (async () => {
+              const { data: auth } = await supabase.auth.getSession();
+              await markMembershipPaymentFailedFn({
+                data: {
+                  access_token: auth.session?.access_token ?? "",
+                  subscription_id: session.subscription_id,
+                  provider: "razorpay",
+                  reason: "checkout_dismissed",
+                },
+              }).catch(() => undefined);
+              void queryClient.invalidateQueries({ queryKey: ["billing"] });
+            })();
             void navigate({
               to: "/pricing/payment-result",
-              search: { status: "cancelled", plan: plan.id, cycle },
+              search: {
+                status: "cancelled",
+                plan: plan.id,
+                cycle,
+                subscription_id: session.subscription_id,
+              },
             });
           },
         },
@@ -702,9 +719,27 @@ export function CheckoutScreen() {
           response.error.description ??
           "Payment failed. No amount was charged — please try again.";
         setPaymentError(desc);
+        void (async () => {
+          const { data: auth } = await supabase.auth.getSession();
+          await markMembershipPaymentFailedFn({
+            data: {
+              access_token: auth.session?.access_token ?? "",
+              subscription_id: session.subscription_id,
+              provider: "razorpay",
+              reason: desc,
+            },
+          }).catch(() => undefined);
+          void queryClient.invalidateQueries({ queryKey: ["billing"] });
+        })();
         void navigate({
           to: "/pricing/payment-result",
-          search: { status: "failed", plan: plan.id, cycle, reason: desc },
+          search: {
+            status: "failed",
+            plan: plan.id,
+            cycle,
+            reason: desc,
+            subscription_id: session.subscription_id,
+          },
         });
       });
 

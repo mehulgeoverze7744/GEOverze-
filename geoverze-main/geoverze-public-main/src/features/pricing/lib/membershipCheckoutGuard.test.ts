@@ -5,6 +5,7 @@ import {
   describeMembershipCheckout,
   evaluateMembershipCheckoutIntent,
   isEntitledContinuingMembership,
+  isUnresolvedCheckoutAttempt,
   pickMembershipForCheckout,
   resolvePaymentResultKind,
 } from "./membershipCheckoutGuard.ts";
@@ -127,6 +128,61 @@ test("evaluateMembershipCheckoutIntent resumes incomplete checkout", () => {
     targetInterval: "monthly",
   });
   assert.equal(result.action, "resume_pending");
+});
+
+test("failed billing releases pending checkout for new Basic purchase", () => {
+  const pendingFailed = {
+    ...activeBasicMonthly,
+    status: "pending",
+    latest_payment_status: "failed",
+  };
+  assert.equal(isUnresolvedCheckoutAttempt(pendingFailed), false);
+  const intent = evaluateMembershipCheckoutIntent({
+    existing: pendingFailed,
+    targetTier: "basic",
+    targetInterval: "monthly",
+  });
+  assert.equal(intent.action, "create");
+});
+
+test("failed billing releases pending checkout for new Pro purchase", () => {
+  const pendingFailed = {
+    ...activeBasicMonthly,
+    status: "pending",
+    latest_payment_status: "failed",
+  };
+  const intent = evaluateMembershipCheckoutIntent({
+    existing: pendingFailed,
+    targetTier: "pro",
+    targetInterval: "monthly",
+  });
+  assert.equal(intent.action, "create");
+});
+
+test("pickMembershipForCheckout skips pending row when latest payment failed", () => {
+  const picked = pickMembershipForCheckout([
+    {
+      ...activeBasicMonthly,
+      status: "pending",
+      latest_payment_status: "failed",
+    },
+  ]);
+  assert.equal(picked, null);
+});
+
+test("genuine pending payment still blocks duplicate charge semantics", () => {
+  const pending = {
+    ...activeBasicMonthly,
+    status: "pending",
+    latest_payment_status: "pending",
+  };
+  assert.equal(isUnresolvedCheckoutAttempt(pending), true);
+  const intent = evaluateMembershipCheckoutIntent({
+    existing: pending,
+    targetTier: "basic",
+    targetInterval: "monthly",
+  });
+  assert.equal(intent.action, "resume_pending");
 });
 
 test("expired active membership does not block new purchase", () => {

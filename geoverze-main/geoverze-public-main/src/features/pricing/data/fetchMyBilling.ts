@@ -14,6 +14,7 @@ import {
 } from "../lib/billingHistoryDisplay";
 import {
   isPendingAuthorizationStatus,
+  isUnresolvedCheckoutAttempt,
   pickMembershipForCheckout,
   type MembershipCheckoutRecord,
 } from "../lib/membershipCheckoutGuard";
@@ -186,7 +187,7 @@ export async function fetchMyBilling(): Promise<MyBillingSnapshot> {
     supabase
       .from("billing_payments")
       .select(
-        "id, provider_invoice_id, provider_payment_id, plan_tier, status, paid_at, attempted_at, charge_amount_minor, charge_currency",
+        "id, subscription_id, provider_invoice_id, provider_payment_id, plan_tier, status, paid_at, attempted_at, charge_amount_minor, charge_currency",
       )
       .eq("user_id", user.id)
       .order("attempted_at", { ascending: false, nullsFirst: false })
@@ -227,7 +228,18 @@ export async function fetchMyBilling(): Promise<MyBillingSnapshot> {
   }
 
   const membershipRows = (activeSubResult.data ?? []) as MembershipCheckoutRecord[];
-  const activeSub = pickMembershipForCheckout(membershipRows);
+  const payments = paymentsResult.data ?? [];
+  const latestPayBySub = new Map<string, string>();
+  for (const bp of payments) {
+    const sid = typeof bp.subscription_id === "string" ? bp.subscription_id : "";
+    if (!sid || latestPayBySub.has(sid)) continue;
+    latestPayBySub.set(sid, bp.status ?? "");
+  }
+  const enrichedMembershipRows = membershipRows.map((row) => ({
+    ...row,
+    latest_payment_status: latestPayBySub.get(row.id) ?? null,
+  }));
+  const activeSub = pickMembershipForCheckout(enrichedMembershipRows);
 
   const tier = membership.tier;
   const presentation = TIER_PRESENTATION[tier];
@@ -244,7 +256,6 @@ export async function fetchMyBilling(): Promise<MyBillingSnapshot> {
   const priceCents =
     billingInterval === "annual" && annualPrice != null ? annualPrice : monthlyPrice;
 
-  const payments = paymentsResult.data ?? [];
   const periodEndIso = membership.currentPeriodEnd;
   const periodStartIso = membership.currentPeriodStart;
 
@@ -284,10 +295,16 @@ export async function fetchMyBilling(): Promise<MyBillingSnapshot> {
     subscriptionId: activeSub?.id ?? null,
     membershipStatus: activeSub?.status ?? membership.status,
     hasPendingAuthorization: Boolean(
-      activeSub && isPendingAuthorizationStatus(activeSub.status),
+      activeSub &&
+        isPendingAuthorizationStatus(activeSub.status) &&
+        isUnresolvedCheckoutAttempt(activeSub),
     ),
     pendingPlanTier:
-      activeSub && isPendingAuthorizationStatus(activeSub.status) ? activeSub.plan_tier : null,
+      activeSub &&
+      isPendingAuthorizationStatus(activeSub.status) &&
+      isUnresolvedCheckoutAttempt(activeSub)
+        ? activeSub.plan_tier
+        : null,
     history: payments.map((row) => {
       const historyTier = parseLibraryAccessTier(row.plan_tier);
       const currency = (row.charge_currency ?? "INR").trim().toUpperCase();
