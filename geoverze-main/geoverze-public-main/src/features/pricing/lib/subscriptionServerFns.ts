@@ -16,6 +16,10 @@ import { evaluateMembershipCheckoutIntent } from "./membershipCheckoutGuard";
 import { loadMembershipForCheckout } from "./loadMembershipForCheckout";
 import { resolveOwnedCheckoutSubscriptionId } from "./resolveCheckoutSubscriptionId";
 import { paymentReadyForMembershipActivation } from "@/lib/payments/membershipRazorpayReconcileLogic";
+import {
+  membershipCheckoutPriceLabel,
+  shouldCreateRazorpayRecurringSubscription,
+} from "./membershipPaymentModel";
 
 function makeUserClient(accessToken: string): SupabaseClient {
   const url = process.env["VITE_SUPABASE_URL"];
@@ -302,12 +306,13 @@ export const createRazorpaySubscriptionFn = createServerFn({ method: "POST" })
     const planId = await rzp.resolveRazorpayPlanId(data.plan_tier, data.billing_interval, amounts.chargeMinor);
     const totalCount = data.billing_interval === "annual" ? 10 : 120;
     const diag = rzp.getSubscriptionRazorpayDiagnostics();
+    const allowRecurringSubscription = shouldCreateRazorpayRecurringSubscription(data.plan_tier);
 
     let checkoutMode: "subscription" | "order" = "order";
     let rzpSubId = "";
     let rzpOrderId = "";
 
-    if (planId.startsWith("plan_")) {
+    if (allowRecurringSubscription && planId.startsWith("plan_")) {
       try {
         const rzpSub = await rzp.createRazorpaySubscription({
           planId,
@@ -385,8 +390,11 @@ export const createRazorpaySubscriptionFn = createServerFn({ method: "POST" })
       }
     }
 
-    const rupees = amounts.chargeMinor / 100;
-    const cadence = data.billing_interval === "annual" ? "year" : "month";
+    const price_label = membershipCheckoutPriceLabel({
+      chargeMinor: amounts.chargeMinor,
+      planTier: data.plan_tier,
+      billingInterval: data.billing_interval,
+    });
 
     return {
       already_active: false,
@@ -406,7 +414,7 @@ export const createRazorpaySubscriptionFn = createServerFn({ method: "POST" })
       charge_currency: "INR",
       gst_rate_percent: GST_CONFIG.ratePercent,
       gst_label: GST_CONFIG.taxLabel,
-      price_label: `₹${rupees.toLocaleString("en-IN")} / ${cadence}`,
+      price_label,
       promotion_applied: false,
       test_mode: rzp.getRazorpayMode() === "test",
       diagnostics: {

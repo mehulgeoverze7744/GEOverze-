@@ -31,6 +31,11 @@ import { resolveSubscriptionBillingPath, renewalCopy } from "./SubscriptionBilli
 import { getCashfreeEnvironmentName } from "./cashfreeEnv";
 import type { CustomerGatewayId, SubscriptionBillingPath } from "./types";
 import { offerAlternateGateway } from "./gatewaySelection";
+import {
+  checkoutRenewalDisclaimer,
+  isOneTimeMembershipPlan,
+  membershipCheckoutPriceLabel,
+} from "@/features/pricing/lib/membershipPaymentModel";
 
 function makeUserClient(accessToken: string): SupabaseClient {
   const url = process.env["VITE_SUPABASE_URL"];
@@ -172,12 +177,22 @@ export const createMembershipCheckoutFn = createServerFn({ method: "POST" })
           ...(data.coupon_code ? { coupon_code: data.coupon_code } : {}),
         },
       });
-      const billingPath: SubscriptionBillingPath =
-        rzp.checkout_mode === "subscription" ? "automatic" : "manual";
+      const billingPath: SubscriptionBillingPath = isOneTimeMembershipPlan(data.plan_tier)
+        ? "manual"
+        : rzp.checkout_mode === "subscription"
+          ? "automatic"
+          : "manual";
       return {
         provider: "razorpay",
         billing_path: billingPath,
-        renewal_copy: renewalCopy(billingPath, data.billing_interval),
+        renewal_copy: isOneTimeMembershipPlan(data.plan_tier)
+          ? checkoutRenewalDisclaimer({
+              planTier: data.plan_tier,
+              billingInterval: data.billing_interval,
+              gateway: "razorpay",
+              isUpgrade: false,
+            })
+          : renewalCopy(billingPath, data.billing_interval),
         already_active: rzp.already_active,
         checkout_blocked: rzp.checkout_blocked,
         block_reason: rzp.block_reason,
@@ -268,14 +283,21 @@ export const createMembershipCheckoutFn = createServerFn({ method: "POST" })
     customer.email = userRes.user?.email ?? "";
     customer.id = (userRes.user?.id ?? customer.id).replace(/-/g, "").slice(0, 50);
 
-    let billingPath: SubscriptionBillingPath = data.billing_path === "manual" ? "manual" : "automatic";
+    let billingPath: SubscriptionBillingPath =
+      isOneTimeMembershipPlan(data.plan_tier) || data.billing_path === "manual"
+        ? "manual"
+        : "automatic";
     let checkoutMode: "subscription" | "order" = "order";
     let providerSubId = "";
     let providerOrderId = "";
     let paymentSessionId = "";
     let recurringCreated = false;
 
-    if (intent.action !== "upgrade" && billingPath === "automatic") {
+    if (
+      !isOneTimeMembershipPlan(data.plan_tier) &&
+      intent.action !== "upgrade" &&
+      billingPath === "automatic"
+    ) {
       const tempSubId = cashfreeSubscriptionId(userRes.user?.id ?? crypto.randomUUID());
       try {
         const created = await createCashfreeSubscription({
@@ -396,13 +418,23 @@ export const createMembershipCheckoutFn = createServerFn({ method: "POST" })
       throw new Error(friendlyMembershipRpcError(error?.message, "subscription"));
     }
     const result = rpcResult as { subscription_id: string };
-    const rupees = amounts.chargeMinor / 100;
-    const cadence = data.billing_interval === "annual" ? "year" : "month";
+    const price_label = membershipCheckoutPriceLabel({
+      chargeMinor: amounts.chargeMinor,
+      planTier: data.plan_tier,
+      billingInterval: data.billing_interval,
+    });
 
     return {
       provider: "cashfree",
       billing_path: billingPath,
-      renewal_copy: renewalCopy(billingPath, data.billing_interval),
+      renewal_copy: isOneTimeMembershipPlan(data.plan_tier)
+        ? checkoutRenewalDisclaimer({
+            planTier: data.plan_tier,
+            billingInterval: data.billing_interval,
+            gateway: "cashfree",
+            isUpgrade: false,
+          })
+        : renewalCopy(billingPath, data.billing_interval),
       already_active: false,
       checkout_blocked: false,
       block_reason: null,
@@ -421,7 +453,7 @@ export const createMembershipCheckoutFn = createServerFn({ method: "POST" })
       charge_currency: "INR",
       gst_rate_percent: GST_CONFIG.ratePercent,
       gst_label: GST_CONFIG.taxLabel,
-      price_label: `₹${rupees.toLocaleString("en-IN")} / ${cadence}`,
+      price_label,
       promotion_applied: false,
       test_mode: true,
       cashfree_mode: getCashfreeEnvironmentName(),

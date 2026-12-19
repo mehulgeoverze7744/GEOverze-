@@ -109,6 +109,11 @@ import {
   pickMembershipForCheckout,
   type MembershipCheckoutRecord,
 } from "../lib/membershipCheckoutGuard";
+import {
+  checkoutRenewalDisclaimer,
+  checkoutTermsChargeAuthorisation,
+  isOneTimeMembershipPlan,
+} from "../lib/membershipPaymentModel";
 import { MockPaymentGateway } from "../components/MockPaymentGateway";
 import { usePaymentConfig } from "../hooks/usePaymentConfig";
 import "../styles/checkout.css";
@@ -244,6 +249,7 @@ export function CheckoutScreen() {
   const billingReady = !user || !billingLoading;
   const paymentAllowed = billingReady && membershipNotice.paymentAllowed;
   const isUpgrade = membershipIntent.action === "upgrade";
+  const isBasicOneTime = isOneTimeMembershipPlan(plan?.id ?? initialPlan);
 
   /**
    * Client-side proration calculation for display.
@@ -916,7 +922,11 @@ export function CheckoutScreen() {
                 {!isUpgrade && approxRupees > 0 && subscriptionGstUiEnabled() ? (
                   <div className="checkout-gst-table" aria-label="Tax breakdown">
                     <div className="checkout-gst-row">
-                      <span>Subscription ({cycle === "annual" ? "annual" : "monthly"})</span>
+                      <span>
+                        {isBasicOneTime
+                          ? `Basic membership (${cycle === "annual" ? "annual access" : "monthly access"}, one-time)`
+                          : `Subscription (${cycle === "annual" ? "annual" : "monthly"})`}
+                      </span>
                       <span>{formatInrRupees(gst.baseRupees)}</span>
                     </div>
                     <div className="checkout-gst-row">
@@ -971,9 +981,12 @@ export function CheckoutScreen() {
                 <p className="checkout-renew-note">
                   {isUpgrade && proration
                     ? `⬆ Upgrade payment today: ${formatInrRupees(proration.upgradeRupees)} (prorated). Then ${price?.amount} ${price?.cadence} from ${billingData?.renewsLabel ?? "next billing date"}. Automatic renewal depends on the gateway mandate you complete.`
-                    : selectedGateway === "razorpay"
-                      ? `Pay with Razorpay. Automatic renewal is used when a Razorpay subscription mandate is created; otherwise this is a one-time payment.`
-                      : `Pay with Cashfree (default). Automatic renewal is used when a Cashfree mandate is created; otherwise this is a one-time payment you renew manually.`}
+                    : checkoutRenewalDisclaimer({
+                        planTier: plan?.id ?? initialPlan,
+                        billingInterval: cycle,
+                        gateway: selectedGateway,
+                        isUpgrade: false,
+                      })}
                 </p>
               </article>
 
@@ -1177,13 +1190,20 @@ export function CheckoutScreen() {
                     <Link to="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</Link>{" "}
                     and{" "}
                     <Link to="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>
-                    {isUpgrade && proration
-                      ? subscriptionGstUiEnabled()
-                        ? `, and I authorise GVRZE to charge ${formatInrRupees(proration.upgradeRupees)} today as a prorated upgrade payment (incl. ${GST_CONFIG.ratePercent}% GST), then ${price?.amount} ${price?.cadence} from ${billingData?.renewsLabel ?? "next renewal"}.`
-                        : `, and I authorise GVRZE to charge ${formatInrRupees(proration.upgradeRupees)} today as a prorated upgrade payment, then ${price?.amount} ${price?.cadence} from ${billingData?.renewsLabel ?? "next renewal"}.`
-                      : subscriptionGstUiEnabled()
-                        ? `, and I authorise GVRZE to charge ${price?.amount} ${price?.cadence} (incl. ${GST_CONFIG.ratePercent}% GST). My subscription renews automatically until I cancel.`
-                        : `, and I authorise GVRZE to charge ${price?.amount} ${price?.cadence}. My subscription renews automatically until I cancel.`}
+                    {checkoutTermsChargeAuthorisation({
+                      planTier: plan?.id ?? initialPlan,
+                      priceDisplay: isBasicOneTime
+                        ? formatInrRupees(displayTotal)
+                        : `${price?.amount ?? ""} ${price?.cadence ?? ""}`.trim(),
+                      gstUiEnabled: subscriptionGstUiEnabled(),
+                      isUpgrade: Boolean(isUpgrade && proration),
+                      upgradeTodayRupees:
+                        isUpgrade && proration ? formatInrRupees(proration.upgradeRupees) : undefined,
+                      renewsAfterUpgrade:
+                        isUpgrade && proration
+                          ? `${price?.amount} ${price?.cadence} from ${billingData?.renewsLabel ?? "next renewal"}`
+                          : undefined,
+                    })}
                   </label>
                 </div>
 
@@ -1272,7 +1292,9 @@ export function CheckoutScreen() {
                         ? "Opening payment window…"
                         : isUpgrade
                           ? `Pay ${formatInrRupees(displayTotal)} to upgrade to ${plan.name}`
-                          : `Pay ${formatInrRupees(displayTotal)} and activate ${plan.name}`
+                          : isBasicOneTime
+                            ? `Pay ${formatInrRupees(displayTotal)} one-time for ${plan.name}`
+                            : `Pay ${formatInrRupees(displayTotal)} and activate ${plan.name}`
                     }
                   >
                     <Lock size={14} strokeWidth={2} aria-hidden />
@@ -1280,7 +1302,9 @@ export function CheckoutScreen() {
                       ? "Opening payment window…"
                       : isUpgrade
                         ? `Pay ${formatInrRupees(displayTotal)} · Upgrade to ${plan.name}`
-                        : `Pay ${formatInrRupees(displayTotal)} · ${plan.name}`}
+                        : isBasicOneTime
+                          ? `Pay ${formatInrRupees(displayTotal)} one-time · ${plan.name}`
+                          : `Pay ${formatInrRupees(displayTotal)} · ${plan.name}`}
                   </button>
                 ) : null}
 
