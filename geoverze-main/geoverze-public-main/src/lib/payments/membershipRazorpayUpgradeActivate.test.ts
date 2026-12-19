@@ -18,6 +18,20 @@ test("upgrade captured order payment passes ₹395 amount check", () => {
   assert.equal(result.ok, true);
 });
 
+test("upgrade captured order payment passes ₹300 prorated amount check", () => {
+  const result = assertCapturedPayment(
+    {
+      status: "captured",
+      amount: 30000,
+      currency: "INR",
+      orderId: "order_UDu1CoIdBNyWKE",
+      captured: true,
+    },
+    { amountMinor: 30000, currency: "INR", orderId: "order_UDu1CoIdBNyWKE" },
+  );
+  assert.equal(result.ok, true);
+});
+
 test("authorized upgrade payment is not treated as captured", () => {
   const result = assertCapturedPayment(
     {
