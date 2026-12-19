@@ -61,6 +61,7 @@ import { Route as StoreIndexRouteImport } from './routes/store.index'
 import { Route as StoreCouponsRouteImport } from './routes/store.coupons'
 import { Route as StoreOrdersRouteImport } from './routes/store.orders'
 import { Route as StoreRedemptionsRouteImport } from './routes/store.redemptions'
+import { Route as StoreShippingLogisticsRouteImport } from './routes/store.shipping-logistics'
 import { Route as SubscriptionsIndexRouteImport } from './routes/subscriptions.index'
 import { Route as SubscriptionsAnalyticsRouteImport } from './routes/subscriptions.analytics'
 import { Route as SubscriptionsSubscribersRouteImport } from './routes/subscriptions.subscribers'
@@ -331,6 +332,11 @@ const StoreRedemptionsRoute = StoreRedemptionsRouteImport.update({
   path: '/redemptions',
   getParentRoute: () => StoreRoute,
 } as any)
+const StoreShippingLogisticsRoute = StoreShippingLogisticsRouteImport.update({
+  id: '/shipping-logistics',
+  path: '/shipping-logistics',
+  getParentRoute: () => StoreRoute,
+} as any)
 const SubscriptionsIndexRoute = SubscriptionsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -424,6 +430,7 @@ export interface FileRoutesByFullPath {
   '/store/coupons': typeof StoreCouponsRoute
   '/store/orders': typeof StoreOrdersRoute
   '/store/redemptions': typeof StoreRedemptionsRoute
+  '/store/shipping-logistics': typeof StoreShippingLogisticsRoute
   '/subscriptions/analytics': typeof SubscriptionsAnalyticsRoute
   '/subscriptions/subscribers': typeof SubscriptionsSubscribersRoute
   '/analytics/': typeof AnalyticsIndexRoute
@@ -478,6 +485,7 @@ export interface FileRoutesByTo {
   '/store/coupons': typeof StoreCouponsRoute
   '/store/orders': typeof StoreOrdersRoute
   '/store/redemptions': typeof StoreRedemptionsRoute
+  '/store/shipping-logistics': typeof StoreShippingLogisticsRoute
   '/subscriptions/analytics': typeof SubscriptionsAnalyticsRoute
   '/subscriptions/subscribers': typeof SubscriptionsSubscribersRoute
   '/analytics': typeof AnalyticsIndexRoute
@@ -542,6 +550,7 @@ export interface FileRoutesById {
   '/store/coupons': typeof StoreCouponsRoute
   '/store/orders': typeof StoreOrdersRoute
   '/store/redemptions': typeof StoreRedemptionsRoute
+  '/store/shipping-logistics': typeof StoreShippingLogisticsRoute
   '/subscriptions/analytics': typeof SubscriptionsAnalyticsRoute
   '/subscriptions/subscribers': typeof SubscriptionsSubscribersRoute
   '/analytics/': typeof AnalyticsIndexRoute
@@ -607,6 +616,7 @@ export interface FileRouteTypes {
     | '/store/coupons'
     | '/store/orders'
     | '/store/redemptions'
+    | '/store/shipping-logistics'
     | '/subscriptions/analytics'
     | '/subscriptions/subscribers'
     | '/analytics/'
@@ -661,6 +671,7 @@ export interface FileRouteTypes {
     | '/store/coupons'
     | '/store/orders'
     | '/store/redemptions'
+    | '/store/shipping-logistics'
     | '/subscriptions/analytics'
     | '/subscriptions/subscribers'
     | '/analytics'
@@ -724,6 +735,7 @@ export interface FileRouteTypes {
     | '/store/coupons'
     | '/store/orders'
     | '/store/redemptions'
+    | '/store/shipping-logistics'
     | '/subscriptions/analytics'
     | '/subscriptions/subscribers'
     | '/analytics/'
@@ -1136,6 +1148,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreRedemptionsRouteImport
       parentRoute: typeof StoreRoute
     }
+    '/store/shipping-logistics': {
+      id: '/store/shipping-logistics'
+      path: '/shipping-logistics'
+      fullPath: '/store/shipping-logistics'
+      preLoaderRoute: typeof StoreShippingLogisticsRouteImport
+      parentRoute: typeof StoreRoute
+    }
     '/subscriptions/': {
       id: '/subscriptions/'
       path: '/'
@@ -1333,6 +1352,7 @@ interface StoreRouteChildren {
   StoreCouponsRoute: typeof StoreCouponsRoute
   StoreOrdersRoute: typeof StoreOrdersRoute
   StoreRedemptionsRoute: typeof StoreRedemptionsRoute
+  StoreShippingLogisticsRoute: typeof StoreShippingLogisticsRoute
   StoreIndexRoute: typeof StoreIndexRoute
 }
 
@@ -1340,6 +1360,7 @@ const StoreRouteChildren: StoreRouteChildren = {
   StoreCouponsRoute: StoreCouponsRoute,
   StoreOrdersRoute: StoreOrdersRoute,
   StoreRedemptionsRoute: StoreRedemptionsRoute,
+  StoreShippingLogisticsRoute: StoreShippingLogisticsRoute,
   StoreIndexRoute: StoreIndexRoute,
 }
 

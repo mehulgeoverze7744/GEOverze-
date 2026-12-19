@@ -11,6 +11,7 @@ export const adminKeys = {
   gstoreOrders: ["admin", "gstore-orders"] as const,
   redemptions: ["admin", "redemptions"] as const,
   gstorePrices: ["admin", "gstore-prices"] as const,
+  shippingLogistics: ["admin", "shipping-logistics"] as const,
   credits: ["admin", "credits"] as const,
   creditRules: ["admin", "credit-rules"] as const,
   subscriptions: ["admin", "subscriptions"] as const,

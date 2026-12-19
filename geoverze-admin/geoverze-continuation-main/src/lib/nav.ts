@@ -91,7 +91,12 @@ export const navigation: NavGroup[] = [
     label: "Commerce",
     icon: Store,
     items: [
-      { title: "GVRZE Store", url: "/store", icon: ShoppingBag, keywords: "orders products" },
+      {
+        title: "GVRZE Store",
+        url: "/store",
+        icon: ShoppingBag,
+        keywords: "orders products shipping logistics fulfilment",
+      },
       {
         title: "Subscriptions",
         url: "/subscriptions",

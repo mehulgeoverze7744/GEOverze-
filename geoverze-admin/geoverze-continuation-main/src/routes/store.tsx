@@ -23,6 +23,7 @@ export const Route = createFileRoute("/store")({
 const sections = [
   { to: "/store/orders", label: "Orders", exact: false },
   { to: "/store", label: "Products", exact: true },
+  { to: "/store/shipping-logistics", label: "Shipping Logistics", exact: false },
   { to: "/store/coupons", label: "Coupons", exact: false },
   { to: "/store/redemptions", label: "Credit redemptions", exact: false },
 ] as const;

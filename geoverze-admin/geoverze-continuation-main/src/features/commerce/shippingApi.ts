@@ -52,6 +52,14 @@ export async function runGstoreShipmentAction(orderId: string, action: GstoreShi
   };
 }
 
+export async function fetchGstoreShippingLogisticsCatalog() {
+  const data = throwOnError(
+    await supabase.rpc("admin_list_gstore_shipping_logistics_catalog"),
+    "Failed to load shipping logistics catalogue",
+  );
+  return data;
+}
+
 export async function upsertGstoreProductFulfillment(input: {
   product_slug: string;
   weight_g: number | null;
