@@ -116,8 +116,17 @@ if (expectedMinor > 0 && payment.amount !== expectedMinor) {
   process.exit(1);
 }
 
+const captureAt =
+  typeof payment.created_at === "number" && payment.created_at > 0
+    ? new Date(payment.created_at * 1000).toISOString()
+    : null;
+
 if (billing.status === "succeeded") {
-  console.log(JSON.stringify({ ok: true, idempotent: true, payId }));
+  const { data: heal } = await sb.rpc("ensure_razorpay_upgrade_billing_period_for_payment", {
+    p_user_id: billing.user_id,
+    p_upgrade_payment_id: upgradePaymentId,
+  });
+  console.log(JSON.stringify({ ok: true, idempotent: true, payId, period_heal: heal }));
   process.exit(0);
 }
 
@@ -125,6 +134,7 @@ const { data: confirm, error: confirmErr } = await sb.rpc("confirm_razorpay_upgr
   p_user_id: billing.user_id,
   p_upgrade_payment_id: upgradePaymentId,
   p_provider_payment_id: payId,
+  p_capture_at: captureAt,
 });
 
 const { data: sub2 } = await sb

@@ -222,6 +222,8 @@ export type RazorpayPayment = {
   currency: string;
   status: string;
   captured: boolean;
+  /** Unix seconds when Razorpay created the payment (capture anchor). */
+  created_at?: number;
   method?: string;
   notes?: Record<string, string>;
 };

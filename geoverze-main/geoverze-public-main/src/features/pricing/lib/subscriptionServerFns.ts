@@ -495,11 +495,16 @@ export const verifyRazorpaySubscriptionFn = createServerFn({ method: "POST" })
         rzpSignature: data.rzp_signature,
         expectedAmountMinor: Number(upgradePay.charge_amount_minor),
       });
+      const { fetchRazorpayPayment } = await import("@/lib/payments/razorpayServer");
+      const { razorpayPaymentCaptureAnchorIso } = await import("@/lib/payments/razorpayCaptureTime");
+      const rzpPayment = await fetchRazorpayPayment(data.rzp_payment_id);
+      const captureAt = razorpayPaymentCaptureAnchorIso(rzpPayment);
       const { data: upgradeResult, error: upgradeConfirmError } = await sb.rpc(
         "confirm_razorpay_upgrade",
         {
           p_upgrade_payment_id: data.upgrade_payment_id,
           p_provider_payment_id: data.rzp_payment_id,
+          p_capture_at: captureAt,
         },
       );
       if (upgradeConfirmError) throw new Error(upgradeConfirmError.message);

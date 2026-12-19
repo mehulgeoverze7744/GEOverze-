@@ -151,10 +151,13 @@ export async function handleRazorpayWebhookRequest(request: Request): Promise<Re
                 },
               );
               if (check.ok) {
+                const { razorpayPaymentCaptureAnchorIso } = await import("./razorpayCaptureTime");
+                const captureAt = razorpayPaymentCaptureAnchorIso(payment);
                 await supabase.rpc("confirm_razorpay_upgrade_for_user", {
                   p_user_id: billing.user_id,
                   p_upgrade_payment_id: upgradePaymentId,
                   p_provider_payment_id: payId,
+                  p_capture_at: captureAt,
                 });
               }
             } catch (webhookUpgradeErr) {

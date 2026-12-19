@@ -5,6 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { assertCapturedPayment } from "./razorpayCrypto";
+import { razorpayPaymentCaptureAnchorIso } from "./razorpayCaptureTime";
 import { fetchRazorpayPayment, fetchRazorpayPaymentsForOrder } from "./razorpayServer";
 import { pickVerifiedOrderPayment, paymentSnapshot } from "./membershipRazorpayReconcileLogic";
 import { normalizeRazorpayPaymentId } from "./membershipRazorpayReconcileLogic";
@@ -102,7 +103,16 @@ export async function confirmUpgradeFromRazorpayApiPayment(input: {
   if ((billing.metadata as { payment_type?: string })?.payment_type !== "upgrade") {
     return "unavailable";
   }
-  if (billing.status === "succeeded") return "activated";
+  if (billing.status === "succeeded") {
+    const { data: authData } = await input.userClient.auth.getUser();
+    if (authData.user?.id) {
+      await input.userClient.rpc("ensure_razorpay_upgrade_billing_period_for_payment", {
+        p_user_id: authData.user.id,
+        p_upgrade_payment_id: input.upgradePaymentId,
+      });
+    }
+    return "activated";
+  }
 
   const orderId = billing.provider_subscription_id ?? "";
   if (!orderId.startsWith("order_")) return "unchanged";
@@ -133,11 +143,13 @@ export async function confirmUpgradeFromRazorpayApiPayment(input: {
   );
   if (!check.ok) return "payment_not_captured";
 
+  const captureAt = razorpayPaymentCaptureAnchorIso(payment);
   const { data: confirmResult, error: confirmError } = await input.userClient.rpc(
     "confirm_razorpay_upgrade",
     {
       p_upgrade_payment_id: input.upgradePaymentId,
       p_provider_payment_id: payId,
+      p_capture_at: captureAt,
     },
   );
   if (confirmError) {
@@ -219,6 +231,16 @@ export async function reconcileAllPendingUpgradesForUser(
     .eq("metadata->>payment_type", "upgrade")
     .order("attempted_at", { ascending: false });
   if (error || !rows?.length) return [];
+
+  const { data: healResult } = await userClient.rpc("heal_missing_upgrade_billing_periods_for_user", {
+    p_user_id: authData.user.id,
+  });
+  if (import.meta.env.DEV && healResult && typeof healResult === "object") {
+    const healed = (healResult as { healed_count?: number }).healed_count ?? 0;
+    if (healed > 0) {
+      console.info("[membership-upgrade-activate] healed billing periods:", healed);
+    }
+  }
 
   const results: ReconcilePendingUpgradeSummary[] = [];
   for (const row of rows) {
