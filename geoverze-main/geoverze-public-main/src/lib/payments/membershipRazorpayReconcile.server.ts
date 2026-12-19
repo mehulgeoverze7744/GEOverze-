@@ -10,6 +10,7 @@ import { scheduleMembershipEmailFromVerifiedEvent } from "@/lib/notifications/me
 import {
   normalizeRazorpayPaymentId,
   paymentReadyForMembershipActivation,
+  paymentSnapshot,
   pickVerifiedOrderPayment,
   resolveReconcileEventType,
   shouldReleaseMembershipCheckout,
@@ -45,16 +46,6 @@ export type ReconcilePendingSummary = {
   subscriptionId: string;
   outcome: ReconcileMembershipOutcome;
 };
-
-function paymentSnapshot(payment: RazorpayPayment | null) {
-  if (!payment) return null;
-  return {
-    id: payment.id,
-    status: payment.status,
-    captured: payment.captured,
-    amount: payment.amount,
-  };
-}
 
 async function loadCapturedPayment(paymentId: string): Promise<RazorpayPayment | null> {
   try {

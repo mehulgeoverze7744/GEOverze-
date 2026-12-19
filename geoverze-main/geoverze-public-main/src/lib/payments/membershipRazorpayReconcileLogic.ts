@@ -21,6 +21,18 @@ export function normalizeRazorpayPaymentId(id: string | null | undefined): strin
   return trimmed;
 }
 
+export function paymentSnapshot(
+  payment: ReconcilePaymentSnapshot | null | undefined,
+): ReconcilePaymentSnapshot | null {
+  if (!payment) return null;
+  return {
+    id: payment.id,
+    status: payment.status,
+    captured: payment.captured,
+    amount: payment.amount,
+  };
+}
+
 function paymentCaptured(payment: ReconcilePaymentSnapshot | null): boolean {
   if (!payment) return false;
   return payment.status === "captured" || payment.captured === true;
