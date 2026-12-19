@@ -186,7 +186,7 @@ export async function reconcileMembershipFromRazorpay(input: {
         razorpaySubStatus = "active";
       }
     } catch {
-      return "unchanged";
+      // Razorpay order fetch may fail (e.g. bad credentials); still try /payments below.
     }
   }
 
@@ -229,18 +229,16 @@ export async function reconcileMembershipFromRazorpay(input: {
     }
   }
 
-  if (
-    !payment &&
-    providerId.startsWith("order_") &&
-    razorpaySubStatus === "active"
-  ) {
+  if (!payment && providerId.startsWith("order_")) {
     try {
       const orderPayments = await fetchRazorpayPaymentsForOrder(providerId);
+      const expectedMinor = orderAmountMinor ?? 0;
       const picked = pickVerifiedOrderPayment(
         orderPayments.map((p) => paymentSnapshot(p)!),
-        orderAmountMinor ?? 0,
+        expectedMinor,
       );
       if (picked?.id) {
+        if (!razorpaySubStatus) razorpaySubStatus = "active";
         payment = await loadCapturedPayment(picked.id);
       }
     } catch {

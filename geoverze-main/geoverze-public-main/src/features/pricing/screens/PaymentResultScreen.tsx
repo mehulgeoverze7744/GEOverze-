@@ -362,13 +362,15 @@ export function PaymentResultScreen() {
           : "Confirming your membership";
     body = statusQuery.isError
       ? customerFacingPaymentError(statusQuery.error)
-      : timedOut
-        ? isBasicOneTime
-          ? "Razorpay is still confirming your payment. Tap Check status — do not pay again. Basic access activates automatically once verified."
-          : "Your payment gateway is still processing this authorization. Use Check status instead of paying again — your membership will appear here once confirmed."
-        : isBasicOneTime
-          ? "We are verifying your one-time payment with Razorpay and activating your Basic membership."
-          : "We are verifying your subscription authorization with the original payment gateway and GVRZE billing.";
+      : backend?.reconcile_hint === "gateway_unreachable"
+        ? "Our server could not verify this payment with Razorpay yet. Your ₹99 charge is not lost — wait a moment and tap Check status again. Do not start a new checkout unless support confirms the payment failed."
+        : timedOut
+          ? isBasicOneTime
+            ? "Razorpay is still confirming your payment. Tap Check status — do not pay again. Basic access activates automatically once verified."
+            : "Your payment gateway is still processing this authorization. Use Check status instead of paying again — your membership will appear here once confirmed."
+          : isBasicOneTime
+            ? "We are verifying your one-time payment with Razorpay and activating your Basic membership."
+            : "We are verifying your subscription authorization with the original payment gateway and GVRZE billing.";
     Icon = Clock;
     iconRingClass =
       timedOut || statusQuery.isError

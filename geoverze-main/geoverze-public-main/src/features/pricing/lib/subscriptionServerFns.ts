@@ -703,6 +703,8 @@ export type SubscriptionPaymentStatusResult = {
   payment_status: string | null;
   checkout_subscription_id: string | null;
   continuing_subscription_id: string | null;
+  /** Non-secret hint when activation polling cannot reach Razorpay or confirm fails. */
+  reconcile_hint: "gateway_unreachable" | "payment_not_captured" | "confirm_failed" | null;
 };
 
 export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
@@ -735,12 +737,16 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
       "";
 
     const urlPaymentId = normalizeRazorpayPaymentId(data.payment_id);
+    let reconcileHint: SubscriptionPaymentStatusResult["reconcile_hint"] = null;
     if (urlPaymentId && subscriptionId) {
-      await confirmMembershipFromRazorpayApiPayment({
+      const activateOutcome = await confirmMembershipFromRazorpayApiPayment({
         userClient: sb,
         subscriptionId,
         providerPaymentId: urlPaymentId,
       });
+      if (activateOutcome === "gateway_unavailable") reconcileHint = "gateway_unreachable";
+      if (activateOutcome === "payment_not_captured") reconcileHint = "payment_not_captured";
+      if (activateOutcome === "confirm_failed") reconcileHint = "confirm_failed";
     }
 
     if (!subscriptionId) {
@@ -840,6 +846,7 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
         payment_status: null,
         checkout_subscription_id: null,
         continuing_subscription_id: null,
+        reconcile_hint: reconcileHint,
       };
     }
 
@@ -872,6 +879,7 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
       payment_status: payment?.status ?? null,
       checkout_subscription_id: checkout?.id ?? null,
       continuing_subscription_id: continuing?.id ?? null,
+      reconcile_hint: checkoutPending ? reconcileHint : null,
     };
   });
 

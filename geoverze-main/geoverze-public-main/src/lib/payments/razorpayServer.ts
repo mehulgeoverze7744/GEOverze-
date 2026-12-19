@@ -111,6 +111,7 @@ export type RazorpayServerDiagnostics = {
   credentialSource: RazorpayCredentialPair["source"];
   mode: "test" | "live";
   secretLooksLikeKeyId: boolean;
+  keySecretLikelyTruncated: boolean;
   frontendKeyIdPrefix: RazorpayKeyPrefix;
   frontendBackendKeyIdsMatch: boolean;
   envVarNames: {
@@ -141,6 +142,10 @@ export function getRazorpayDiagnostics(): RazorpayServerDiagnostics {
     credentialSource: pair.source,
     mode: getRazorpayMode(),
     secretLooksLikeKeyId: secretLooksLikeKeyId(pair.keySecret),
+    keySecretLikelyTruncated:
+      pair.keySecret.length > 0 &&
+      pair.keySecret.length < 28 &&
+      classifyRazorpayKeyPrefix(pair.keyId) === "rzp_live_",
     frontendKeyIdPrefix: classifyRazorpayKeyPrefix(frontendKeyId),
     frontendBackendKeyIdsMatch: !frontendKeyId || frontendKeyId === pair.keyId,
     envVarNames: {

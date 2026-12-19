@@ -16,7 +16,10 @@ export type MembershipActivateOutcome =
   | "activated"
   | "unchanged"
   | "unavailable"
-  | "authorized_pending";
+  | "authorized_pending"
+  | "gateway_unavailable"
+  | "payment_not_captured"
+  | "confirm_failed";
 
 export async function resolveSubscriptionIdFromRazorpayPayment(
   userClient: SupabaseClient,
@@ -84,7 +87,7 @@ export async function confirmMembershipFromRazorpayApiPayment(input: {
   try {
     payment = await fetchRazorpayPayment(payId);
   } catch {
-    return "unchanged";
+    return "gateway_unavailable";
   }
 
   const providerId = sub.provider_subscription_id ?? "";
@@ -105,7 +108,7 @@ export async function confirmMembershipFromRazorpayApiPayment(input: {
         orderId: providerId,
       },
     );
-    if (!check.ok) return "unchanged";
+    if (!check.ok) return "payment_not_captured";
   } else if (providerId.startsWith("sub_")) {
     if (!paymentReadyForMembershipActivation(paymentSnapshot(payment))) {
       return "authorized_pending";
@@ -121,7 +124,7 @@ export async function confirmMembershipFromRazorpayApiPayment(input: {
       },
       { amountMinor: expectedMinor, currency: (billing?.charge_currency as string) ?? "INR", orderId },
     );
-    if (!check.ok) return "unchanged";
+    if (!check.ok) return "payment_not_captured";
   } else {
     return "unchanged";
   }
@@ -142,10 +145,10 @@ export async function confirmMembershipFromRazorpayApiPayment(input: {
   );
   if (confirmError) {
     console.warn("[membership-activate] confirm failed:", confirmError.message);
-    return "unchanged";
+    return "confirm_failed";
   }
   const row = (confirmResult ?? {}) as { success?: boolean };
-  if (row.success !== true) return "unchanged";
+  if (row.success !== true) return "confirm_failed";
 
   const { data: refreshed } = await input.userClient
     .from("user_subscriptions")
