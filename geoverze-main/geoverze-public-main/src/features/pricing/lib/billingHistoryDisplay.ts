@@ -5,6 +5,10 @@ export function isInternalRazorpayPendingPlaceholder(id: string | null | undefin
   return typeof id === "string" && id.startsWith("rzp_pending_");
 }
 
+export function isInternalUpgradePaymentPlaceholder(id: string | null | undefined): boolean {
+  return typeof id === "string" && id.startsWith("rzp_upg_pay_");
+}
+
 export function normalizeRazorpayPaymentId(id: string | null | undefined): string | null {
   const trimmed = id?.trim() ?? "";
   if (!trimmed.startsWith("pay_")) return null;
@@ -30,7 +34,10 @@ export function formatBillingPaymentReference(
   if (paymentStatus === "paid") {
     return "Payment recorded";
   }
-  if (isInternalRazorpayPendingPlaceholder(providerPaymentId)) {
+  if (
+    isInternalRazorpayPendingPlaceholder(providerPaymentId) ||
+    isInternalUpgradePaymentPlaceholder(providerPaymentId)
+  ) {
     return "Awaiting payment confirmation";
   }
   if (paymentStatus === "pending") {

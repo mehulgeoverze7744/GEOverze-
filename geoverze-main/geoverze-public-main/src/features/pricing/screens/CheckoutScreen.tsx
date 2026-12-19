@@ -614,10 +614,13 @@ export function CheckoutScreen() {
           email: user.email,
         },
         notes: {
-          checkout: "membership",
+          checkout: session.is_upgrade ? "membership_upgrade" : "membership",
           internal_subscription_id: session.subscription_id,
           plan_tier: plan.id,
           billing_interval: cycle,
+          ...(session.upgrade_payment_id
+            ? { upgrade_payment_id: session.upgrade_payment_id }
+            : {}),
         },
         theme: { color: "#1e3a5f" },
         handler: (response: unknown) => {
@@ -629,6 +632,9 @@ export function CheckoutScreen() {
               cycle,
               subscription_id: session.subscription_id,
               ...(paymentId ? { payment_id: paymentId } : {}),
+              ...(session.upgrade_payment_id
+                ? { upgrade_payment_id: session.upgrade_payment_id }
+                : {}),
             };
             const goToResult = (status: "success" | "processing" | "failed") => {
               void navigate({
@@ -646,6 +652,7 @@ export function CheckoutScreen() {
               checkout,
               rzp_subscription_id: session.razorpay_subscription_id,
               rzp_order_id: session.razorpay_order_id,
+              upgrade_payment_id: session.upgrade_payment_id ?? undefined,
             });
 
             try {

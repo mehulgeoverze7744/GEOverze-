@@ -15,6 +15,7 @@ export type PendingRazorpaySubscriptionVerify = {
   rzp_signature: string;
   rzp_subscription_id?: string;
   rzp_order_id?: string;
+  upgrade_payment_id?: string;
   saved_at: number;
 };
 
@@ -28,6 +29,7 @@ export function savePendingRazorpaySubscriptionVerify(
     checkout: NormalizedRazorpayCheckoutResponse;
     rzp_subscription_id?: string;
     rzp_order_id?: string;
+    upgrade_payment_id?: string;
   },
 ): void {
   if (typeof sessionStorage === "undefined") return;
@@ -44,6 +46,7 @@ export function savePendingRazorpaySubscriptionVerify(
     ...(input.rzp_order_id || checkout.orderId
       ? { rzp_order_id: input.rzp_order_id || checkout.orderId }
       : {}),
+    ...(input.upgrade_payment_id ? { upgrade_payment_id: input.upgrade_payment_id } : {}),
   };
   try {
     sessionStorage.setItem(storageKey(internalSubscriptionId), JSON.stringify(payload));

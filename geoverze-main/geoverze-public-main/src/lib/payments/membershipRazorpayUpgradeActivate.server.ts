@@ -190,3 +190,46 @@ export async function reconcilePendingUpgradeFromRazorpayApi(input: {
     providerPaymentId: picked.id,
   });
 }
+
+export type ReconcilePendingUpgradeSummary = {
+  upgradePaymentId: string;
+  outcome: UpgradeActivateOutcome;
+};
+
+/** Reconcile every pending Razorpay upgrade billing row for the signed-in user. */
+export async function reconcileAllPendingUpgradesForUser(
+  userClient: SupabaseClient,
+): Promise<ReconcilePendingUpgradeSummary[]> {
+  const { data: authData, error: authError } = await userClient.auth.getUser();
+  if (authError || !authData.user) return [];
+
+  const { data: rows, error } = await userClient
+    .from("billing_payments")
+    .select("id")
+    .eq("user_id", authData.user.id)
+    .eq("provider", "razorpay")
+    .eq("status", "pending")
+    .eq("metadata->>payment_type", "upgrade")
+    .order("attempted_at", { ascending: false });
+  if (error || !rows?.length) return [];
+
+  const results: ReconcilePendingUpgradeSummary[] = [];
+  for (const row of rows) {
+    const upgradePaymentId = row.id as string;
+    const payIdRow = await userClient
+      .from("billing_payments")
+      .select("provider_payment_id")
+      .eq("id", upgradePaymentId)
+      .maybeSingle();
+    const existingPay = normalizeRazorpayPaymentId(payIdRow.data?.provider_payment_id);
+    const outcome = existingPay
+      ? await confirmUpgradeFromRazorpayApiPayment({
+          userClient,
+          upgradePaymentId,
+          providerPaymentId: existingPay,
+        })
+      : await reconcilePendingUpgradeFromRazorpayApi({ userClient, upgradePaymentId });
+    results.push({ upgradePaymentId, outcome });
+  }
+  return results;
+}

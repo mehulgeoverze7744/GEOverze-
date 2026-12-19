@@ -36,3 +36,14 @@ test("placeholder upgrade provider ids are not Razorpay pay ids", () => {
   assert.equal(normalizeRazorpayPaymentId("rzp_upg_pay_abc"), null);
   assert.equal(normalizeRazorpayPaymentId("pay_UDlszKmdPyMWQu"), "pay_UDlszKmdPyMWQu");
 });
+
+test("billing history labels internal upgrade placeholders as awaiting confirmation", async () => {
+  const { formatBillingPaymentReference, isInternalUpgradePaymentPlaceholder } = await import(
+    "../../features/pricing/lib/billingHistoryDisplay.ts"
+  );
+  assert.equal(isInternalUpgradePaymentPlaceholder("rzp_upg_pay_x"), true);
+  assert.equal(
+    formatBillingPaymentReference("rzp_upg_pay_x", null, "pending"),
+    "Awaiting payment confirmation",
+  );
+});

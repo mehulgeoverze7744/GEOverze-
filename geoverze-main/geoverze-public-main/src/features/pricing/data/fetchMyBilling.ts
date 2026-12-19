@@ -187,7 +187,7 @@ export async function fetchMyBilling(): Promise<MyBillingSnapshot> {
     supabase
       .from("billing_payments")
       .select(
-        "id, subscription_id, provider_invoice_id, provider_payment_id, plan_tier, status, paid_at, attempted_at, charge_amount_minor, charge_currency",
+        "id, subscription_id, provider_invoice_id, provider_payment_id, plan_tier, status, paid_at, attempted_at, charge_amount_minor, charge_currency, metadata",
       )
       .eq("user_id", user.id)
       .order("attempted_at", { ascending: false, nullsFirst: false })
@@ -307,13 +307,26 @@ export async function fetchMyBilling(): Promise<MyBillingSnapshot> {
         : null,
     history: payments.map((row) => {
       const historyTier = parseLibraryAccessTier(row.plan_tier);
+      const meta =
+        row.metadata && typeof row.metadata === "object" && !Array.isArray(row.metadata)
+          ? (row.metadata as Record<string, unknown>)
+          : null;
+      const isUpgrade = meta?.payment_type === "upgrade";
+      const fromTier =
+        typeof meta?.from_plan_tier === "string" ? parseLibraryAccessTier(meta.from_plan_tier) : null;
       const currency = (row.charge_currency ?? "INR").trim().toUpperCase();
       const amountMinor = typeof row.charge_amount_minor === "number" ? row.charge_amount_minor : 0;
       const status = mapPaymentStatus(row.status);
+      const tierLabel = historyTier ? libraryTierLabel(historyTier) : row.plan_tier;
+      const description = isUpgrade
+        ? fromTier
+          ? `${libraryTierLabel(fromTier)} → ${tierLabel} upgrade`
+          : `${tierLabel} upgrade`
+        : `${tierLabel} membership`;
       return {
         rowKey: row.id,
         date: formatDateLabel(row.paid_at ?? row.attempted_at),
-        description: `${historyTier ? libraryTierLabel(historyTier) : row.plan_tier} membership`,
+        description,
         amount: formatCharge(amountMinor, currency),
         currency,
         status,

@@ -107,9 +107,65 @@ export async function handleRazorpayWebhookRequest(request: Request): Promise<Re
     const subRefs = extractSubscriptionWebhookRefs(envelope);
     const rzpSub = subRefs.rzpSubscriptionId;
     if (subRefs.checkout === "membership_upgrade") {
-      // Upgrade orders are confirmed by verifyRazorpaySubscriptionFn after
-      // signature check. Do not mark the pending upgrade payment succeeded here
-      // or the in-place plan change / credit grant would be skipped.
+      if (eventType === "payment.captured" || eventType === "order.paid") {
+        const payId = normalizeRazorpayPaymentId(subRefs.rzpPaymentId);
+        const orderId =
+          subRefs.rzpSubscriptionId?.startsWith("order_") ? subRefs.rzpSubscriptionId : null;
+        let upgradePaymentId = subRefs.upgradePaymentId;
+        if (!upgradePaymentId && orderId) {
+          const { data: billingByOrder } = await supabase
+            .from("billing_payments")
+            .select("id")
+            .eq("provider_subscription_id", orderId)
+            .eq("metadata->>payment_type", "upgrade")
+            .eq("status", "pending")
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          upgradePaymentId = billingByOrder?.id ?? null;
+        }
+        if (payId && upgradePaymentId) {
+          const { data: billing } = await supabase
+            .from("billing_payments")
+            .select("user_id, status, charge_amount_minor, provider_subscription_id")
+            .eq("id", upgradePaymentId)
+            .maybeSingle();
+          if (billing?.status === "pending" && billing.user_id) {
+            const { fetchRazorpayPayment } = await import("./razorpayServer");
+            const { assertCapturedPayment } = await import("./razorpayCrypto");
+            try {
+              const payment = await fetchRazorpayPayment(payId);
+              const expectedOrder = billing.provider_subscription_id ?? orderId ?? "";
+              const check = assertCapturedPayment(
+                {
+                  status: payment.status,
+                  amount: payment.amount,
+                  currency: payment.currency,
+                  orderId: payment.order_id ?? null,
+                  captured: payment.captured,
+                },
+                {
+                  amountMinor: Number(billing.charge_amount_minor ?? 0),
+                  currency: "INR",
+                  orderId: expectedOrder.startsWith("order_") ? expectedOrder : undefined,
+                },
+              );
+              if (check.ok) {
+                await supabase.rpc("confirm_razorpay_upgrade_for_user", {
+                  p_user_id: billing.user_id,
+                  p_upgrade_payment_id: upgradePaymentId,
+                  p_provider_payment_id: payId,
+                });
+              }
+            } catch (webhookUpgradeErr) {
+              console.warn(
+                "[razorpay-webhook] upgrade reconcile skipped:",
+                webhookUpgradeErr instanceof Error ? webhookUpgradeErr.message : "unknown",
+              );
+            }
+          }
+        }
+      }
     } else if (
       rzpSub &&
       (RAZORPAY_SUBSCRIPTION_EVENTS.has(eventType) ||

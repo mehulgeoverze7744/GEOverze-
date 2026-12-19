@@ -947,6 +947,7 @@ const ReconcileBillingSchema = z.object({
 
 export type ReconcileMyBillingPendingResult = {
   reconciled: Array<{ subscriptionId: string; outcome: string }>;
+  upgrades: Array<{ upgradePaymentId: string; outcome: string }>;
 };
 
 /** Pull Razorpay truth for pending membership rows before billing history is shown. */
@@ -957,10 +958,20 @@ export const reconcileMyBillingPendingFn = createServerFn({ method: "POST" })
     const { reconcileAllPendingMembershipsForUser } = await import(
       "@/lib/payments/membershipRazorpayReconcile.server"
     );
-    const results = await reconcileAllPendingMembershipsForUser(sb);
+    const { reconcileAllPendingUpgradesForUser } = await import(
+      "@/lib/payments/membershipRazorpayUpgradeActivate.server"
+    );
+    const [results, upgrades] = await Promise.all([
+      reconcileAllPendingMembershipsForUser(sb),
+      reconcileAllPendingUpgradesForUser(sb),
+    ]);
     return {
       reconciled: results.map((r) => ({
         subscriptionId: r.subscriptionId,
+        outcome: r.outcome,
+      })),
+      upgrades: upgrades.map((r) => ({
+        upgradePaymentId: r.upgradePaymentId,
         outcome: r.outcome,
       })),
     };

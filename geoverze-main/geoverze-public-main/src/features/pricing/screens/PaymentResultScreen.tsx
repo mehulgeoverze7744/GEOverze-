@@ -36,6 +36,7 @@ type SearchParams = {
   cycle?: unknown;
   payment_id?: unknown;
   subscription_id?: unknown;
+  upgrade_payment_id?: unknown;
   reason?: unknown;
 };
 
@@ -111,6 +112,10 @@ export function PaymentResultScreen() {
     typeof raw.subscription_id === "string" && raw.subscription_id.length > 0
       ? raw.subscription_id
       : null;
+  const upgradePaymentIdHint =
+    typeof raw.upgrade_payment_id === "string" && raw.upgrade_payment_id.length > 0
+      ? raw.upgrade_payment_id
+      : null;
   const internalSubscriptionId =
     subscriptionIdHint && isGvrzeSubscriptionUuid(subscriptionIdHint)
       ? subscriptionIdHint
@@ -137,13 +142,21 @@ export function PaymentResultScreen() {
   const shouldPoll = Boolean(accessToken);
 
   const statusQuery = useQuery({
-    queryKey: ["membership-payment-status", subscriptionIdHint, paymentId, accessToken, pollCycle],
+    queryKey: [
+      "membership-payment-status",
+      subscriptionIdHint,
+      upgradePaymentIdHint,
+      paymentId,
+      accessToken,
+      pollCycle,
+    ],
     queryFn: () =>
       getSubscriptionPaymentStatusFn({
         data: {
           access_token: accessToken ?? "",
           ...(subscriptionIdHint ? { subscription_id: subscriptionIdHint } : {}),
           ...(paymentId ? { payment_id: paymentId } : {}),
+          ...(upgradePaymentIdHint ? { upgrade_payment_id: upgradePaymentIdHint } : {}),
         },
       }),
     enabled: shouldPoll,
@@ -185,6 +198,9 @@ export function PaymentResultScreen() {
             ...(pending.rzp_subscription_id
               ? { rzp_subscription_id: pending.rzp_subscription_id }
               : {}),
+            ...(pending.upgrade_payment_id
+              ? { upgrade_payment_id: pending.upgrade_payment_id }
+              : {}),
           },
         });
         clearPendingRazorpaySubscriptionVerify(internalSubscriptionId);
@@ -223,11 +239,11 @@ export function PaymentResultScreen() {
   );
 
   useEffect(() => {
-    if (kind === "confirmed" || kind === "existing") {
+    if (kind === "confirmed" || kind === "existing" || backend?.activated) {
       void queryClient.invalidateQueries({ queryKey: ["billing"] });
       void queryClient.invalidateQueries({ queryKey: ["librarySubscriptionTier"] });
     }
-  }, [kind, queryClient]);
+  }, [kind, backend?.activated, queryClient]);
 
   useEffect(() => {
     if (kind !== "existing") return;
