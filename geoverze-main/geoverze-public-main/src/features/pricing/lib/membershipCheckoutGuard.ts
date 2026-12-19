@@ -20,7 +20,8 @@ export type MembershipCheckoutAction =
   | "create"
   | "upgrade"
   | "already_active"
-  | "pending_authorization";
+  | "pending_authorization"
+  | "resume_pending";
 
 export type MembershipCheckoutRecord = {
   id: string;
@@ -30,6 +31,7 @@ export type MembershipCheckoutRecord = {
   current_period_start?: string | null;
   current_period_end?: string | null;
   provider_name?: string | null;
+  created_at?: string | null;
 };
 
 function asPaidTier(value: string): TierId | null {
@@ -61,12 +63,28 @@ export function isRetryableMembershipStatus(status: string): boolean {
   return (RETRYABLE_MEMBERSHIP_STATUSES as readonly string[]).includes(status);
 }
 
-/** Prefer an active membership, then a pending authorization, then a retryable one. */
+/** Current billing period has not ended (server uses timestamptz; client uses ISO strings). */
+export function isMembershipPeriodCurrent(row: MembershipCheckoutRecord): boolean {
+  if (!row.current_period_end) return true;
+  const endMs = Date.parse(row.current_period_end);
+  if (Number.isNaN(endMs)) return true;
+  return endMs > Date.now();
+}
+
+/**
+ * Paid benefits are active only for continuing statuses within the current period.
+ * Expired "active" rows in the DB must not block new purchases.
+ */
+export function isEntitledContinuingMembership(row: MembershipCheckoutRecord): boolean {
+  return isContinuingMembershipStatus(row.status) && isMembershipPeriodCurrent(row);
+}
+
+/** Prefer an entitled active membership, then pending (resume), then past_due retry. */
 export function pickMembershipForCheckout(
   rows: MembershipCheckoutRecord[],
 ): MembershipCheckoutRecord | null {
-  const continuing = rows.find((row) => isContinuingMembershipStatus(row.status));
-  if (continuing) return continuing;
+  const entitled = rows.find((row) => isEntitledContinuingMembership(row));
+  if (entitled) return entitled;
   const pending = rows.find((row) => isPendingAuthorizationStatus(row.status));
   if (pending) return pending;
   const retryable = rows.find((row) => isRetryableMembershipStatus(row.status));
@@ -88,13 +106,14 @@ export function evaluateMembershipCheckoutIntent(input: {
   const existing = input.existing;
   if (!existing) return { action: "create", existing: null };
   if (isPendingAuthorizationStatus(existing.status)) {
-    return { action: "pending_authorization", existing };
+    // Unpaid checkout — not an active membership; allow Razorpay/Cashfree to resume or replace.
+    return { action: "resume_pending", existing };
   }
   if (isRetryableMembershipStatus(existing.status)) {
     return { action: "create", existing };
   }
-  if (!isContinuingMembershipStatus(existing.status)) {
-    return { action: "create", existing };
+  if (!isEntitledContinuingMembership(existing)) {
+    return { action: "create", existing: null };
   }
 
   const currentTier = asPaidTier(existing.plan_tier);
@@ -152,6 +171,17 @@ export function describeMembershipCheckout(input: {
     };
   }
 
+  if (input.action === "resume_pending") {
+    return {
+      action: "resume_pending",
+      paymentAllowed: true,
+      title: "Complete your membership checkout",
+      body: "You started subscribing but payment has not finished. Continue below to complete checkout.",
+      cta: null,
+      existingPlan: input.existingPlan,
+    };
+  }
+
   if (input.action === "upgrade") {
     return {
       action: "upgrade",
@@ -202,6 +232,28 @@ export type PaymentResultKind =
   | "pending"
   | "failed"
   | "cancelled";
+
+export function membershipCheckoutBlockedMessage(input: {
+  checkoutBlocked: boolean;
+  alreadyActive?: boolean;
+  blockReason?: "already_active" | "pending_authorization" | null;
+  notice: Pick<MembershipCheckoutNotice, "title" | "body">;
+}): string {
+  if (!input.checkoutBlocked && !input.alreadyActive) return "";
+  if (input.blockReason === "pending_authorization") {
+    return (
+      input.notice.title ||
+      "Your previous membership payment is still processing. Check billing or try again shortly."
+    );
+  }
+  if (input.blockReason === "already_active" || input.alreadyActive) {
+    return (
+      input.notice.title ||
+      "You already have an active GVRZE membership. Payment was not started."
+    );
+  }
+  return input.notice.title || input.notice.body || "Checkout is temporarily unavailable. Try again.";
+}
 
 export function resolvePaymentResultKind(input: {
   authReady: boolean;

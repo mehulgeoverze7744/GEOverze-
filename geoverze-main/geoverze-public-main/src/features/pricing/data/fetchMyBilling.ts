@@ -193,7 +193,9 @@ export async function fetchMyBilling(): Promise<MyBillingSnapshot> {
       .limit(50),
     supabase
       .from("user_subscriptions")
-      .select("id, provider_name, status, plan_tier, billing_interval")
+      .select(
+        "id, provider_name, status, plan_tier, billing_interval, current_period_start, current_period_end, created_at",
+      )
       .eq("user_id", user.id)
       .in("status", ["active", "trialing", "past_due", "pending", "incomplete"])
       .order("created_at", { ascending: false })

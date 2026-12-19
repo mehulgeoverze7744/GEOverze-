@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   describeMembershipCheckout,
   evaluateMembershipCheckoutIntent,
+  isEntitledContinuingMembership,
   pickMembershipForCheckout,
   resolvePaymentResultKind,
 } from "./membershipCheckoutGuard.ts";
@@ -110,22 +111,94 @@ test("evaluateMembershipCheckoutIntent blocks Advance → Pro downgrade", () => 
   assert.equal(result.action, "already_active");
 });
 
-test("evaluateMembershipCheckoutIntent blocks pending authorization duplicates", () => {
+test("evaluateMembershipCheckoutIntent resumes pending checkout instead of blocking", () => {
   const result = evaluateMembershipCheckoutIntent({
     existing: { ...activeBasicMonthly, status: "pending" },
     targetTier: "pro",
     targetInterval: "monthly",
   });
-  assert.equal(result.action, "pending_authorization");
+  assert.equal(result.action, "resume_pending");
 });
 
-test("evaluateMembershipCheckoutIntent blocks incomplete authorization duplicates", () => {
+test("evaluateMembershipCheckoutIntent resumes incomplete checkout", () => {
   const result = evaluateMembershipCheckoutIntent({
     existing: { ...activeBasicMonthly, status: "incomplete" },
     targetTier: "basic",
     targetInterval: "monthly",
   });
-  assert.equal(result.action, "pending_authorization");
+  assert.equal(result.action, "resume_pending");
+});
+
+test("expired active membership does not block new purchase", () => {
+  const expired = {
+    ...activeBasicMonthly,
+    current_period_end: new Date(Date.now() - 86_400_000).toISOString(),
+  };
+  assert.equal(isEntitledContinuingMembership(expired), false);
+  const result = evaluateMembershipCheckoutIntent({
+    existing: expired,
+    targetTier: "basic",
+    targetInterval: "monthly",
+  });
+  assert.equal(result.action, "create");
+});
+
+test("describeMembershipCheckout allows payment for resume_pending", () => {
+  const notice = describeMembershipCheckout({
+    action: "resume_pending",
+    existingPlan: "basic",
+    targetPlan: "basic",
+  });
+  assert.equal(notice.paymentAllowed, true);
+});
+
+test("pickMembershipForCheckout ignores expired active rows", () => {
+  const picked = pickMembershipForCheckout([
+    {
+      ...activeBasicMonthly,
+      id: "expired",
+      current_period_end: new Date(Date.now() - 86_400_000).toISOString(),
+    },
+    { ...activeBasicMonthly, status: "pending", id: "pending" },
+  ]);
+  assert.equal(picked?.id, "pending");
+});
+
+for (const cycle of ["monthly", "annual"] as const) {
+  for (const tier of ["basic", "pro"] as const) {
+    test(`user without membership can purchase ${tier} ${cycle}`, () => {
+      const result = evaluateMembershipCheckoutIntent({
+        existing: null,
+        targetTier: tier,
+        targetInterval: cycle,
+      });
+      assert.equal(result.action, "create");
+    });
+  }
+}
+
+test("cancelled membership does not block repurchase", () => {
+  const result = evaluateMembershipCheckoutIntent({
+    existing: { ...activeBasicMonthly, status: "cancelled" },
+    targetTier: "basic",
+    targetInterval: "monthly",
+  });
+  assert.equal(result.action, "create");
+});
+
+test("account B with no rows can purchase while account A has active", () => {
+  const accountA = evaluateMembershipCheckoutIntent({
+    existing: activeProMonthly,
+    targetTier: "pro",
+    targetInterval: "monthly",
+  });
+  const accountB = evaluateMembershipCheckoutIntent({
+    existing: null,
+    targetTier: "basic",
+    targetInterval: "monthly",
+  });
+  assert.equal(accountA.action, "already_active");
+  assert.equal(accountB.action, "create");
 });
 
 test("evaluateMembershipCheckoutIntent blocks Advance → Basic downgrade", () => {

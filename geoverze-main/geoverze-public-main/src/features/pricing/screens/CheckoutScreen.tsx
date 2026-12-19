@@ -105,6 +105,8 @@ import {
 import {
   describeMembershipCheckout,
   evaluateMembershipCheckoutIntent,
+  membershipCheckoutBlockedMessage,
+  pickMembershipForCheckout,
   type MembershipCheckoutRecord,
 } from "../lib/membershipCheckoutGuard";
 import { MockPaymentGateway } from "../components/MockPaymentGateway";
@@ -214,24 +216,19 @@ export function CheckoutScreen() {
   const { data: billingData, loading: billingLoading } = useMyBilling();
 
   const existingMembership: MembershipCheckoutRecord | null = (() => {
-    if (!billingData) return null;
-    if (billingData.hasPendingAuthorization) {
-      return {
-        id: billingData.subscriptionId ?? "pending",
-        plan_tier: billingData.pendingPlanTier ?? (billingData.tier === "explorer" ? "basic" : billingData.tier),
-        billing_interval: billingData.billingInterval,
-        status: billingData.membershipStatus ?? "pending",
-      };
-    }
-    if (billingData.isPaidMembership && billingData.tier !== "explorer") {
-      return {
-        id: billingData.subscriptionId ?? "active",
-        plan_tier: billingData.tier,
-        billing_interval: billingData.billingInterval,
-        status: billingData.membershipStatus ?? "active",
-      };
-    }
-    return null;
+    if (!billingData?.subscriptionId && !billingData?.hasPendingAuthorization) return null;
+    if (!billingData.isPaidMembership && !billingData.hasPendingAuthorization) return null;
+    const row: MembershipCheckoutRecord = {
+      id: billingData.subscriptionId ?? "checkout",
+      plan_tier: billingData.hasPendingAuthorization
+        ? (billingData.pendingPlanTier ?? billingData.tier)
+        : billingData.tier,
+      billing_interval: billingData.billingInterval,
+      status: billingData.membershipStatus ?? (billingData.hasPendingAuthorization ? "pending" : "active"),
+      current_period_start: billingData.periodStartIso,
+      current_period_end: billingData.periodEndIso,
+    };
+    return pickMembershipForCheckout([row]);
   })();
 
   const membershipIntent = evaluateMembershipCheckoutIntent({
@@ -468,8 +465,12 @@ export function CheckoutScreen() {
         inflight.current = false;
         setLoading(false);
         setPaymentError(
-          membershipNotice.title ||
-            "You already have an active GVRZE membership. Payment was not started.",
+          membershipCheckoutBlockedMessage({
+            checkoutBlocked: Boolean(session.checkout_blocked),
+            alreadyActive: session.already_active,
+            blockReason: session.block_reason ?? null,
+            notice: membershipNotice,
+          }),
         );
         return;
       }
@@ -569,8 +570,12 @@ export function CheckoutScreen() {
         inflight.current = false;
         setLoading(false);
         setPaymentError(
-          membershipNotice.title ||
-            "You already have an active GVRZE membership. Payment was not started.",
+          membershipCheckoutBlockedMessage({
+            checkoutBlocked: Boolean(session.checkout_blocked),
+            alreadyActive: session.already_active,
+            blockReason: session.block_reason ?? null,
+            notice: membershipNotice,
+          }),
         );
         return;
       }

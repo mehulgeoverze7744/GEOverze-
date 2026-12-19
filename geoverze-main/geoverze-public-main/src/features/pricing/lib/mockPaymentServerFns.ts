@@ -94,11 +94,6 @@ export const beginMockPaymentFn = createServerFn({ method: "POST" })
       targetTier: data.plan_tier,
       targetInterval: data.billing_interval,
     });
-    if (intent.action === "pending_authorization") {
-      throw new Error(
-        "A membership payment is still processing. You will not be charged again until it is resolved.",
-      );
-    }
     if (intent.action === "already_active") {
       throw new Error("You already have an active GVRZE membership for this plan.");
     }

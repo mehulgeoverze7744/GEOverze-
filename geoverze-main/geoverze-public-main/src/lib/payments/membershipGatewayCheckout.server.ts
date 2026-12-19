@@ -220,10 +220,7 @@ export const createMembershipCheckoutFn = createServerFn({ method: "POST" })
       targetTier: data.plan_tier,
       targetInterval: data.billing_interval,
     });
-    if (
-      (intent.action === "already_active" || intent.action === "pending_authorization") &&
-      existingRow
-    ) {
+    if (intent.action === "already_active" && existingRow) {
       return {
         provider: "cashfree",
         billing_path: "manual",

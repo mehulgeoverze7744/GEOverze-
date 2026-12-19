@@ -216,12 +216,9 @@ export const createRazorpaySubscriptionFn = createServerFn({ method: "POST" })
       targetTier: data.plan_tier,
       targetInterval: data.billing_interval,
     });
-    if (
-      (intent.action === "already_active" || intent.action === "pending_authorization") &&
-      existingRow
-    ) {
+    if (intent.action === "already_active" && existingRow) {
       return blockedCheckoutResult(rzp, {
-        reason: intent.action,
+        reason: "already_active",
         subscriptionId: existingRow.id,
         existingPlanTier: existingRow.plan_tier,
       });
