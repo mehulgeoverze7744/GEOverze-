@@ -9,15 +9,19 @@ import { GSTORE_PRODUCT_PRICES } from "../../features/store/lib/gstoreProductPri
 
 import { aggregatePackageFromOrderLines } from "./gstorePackageAggregate.ts";
 import {
+  fulfillmentSlugsToLoad,
+  indexFulfillmentRowsForOrderLines,
+} from "./gstoreFulfillmentSlug.ts";
+import {
   evaluateShipmentEligibility,
   isActiveShipmentStatus,
   type FulfillmentRow,
-} from "./shipmentEligibility";
+} from "./shipmentEligibility.ts";
 import {
   createAdhocOrder,
   shiprocketLiveEnabled,
   type CreateShipmentOrderInput,
-} from "./shiprocketClient.server";
+} from "./shiprocketClient.server.ts";
 
 function serviceClient(): SupabaseClient | null {
   const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"] ?? "";
@@ -69,22 +73,30 @@ export async function createGstoreShipmentIfEligible(orderId: string): Promise<S
   const hasActive =
     (existingShipments ?? []).some((s) => isActiveShipmentStatus(String(s.shipment_status))) ?? false;
 
-  const slugs = (order.gstore_order_items ?? []).map((i: { product_slug: string }) => i.product_slug);
+  const orderItems = (order.gstore_order_items ?? []) as Array<{
+    product_slug: string;
+    product_name: string;
+    sku: string;
+    quantity: number;
+    unit_price_minor: number;
+  }>;
+  const slugs = orderItems.map((i) => i.product_slug);
+  const loadSlugs = fulfillmentSlugsToLoad(slugs);
   const { data: fulfillmentRows } = await client
     .from("gstore_product_fulfillment")
     .select(
       "product_slug, requires_shipping, logistics_ready, weight_g, length_cm, breadth_cm, height_cm, hsn_code",
     )
-    .in("product_slug", slugs.length ? slugs : ["__none__"]);
+    .in("product_slug", loadSlugs.length ? loadSlugs : ["__none__"]);
 
-  const fulfillmentBySlug = new Map<string, FulfillmentRow>();
-  for (const row of fulfillmentRows ?? []) {
-    fulfillmentBySlug.set(row.product_slug, row as FulfillmentRow);
-  }
+  const fulfillmentBySlug = indexFulfillmentRowsForOrderLines(
+    (fulfillmentRows ?? []) as FulfillmentRow[],
+    slugs,
+  );
 
   const eligibility = evaluateShipmentEligibility({
     order: order,
-    lines: (order.gstore_order_items ?? []).map((i: { product_slug: string; quantity: number }) => ({
+    lines: orderItems.map((i) => ({
       product_slug: i.product_slug,
       quantity: i.quantity,
     })),
@@ -124,13 +136,6 @@ export async function createGstoreShipmentIfEligible(orderId: string): Promise<S
     return { outcome: "eligible_pending", shipmentId };
   }
 
-  const orderItems = (order.gstore_order_items ?? []) as Array<{
-    product_slug: string;
-    product_name: string;
-    sku: string;
-    quantity: number;
-    unit_price_minor: number;
-  }>;
   const dims = aggregatePackageFromOrderLines(
     orderItems.map((i) => ({ product_slug: i.product_slug, quantity: i.quantity })),
     fulfillmentBySlug,
@@ -206,6 +211,13 @@ export async function createGstoreShipmentIfEligible(orderId: string): Promise<S
   return { outcome: "created", shipmentId, liveApi: true };
 }
 
+/** @deprecated Prefer `scheduleGstoreShipmentAfterPaidOrder` from gstorePaymentShipmentSchedule.server.ts */
 export function scheduleGstoreShipmentCreation(orderId: string): void {
-  void createGstoreShipmentIfEligible(orderId);
+  void createGstoreShipmentIfEligible(orderId).catch((error) => {
+    console.error(
+      "[gstore-shipment-schedule]",
+      orderId,
+      error instanceof Error ? error.message : error,
+    );
+  });
 }

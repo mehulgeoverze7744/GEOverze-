@@ -1,3 +1,4 @@
+import { resolveGstoreFulfillmentSlug } from "./gstoreFulfillmentSlug.ts";
 import type { FulfillmentRow } from "./shipmentEligibility.ts";
 
 export type PackLine = { product_slug: string; quantity: number };
@@ -12,7 +13,9 @@ export function aggregatePackageFromOrderLines(
   let maxB = 0;
   let sumH = 0;
   for (const line of lines) {
-    const row = fulfillmentBySlug.get(line.product_slug);
+    const row =
+      fulfillmentBySlug.get(line.product_slug) ??
+      fulfillmentBySlug.get(resolveGstoreFulfillmentSlug(line.product_slug));
     if (!row?.requires_shipping) continue;
     const qty = Math.max(1, Number(line.quantity) || 1);
     weightG += Number(row.weight_g ?? 0) * qty;

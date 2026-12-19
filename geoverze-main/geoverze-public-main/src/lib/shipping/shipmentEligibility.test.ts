@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  ORBIT_CANONICAL_FULFILLMENT_SLUG,
+  ORBIT_LEGACY_ORDER_SLUG,
+  indexFulfillmentRowsForOrderLines,
+} from "./gstoreFulfillmentSlug.ts";
+import {
   evaluateShipmentEligibility,
   isValidIndiaPincode,
   orderRequiresPhysicalFulfillment,
@@ -122,6 +127,135 @@ test("non-India shipping country blocks shipment creation", () => {
   });
   assert.equal(result.eligible, false);
   if (!result.eligible) assert.equal(result.code, "unsupported_country");
+});
+
+test("historical ORBIT order line resolves canonical fulfillment measurements", () => {
+  const fulfillmentBySlug = indexFulfillmentRowsForOrderLines(
+    [
+      {
+        product_slug: ORBIT_CANONICAL_FULFILLMENT_SLUG,
+        requires_shipping: true,
+        logistics_ready: true,
+        weight_g: 350,
+        length_cm: 35,
+        breadth_cm: 25,
+        height_cm: 2,
+      },
+    ],
+    [ORBIT_LEGACY_ORDER_SLUG],
+  );
+  const result = evaluateShipmentEligibility({
+    order: paidOrder,
+    lines: [{ product_slug: ORBIT_LEGACY_ORDER_SLUG, quantity: 1 }],
+    physicalBySlug: new Map([[ORBIT_LEGACY_ORDER_SLUG, true]]),
+    fulfillmentBySlug,
+    hasActiveShipment: false,
+  });
+  assert.equal(result.eligible, true);
+});
+
+test("current ORBIT storefront slug uses same fulfillment row", () => {
+  const fulfillmentBySlug = indexFulfillmentRowsForOrderLines(
+    [
+      {
+        product_slug: ORBIT_CANONICAL_FULFILLMENT_SLUG,
+        requires_shipping: true,
+        logistics_ready: true,
+        weight_g: 350,
+        length_cm: 35,
+        breadth_cm: 25,
+        height_cm: 2,
+      },
+    ],
+    [ORBIT_CANONICAL_FULFILLMENT_SLUG],
+  );
+  const result = evaluateShipmentEligibility({
+    order: paidOrder,
+    lines: [{ product_slug: ORBIT_CANONICAL_FULFILLMENT_SLUG, quantity: 1 }],
+    physicalBySlug: new Map([[ORBIT_CANONICAL_FULFILLMENT_SLUG, true]]),
+    fulfillmentBySlug,
+    hasActiveShipment: false,
+  });
+  assert.equal(result.eligible, true);
+});
+
+test("mixed physical and digital lines only require physical fulfillment", () => {
+  const result = evaluateShipmentEligibility({
+    order: paidOrder,
+    lines: [
+      { product_slug: "digital-badge", quantity: 1 },
+      { product_slug: "tee-slug", quantity: 2 },
+    ],
+    physicalBySlug: new Map([
+      ["digital-badge", false],
+      ["tee-slug", true],
+    ]),
+    fulfillmentBySlug: new Map([
+      [
+        "tee-slug",
+        {
+          product_slug: "tee-slug",
+          requires_shipping: true,
+          logistics_ready: true,
+          weight_g: 200,
+          length_cm: 20,
+          breadth_cm: 15,
+          height_cm: 3,
+        },
+      ],
+    ]),
+    hasActiveShipment: false,
+  });
+  assert.equal(result.eligible, true);
+});
+
+test("non-physical-only orders are ineligible for shipment", () => {
+  const result = evaluateShipmentEligibility({
+    order: paidOrder,
+    lines: [{ product_slug: "digital-badge", quantity: 1 }],
+    physicalBySlug: new Map([["digital-badge", false]]),
+    fulfillmentBySlug: new Map(),
+    hasActiveShipment: false,
+  });
+  assert.equal(result.eligible, false);
+  if (!result.eligible) assert.equal(result.code, "not_physical");
+});
+
+test("invalid destination PIN blocks shipment", () => {
+  const result = evaluateShipmentEligibility({
+    order: { ...paidOrder, shipping_pincode: "ABCDE" },
+    lines: [{ product_slug: "tee-slug", quantity: 1 }],
+    physicalBySlug: physicalMap,
+    fulfillmentBySlug: new Map([
+      [
+        "tee-slug",
+        {
+          product_slug: "tee-slug",
+          requires_shipping: true,
+          logistics_ready: true,
+          weight_g: 200,
+          length_cm: 20,
+          breadth_cm: 15,
+          height_cm: 3,
+        },
+      ],
+    ]),
+    hasActiveShipment: false,
+  });
+  assert.equal(result.eligible, false);
+  if (!result.eligible) assert.equal(result.code, "invalid_pincode");
+});
+
+test("unsupported physical SKU without fulfillment row is ineligible", () => {
+  const result = evaluateShipmentEligibility({
+    order: paidOrder,
+    lines: [{ product_slug: "unknown-tee", quantity: 1 }],
+    physicalBySlug: new Map([["unknown-tee", true]]),
+    fulfillmentBySlug: new Map(),
+    hasActiveShipment: false,
+  });
+  assert.equal(result.eligible, false);
+  if (!result.eligible) assert.equal(result.code, "missing_fulfillment_row");
 });
 
 test("orderRequiresPhysicalFulfillment respects catalog flags", () => {

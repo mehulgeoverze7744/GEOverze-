@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { hmacSha256Hex, verifyRazorpayWebhookSignature } from "./razorpayCrypto.ts";
+import { shouldRunPostPaymentGstoreEffects } from "../shipping/gstorePaymentShipmentSchedule.server.ts";
 import {
+  extractGstoreWebhookRefs,
   isRecurringRazorpaySubscriptionRef,
   RAZORPAY_PAYMENT_CAPTURE_EVENTS,
   RAZORPAY_PAYMENT_OUTCOME_EVENTS,
@@ -73,6 +75,42 @@ test("Gstore events skip membership commerce webhooks", () => {
   };
   assert.equal(shouldProcessGstoreWebhookEvent("payment.captured", gstoreCaptured), true);
   assert.equal(shouldProcessGstoreWebhookEvent("payment.failed", gstoreCaptured), true);
+});
+
+test("Razorpay Node path: captured Gstore payment passes post-payment scheduling gate", () => {
+  const envelope = {
+    event: "payment.captured",
+    payload: {
+      payment: {
+        entity: {
+          id: "pay_g",
+          order_id: "order_g",
+          captured: true,
+          status: "captured",
+          notes: { order_id: "550e8400-e29b-41d4-a716-446655440000" },
+        },
+      },
+    },
+  };
+  assert.equal(shouldProcessGstoreWebhookEvent("payment.captured", envelope), true);
+  const refs = extractGstoreWebhookRefs(envelope);
+  assert.equal(
+    shouldRunPostPaymentGstoreEffects({
+      paymentOutcome: "success",
+      gstoreOrderId: refs.gstoreOrderId,
+    }),
+    true,
+  );
+});
+
+test("Razorpay Node path: failed Gstore payment does not pass scheduling gate", () => {
+  assert.equal(
+    shouldRunPostPaymentGstoreEffects({
+      paymentOutcome: "failed",
+      gstoreOrderId: "550e8400-e29b-41d4-a716-446655440000",
+    }),
+    false,
+  );
 });
 
 test("recurring Razorpay subscription ids are distinguished from one-time orders", () => {

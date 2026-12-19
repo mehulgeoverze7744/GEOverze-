@@ -122,9 +122,9 @@ export async function handleCashfreeWebhookRequest(request: Request): Promise<Re
         p_outcome: outcome,
       });
       if (outcome === "success" && refs.gstoreOrderId) {
-        const { schedulePaidGstoreOrderNotifications } =
-          await import("@/lib/notifications/commerceNotifications.server");
-        schedulePaidGstoreOrderNotifications(refs.gstoreOrderId);
+        const { schedulePaidGstoreOrderPostPaymentEffects } =
+          await import("@/lib/shipping/gstorePaymentShipmentSchedule.server.ts");
+        schedulePaidGstoreOrderPostPaymentEffects(refs.gstoreOrderId);
       }
     }
 

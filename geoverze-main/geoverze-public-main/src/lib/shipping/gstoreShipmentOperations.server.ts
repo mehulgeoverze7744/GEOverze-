@@ -7,6 +7,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { scheduleShipmentLifecycleNotification } from "../notifications/shipmentCommerceNotifications.server.ts";
 
 import { aggregatePackageFromOrderLines } from "./gstorePackageAggregate.ts";
+import {
+  fulfillmentSlugsToLoad,
+  indexFulfillmentRowsForOrderLines,
+} from "./gstoreFulfillmentSlug.ts";
 import { createGstoreShipmentIfEligible } from "./gstoreShipmentOrchestrator.server.ts";
 import { extractShiprocketTrackingUrl } from "./shiprocketTrackingExtract.server.ts";
 import { mapShiprocketStatusToShipmentStatus } from "./shiprocketWebhookProcess.server.ts";
@@ -56,14 +60,16 @@ async function loadOrderForServiceability(client: SupabaseClient, orderId: strin
     (order as { gstore_order_items?: Array<{ product_slug: string; quantity: number }> })
       .gstore_order_items ?? [];
   const slugs = items.map((i) => i.product_slug);
+  const loadSlugs = fulfillmentSlugsToLoad(slugs);
   const { data: fulfillment } = await client
     .from("gstore_product_fulfillment")
     .select(
       "product_slug, requires_shipping, logistics_ready, weight_g, length_cm, breadth_cm, height_cm",
     )
-    .in("product_slug", slugs.length ? slugs : ["__none__"]);
-  const fulfillmentBySlug = new Map(
-    (fulfillment ?? []).map((row) => [row.product_slug, row as import("./shipmentEligibility.ts").FulfillmentRow]),
+    .in("product_slug", loadSlugs.length ? loadSlugs : ["__none__"]);
+  const fulfillmentBySlug = indexFulfillmentRowsForOrderLines(
+    (fulfillment ?? []) as import("./shipmentEligibility.ts").FulfillmentRow[],
+    slugs,
   );
   const pack = aggregatePackageFromOrderLines(items, fulfillmentBySlug);
   return { order, weightKg: Math.max(pack.weightG / 1000, 0.1) };

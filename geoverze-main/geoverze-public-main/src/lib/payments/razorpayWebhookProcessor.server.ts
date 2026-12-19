@@ -5,10 +5,10 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { assertCapturedPayment } from "./razorpayCrypto";
-import { razorpayPaymentCaptureAnchorIso } from "./razorpayCaptureTime";
-import { fetchRazorpayPayment } from "./razorpayServer";
-import { normalizeRazorpayPaymentId } from "./membershipRazorpayReconcileLogic";
+import { assertCapturedPayment } from "./razorpayCrypto.ts";
+import { razorpayPaymentCaptureAnchorIso } from "./razorpayCaptureTime.ts";
+import { fetchRazorpayPayment } from "./razorpayServer.ts";
+import { normalizeRazorpayPaymentId } from "./membershipRazorpayReconcileLogic.ts";
 import {
   extractGstoreWebhookRefs,
   extractSubscriptionWebhookRefs,
@@ -20,7 +20,7 @@ import {
   RAZORPAY_SUBSCRIPTION_EVENTS,
   shouldProcessGstoreWebhookEvent,
   type RazorpayWebhookEnvelope,
-} from "./razorpayWebhookLogic";
+} from "./razorpayWebhookLogic.ts";
 
 export { RAZORPAY_PAYMENT_CAPTURE_EVENTS, shouldProcessGstoreWebhookEvent };
 
@@ -210,7 +210,7 @@ export async function processRazorpayWebhookEnvelope(input: {
       });
       if (refs.gstoreOrderId) {
         const { schedulePaidGstoreOrderPostPaymentEffects } =
-          await import("@/lib/shipping/gstorePaymentShipmentSchedule.server");
+          await import("../shipping/gstorePaymentShipmentSchedule.server.ts");
         schedulePaidGstoreOrderPostPaymentEffects(refs.gstoreOrderId);
       }
       return { ok: true, area: "gstore" };

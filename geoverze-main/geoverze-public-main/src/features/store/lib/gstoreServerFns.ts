@@ -553,10 +553,10 @@ export const verifyGstorePaymentFn = createServerFn({ method: "POST" })
     };
 
     if (order.payment_status === "paid") {
-      const { schedulePaidGstoreOrderNotifications } = await import(
-        "@/lib/notifications/commerceNotifications.server"
+      const { schedulePaidGstoreOrderPostPaymentEffects } = await import(
+        "@/lib/shipping/gstorePaymentShipmentSchedule.server.ts"
       );
-      schedulePaidGstoreOrderNotifications(data.order_id);
+      schedulePaidGstoreOrderPostPaymentEffects(data.order_id);
       return { success: true, order_id: data.order_id, order_number: order.order_number };
     }
 
@@ -592,10 +592,10 @@ export const verifyGstorePaymentFn = createServerFn({ method: "POST" })
 
     if (confirmError) throw new Error(`Failed to confirm payment: ${confirmError.message}`);
 
-    const { schedulePaidGstoreOrderNotifications } = await import(
-      "@/lib/notifications/commerceNotifications.server"
+    const { schedulePaidGstoreOrderPostPaymentEffects } = await import(
+      "@/lib/shipping/gstorePaymentShipmentSchedule.server.ts"
     );
-    schedulePaidGstoreOrderNotifications(data.order_id);
+    schedulePaidGstoreOrderPostPaymentEffects(data.order_id);
 
     return {
       success:      true,
@@ -650,10 +650,10 @@ export const confirmMockGstorePaymentFn = createServerFn({ method: "POST" })
       .single();
 
     if (data.outcome === "success") {
-      const { schedulePaidGstoreOrderNotifications } = await import(
-        "@/lib/notifications/commerceNotifications.server"
+      const { schedulePaidGstoreOrderPostPaymentEffects } = await import(
+        "@/lib/shipping/gstorePaymentShipmentSchedule.server.ts"
       );
-      schedulePaidGstoreOrderNotifications(data.order_id);
+      schedulePaidGstoreOrderPostPaymentEffects(data.order_id);
     }
 
     return {
@@ -1153,10 +1153,10 @@ export const verifyGstoreGuestPaymentFn = createServerFn({ method: "POST" })
     if (orderError || !orderRow) throw new Error("Order not found.");
     const order = orderRow as { total_minor: number; currency: string; payment_status: string };
     if (order.payment_status === "paid") {
-      const { schedulePaidGstoreOrderNotifications } = await import(
-        "@/lib/notifications/commerceNotifications.server"
+      const { schedulePaidGstoreOrderPostPaymentEffects } = await import(
+        "@/lib/shipping/gstorePaymentShipmentSchedule.server.ts"
       );
-      schedulePaidGstoreOrderNotifications(data.order_id);
+      schedulePaidGstoreOrderPostPaymentEffects(data.order_id);
       return { success: true };
     }
 
@@ -1205,10 +1205,10 @@ export const verifyGstoreGuestPaymentFn = createServerFn({ method: "POST" })
     });
 
     if (error) throw new Error(error.message ?? "Failed to confirm guest payment.");
-    const { schedulePaidGstoreOrderNotifications } = await import(
-      "@/lib/notifications/commerceNotifications.server"
+    const { schedulePaidGstoreOrderPostPaymentEffects } = await import(
+      "@/lib/shipping/gstorePaymentShipmentSchedule.server.ts"
     );
-    schedulePaidGstoreOrderNotifications(data.order_id);
+    schedulePaidGstoreOrderPostPaymentEffects(data.order_id);
     return { success: true };
   });
 
@@ -1237,10 +1237,10 @@ export const confirmMockGstoreGuestPaymentFn = createServerFn({ method: "POST" }
     });
     if (error) throw new Error(error.message ?? "Failed to confirm mock guest payment.");
     if (data.outcome === "success") {
-      const { schedulePaidGstoreOrderNotifications } = await import(
-        "@/lib/notifications/commerceNotifications.server"
+      const { schedulePaidGstoreOrderPostPaymentEffects } = await import(
+        "@/lib/shipping/gstorePaymentShipmentSchedule.server.ts"
       );
-      schedulePaidGstoreOrderNotifications(data.order_id);
+      schedulePaidGstoreOrderPostPaymentEffects(data.order_id);
     }
     return { success: true };
   });
