@@ -1,10 +1,17 @@
 /**
  * Server-only Shiprocket API client. Never import from browser code.
  *
- * Live API calls are disabled unless SHIPROCKET_LIVE_ENABLED=true and credentials exist.
+ * Write API calls (orders, AWB, pickup, etc.) require SHIPROCKET_LIVE_ENABLED=true.
+ * Read-only GET /courier/serviceability is allowed for connectivity diagnostics when live is off.
  */
 
+import {
+  parseShiprocketServiceabilityResponse,
+  type ParsedServiceability,
+} from "./shiprocketServiceabilityParse.ts";
+
 const SHIPROCKET_API_BASE = "https://apiv2.shiprocket.in/v1/external";
+const SHIPROCKET_SERVICEABILITY_PATH = "/courier/serviceability";
 
 export type ShiprocketConfig = {
   email: string;
@@ -96,12 +103,130 @@ async function authenticate(): Promise<{ token: string } | ShiprocketApiError> {
   return { token: data.token };
 }
 
+function normalizeShiprocketPath(path: string): string {
+  const withoutQuery = path.split("?")[0] ?? path;
+  if (withoutQuery.endsWith("/") && withoutQuery.length > 1) {
+    return withoutQuery.slice(0, -1);
+  }
+  return withoutQuery;
+}
+
+/** Read-only GET courier serviceability (no orders/AWB/pickup). Allowed when live mode is off. */
+function isReadOnlyServiceabilityRequest(path: string, init: RequestInit): boolean {
+  const method = (init.method ?? "GET").toUpperCase();
+  if (method !== "GET") return false;
+  return normalizeShiprocketPath(path) === SHIPROCKET_SERVICEABILITY_PATH;
+}
+
+function sanitizeShiprocketErrorMessage(message: string): string {
+  return message.replace(/Bearer\s+\S+/gi, "Bearer [redacted]").slice(0, 240);
+}
+
+/** Authenticated login probe; does not create orders or shipments. */
+export async function probeShiprocketAuthConnectivity(): Promise<{
+  ok: boolean;
+  status: number;
+  endpoint: string;
+  tokenReceived: boolean;
+  errorCode: string | null;
+  errorDescription: string | null;
+}> {
+  const endpoint = "POST /auth/login";
+  if (!shiprocketConfigured()) {
+    return {
+      ok: false,
+      status: 0,
+      endpoint,
+      tokenReceived: false,
+      errorCode: "NOT_CONFIGURED",
+      errorDescription: "SHIPROCKET_EMAIL or SHIPROCKET_PASSWORD is missing.",
+    };
+  }
+  const auth = await authenticate();
+  if ("code" in auth) {
+    return {
+      ok: false,
+      status: auth.status ?? 0,
+      endpoint,
+      tokenReceived: false,
+      errorCode: auth.code,
+      errorDescription: sanitizeShiprocketErrorMessage(auth.message),
+    };
+  }
+  return {
+    ok: true,
+    status: 200,
+    endpoint,
+    tokenReceived: true,
+    errorCode: null,
+    errorDescription: null,
+  };
+}
+
+export type ProbeShiprocketServiceabilityResult = {
+  ok: boolean;
+  httpStatus: number;
+  endpoint: string;
+  parsed: ParsedServiceability | null;
+  errorCode: string | null;
+  errorDescription: string | null;
+};
+
+/** Read-only serviceability probe; works when SHIPROCKET_LIVE_ENABLED=false. */
+export async function probeShiprocketServiceability(
+  input: ServiceabilityInput,
+): Promise<ProbeShiprocketServiceabilityResult> {
+  const params = new URLSearchParams({
+    pickup_postcode: input.pickupPincode,
+    delivery_postcode: input.deliveryPincode,
+    weight: String(input.weightKg),
+    cod: input.cod ? "1" : "0",
+  });
+  const path = `${SHIPROCKET_SERVICEABILITY_PATH}?${params.toString()}`;
+  const endpoint = `GET ${SHIPROCKET_SERVICEABILITY_PATH}`;
+
+  const response = await authorizedFetch(path, { method: "GET" });
+  if ("code" in response) {
+    return {
+      ok: false,
+      httpStatus: response.status ?? 0,
+      endpoint,
+      parsed: null,
+      errorCode: response.code,
+      errorDescription: sanitizeShiprocketErrorMessage(response.message),
+    };
+  }
+  const httpStatus = response.status;
+  const raw = await response.json().catch(() => null);
+  if (!response.ok) {
+    const bodyText =
+      raw === null ? await response.text().catch(() => "") : JSON.stringify(raw);
+    return {
+      ok: false,
+      httpStatus,
+      endpoint,
+      parsed: parseShiprocketServiceabilityResponse(raw, httpStatus),
+      errorCode: "http_error",
+      errorDescription: sanitizeShiprocketErrorMessage(bodyText),
+    };
+  }
+  const parsed = parseShiprocketServiceabilityResponse(raw, httpStatus);
+  return {
+    ok: true,
+    httpStatus,
+    endpoint,
+    parsed,
+    errorCode: null,
+    errorDescription: null,
+  };
+}
+
 async function authorizedFetch(
   path: string,
   init: RequestInit = {},
   allowRetry = true,
 ): Promise<Response | ShiprocketApiError> {
-  if (!shiprocketLiveEnabled()) {
+  if (!shiprocketLiveEnabled() && !isReadOnlyServiceabilityRequest(path, init)) {
     return { code: "live_disabled", message: "SHIPROCKET_LIVE_ENABLED is not true" };
   }
   const auth = await authenticate();

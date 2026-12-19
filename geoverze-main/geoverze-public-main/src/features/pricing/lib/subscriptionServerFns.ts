@@ -720,11 +720,28 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
       "@/lib/payments/membershipCashfreeReconcile.server"
     );
 
+    const { resolveSubscriptionIdFromRazorpayPayment, confirmMembershipFromRazorpayApiPayment } =
+      await import("@/lib/payments/membershipRazorpayActivate.server");
+    const { normalizeRazorpayPaymentId } = await import(
+      "@/lib/payments/membershipRazorpayReconcileLogic"
+    );
+
     let subscriptionId =
       (await resolveOwnedCheckoutSubscriptionId(sb, {
         subscription_id: data.subscription_id,
         payment_id: data.payment_id,
-      })) ?? "";
+      })) ??
+      (await resolveSubscriptionIdFromRazorpayPayment(sb, data.payment_id)) ??
+      "";
+
+    const urlPaymentId = normalizeRazorpayPaymentId(data.payment_id);
+    if (urlPaymentId && subscriptionId) {
+      await confirmMembershipFromRazorpayApiPayment({
+        userClient: sb,
+        subscriptionId,
+        providerPaymentId: urlPaymentId,
+      });
+    }
 
     if (!subscriptionId) {
       const { reconcileAllPendingMembershipsForUser } = await import(
@@ -739,7 +756,9 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
         (await resolveOwnedCheckoutSubscriptionId(sb, {
           subscription_id: data.subscription_id,
           payment_id: data.payment_id,
-        })) ?? "";
+        })) ??
+        (await resolveSubscriptionIdFromRazorpayPayment(sb, data.payment_id)) ??
+        "";
     }
 
     const { data: continuing } = await sb

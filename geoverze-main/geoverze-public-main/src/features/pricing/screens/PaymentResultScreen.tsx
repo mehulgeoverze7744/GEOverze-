@@ -14,6 +14,7 @@ import { supabase } from "@/lib/supabase/client";
 import type { BillingCycle, TierId } from "../data/plans";
 import { customerFacingPaymentError } from "../lib/razorpayCheckoutResponse";
 import { resolvePaymentResultKind } from "../lib/membershipCheckoutGuard";
+import { isOneTimeMembershipPlan } from "../lib/membershipPaymentModel";
 import {
   getSubscriptionPaymentStatusFn,
   verifyRazorpaySubscriptionFn,
@@ -163,6 +164,11 @@ export function PaymentResultScreen() {
   }, [pollCycle, shouldPoll]);
 
   useEffect(() => {
+    if (!accessToken || !paymentId?.startsWith("pay_")) return;
+    void statusQuery.refetch();
+  }, [accessToken, paymentId, statusQuery.refetch]);
+
+  useEffect(() => {
     if (!accessToken || !internalSubscriptionId || isMock) return;
     const pending = readPendingRazorpaySubscriptionVerify(internalSubscriptionId);
     if (!pending) return;
@@ -240,6 +246,8 @@ export function PaymentResultScreen() {
   }, [kind, navigate]);
 
   const planName = planLabel(backend?.plan_tier ?? planHint);
+  const planTierRaw = backend?.plan_tier ?? planHint ?? "";
+  const isBasicOneTime = isOneTimeMembershipPlan(planTierRaw);
   const cycle = cycleLabel(backend?.billing_interval ?? cycleHint);
   const accessUntil = formatAccessUntil(backend?.current_period_end ?? null);
   const paymentRef = backend?.payment_id ?? paymentId;
@@ -247,7 +255,9 @@ export function PaymentResultScreen() {
     kind === "confirmed" || kind === "existing"
       ? "Active"
       : kind === "pending"
-        ? "Pending authorization"
+        ? isBasicOneTime
+          ? "Verifying payment"
+          : "Pending authorization"
         : kind === "failed"
           ? "Failed"
           : kind === "cancelled"
@@ -271,8 +281,10 @@ export function PaymentResultScreen() {
       ? `/pricing/checkout?plan=${planHint}&cycle=${cycleHint ?? "monthly"}`
       : "/pricing";
 
-  let heading = "Confirming your membership";
-  let body = "We are verifying your subscription authorization with the original payment gateway and GVRZE billing.";
+  let heading = isBasicOneTime ? "Confirming your Basic payment" : "Confirming your membership";
+  let body = isBasicOneTime
+    ? "We are verifying your one-time ₹99 payment with Razorpay and activating your Basic access."
+    : "We are verifying your subscription authorization with the original payment gateway and GVRZE billing.";
   let Icon = Clock;
   let iconRingClass = "pr-icon-ring pr-icon-ring--processing";
   let primaryLabel = "Check status";
@@ -291,8 +303,10 @@ export function PaymentResultScreen() {
     secondaryLabel = "Go home";
     secondaryTo = "/";
   } else if (kind === "confirmed") {
-    heading = "Membership activated!";
-    body = `Your ${planName} plan is active. Credits are available in your wallet. Redirecting to billing…`;
+    heading = isBasicOneTime ? "Basic membership activated!" : "Membership activated!";
+  body = isBasicOneTime
+      ? `Your one-time ${planName} payment succeeded.${accessUntil ? ` Access is active until ${accessUntil}.` : ""} Credits are in your wallet. Redirecting to billing…`
+      : `Your ${planName} plan is active. Credits are available in your wallet. Redirecting to billing…`;
     Icon = CheckCircle2;
     iconRingClass = "pr-icon-ring pr-icon-ring--success";
     primaryLabel = "Go to Billing Dashboard";
@@ -339,12 +353,22 @@ export function PaymentResultScreen() {
     secondaryTo = "/pricing";
   } else if (kind === "pending") {
     heading =
-      timedOut || statusQuery.isError ? "Authorization pending" : "Confirming your membership";
+      timedOut || statusQuery.isError
+        ? isBasicOneTime
+          ? "Payment verification pending"
+          : "Authorization pending"
+        : isBasicOneTime
+          ? "Confirming your Basic payment"
+          : "Confirming your membership";
     body = statusQuery.isError
       ? customerFacingPaymentError(statusQuery.error)
       : timedOut
-        ? "Your payment gateway is still processing this authorization. Use Check status instead of paying again — your membership will appear here once confirmed."
-        : "We are verifying your subscription authorization with the original payment gateway and GVRZE billing.";
+        ? isBasicOneTime
+          ? "Razorpay is still confirming your payment. Tap Check status — do not pay again. Basic access activates automatically once verified."
+          : "Your payment gateway is still processing this authorization. Use Check status instead of paying again — your membership will appear here once confirmed."
+        : isBasicOneTime
+          ? "We are verifying your one-time payment with Razorpay and activating your Basic membership."
+          : "We are verifying your subscription authorization with the original payment gateway and GVRZE billing.";
     Icon = Clock;
     iconRingClass =
       timedOut || statusQuery.isError
@@ -407,9 +431,9 @@ export function PaymentResultScreen() {
                 <dt>Payment</dt>
                 <dd>{paymentStatusLabel}</dd>
               </div>
-              {accessUntil ? (
+              {accessUntil && (kind === "confirmed" || kind === "existing") ? (
                 <div>
-                  <dt>Next billing</dt>
+                  <dt>{isBasicOneTime ? "Access until" : "Next billing"}</dt>
                   <dd>{accessUntil}</dd>
                 </div>
               ) : null}

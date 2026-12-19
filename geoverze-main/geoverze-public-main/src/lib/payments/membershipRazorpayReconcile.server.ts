@@ -22,6 +22,7 @@ import {
   fetchRazorpaySubscription,
   type RazorpayPayment,
 } from "./razorpayServer";
+import { confirmMembershipFromRazorpayApiPayment } from "./membershipRazorpayActivate.server";
 
 function serviceClient(): SupabaseClient | null {
   const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"] ?? "";
@@ -263,6 +264,19 @@ export async function reconcileMembershipFromRazorpay(input: {
   });
 
   const verifiedPaymentId = normalizeRazorpayPaymentId(payment?.id);
+
+  if (
+    verifiedPaymentId &&
+    paymentReadyForMembershipActivation(paymentSnapshot(payment)) &&
+    PENDING_DB_STATUSES.has(sub.status)
+  ) {
+    const activated = await confirmMembershipFromRazorpayApiPayment({
+      userClient: input.userClient,
+      subscriptionId: input.subscriptionId,
+      providerPaymentId: verifiedPaymentId,
+    });
+    if (activated === "activated") return "activated";
+  }
 
   if (!eventType) {
     if (

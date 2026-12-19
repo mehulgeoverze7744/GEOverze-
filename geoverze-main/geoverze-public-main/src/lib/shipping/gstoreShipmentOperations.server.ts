@@ -69,10 +69,33 @@ async function loadOrderForServiceability(client: SupabaseClient, orderId: strin
   return { order, weightKg: Math.max(pack.weightG / 1000, 0.1) };
 }
 
+async function runCheckServiceabilityForOrder(orderId: string): Promise<ShipmentActionResult> {
+  const client = serviceClient();
+  if (!client) return { ok: false, code: "server_config", message: "Service client unavailable" };
+  const ctx = await loadOrderForServiceability(client, orderId);
+  if (!ctx) return { ok: false, code: "order_not_found" };
+  if (ctx.order.payment_status !== "paid") return { ok: false, code: "unpaid" };
+  const pickup = process.env["SHIPROCKET_PICKUP_PINCODE"]?.trim() || "110001";
+  const check = await checkServiceability({
+    pickupPincode: pickup,
+    deliveryPincode: String(ctx.order.shipping_pincode),
+    weightKg: ctx.weightKg,
+    cod: false,
+  });
+  if (!check.ok) {
+    return { ok: false, code: check.error.code, message: check.error.message };
+  }
+  return { ok: true, code: "serviceability_ok", detail: check.raw };
+}
+
 export async function executeGstoreShipmentAdminAction(
   orderId: string,
   action: GstoreShipmentAction,
 ): Promise<ShipmentActionResult> {
+  if (action === "check_serviceability") {
+    return runCheckServiceabilityForOrder(orderId);
+  }
+
   if (!shiprocketLiveEnabled()) {
     if (action === "create_shipment" || action === "retry_shipment") {
       const pending = await createGstoreShipmentIfEligible(orderId);
@@ -120,23 +143,6 @@ export async function executeGstoreShipmentAdminAction(
       .eq("id", failedRow.id);
     const result = await runFullCreatePipeline(orderId, client, true);
     return result;
-  }
-
-  if (action === "check_serviceability") {
-    const ctx = await loadOrderForServiceability(client, orderId);
-    if (!ctx) return { ok: false, code: "order_not_found" };
-    if (ctx.order.payment_status !== "paid") return { ok: false, code: "unpaid" };
-    const pickup = process.env["SHIPROCKET_PICKUP_PINCODE"]?.trim() || "110001";
-    const check = await checkServiceability({
-      pickupPincode: pickup,
-      deliveryPincode: String(ctx.order.shipping_pincode),
-      weightKg: ctx.weightKg,
-      cod: false,
-    });
-    if (!check.ok) {
-      return { ok: false, code: check.error.code, message: check.error.message };
-    }
-    return { ok: true, code: "serviceability_ok", detail: check.raw };
   }
 
   const shipment = await latestShipment(client, orderId);
