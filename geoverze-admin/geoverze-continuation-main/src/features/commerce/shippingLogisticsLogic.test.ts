@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  NON_STOREFRONT_SHIPPING_LOGISTICS_SLUGS,
   ORBIT_ALIAS_SLUG,
   ORBIT_CANONICAL_FULFILLMENT_SLUG,
   PURCHASABLE_PHYSICAL_SKUS,
+  PURCHASABLE_PHYSICAL_SKU_SLUGS,
 } from "./shippingLogisticsCatalog";
 import {
   assertAdminRpcShape,
@@ -18,9 +20,49 @@ import {
   validateMeasurementValue,
 } from "./shippingLogisticsLogic";
 
+/** Mirrored from geoverze-public STOREFRONT_TEES + ACCESSORIES_STICKER_SLUGS + ORBIT legacy slug. */
+const STOREFRONT_PHYSICAL_SHIPPING_SLUGS = [
+  "cherry-blossom-tshirt",
+  "golden-arc-tshirt",
+  "orbit-tshirt",
+  "ignite",
+  "eden",
+  "pace",
+  "eclipse",
+  "vanta-midnight",
+  "vanta-sage",
+  "monogram-espresso",
+  "monogram-starlight",
+  "earthform-obsidian",
+  "earthform-umber",
+  "flux-crimson",
+  "flux-obsidian",
+  "vertical-bordeaux",
+  "vertical-pacific-teal",
+  "different-by-default",
+  "off-the-map",
+  "main-character-energy",
+  "the-random-archive",
+  ORBIT_ALIAS_SLUG,
+] as const;
+
 describe("catalogue listing", () => {
-  it("lists 27 purchasable physical SKUs", () => {
-    expect(PURCHASABLE_PHYSICAL_SKUS).toHaveLength(27);
+  it("lists 22 live storefront purchasable physical SKUs", () => {
+    expect(PURCHASABLE_PHYSICAL_SKUS).toHaveLength(22);
+  });
+
+  it("excludes legacy non-storefront PRIME tees from the active catalogue", () => {
+    for (const slug of NON_STOREFRONT_SHIPPING_LOGISTICS_SLUGS) {
+      expect(PURCHASABLE_PHYSICAL_SKU_SLUGS).not.toContain(slug);
+    }
+    expect(NON_STOREFRONT_SHIPPING_LOGISTICS_SLUGS).toHaveLength(5);
+  });
+
+  it("includes every live storefront physical product slug", () => {
+    for (const slug of STOREFRONT_PHYSICAL_SHIPPING_SLUGS) {
+      expect(PURCHASABLE_PHYSICAL_SKU_SLUGS).toContain(slug);
+    }
+    expect(STOREFRONT_PHYSICAL_SHIPPING_SLUGS).toHaveLength(22);
   });
 
   it("merges RPC rows with catalogue metadata", () => {
@@ -37,17 +79,17 @@ describe("catalogue listing", () => {
         admin_notes: "",
       },
     ]);
-    expect(merged).toHaveLength(27);
+    expect(merged).toHaveLength(22);
     const ignite = merged.find((r) => r.slug === "ignite");
     expect(ignite?.name).toBe("IGNITE");
     expect(ignite?.computed_ready).toBe(true);
   });
 
   it("detects missing fulfillment records", () => {
-    expect(missingFulfillmentSlugs([])).toHaveLength(27);
+    expect(missingFulfillmentSlugs([])).toHaveLength(22);
     expect(
       missingFulfillmentSlugs([{ product_slug: "ignite" } as never]),
-    ).toHaveLength(26);
+    ).toHaveLength(21);
   });
 });
 
@@ -122,7 +164,7 @@ describe("filters summary and csv", () => {
       collection: "all",
       readiness: "incomplete",
     });
-    expect(incomplete).toHaveLength(27);
+    expect(incomplete).toHaveLength(22);
     const bloom = filterShippingLogisticsRows(rows, {
       query: "bloom",
       collection: "all",
@@ -146,9 +188,9 @@ describe("filters summary and csv", () => {
       },
     ]);
     const summary = summarizeShippingLogistics(rows);
-    expect(summary.totalSkus).toBe(27);
+    expect(summary.totalSkus).toBe(22);
     expect(summary.readyToShip).toBe(1);
-    expect(summary.readinessPercent).toBeCloseTo(3.7, 0);
+    expect(summary.readinessPercent).toBeCloseTo(4.5, 0);
   });
 
   it("exports csv rows without secrets", () => {
@@ -156,6 +198,15 @@ describe("filters summary and csv", () => {
     const csv = shippingLogisticsToCsvRows(rows);
     expect(csv[0]?.[1]).toBe(PURCHASABLE_PHYSICAL_SKUS[0]?.slug);
     expect(csv.every((line) => line.length === 12)).toBe(true);
+  });
+});
+
+describe("catalogue data safety", () => {
+  it("does not reference destructive fulfillment cleanup in logistics logic", async () => {
+    const source = await import("./shippingLogisticsLogic?raw" as string);
+    const text = typeof source.default === "string" ? source.default : "";
+    expect(text).not.toMatch(/DELETE\s+FROM/i);
+    expect(text).not.toMatch(/TRUNCATE/i);
   });
 });
 

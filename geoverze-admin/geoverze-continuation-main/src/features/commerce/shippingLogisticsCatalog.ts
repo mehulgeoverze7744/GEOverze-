@@ -21,16 +21,21 @@ export const ORBIT_ALIAS_GROUP = [ORBIT_CANONICAL_FULFILLMENT_SLUG, ORBIT_ALIAS_
 export const BLOOM_SLUG = "cherry-blossom-tshirt" as const;
 export const BLOOM_SUSPICIOUS_WEIGHT_G = 5;
 
-/** All purchasable physical SKUs shown in Shipping Logistics (27). */
+/**
+ * Legacy price-catalog PRIME tees not merchandised on the live GVRZE storefront
+ * (see STOREFRONT_TEES in geoverze-public-main). Excluded from shipping logistics only.
+ */
+export const NON_STOREFRONT_SHIPPING_LOGISTICS_SLUGS = [
+  "continents-tee",
+  "country-silhouette-tee",
+  "meridian-tee",
+  "latitude-longitude-tee",
+  "tshirt-know-the-capital",
+] as const;
+
+/** Live storefront purchasable physical SKUs (22). Mirrors STOREFRONT_TEES + stickers + ORBIT legacy slug. */
 export const PURCHASABLE_PHYSICAL_SKUS: readonly PurchasablePhysicalSku[] = [
   { slug: "cherry-blossom-tshirt", name: "BLOOM", collection: "PRIME", variantsLabel: "Sizes S–XXL" },
-  { slug: "continents-tee", name: "Seven Continents Tee", collection: "PRIME", variantsLabel: "Sizes S–XXL" },
-  {
-    slug: "country-silhouette-tee",
-    name: "Country Silhouette Tee",
-    collection: "PRIME",
-    variantsLabel: "Sizes S–XXL",
-  },
   {
     slug: "different-by-default",
     name: "DIFFERENT BY DEFAULT",
@@ -66,18 +71,11 @@ export const PURCHASABLE_PHYSICAL_SKUS: readonly PurchasablePhysicalSku[] = [
   { slug: "golden-arc-tshirt", name: "TERRA", collection: "PRIME", variantsLabel: "Sizes S–XXL" },
   { slug: "ignite", name: "IGNITE", collection: "PRIME", variantsLabel: "Sizes S–XXL" },
   {
-    slug: "latitude-longitude-tee",
-    name: "Lat/Long Coordinates Tee",
-    collection: "PRIME",
-    variantsLabel: "Sizes S–XXL",
-  },
-  {
     slug: "main-character-energy",
     name: "MAIN CHARACTER ENERGY",
     collection: "Accessories",
     variantsLabel: "One size (sticker)",
   },
-  { slug: "meridian-tee", name: "Meridian Tee", collection: "PRIME", variantsLabel: "Sizes S–XXL" },
   {
     slug: "monogram-espresso",
     name: "MONOGRAM — Espresso",
@@ -104,12 +102,6 @@ export const PURCHASABLE_PHYSICAL_SKUS: readonly PurchasablePhysicalSku[] = [
     name: "THE RANDOM ARCHIVE",
     collection: "Accessories",
     variantsLabel: "One size (sticker)",
-  },
-  {
-    slug: "tshirt-know-the-capital",
-    name: "I KNOW THE CAPITAL. YOU KNOW THE VIBES.",
-    collection: "PRIME",
-    variantsLabel: "Sizes S–XXL",
   },
   {
     slug: "vanta-midnight",
