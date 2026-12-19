@@ -1,10 +1,6 @@
 /**
  * Node webhook handler for POST /api/webhooks/razorpay.
- * Mirrors supabase/functions/razorpay-webhook so local `npm run dev`
- * can receive Razorpay TEST webhooks without deploying Edge Functions.
- *
- * Production should still use the Edge Function URL unless this app
- * origin is registered in the Razorpay dashboard.
+ * Production: https://gvrze.com/api/webhooks/razorpay
  */
 
 import { createClient } from "@supabase/supabase-js";
@@ -13,16 +9,13 @@ import { hmacSha256Hex, verifyRazorpayWebhookSignature } from "./razorpayCrypto"
 import {
   extractGstoreWebhookRefs,
   extractSubscriptionWebhookRefs,
-  isMembershipCommerceWebhook,
-  isMembershipOrderWebhook,
-  RAZORPAY_GSTORE_EVENTS,
-  RAZORPAY_SUBSCRIPTION_EVENTS,
   resolveRazorpayWebhookEventId,
   shouldSkipProcessedWebhook,
   type RazorpayWebhookEnvelope,
 } from "./razorpayWebhookLogic";
 import { normalizeRazorpayPaymentId } from "./membershipRazorpayReconcileLogic";
 import { getRazorpayWebhookSecret } from "./razorpayServer";
+import { processRazorpayWebhookEnvelope } from "./razorpayWebhookProcessor.server";
 
 function serviceClient() {
   const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"] ?? "";
@@ -46,6 +39,9 @@ export async function handleRazorpayWebhookRequest(request: Request): Promise<Re
 
   const rawBody = await request.text();
   const signature = request.headers.get("x-razorpay-signature") ?? "";
+  if (!signature.trim()) {
+    return new Response("Missing signature", { status: 400 });
+  }
   if (
     !verifyRazorpayWebhookSignature({
       webhookSecret,
@@ -86,150 +82,49 @@ export async function handleRazorpayWebhookRequest(request: Request): Promise<Re
     return new Response("OK — duplicate", { status: 200 });
   }
 
-  try {
-    if (RAZORPAY_GSTORE_EVENTS.has(eventType) && !isMembershipCommerceWebhook(envelope)) {
-      const refs = extractGstoreWebhookRefs(envelope);
-      const outcome = eventType === "payment.failed" ? "failed" : "success";
-      await supabase.rpc("fulfill_gstore_order_from_webhook", {
-        p_provider_order_id: refs.rzpOrderId ?? "",
-        p_provider_payment_id: refs.rzpPaymentId ?? "",
-        p_gstore_order_id: refs.gstoreOrderId,
-        p_gstore_payment_id: refs.gstorePaymentId,
-        p_outcome: outcome,
-      });
-      if (outcome === "success" && refs.gstoreOrderId) {
-        const { schedulePaidGstoreOrderNotifications } =
-          await import("@/lib/notifications/commerceNotifications.server");
-        schedulePaidGstoreOrderNotifications(refs.gstoreOrderId);
-      }
-    }
+  const subRefs = extractSubscriptionWebhookRefs(envelope);
+  const gstoreRefs = extractGstoreWebhookRefs(envelope);
+  const payId =
+    normalizeRazorpayPaymentId(subRefs.rzpPaymentId) ??
+    normalizeRazorpayPaymentId(gstoreRefs.rzpPaymentId);
+  const orderId =
+    subRefs.rzpSubscriptionId?.startsWith("order_")
+      ? subRefs.rzpSubscriptionId
+      : gstoreRefs.rzpOrderId;
 
-    const subRefs = extractSubscriptionWebhookRefs(envelope);
-    const rzpSub = subRefs.rzpSubscriptionId;
-    if (subRefs.checkout === "membership_upgrade") {
-      if (eventType === "payment.captured" || eventType === "order.paid") {
-        const payId = normalizeRazorpayPaymentId(subRefs.rzpPaymentId);
-        const orderId =
-          subRefs.rzpSubscriptionId?.startsWith("order_") ? subRefs.rzpSubscriptionId : null;
-        let upgradePaymentId = subRefs.upgradePaymentId;
-        if (!upgradePaymentId && orderId) {
-          const { data: billingByOrder } = await supabase
-            .from("billing_payments")
-            .select("id")
-            .eq("provider_subscription_id", orderId)
-            .eq("metadata->>payment_type", "upgrade")
-            .eq("status", "pending")
-            .order("created_at", { ascending: false })
-            .limit(1)
-            .maybeSingle();
-          upgradePaymentId = billingByOrder?.id ?? null;
-        }
-        if (payId && upgradePaymentId) {
-          const { data: billing } = await supabase
-            .from("billing_payments")
-            .select("user_id, status, charge_amount_minor, provider_subscription_id")
-            .eq("id", upgradePaymentId)
-            .maybeSingle();
-          if (billing?.status === "pending" && billing.user_id) {
-            const { fetchRazorpayPayment } = await import("./razorpayServer");
-            const { assertCapturedPayment } = await import("./razorpayCrypto");
-            try {
-              const payment = await fetchRazorpayPayment(payId);
-              const expectedOrder = billing.provider_subscription_id ?? orderId ?? "";
-              const check = assertCapturedPayment(
-                {
-                  status: payment.status,
-                  amount: payment.amount,
-                  currency: payment.currency,
-                  orderId: payment.order_id ?? null,
-                  captured: payment.captured,
-                },
-                {
-                  amountMinor: Number(billing.charge_amount_minor ?? 0),
-                  currency: "INR",
-                  orderId: expectedOrder.startsWith("order_") ? expectedOrder : undefined,
-                },
-              );
-              if (check.ok) {
-                const { razorpayPaymentCaptureAnchorIso } = await import("./razorpayCaptureTime");
-                const captureAt = razorpayPaymentCaptureAnchorIso(payment);
-                await supabase.rpc("confirm_razorpay_upgrade_for_user", {
-                  p_user_id: billing.user_id,
-                  p_upgrade_payment_id: upgradePaymentId,
-                  p_provider_payment_id: payId,
-                  p_capture_at: captureAt,
-                });
-              }
-            } catch (webhookUpgradeErr) {
-              console.warn(
-                "[razorpay-webhook] upgrade reconcile skipped:",
-                webhookUpgradeErr instanceof Error ? webhookUpgradeErr.message : "unknown",
-              );
-            }
-          }
-        }
-      }
-    } else if (
-      rzpSub &&
-      (RAZORPAY_SUBSCRIPTION_EVENTS.has(eventType) ||
-        eventType === "payment.captured" ||
-        eventType === "order.paid")
-    ) {
-      await supabase.rpc("apply_razorpay_subscription_event", {
-        p_event_type: RAZORPAY_SUBSCRIPTION_EVENTS.has(eventType)
-          ? eventType
-          : "subscription.charged",
-        p_provider_subscription_id: rzpSub,
-        p_provider_payment_id: subRefs.rzpPaymentId,
-        p_internal_subscription_id: subRefs.internalSubscriptionId,
-        p_period_key: null,
-      });
-      if (
-        subRefs.internalSubscriptionId ||
-        rzpSub
-      ) {
-        const { scheduleMembershipEmailFromVerifiedEvent } =
-          await import("@/lib/notifications/membershipEmails.server");
-        scheduleMembershipEmailFromVerifiedEvent({
-          providerEvent: eventType,
-          subscriptionId: subRefs.internalSubscriptionId,
-          providerSubscriptionId: rzpSub,
-          providerPaymentId: subRefs.rzpPaymentId,
-          checkout: subRefs.checkout,
-          failureDetail: subRefs.failureDetail,
-        });
-      }
+  if (claimed?.id) {
+    const { error: patchErr } = await supabase.rpc("patch_payment_webhook_event_context", {
+      p_id: claimed.id,
+      p_provider_payment_id: payId,
+      p_provider_order_id: orderId,
+    });
+    if (patchErr) {
+      console.warn("[razorpay-webhook] context patch skipped:", patchErr.message);
+    }
+  }
+
+  try {
+    const result = await processRazorpayWebhookEnvelope({
+      supabase,
+      eventType,
+      envelope,
+    });
+
+    if (!result.ok && result.retryable !== false) {
+      throw new Error(`${result.area}: ${result.message}`);
     }
 
     if (
-      eventType === "payment.failed" &&
-      (isMembershipOrderWebhook(envelope) || subRefs.rzpSubscriptionId || subRefs.internalSubscriptionId)
+      result.ok &&
+      (result.area === "membership_checkout" ||
+        result.area === "membership_upgrade" ||
+        result.area === "recurring_subscription" ||
+        eventType === "payment.failed")
     ) {
-      if (subRefs.internalSubscriptionId) {
-        const failureReason =
-          typeof subRefs.failureDetail === "string" && subRefs.failureDetail.trim().length > 0
-            ? subRefs.failureDetail.trim().slice(0, 500)
-            : "Razorpay payment.failed";
-        const payId = normalizeRazorpayPaymentId(subRefs.rzpPaymentId);
-        const patch: { status: string; failure_reason: string; provider_payment_id?: string } = {
-          status: "failed",
-          failure_reason: failureReason,
-        };
-        if (payId) patch.provider_payment_id = payId;
-        await supabase
-          .from("billing_payments")
-          .update(patch)
-          .eq("subscription_id", subRefs.internalSubscriptionId)
-          .in("status", ["pending", "created"]);
-        await supabase.rpc("release_membership_checkout_attempt", {
-          p_subscription_id: subRefs.internalSubscriptionId,
-          p_reason: failureReason,
-        });
-      }
       const { scheduleMembershipEmailFromVerifiedEvent } =
         await import("@/lib/notifications/membershipEmails.server");
       scheduleMembershipEmailFromVerifiedEvent({
-        providerEvent: "payment.failed",
+        providerEvent: eventType,
         subscriptionId: subRefs.internalSubscriptionId,
         providerSubscriptionId: subRefs.rzpSubscriptionId,
         providerPaymentId: subRefs.rzpPaymentId,
@@ -239,12 +134,18 @@ export async function handleRazorpayWebhookRequest(request: Request): Promise<Re
     }
 
     if (claimed?.id) {
+      const ack = result.ok || result.retryable === false;
       await supabase.rpc("mark_payment_webhook_event", {
         p_id: claimed.id,
-        p_processed: true,
-        p_error: null,
+        p_processed: ack,
+        p_error: result.ok ? null : result.message,
       });
     }
+
+    if (!result.ok && result.retryable === false) {
+      console.warn("[razorpay-webhook] rejected:", result.area, result.message);
+    }
+
     return new Response("OK", { status: 200 });
   } catch (err) {
     console.error("[razorpay-webhook] processing error:", err);

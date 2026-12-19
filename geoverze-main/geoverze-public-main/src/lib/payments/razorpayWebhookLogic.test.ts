@@ -7,6 +7,7 @@ import {
   isMembershipCommerceWebhook,
   isMembershipSubscriptionPaymentWebhook,
   resolveRazorpayWebhookEventId,
+  shouldProcessGstoreWebhookEvent,
   shouldSkipProcessedWebhook,
 } from "./razorpayWebhookLogic.ts";
 
@@ -201,6 +202,37 @@ test("extractSubscriptionWebhookRefs does not treat Gstore orders as membership"
     },
   });
   assert.equal(refs.rzpSubscriptionId, null);
+});
+
+test("duplicate payment events get distinct idempotency keys", () => {
+  assert.notEqual(
+    resolveRazorpayWebhookEventId({
+      envelopeId: "evt_a",
+      eventType: "payment.captured",
+      rawBodyHash: "one",
+    }),
+    resolveRazorpayWebhookEventId({
+      envelopeId: "evt_b",
+      eventType: "payment.captured",
+      rawBodyHash: "two",
+    }),
+  );
+});
+
+test("shouldProcessGstoreWebhookEvent ignores membership upgrade orders", () => {
+  const envelope = {
+    event: "order.paid",
+    payload: {
+      payment: {
+        entity: {
+          id: "pay_upg",
+          order_id: "order_upg",
+          notes: { checkout: "membership_upgrade", upgrade_payment_id: "uuid" },
+        },
+      },
+    },
+  };
+  assert.equal(shouldProcessGstoreWebhookEvent("order.paid", envelope), false);
 });
 
 test("extractSubscriptionWebhookRefs reads membership notes from the order entity", () => {

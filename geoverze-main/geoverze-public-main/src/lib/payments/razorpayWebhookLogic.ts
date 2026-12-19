@@ -167,6 +167,30 @@ export const RAZORPAY_GSTORE_EVENTS = new Set([
   "order.paid",
 ]);
 
+export const RAZORPAY_PAYMENT_CAPTURE_EVENTS = new Set(["payment.captured", "order.paid"]);
+
+export const RAZORPAY_PAYMENT_OUTCOME_EVENTS = new Set([
+  "payment.captured",
+  "order.paid",
+  "payment.failed",
+  "payment.authorized",
+]);
+
+export function isRecurringRazorpaySubscriptionRef(providerRef: string | null | undefined): boolean {
+  return typeof providerRef === "string" && providerRef.startsWith("sub_");
+}
+
+export function shouldProcessGstoreWebhookEvent(
+  eventType: string,
+  envelope: RazorpayWebhookEnvelope,
+): boolean {
+  if (!RAZORPAY_GSTORE_EVENTS.has(eventType)) return false;
+  if (isMembershipCommerceWebhook(envelope)) return false;
+  const refs = extractGstoreWebhookRefs(envelope);
+  if (isMembershipOrderWebhook(envelope)) return false;
+  return Boolean(refs.rzpOrderId || refs.gstoreOrderId);
+}
+
 export const RAZORPAY_SUBSCRIPTION_EVENTS = new Set([
   "subscription.authenticated",
   "subscription.activated",
