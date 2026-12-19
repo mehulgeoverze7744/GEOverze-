@@ -14,6 +14,8 @@ $$;
 
 REVOKE ALL ON FUNCTION public.gstore_resolve_fulfillment_slug(text) FROM PUBLIC;
 
+-- List RPC: preserve production notification/email joins; resolve fulfilment slug on logistics check only.
+
 CREATE OR REPLACE FUNCTION public.admin_list_gstore_shipping_summaries()
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -61,7 +63,7 @@ BEGIN
         SELECT n.status
         FROM commerce_notifications n
         WHERE n.kind = 'gstore_order'
-          AND n.source_id = o.id
+          AND n.source_id = o.id::text
           AND n.channel = 'email'
         LIMIT 1
       ) cn_email ON TRUE
@@ -70,7 +72,7 @@ BEGIN
 END;
 $$;
 
--- Detail RPC: load fulfilment for resolved slugs (canonical rows attach to legacy lines in admin client).
+-- Detail RPC: preserve production notification matching; resolve fulfilment slugs for legacy ORBIT lines.
 
 CREATE OR REPLACE FUNCTION public.admin_get_gstore_order_shipping_detail(p_order_id uuid)
 RETURNS jsonb
@@ -121,12 +123,15 @@ BEGIN
   INTO v_notifications
   FROM commerce_notifications n
   WHERE (
-    n.source_id = p_order_id
+    n.source_id = p_order_id::text
     AND n.kind IN ('gstore_order', 'gstore_order_cancelled', 'gstore_order_refunded')
   )
   OR (
     v_shipment_id IS NOT NULL
-    AND n.source_id = v_shipment_id
+    AND (
+      n.source_id = v_shipment_id::text
+      OR n.source_id LIKE v_shipment_id::text || ':%'
+    )
     AND n.kind LIKE 'gstore_shipment_%'
   );
 

@@ -25,4 +25,20 @@ describe("Phase 4D migration SQL contract", () => {
       "REVOKE ALL ON FUNCTION public.gstore_resolve_fulfillment_slug(text) FROM PUBLIC",
     );
   });
+
+  it("preserves production notification and email-status SQL (membership transactional emails)", () => {
+    expect(sql).toContain("n.source_id = o.id::text");
+    expect(sql).toContain("n.source_id = p_order_id::text");
+    expect(sql).toContain("n.source_id = v_shipment_id::text");
+    expect(sql).toContain("OR n.source_id LIKE v_shipment_id::text || ':%'");
+  });
+
+  it("uses resolver only for fulfilment lookups", () => {
+    expect(sql).toContain(
+      "ON f.product_slug = public.gstore_resolve_fulfillment_slug(i.product_slug)",
+    );
+    expect(sql).toContain(
+      "SELECT DISTINCT public.gstore_resolve_fulfillment_slug(i.product_slug)",
+    );
+  });
 });
