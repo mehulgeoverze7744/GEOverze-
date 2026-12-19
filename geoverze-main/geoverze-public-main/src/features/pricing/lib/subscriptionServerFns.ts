@@ -688,6 +688,7 @@ const StatusSubSchema = z.object({
   access_token: z.string().min(10),
   subscription_id: z.string().min(1).optional(),
   payment_id: z.string().min(1).optional(),
+  upgrade_payment_id: z.string().uuid().optional(),
 });
 
 export type SubscriptionPaymentStatusResult = {
@@ -724,9 +725,20 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
 
     const { resolveSubscriptionIdFromRazorpayPayment, confirmMembershipFromRazorpayApiPayment } =
       await import("@/lib/payments/membershipRazorpayActivate.server");
+    const {
+      resolveUpgradePaymentIdForUser,
+      confirmUpgradeFromRazorpayApiPayment,
+      reconcilePendingUpgradeFromRazorpayApi,
+    } = await import("@/lib/payments/membershipRazorpayUpgradeActivate.server");
     const { normalizeRazorpayPaymentId } = await import(
       "@/lib/payments/membershipRazorpayReconcileLogic"
     );
+
+    const upgradePaymentId = await resolveUpgradePaymentIdForUser(sb, {
+      upgrade_payment_id: data.upgrade_payment_id,
+      payment_id: data.payment_id,
+      subscription_id: data.subscription_id,
+    });
 
     let subscriptionId =
       (await resolveOwnedCheckoutSubscriptionId(sb, {
@@ -738,7 +750,21 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
 
     const urlPaymentId = normalizeRazorpayPaymentId(data.payment_id);
     let reconcileHint: SubscriptionPaymentStatusResult["reconcile_hint"] = null;
-    if (urlPaymentId && subscriptionId) {
+    if (upgradePaymentId) {
+      const upgradeOutcome = urlPaymentId
+        ? await confirmUpgradeFromRazorpayApiPayment({
+            userClient: sb,
+            upgradePaymentId,
+            providerPaymentId: urlPaymentId,
+          })
+        : await reconcilePendingUpgradeFromRazorpayApi({
+            userClient: sb,
+            upgradePaymentId,
+          });
+      if (upgradeOutcome === "gateway_unavailable") reconcileHint = "gateway_unreachable";
+      if (upgradeOutcome === "payment_not_captured") reconcileHint = "payment_not_captured";
+      if (upgradeOutcome === "confirm_failed") reconcileHint = "confirm_failed";
+    } else if (urlPaymentId && subscriptionId) {
       const activateOutcome = await confirmMembershipFromRazorpayApiPayment({
         userClient: sb,
         subscriptionId,
@@ -850,21 +876,49 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
       };
     }
 
-    const { data: payment } = await sb
-      .from("billing_payments")
-      .select("provider_payment_id, status")
-      .eq("subscription_id", display.id)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    let upgradeBillingSucceeded = false;
+    let upgradeBillingStatus: string | null = null;
+    let upgradePaymentRef: string | null = null;
+    if (upgradePaymentId) {
+      const { data: upgBill } = await sb
+        .from("billing_payments")
+        .select("status, plan_tier, provider_payment_id")
+        .eq("id", upgradePaymentId)
+        .maybeSingle();
+      upgradeBillingSucceeded = upgBill?.status === "succeeded";
+      upgradeBillingStatus = (upgBill?.status as string) ?? null;
+      upgradePaymentRef = (upgBill?.provider_payment_id as string) ?? null;
+      if (upgBill?.plan_tier && checkout && upgradeBillingSucceeded) {
+        checkout = { ...checkout, plan_tier: upgBill.plan_tier };
+      }
+    }
+
+    const { data: payment } = upgradePaymentId
+      ? await sb
+          .from("billing_payments")
+          .select("provider_payment_id, status")
+          .eq("id", upgradePaymentId)
+          .maybeSingle()
+      : await sb
+          .from("billing_payments")
+          .select("provider_payment_id, status")
+          .eq("subscription_id", display.id)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
 
     const checkoutActivated =
-      checkout != null && (checkout.status === "active" || checkout.status === "trialing");
+      upgradeBillingSucceeded ||
+      (checkout != null && (checkout.status === "active" || checkout.status === "trialing"));
+    const upgradeCheckoutPending =
+      Boolean(upgradePaymentId) && !upgradeBillingSucceeded && upgradeBillingStatus === "pending";
     const checkoutPending =
-      checkout != null &&
-      (checkout.status === "pending" ||
-        checkout.status === "incomplete" ||
-        checkout.status === "past_due");
+      upgradeCheckoutPending ||
+      (!upgradeBillingSucceeded &&
+        checkout != null &&
+        (checkout.status === "pending" ||
+          checkout.status === "incomplete" ||
+          checkout.status === "past_due"));
 
     return {
       found: true,
@@ -875,8 +929,12 @@ export const getSubscriptionPaymentStatusFn = createServerFn({ method: "POST" })
       plan_tier: display.plan_tier,
       billing_interval: display.billing_interval,
       current_period_end: display.current_period_end,
-      payment_id: payment?.provider_payment_id ?? data.payment_id ?? null,
-      payment_status: payment?.status ?? null,
+      payment_id:
+        (upgradePaymentRef?.startsWith("pay_") ? upgradePaymentRef : null) ??
+        payment?.provider_payment_id ??
+        data.payment_id ??
+        null,
+      payment_status: payment?.status ?? upgradeBillingStatus ?? null,
       checkout_subscription_id: checkout?.id ?? null,
       continuing_subscription_id: continuing?.id ?? null,
       reconcile_hint: checkoutPending ? reconcileHint : null,
