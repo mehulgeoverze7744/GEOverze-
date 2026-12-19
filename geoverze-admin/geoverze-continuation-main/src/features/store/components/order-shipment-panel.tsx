@@ -14,7 +14,15 @@ import {
   runGstoreShipmentAction,
   upsertGstoreProductFulfillment,
 } from "@/features/commerce/shippingApi";
+import { fetchGstoreShiprocketLiveMode } from "@/features/commerce/gstoreShipmentServerBridge";
+import { getShipmentActionDecision } from "@/features/store/shipmentActionPolicy";
 import type { FulfillmentRow, GstoreShipmentAction } from "@/features/store/shipment-types";
+import {
+  InternalPendingShipmentCallout,
+  ShiprocketLiveModeBanner,
+} from "@/features/store/components/shiprocket-live-mode-banner";
+import { adminKeys } from "@/lib/admin/keys";
+import { useAdminQuery } from "@/lib/admin/hooks";
 import { formatDate } from "@/features/users/format";
 
 const ACTION_LABELS: Record<GstoreShipmentAction, string> = {
@@ -42,6 +50,8 @@ export function OrderShipmentPanel({
   const [detail, setDetail] = useState<Awaited<ReturnType<typeof fetchGstoreOrderShippingDetail>> | null>(null);
   const [fulfillmentDrafts, setFulfillmentDrafts] = useState<FulfillmentDraft[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  const liveQuery = useAdminQuery(adminKeys.gstoreShiprocketLive, fetchGstoreShiprocketLiveMode);
+  const shiprocketLive = Boolean(liveQuery.data);
 
   const load = async () => {
     setLoading(true);
@@ -118,9 +128,19 @@ export function OrderShipmentPanel({
   }
 
   const logisticsIncomplete = fulfillmentDrafts.some((f) => f.requires_shipping && !f.logistics_ready);
+  const providerOrderId = shipment?.["provider_order_id"];
+  const providerShipmentId = shipment?.["provider_shipment_id"];
+  const awbValue = shipment?.["awb"] != null ? String(shipment["awb"]) : null;
 
   return (
     <div className="space-y-6">
+      <ShiprocketLiveModeBanner liveEnabled={shiprocketLive} />
+      <InternalPendingShipmentCallout
+        shipmentStatus={shipmentStatus}
+        awb={awbValue}
+        providerOrderId={providerOrderId != null ? String(providerOrderId) : null}
+        providerShipmentId={providerShipmentId != null ? String(providerShipmentId) : null}
+      />
       {logisticsIncomplete && (
         <Alert variant="destructive">
           <AlertTriangle className="size-4" aria-hidden="true" />
@@ -188,31 +208,45 @@ export function OrderShipmentPanel({
         </ul>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {(Object.keys(ACTION_LABELS) as GstoreShipmentAction[]).map((action) => (
-          <Button
-            key={action}
-            size="sm"
-            variant={action === "retry_shipment" ? "outline" : "default"}
-            disabled={
-              Boolean(actionBusy) ||
-              (action === "create_shipment" && paymentStatus !== "paid") ||
-              (action === "create_shipment" && logisticsIncomplete)
-            }
-            onClick={() => void runAction(action)}
-          >
-            {actionBusy === action ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Truck className="size-4" aria-hidden="true" />
-            )}
-            {ACTION_LABELS[action]}
+      <div className="space-y-2">
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(ACTION_LABELS) as GstoreShipmentAction[]).map((action) => {
+            const decision = getShipmentActionDecision({
+              action,
+              paymentStatus,
+              shipmentStatus,
+              logisticsIncomplete,
+              shiprocketLiveEnabled: shiprocketLive,
+              hasProviderShipmentId:
+                providerShipmentId != null && String(providerShipmentId).trim().length > 0,
+              hasAwb: Boolean(awbValue?.trim()),
+            });
+            return (
+              <Button
+                key={action}
+                size="sm"
+                variant={action === "retry_shipment" ? "outline" : "default"}
+                disabled={Boolean(actionBusy) || !decision.allowed}
+                title={!decision.allowed ? decision.reason : decision.reason || undefined}
+                onClick={() => void runAction(action)}
+              >
+                {actionBusy === action ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Truck className="size-4" aria-hidden="true" />
+                )}
+                {ACTION_LABELS[action]}
+              </Button>
+            );
+          })}
+          <Button size="sm" variant="ghost" onClick={() => void load()} disabled={loading}>
+            <RefreshCw className="size-4" aria-hidden="true" />
+            Refresh
           </Button>
-        ))}
-        <Button size="sm" variant="ghost" onClick={() => void load()} disabled={loading}>
-          <RefreshCw className="size-4" aria-hidden="true" />
-          Refresh
-        </Button>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Disabled actions show a reason on hover. Server-side checks always apply even if an action is enabled.
+        </p>
       </div>
 
       <div className="space-y-3">

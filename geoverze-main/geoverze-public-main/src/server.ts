@@ -106,10 +106,14 @@ export default {
           );
         }
       }
-      if (request.method === "POST" && pathname === "/api/admin/gstore/shipment") {
-        const { handleAdminGstoreShipmentRequest } =
-          await import("./lib/shipping/adminGstoreShipmentHandler.server.ts");
-        return handleAdminGstoreShipmentRequest(request);
+      if (
+        pathname === "/api/admin/gstore/shipment" ||
+        pathname === "/api/admin/gstore/shipping-config"
+      ) {
+        const { dispatchAdminGstoreShippingApiRequest } = await import(
+          "./lib/shipping/adminGstoreShippingApiRoute.server.ts"
+        );
+        return dispatchAdminGstoreShippingApiRequest(request, pathname);
       }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

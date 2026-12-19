@@ -33,9 +33,21 @@ export function filterProducts(
   });
 }
 
+export function orderSearchHaystack(order: StoreOrder): string[] {
+  const fields = [
+    order.id,
+    order.orderNumber,
+    order.customer,
+    order.email,
+    order.channel,
+  ];
+  if (order.awb?.trim()) fields.push(order.awb);
+  return fields;
+}
+
 export function filterOrders(orders: StoreOrder[], query: string, filters: OrderFilterState) {
   return orders.filter((order) => {
-    if (!matches([order.id, order.customer, order.email, order.channel], query)) return false;
+    if (!matches(orderSearchHaystack(order), query)) return false;
     if (filters.status !== "all" && order.status !== filters.status) return false;
     if (filters.channel !== "all" && order.channel !== filters.channel) return false;
     if (!matchesShipmentFilter(order.shipmentFilterBucket, filters.shipment)) return false;

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Download, RefreshCw, Truck, Undo2, XCircle } from "lucide-react";
 
@@ -21,6 +21,9 @@ import { buildOrderColumns } from "@/features/store/columns";
 import { orderStatusSeries } from "@/features/store/data";
 import { fetchMappedGstoreOrders, fetchMappedStoreProducts } from "@/features/store/live";
 import { updateGstoreOrder } from "@/features/commerce/api";
+import { fetchGstoreShiprocketLiveMode } from "@/features/commerce/gstoreShipmentServerBridge";
+import { ShiprocketLiveModeBanner } from "@/features/store/components/shiprocket-live-mode-banner";
+import { isInternalPendingShipment } from "@/features/store/shipmentStatus";
 import { adminKeys } from "@/lib/admin/keys";
 import { useAdminQuery } from "@/lib/admin/hooks";
 import { useAdminRealtime } from "@/lib/admin/realtime";
@@ -33,7 +36,13 @@ import { formatDate } from "@/features/users/format";
 import { downloadCsv } from "@/lib/admin/csv";
 import { money, num } from "@/lib/format";
 
+type OrdersSearch = { order?: string; tab?: string };
+
 export const Route = createFileRoute("/store/orders")({
+  validateSearch: (search: Record<string, unknown>): OrdersSearch => ({
+    order: typeof search.order === "string" ? search.order : undefined,
+    tab: typeof search.tab === "string" ? search.tab : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "GVRZE Store Orders — GVRZE Admin" },
@@ -54,14 +63,18 @@ export const Route = createFileRoute("/store/orders")({
 });
 
 function StoreOrdersPage() {
+  const search = Route.useSearch();
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<OrderFilterState>(emptyOrderFilters);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState<StoreOrder | null>(null);
+  const [drawerTab, setDrawerTab] = useState("summary");
+  const [markShippedOpen, setMarkShippedOpen] = useState(false);
 
   const productsQuery = useAdminQuery(adminKeys.storeProducts, fetchMappedStoreProducts);
   const ordersQuery = useAdminQuery(adminKeys.gstoreOrders, fetchMappedGstoreOrders);
+  const liveQuery = useAdminQuery(adminKeys.gstoreShiprocketLive, fetchGstoreShiprocketLiveMode);
   useAdminRealtime("gstore_orders", [adminKeys.gstoreOrders, adminKeys.dashboard]);
   const actions = useStoreActions(productsQuery.data ?? [], ordersQuery.data ?? [], [], []);
 
@@ -80,6 +93,25 @@ function StoreOrdersPage() {
   const refunded = actions.orders.filter((order) => order.status === "refunded").length;
 
   const current = active ? (actions.orders.find((o) => o.id === active.id) ?? active) : null;
+
+  useEffect(() => {
+    if (!search.order?.trim() || actions.orders.length === 0) return;
+    const needle = search.order.trim().toLowerCase();
+    const match = actions.orders.find(
+      (o) => o.id.toLowerCase() === needle || o.orderNumber.toLowerCase() === needle,
+    );
+    if (match) {
+      setActive(match);
+      setDrawerTab(search.tab === "shipment" ? "shipment" : "summary");
+    }
+  }, [search.order, search.tab, actions.orders]);
+
+  const markShippedBlocked =
+    current &&
+    isInternalPendingShipment({
+      shipmentStatus: current.shipmentStatus,
+      awb: current.awb,
+    });
 
   const refresh = () => {
     setLoading(true);
@@ -119,7 +151,8 @@ function StoreOrdersPage() {
       />
 
       <PageBody>
-        <StatGrid columns={4} label="Order statistics">
+        <ShiprocketLiveModeBanner liveEnabled={Boolean(liveQuery.data)} />
+        <StatGrid columns={4} label="Order statistics" className="mt-4">
           <StatCard label="Orders" value={num(actions.orders.length)} />
           <StatCard label="Revenue" value={money(revenue)} hint={`${num(shipped)} shipped`} />
           <StatCard label="Pending" value={num(pending)} hint="Awaiting payment" />
@@ -168,7 +201,7 @@ function StoreOrdersPage() {
             value={query}
             onChange={setQuery}
             label="Search orders"
-            placeholder="Search order ID, customer, email or channel…"
+            placeholder="Search order number, UUID, AWB, customer, email…"
           />
         </ActionToolbar>
 
@@ -189,7 +222,10 @@ function StoreOrdersPage() {
           onSelectionChange={setSelectedIds}
           loading={loading}
           pageSize={25}
-          onRowClick={(item) => setActive(item)}
+          onRowClick={(item) => {
+            setActive(item);
+            setDrawerTab("summary");
+          }}
           emptyTitle="No orders match your search"
           emptyDescription="Try another search term or clear the filters."
           emptyAction={
@@ -225,7 +261,7 @@ function StoreOrdersPage() {
         }
       >
         {current && (
-          <Tabs defaultValue="summary">
+          <Tabs value={drawerTab} onValueChange={setDrawerTab}>
             <TabsList>
               <TabsTrigger value="summary">Summary</TabsTrigger>
               <TabsTrigger value="shipment">Shipment</TabsTrigger>
@@ -247,17 +283,35 @@ function StoreOrdersPage() {
                 <InspectorField label="Total" value={money(current.total)} />
                 <InspectorField label="Placed" value={formatDate(current.placedAt)} />
               </div>
+              <p className="mb-3 text-xs text-muted-foreground">
+                Mark shipped updates the Gstore order status for admin and customer-facing views only. It does not
+                dispatch via Shiprocket or confirm carrier pickup.
+              </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button
                   size="sm"
-                  onClick={() => {
-                    void updateGstoreOrder(current.id, "shipped").then(() => void ordersQuery.refetch());
-                  }}
-                  disabled={current.status === "shipped"}
+                  title={
+                    markShippedBlocked
+                      ? "Resolve or complete the internal pending shipment before marking the order shipped."
+                      : undefined
+                  }
+                  onClick={() => setMarkShippedOpen(true)}
+                  disabled={current.status === "shipped" || Boolean(markShippedBlocked)}
                 >
                   <Truck className="size-4" aria-hidden="true" />
                   Mark shipped
                 </Button>
+                <ConfirmDialog
+                  open={markShippedOpen}
+                  onOpenChange={setMarkShippedOpen}
+                  title="Mark order as shipped?"
+                  description="This is an administrative order-status change only. It does not create an AWB, notify Shiprocket, or prove the parcel was dispatched. Use this after manual fulfilment or when carrier tracking already exists."
+                  confirmLabel="Update order status"
+                  onConfirm={() => {
+                    void updateGstoreOrder(current.id, "shipped").then(() => void ordersQuery.refetch());
+                    setMarkShippedOpen(false);
+                  }}
+                />
                 <Button
                   size="sm"
                   variant="outline"

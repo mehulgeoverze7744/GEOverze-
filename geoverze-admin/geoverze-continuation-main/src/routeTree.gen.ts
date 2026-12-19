@@ -60,6 +60,7 @@ import { Route as SettingsSecurityRouteImport } from './routes/settings.security
 import { Route as StoreIndexRouteImport } from './routes/store.index'
 import { Route as StoreCouponsRouteImport } from './routes/store.coupons'
 import { Route as StoreOrdersRouteImport } from './routes/store.orders'
+import { Route as StorePendingShipmentsRouteImport } from './routes/store.pending-shipments'
 import { Route as StoreRedemptionsRouteImport } from './routes/store.redemptions'
 import { Route as StoreShippingLogisticsRouteImport } from './routes/store.shipping-logistics'
 import { Route as SubscriptionsIndexRouteImport } from './routes/subscriptions.index'
@@ -327,6 +328,11 @@ const StoreOrdersRoute = StoreOrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => StoreRoute,
 } as any)
+const StorePendingShipmentsRoute = StorePendingShipmentsRouteImport.update({
+  id: '/pending-shipments',
+  path: '/pending-shipments',
+  getParentRoute: () => StoreRoute,
+} as any)
 const StoreRedemptionsRoute = StoreRedemptionsRouteImport.update({
   id: '/redemptions',
   path: '/redemptions',
@@ -429,6 +435,7 @@ export interface FileRoutesByFullPath {
   '/settings/security': typeof SettingsSecurityRoute
   '/store/coupons': typeof StoreCouponsRoute
   '/store/orders': typeof StoreOrdersRoute
+  '/store/pending-shipments': typeof StorePendingShipmentsRoute
   '/store/redemptions': typeof StoreRedemptionsRoute
   '/store/shipping-logistics': typeof StoreShippingLogisticsRoute
   '/subscriptions/analytics': typeof SubscriptionsAnalyticsRoute
@@ -484,6 +491,7 @@ export interface FileRoutesByTo {
   '/settings/security': typeof SettingsSecurityRoute
   '/store/coupons': typeof StoreCouponsRoute
   '/store/orders': typeof StoreOrdersRoute
+  '/store/pending-shipments': typeof StorePendingShipmentsRoute
   '/store/redemptions': typeof StoreRedemptionsRoute
   '/store/shipping-logistics': typeof StoreShippingLogisticsRoute
   '/subscriptions/analytics': typeof SubscriptionsAnalyticsRoute
@@ -549,6 +557,7 @@ export interface FileRoutesById {
   '/settings/security': typeof SettingsSecurityRoute
   '/store/coupons': typeof StoreCouponsRoute
   '/store/orders': typeof StoreOrdersRoute
+  '/store/pending-shipments': typeof StorePendingShipmentsRoute
   '/store/redemptions': typeof StoreRedemptionsRoute
   '/store/shipping-logistics': typeof StoreShippingLogisticsRoute
   '/subscriptions/analytics': typeof SubscriptionsAnalyticsRoute
@@ -615,6 +624,7 @@ export interface FileRouteTypes {
     | '/settings/security'
     | '/store/coupons'
     | '/store/orders'
+    | '/store/pending-shipments'
     | '/store/redemptions'
     | '/store/shipping-logistics'
     | '/subscriptions/analytics'
@@ -670,6 +680,7 @@ export interface FileRouteTypes {
     | '/settings/security'
     | '/store/coupons'
     | '/store/orders'
+    | '/store/pending-shipments'
     | '/store/redemptions'
     | '/store/shipping-logistics'
     | '/subscriptions/analytics'
@@ -734,6 +745,7 @@ export interface FileRouteTypes {
     | '/settings/security'
     | '/store/coupons'
     | '/store/orders'
+    | '/store/pending-shipments'
     | '/store/redemptions'
     | '/store/shipping-logistics'
     | '/subscriptions/analytics'
@@ -1141,6 +1153,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreOrdersRouteImport
       parentRoute: typeof StoreRoute
     }
+    '/store/pending-shipments': {
+      id: '/store/pending-shipments'
+      path: '/pending-shipments'
+      fullPath: '/store/pending-shipments'
+      preLoaderRoute: typeof StorePendingShipmentsRouteImport
+      parentRoute: typeof StoreRoute
+    }
     '/store/redemptions': {
       id: '/store/redemptions'
       path: '/redemptions'
@@ -1351,6 +1370,7 @@ const SettingsRouteWithChildren = SettingsRoute._addFileChildren(
 interface StoreRouteChildren {
   StoreCouponsRoute: typeof StoreCouponsRoute
   StoreOrdersRoute: typeof StoreOrdersRoute
+  StorePendingShipmentsRoute: typeof StorePendingShipmentsRoute
   StoreRedemptionsRoute: typeof StoreRedemptionsRoute
   StoreShippingLogisticsRoute: typeof StoreShippingLogisticsRoute
   StoreIndexRoute: typeof StoreIndexRoute
@@ -1359,6 +1379,7 @@ interface StoreRouteChildren {
 const StoreRouteChildren: StoreRouteChildren = {
   StoreCouponsRoute: StoreCouponsRoute,
   StoreOrdersRoute: StoreOrdersRoute,
+  StorePendingShipmentsRoute: StorePendingShipmentsRoute,
   StoreRedemptionsRoute: StoreRedemptionsRoute,
   StoreShippingLogisticsRoute: StoreShippingLogisticsRoute,
   StoreIndexRoute: StoreIndexRoute,

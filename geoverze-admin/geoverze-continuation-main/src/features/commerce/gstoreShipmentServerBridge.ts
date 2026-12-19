@@ -31,6 +31,37 @@ export function usesGstoreShipmentServer(action: GstoreShipmentAction): boolean 
   return SERVER_ACTIONS.has(action);
 }
 
+/** Fail-closed parser for storefront shipping-config JSON (tested). */
+export function parseShiprocketLiveModeResponse(
+  payload: unknown,
+  httpOk: boolean,
+): boolean {
+  if (!httpOk) return false;
+  const body = payload as { ok?: boolean; shiprocketLiveEnabled?: boolean } | null;
+  if (!body?.ok) return false;
+  return Boolean(body.shiprocketLiveEnabled);
+}
+
+export async function fetchGstoreShiprocketLiveMode(): Promise<boolean> {
+  const origin = commerceApiOrigin();
+  if (!origin) return false;
+
+  const { data: sessionData } = await supabase.auth.getSession();
+  const token = sessionData.session?.access_token;
+  if (!token) return false;
+
+  try {
+    const response = await fetch(`${origin}/api/admin/gstore/shipping-config`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const payload = await response.json().catch(() => ({}));
+    return parseShiprocketLiveModeResponse(payload, response.ok);
+  } catch {
+    return false;
+  }
+}
+
 export async function invokeGstoreShipmentServerAction(
   orderId: string,
   action: GstoreShipmentAction,

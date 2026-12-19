@@ -5,7 +5,12 @@ import {
   invokeGstoreShipmentServerAction,
   usesGstoreShipmentServer,
 } from "@/features/commerce/gstoreShipmentServerBridge";
+import {
+  fulfillmentSlugsToLoad,
+  indexFulfillmentRowsForOrderLines,
+} from "@/features/store/gstoreFulfillmentSlug";
 import type {
+  FulfillmentRow,
   GstoreShipmentAction,
   OrderShippingDetail,
   ShippingSummaryRow,
@@ -30,7 +35,24 @@ export async function fetchGstoreOrderShippingDetail(orderId: string): Promise<O
     await supabase.rpc("admin_get_gstore_order_shipping_detail", { p_order_id: orderId }),
     "Failed to load order shipping detail",
   );
-  return data as OrderShippingDetail;
+  return normalizeOrderShippingDetailFulfillment(data as OrderShippingDetail);
+}
+
+/** Re-map fulfilment rows onto order line slugs (ORBIT legacy alias, lookup-only). */
+export function normalizeOrderShippingDetailFulfillment(detail: OrderShippingDetail): OrderShippingDetail {
+  const items = detail.items ?? [];
+  const lineSlugs = items.map((item) => String(item["product_slug"] ?? "")).filter(Boolean);
+  const rows = detail.fulfillment ?? [];
+  const loadSlugs = fulfillmentSlugsToLoad(lineSlugs);
+  const catalogRows = rows.filter((row) => loadSlugs.includes(row.product_slug));
+  const extraFromRpc = rows.filter((row) => lineSlugs.includes(row.product_slug));
+  const mergedCatalog = [
+    ...catalogRows,
+    ...extraFromRpc.filter((r) => !catalogRows.some((c) => c.product_slug === r.product_slug)),
+  ];
+  const byLine = indexFulfillmentRowsForOrderLines(mergedCatalog, lineSlugs);
+  const fulfillment = lineSlugs.map((slug) => byLine.get(slug)).filter(Boolean) as FulfillmentRow[];
+  return { ...detail, fulfillment };
 }
 
 export async function runGstoreShipmentAction(orderId: string, action: GstoreShipmentAction) {

@@ -7,8 +7,16 @@ import {
   fetchStoreProducts,
 } from "@/features/commerce/api";
 import { groupGstoreOrderLinesByOrderId } from "@/features/store/mapGstoreOrderLines";
-import { fetchGstoreShippingSummaries } from "@/features/commerce/shippingApi";
+import {
+  fetchGstoreShippingLogisticsCatalog,
+  fetchGstoreShippingSummaries,
+} from "@/features/commerce/shippingApi";
+import {
+  indexFulfillmentRowsForOrderLines,
+  orderLogisticsIncomplete,
+} from "@/features/store/gstoreFulfillmentSlug";
 import { mergeShippingSummary } from "@/features/store/shipmentFilters";
+import type { FulfillmentRow, ShippingSummaryRow } from "@/features/store/shipment-types";
 import { aggregatePaidProductSales } from "@/features/store/productSales";
 import type { OrderStatus, RedemptionItem, StoreOrder, StoreProduct } from "@/features/store/types";
 
@@ -152,17 +160,39 @@ function mapOrderStatus(value: string, paymentStatus: string): OrderStatus {
   return "pending";
 }
 
+function parseFulfillmentCatalog(raw: unknown): FulfillmentRow[] {
+  if (!Array.isArray(raw)) return [];
+  return raw as FulfillmentRow[];
+}
+
+export function applyOrbitAwareLogisticsToSummary(
+  summary: ShippingSummaryRow | undefined,
+  lineSlugs: string[],
+  catalog: FulfillmentRow[],
+): ShippingSummaryRow | undefined {
+  if (!summary || lineSlugs.length === 0 || catalog.length === 0) return summary;
+  const byLine = indexFulfillmentRowsForOrderLines(catalog, lineSlugs);
+  return {
+    ...summary,
+    logistics_incomplete: orderLogisticsIncomplete(lineSlugs, byLine),
+  };
+}
+
 export async function fetchMappedGstoreOrders(): Promise<StoreOrder[]> {
-  const [rows, summaries, itemRows] = await Promise.all([
+  const [rows, summaries, itemRows, catalogRaw] = await Promise.all([
     fetchGstoreOrders(),
     fetchGstoreShippingSummaries().catch(() => []),
     fetchAllGstoreOrderItems(),
+    fetchGstoreShippingLogisticsCatalog().catch(() => []),
   ]);
+  const catalog = parseFulfillmentCatalog(catalogRaw);
   const byOrder = new Map(summaries.map((s) => [s.order_id, s]));
   const linesByOrder = groupGstoreOrderLinesByOrderId(itemRows);
 
   return rows.map((row) => {
-    const summary = byOrder.get(row.id);
+    const lines = linesByOrder.get(row.id) ?? [];
+    const lineSlugs = lines.map((line) => line.product_slug);
+    const summary = applyOrbitAwareLogisticsToSummary(byOrder.get(row.id), lineSlugs, catalog);
     const shipping = mergeShippingSummary(row.id, summary);
     return {
       id: row.id,
