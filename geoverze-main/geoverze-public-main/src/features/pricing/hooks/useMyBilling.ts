@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { selectIsSignedIn, useAuthStore } from "@/stores/authStore";
 
@@ -16,22 +16,31 @@ export function useMyBilling() {
   const signedIn = useAuthStore(selectIsSignedIn);
   const userId = useAuthStore((s) => s.user?.id);
   const authReady = useAuthStore((s) => s.status !== "unknown");
+  const queryClient = useQueryClient();
 
   const query = useQuery({
     queryKey: billingQueryKey(userId),
     queryFn: async () => {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
+      let reconcileActivated = false;
       if (token) {
         try {
-          await reconcileMyBillingPendingFn({ data: { access_token: token } });
+          const reconcileResult = await reconcileMyBillingPendingFn({ data: { access_token: token } });
+          reconcileActivated =
+            reconcileResult.upgrades.some((u) => u.outcome === "activated") ||
+            reconcileResult.reconciled.some((r) => r.outcome === "activated");
         } catch (reconcileErr) {
           if (import.meta.env.DEV) {
             console.warn("[useMyBilling] pending reconcile skipped:", reconcileErr);
           }
         }
       }
-      return fetchMyBilling();
+      const billing = await fetchMyBilling();
+      if (reconcileActivated) {
+        void queryClient.invalidateQueries({ queryKey: ["librarySubscriptionTier"] });
+      }
+      return billing;
     },
     enabled: authReady && signedIn && Boolean(userId),
     staleTime: 30_000,

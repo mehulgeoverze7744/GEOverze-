@@ -141,7 +141,14 @@ export async function confirmUpgradeFromRazorpayApiPayment(input: {
     },
   );
   if (confirmError) {
-    console.warn("[membership-upgrade-activate] confirm failed:", confirmError.message);
+    console.warn(
+      "[membership-upgrade-activate] confirm failed",
+      JSON.stringify({
+        upgradePaymentId: input.upgradePaymentId,
+        code: confirmError.code,
+        message: confirmError.message,
+      }),
+    );
     return "confirm_failed";
   }
   const row = (confirmResult ?? {}) as { success?: boolean };
