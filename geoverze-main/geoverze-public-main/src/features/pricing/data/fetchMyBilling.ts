@@ -12,6 +12,7 @@ import {
   formatBillingPaymentReference,
   formatBillingStatusLabel,
 } from "../lib/billingHistoryDisplay";
+import { formatMembershipBillingDateLabel } from "../lib/membershipBillingPeriod";
 import {
   isPendingAuthorizationStatus,
   isUnresolvedCheckoutAttempt,
@@ -111,14 +112,7 @@ function throwIfUnauthenticated(message: string) {
 }
 
 function formatDateLabel(iso: string | null): string {
-  if (!iso) return "—";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return formatMembershipBillingDateLabel(iso);
 }
 
 function mapPaymentStatus(status: string): BillingPaymentStatus {
