@@ -15,6 +15,17 @@ test("formatBillingPaymentReference hides rzp_pending placeholders", () => {
   assert.equal(formatBillingPaymentReference(null, "inv_123"), "inv_123");
 });
 
+test("cancelled payment with internal placeholder does not show awaiting confirmation", () => {
+  assert.equal(
+    formatBillingPaymentReference("rzp_pending_test-id", null, "cancelled"),
+    "Checkout cancelled — no charge",
+  );
+  assert.equal(
+    formatBillingPaymentReference("rzp_pending_test-id", null, "failed"),
+    "Payment not completed",
+  );
+});
+
 test("formatBillingStatusLabel uses canonical uppercase labels", () => {
   assert.equal(formatBillingStatusLabel("paid"), "PAID");
   assert.equal(formatBillingStatusLabel("pending"), "PENDING");

@@ -321,6 +321,7 @@ export async function fetchMyBilling(): Promise<MyBillingSnapshot> {
         paymentReference: formatBillingPaymentReference(
           row.provider_payment_id,
           row.provider_invoice_id,
+          status,
         ),
       };
     }),

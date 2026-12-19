@@ -15,15 +15,28 @@ export function normalizeRazorpayPaymentId(id: string | null | undefined): strin
 export function formatBillingPaymentReference(
   providerPaymentId: string | null | undefined,
   providerInvoiceId: string | null | undefined,
+  paymentStatus?: BillingPaymentStatus,
 ): string {
   const invoice = providerInvoiceId?.trim() ?? "";
   if (invoice.length > 0) return invoice;
   const payment = normalizeRazorpayPaymentId(providerPaymentId);
   if (payment) return payment;
+  if (paymentStatus === "cancelled") {
+    return "Checkout cancelled — no charge";
+  }
+  if (paymentStatus === "failed") {
+    return "Payment not completed";
+  }
+  if (paymentStatus === "paid") {
+    return "Payment recorded";
+  }
   if (isInternalRazorpayPendingPlaceholder(providerPaymentId)) {
     return "Awaiting payment confirmation";
   }
-  return "Awaiting payment confirmation";
+  if (paymentStatus === "pending") {
+    return "Awaiting payment confirmation";
+  }
+  return "No gateway payment reference";
 }
 
 export function formatBillingStatusLabel(status: BillingPaymentStatus): string {
