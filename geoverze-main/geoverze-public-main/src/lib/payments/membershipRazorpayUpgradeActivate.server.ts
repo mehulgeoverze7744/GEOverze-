@@ -185,8 +185,16 @@ export async function reconcilePendingUpgradeFromRazorpayApi(input: {
     .select("status, charge_amount_minor, provider_subscription_id")
     .eq("id", input.upgradePaymentId)
     .maybeSingle();
-  if (!billing || billing.status === "succeeded") {
-    return billing?.status === "succeeded" ? "activated" : "unchanged";
+  if (!billing) return "unchanged";
+  if (billing.status === "succeeded") {
+    const { data: authData } = await input.userClient.auth.getUser();
+    if (authData.user?.id) {
+      await input.userClient.rpc("ensure_razorpay_upgrade_billing_period_for_payment", {
+        p_user_id: authData.user.id,
+        p_upgrade_payment_id: input.upgradePaymentId,
+      });
+    }
+    return "activated";
   }
   const orderId = billing.provider_subscription_id ?? "";
   if (!orderId.startsWith("order_")) return "unchanged";

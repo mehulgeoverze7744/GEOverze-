@@ -6,6 +6,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { assertCapturedPayment } from "./razorpayCrypto";
+import { razorpayPaymentCaptureAnchorIso } from "./razorpayCaptureTime";
 import { fetchRazorpayPayment } from "./razorpayServer";
 import {
   normalizeRazorpayPaymentId,
@@ -135,12 +136,14 @@ export async function confirmMembershipFromRazorpayApiPayment(input: {
       ? orderId
       : providerId;
 
+  const captureAt = razorpayPaymentCaptureAnchorIso(payment);
   const { data: confirmResult, error: confirmError } = await input.userClient.rpc(
     "confirm_razorpay_subscription",
     {
       p_subscription_id: input.subscriptionId,
       p_provider_payment_id: payId,
       p_provider_subscription_id: providerRef,
+      p_capture_at: captureAt,
     },
   );
   if (confirmError) {

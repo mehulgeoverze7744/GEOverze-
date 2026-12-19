@@ -38,15 +38,11 @@ function paymentCaptured(payment: ReconcilePaymentSnapshot | null): boolean {
   return payment.status === "captured" || payment.captured === true;
 }
 
-/** Razorpay subscription checkout: signature-verified authorized or captured payments. */
+/** Membership activation requires a captured payment (never treat authorized as paid). */
 export function paymentReadyForMembershipActivation(
   payment: ReconcilePaymentSnapshot | null,
 ): boolean {
-  if (!payment) return false;
-  if (paymentCaptured(payment)) return true;
-  if (!payment.id) return false;
-  const status = (payment.status ?? "").trim().toLowerCase();
-  return status === "authorized";
+  return paymentCaptured(payment);
 }
 
 /** Choose a captured Razorpay payment for an order checkout (amount must match when possible). */

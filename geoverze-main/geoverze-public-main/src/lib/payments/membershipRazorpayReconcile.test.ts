@@ -9,12 +9,20 @@ import {
   resolveReconcileEventType,
 } from "./membershipRazorpayReconcileLogic.ts";
 
-test("paymentReadyForMembershipActivation accepts authorized checkout payments", () => {
+test("paymentReadyForMembershipActivation requires captured payment", () => {
   assert.equal(
     paymentReadyForMembershipActivation({
       id: "pay_test",
       status: "authorized",
       captured: false,
+    }),
+    false,
+  );
+  assert.equal(
+    paymentReadyForMembershipActivation({
+      id: "pay_test",
+      status: "captured",
+      captured: true,
     }),
     true,
   );
@@ -28,13 +36,13 @@ test("paymentReadyForMembershipActivation accepts authorized checkout payments",
   );
 });
 
-test("resolveReconcileEventType maps active subscription with authorized payment", () => {
+test("resolveReconcileEventType waits when payment is only authorized", () => {
   assert.equal(
     resolveReconcileEventType({
       razorpaySubscriptionStatus: "active",
       payment: { status: "authorized", captured: false, id: "pay_1" },
     }),
-    "subscription.activated",
+    null,
   );
   assert.equal(
     resolveReconcileEventType({

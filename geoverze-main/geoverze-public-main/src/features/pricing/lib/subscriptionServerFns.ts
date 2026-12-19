@@ -639,10 +639,22 @@ export const verifyRazorpaySubscriptionFn = createServerFn({ method: "POST" })
       throw new Error("Membership checkout is missing a Razorpay reference. Return to checkout and try again.");
     }
 
+    let captureAt: string | null = null;
+    try {
+      const { fetchRazorpayPayment } = await import("@/lib/payments/razorpayServer");
+      const { razorpayPaymentCaptureAnchorIso } = await import("@/lib/payments/razorpayCaptureTime");
+      const rzpPayment = await fetchRazorpayPayment(data.rzp_payment_id);
+      const captured =
+        rzpPayment.status === "captured" || rzpPayment.captured === true;
+      if (captured) captureAt = razorpayPaymentCaptureAnchorIso(rzpPayment);
+    } catch {
+      /* Gateway fetch failed — reconcile and billing refresh can retry. */
+    }
     const { data: result, error } = await sb.rpc("confirm_razorpay_subscription", {
       p_subscription_id: data.subscription_id,
       p_provider_payment_id: data.rzp_payment_id,
       p_provider_subscription_id: storedProviderId,
+      p_capture_at: captureAt,
     });
     if (error) throw new Error(error.message);
     const confirmed = (result ?? {}) as { success?: boolean; idempotent?: boolean };
@@ -960,16 +972,10 @@ export const reconcileMyBillingPendingFn = createServerFn({ method: "POST" })
   .validator((raw: unknown) => ReconcileBillingSchema.parse(raw))
   .handler(async ({ data }): Promise<ReconcileMyBillingPendingResult> => {
     const sb = makeUserClient(data.access_token);
-    const { reconcileAllPendingMembershipsForUser } = await import(
-      "@/lib/payments/membershipRazorpayReconcile.server"
+    const { reconcileAllMembershipBillingForUser } = await import(
+      "@/lib/payments/membershipBillingReconcile.server"
     );
-    const { reconcileAllPendingUpgradesForUser } = await import(
-      "@/lib/payments/membershipRazorpayUpgradeActivate.server"
-    );
-    const [results, upgrades] = await Promise.all([
-      reconcileAllPendingMembershipsForUser(sb),
-      reconcileAllPendingUpgradesForUser(sb),
-    ]);
+    const { memberships: results, upgrades } = await reconcileAllMembershipBillingForUser(sb);
     return {
       reconciled: results.map((r) => ({
         subscriptionId: r.subscriptionId,
