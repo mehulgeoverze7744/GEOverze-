@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { handleShiprocketWebhookRequest } from "./shiprocketWebhookHandler.server.ts";
-import { SHIPROCKET_DOWNLOADED_DOC_SAMPLE_IDENTIFIERS } from "./shiprocketWebhookPayload.server.ts";
+import {
+  SHIPROCKET_DOWNLOADED_DOC_SAMPLE_IDENTIFIERS,
+  buildShiprocketDashboardLiveTestEnvelope,
+} from "./shiprocketWebhookPayload.server.ts";
 
 /**
  * Regression: Shiprocket dashboard test (~700B) uses doc identifiers with partial scans and
@@ -55,6 +58,34 @@ test("shiprocket dashboard probe payload returns 200 without database", async ()
   assert.equal(res.body.ok, true);
   assert.equal(res.body.test, true);
   assert.equal(res.ackCategory, "downloaded_sample");
+
+  if (prevToken) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prevToken;
+  else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+  if (prevUrl) process.env["SUPABASE_URL"] = prevUrl;
+  if (prevKey) process.env["SUPABASE_SERVICE_ROLE_KEY"] = prevKey;
+});
+
+test("dashboard live test with one scan row returns 200 without database", async () => {
+  const prevToken = process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+  const prevUrl = process.env["SUPABASE_URL"];
+  const prevKey = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+
+  process.env["SHIPROCKET_WEBHOOK_TOKEN"] = "expected-token";
+  delete process.env["SUPABASE_URL"];
+  delete process.env["SUPABASE_SERVICE_ROLE_KEY"];
+
+  const envelope = buildShiprocketDashboardLiveTestEnvelope();
+  const res = await handleShiprocketWebhookRequest({
+    rawBody: JSON.stringify({
+      ...envelope,
+      scans: envelope.scans?.slice(0, 1) ?? [],
+    }),
+    headers: { token: "expected-token" },
+  });
+
+  assert.equal(res.status, 200);
+  assert.equal(res.body.test, true);
+  assert.equal(res.ackCategory, "dashboard_live_test");
 
   if (prevToken) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prevToken;
   else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];

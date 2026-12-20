@@ -90,12 +90,15 @@ test("serialized request logs contain only privacy-safe fields", () => {
       hasApiKey: true,
       hasHmac: false,
       bodyByteLength: 128,
+      contentLengthHeader: 128,
+      userAgentFamily: "other",
     }),
   );
 
   const parsed = JSON.parse(json) as Record<string, unknown>;
   assert.deepEqual(Object.keys(parsed).sort(), [
     "bodyByteLength",
+    "contentLengthHeader",
     "contentType",
     "correlationId",
     "event",
@@ -103,6 +106,7 @@ test("serialized request logs contain only privacy-safe fields", () => {
     "hasHmac",
     "method",
     "pathname",
+    "userAgentFamily",
   ]);
   assert.equal(parsed.event, "carrier_webhook_request");
   assert.equal(parsed.hasApiKey, true);

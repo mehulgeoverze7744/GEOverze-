@@ -136,8 +136,11 @@ export function shiprocketWebhookEnvelopeStructureDiagnostics(
 /** Fields present on dashboard Test Webhook per production correlation 3a5702e3 (values omitted). */
 export const SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE = {
   description:
-    "Authenticated POST with routing fields; not a doc sample; Delivered status ids 7; two scan rows; real courier label",
+    "Authenticated POST with routing fields; not a doc sample; Delivered status ids 7; one or two dashboard scan rows; real courier label",
   scansLength: 2,
+  /** Production Test Webhook may send one or two identical dashboard scan rows (see correlation 3a5702e3). */
+  scansLengthMin: 1,
+  scansLengthMax: 2,
   deliveredStatusId: 7,
 } as const;
 
@@ -384,9 +387,11 @@ export function isShiprocketDashboardLiveTestPayload(
   }
 
   const scans = envelope.scans;
+  const { scansLengthMin, scansLengthMax } = SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE;
   if (
     !Array.isArray(scans) ||
-    scans.length !== SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE.scansLength
+    scans.length < scansLengthMin ||
+    scans.length > scansLengthMax
   ) {
     return false;
   }

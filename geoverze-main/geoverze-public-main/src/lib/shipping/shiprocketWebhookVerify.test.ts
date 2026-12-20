@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  classifyShiprocketWebhookAuth,
   verifyShiprocketWebhook,
   verifyShiprocketWebhookToken,
 } from "./shiprocketWebhookVerify.server.ts";
@@ -20,4 +21,11 @@ test("verifyShiprocketWebhook accepts matching token header", () => {
     true,
   );
   assert.equal(verifyShiprocketWebhook("{}", { token: "wrong" }), false);
+});
+
+test("classifyShiprocketWebhookAuth distinguishes missing header and invalid token", () => {
+  process.env["SHIPROCKET_WEBHOOK_TOKEN"] = "shared-secret";
+  assert.equal(classifyShiprocketWebhookAuth("{}", {}), "missing_header");
+  assert.equal(classifyShiprocketWebhookAuth("{}", { token: "wrong" }), "invalid_token");
+  assert.equal(classifyShiprocketWebhookAuth("{}", { token: "shared-secret" }), "token_ok");
 });

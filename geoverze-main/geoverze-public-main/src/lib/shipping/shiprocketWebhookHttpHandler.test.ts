@@ -6,7 +6,10 @@ import {
   handleShiprocketWebhookHttpRequest,
   matchesCarrierWebhookRoute,
 } from "./shiprocketWebhookHttpHandler.server.ts";
-import { SHIPROCKET_DOWNLOADED_DOC_SAMPLE_IDENTIFIERS } from "./shiprocketWebhookPayload.server.ts";
+import {
+  SHIPROCKET_DOWNLOADED_DOC_SAMPLE_IDENTIFIERS,
+  buildShiprocketDashboardLiveTestEnvelope,
+} from "./shiprocketWebhookPayload.server.ts";
 
 const DOWNLOADED_SAMPLE_BODY = {
   awb: Number(SHIPROCKET_DOWNLOADED_DOC_SAMPLE_IDENTIFIERS.awb),
@@ -171,6 +174,84 @@ test("handleShiprocketWebhookHttpRequest returns 200 for downloaded sample with 
   assert.equal(body.test, true);
   assert.equal(body.accepted, true);
   assert.equal(response.headers.get("content-type")?.includes("application/json"), true);
+
+  if (prevToken) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prevToken;
+  else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+});
+
+test("handleShiprocketWebhookHttpRequest returns 204 for OPTIONS", async () => {
+  const request = new Request("https://gvrze.com/api/webhooks/carrier", { method: "OPTIONS" });
+  const response = await handleShiprocketWebhookHttpRequest(request);
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("Allow")?.includes("POST"), true);
+});
+
+test("handleShiprocketWebhookHttpRequest accepts dashboard live test with one scan row", async () => {
+  const prevToken = process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+  process.env["SHIPROCKET_WEBHOOK_TOKEN"] = "expected-token";
+
+  const envelope = buildShiprocketDashboardLiveTestEnvelope();
+  const oneScanBody = {
+    ...envelope,
+    scans: envelope.scans?.slice(0, 1) ?? [],
+  };
+
+  const request = new Request("https://gvrze.com/api/webhooks/carrier", {
+    method: "POST",
+    headers: { "X-Api-Key": "expected-token" },
+    body: JSON.stringify(oneScanBody),
+  });
+
+  const response = await handleShiprocketWebhookHttpRequest(request);
+  const body = (await response.json()) as { ok: boolean; test?: boolean };
+  assert.equal(response.status, 200);
+  assert.equal(body.ok, true);
+  assert.equal(body.test, true);
+
+  if (prevToken) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prevToken;
+  else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+});
+
+test("handleShiprocketWebhookHttpRequest parses JSON without Content-Type header", async () => {
+  const prevToken = process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+  process.env["SHIPROCKET_WEBHOOK_TOKEN"] = "expected-token";
+
+  const request = new Request("https://gvrze.com/api/webhooks/carrier", {
+    method: "POST",
+    headers: { "x-api-key": "expected-token" },
+    body: JSON.stringify({ test: true }),
+  });
+
+  const response = await handleShiprocketWebhookHttpRequest(request);
+  assert.equal(response.status, 200);
+
+  if (prevToken) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prevToken;
+  else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+});
+
+test("handleShiprocketWebhookHttpRequest logs missing auth outcome", async () => {
+  const prevToken = process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+  process.env["SHIPROCKET_WEBHOOK_TOKEN"] = "expected-token";
+
+  const lines: string[] = [];
+  const prevLog = console.info;
+  console.info = (...args: unknown[]) => {
+    lines.push(args.map(String).join(" "));
+  };
+
+  const request = new Request("https://gvrze.com/api/webhooks/carrier", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}",
+  });
+
+  try {
+    await handleShiprocketWebhookHttpRequest(request);
+  } finally {
+    console.info = prevLog;
+  }
+
+  assert.equal(lines.some((l) => l.includes('"authOutcome":"missing_header"')), true);
 
   if (prevToken) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prevToken;
   else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];

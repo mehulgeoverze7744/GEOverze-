@@ -45,3 +45,22 @@ export function verifyShiprocketWebhook(
   if (verifyShiprocketWebhookHmac(rawBody, headers.signature ?? null)) return true;
   return false;
 }
+
+export type ShiprocketWebhookAuthOutcome =
+  | "token_ok"
+  | "hmac_ok"
+  | "missing_header"
+  | "invalid_token";
+
+/** Privacy-safe auth classification for diagnostics (no secret values). */
+export function classifyShiprocketWebhookAuth(
+  rawBody: string,
+  headers: { token?: string | null; signature?: string | null },
+): ShiprocketWebhookAuthOutcome {
+  if (verifyShiprocketWebhookToken(headers.token)) return "token_ok";
+  if (verifyShiprocketWebhookHmac(rawBody, headers.signature ?? null)) return "hmac_ok";
+  const hasTokenHeader = Boolean(headers.token?.trim());
+  const hasHmacHeader = Boolean(headers.signature?.trim());
+  if (!hasTokenHeader && !hasHmacHeader) return "missing_header";
+  return "invalid_token";
+}

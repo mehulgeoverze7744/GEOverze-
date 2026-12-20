@@ -134,4 +134,19 @@ test("dashboard live test fingerprint is recognized only when all identifiers ma
     }),
     false,
   );
+
+  const oneScan = {
+    ...envelope,
+    scans: envelope.scans?.slice(0, 1) ?? [],
+  };
+  assert.equal(isShiprocketDashboardLiveTestPayload(oneScan), true);
+  assert.equal(isShiprocketConnectivityProbe(oneScan), true);
+
+  const zeroScans = { ...envelope, scans: [] };
+  assert.equal(isShiprocketDashboardLiveTestPayload(zeroScans), false);
+  const threeScans = {
+    ...envelope,
+    scans: [...(envelope.scans ?? []), ...(envelope.scans ?? [])],
+  };
+  assert.equal(isShiprocketDashboardLiveTestPayload(threeScans), false);
 });

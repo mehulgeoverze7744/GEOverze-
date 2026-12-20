@@ -24,6 +24,14 @@ export type CarrierWebhookAckCategory =
   | "unknown_awb"
   | "internal_error";
 
+export type CarrierWebhookUserAgentFamily =
+  | "none"
+  | "shiprocket"
+  | "curl"
+  | "python"
+  | "go"
+  | "other";
+
 export type CarrierWebhookRequestLog = {
   event: "carrier_webhook_request";
   correlationId: string;
@@ -33,6 +41,8 @@ export type CarrierWebhookRequestLog = {
   hasApiKey: boolean;
   hasHmac: boolean;
   bodyByteLength: number;
+  contentLengthHeader: number | null;
+  userAgentFamily: CarrierWebhookUserAgentFamily;
 };
 
 export type CarrierWebhookResponseLog = {
@@ -79,6 +89,8 @@ const REQUEST_LOG_KEYS: readonly (keyof CarrierWebhookRequestLog)[] = [
   "hasApiKey",
   "hasHmac",
   "bodyByteLength",
+  "contentLengthHeader",
+  "userAgentFamily",
 ];
 
 const RESPONSE_LOG_KEYS: readonly (keyof CarrierWebhookResponseLog)[] = [
@@ -119,6 +131,8 @@ const STAGE_LOG_ALLOWLIST = new Set([
   "channelOk",
   "channelOrderIdOk",
   "lookupKind",
+  "dashboardLiveTestMatch",
+  "authOutcome",
 ]);
 
 const PAYLOAD_SHAPE_LOG_KEYS: readonly (keyof ShiprocketWebhookEnvelopeStructureDiagnostics)[] = [
@@ -181,6 +195,25 @@ export function hasCarrierWebhookHmacHeader(request: Request): boolean {
   );
 }
 
+export function parseCarrierWebhookContentLengthHeader(request: Request): number | null {
+  const raw = request.headers.get("content-length");
+  if (!raw) return null;
+  const n = Number(raw.trim());
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+export function classifyCarrierWebhookUserAgent(
+  userAgent: string | null | undefined,
+): CarrierWebhookUserAgentFamily {
+  if (!userAgent?.trim()) return "none";
+  const ua = userAgent.toLowerCase();
+  if (ua.includes("shiprocket")) return "shiprocket";
+  if (ua.includes("curl")) return "curl";
+  if (ua.includes("python")) return "python";
+  if (ua.includes("go-http-client")) return "go";
+  return "other";
+}
+
 export function normalizeCarrierWebhookContentType(request: Request): string {
   const raw = request.headers.get("content-type");
   if (!raw) return "";
@@ -208,6 +241,8 @@ export function buildCarrierWebhookRequestLog(input: {
   hasApiKey: boolean;
   hasHmac: boolean;
   bodyByteLength: number;
+  contentLengthHeader: number | null;
+  userAgentFamily: CarrierWebhookUserAgentFamily;
 }): CarrierWebhookRequestLog {
   return {
     event: "carrier_webhook_request",
@@ -218,6 +253,8 @@ export function buildCarrierWebhookRequestLog(input: {
     hasApiKey: input.hasApiKey,
     hasHmac: input.hasHmac,
     bodyByteLength: input.bodyByteLength,
+    contentLengthHeader: input.contentLengthHeader,
+    userAgentFamily: input.userAgentFamily,
   };
 }
 

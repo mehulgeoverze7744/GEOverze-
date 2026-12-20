@@ -2,7 +2,10 @@
  * HTTP entry for Shiprocket webhooks (wire from Nitro/server when credentials exist).
  */
 
-import { verifyShiprocketWebhook } from "./shiprocketWebhookVerify.server.ts";
+import {
+  classifyShiprocketWebhookAuth,
+  verifyShiprocketWebhook,
+} from "./shiprocketWebhookVerify.server.ts";
 import {
   describeShiprocketServiceClientAvailability,
   processShiprocketWebhook,
@@ -42,12 +45,14 @@ export async function handleShiprocketWebhookRequest(input: {
 }): Promise<ShiprocketWebhookHandlerResult> {
   const correlationId = input.diagnostics?.correlationId ?? "no-correlation-id";
 
-  const authOk = verifyShiprocketWebhook(input.rawBody, input.headers);
+  const authOutcome = classifyShiprocketWebhookAuth(input.rawBody, input.headers);
+  const authOk = authOutcome === "token_ok" || authOutcome === "hmac_ok";
   logCarrierWebhookStage({
     event: "carrier_webhook_stage",
     correlationId,
     stage: "auth_verify",
     authOk,
+    authOutcome,
   });
 
   if (!authOk) {

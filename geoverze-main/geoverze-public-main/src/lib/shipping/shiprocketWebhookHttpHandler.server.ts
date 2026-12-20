@@ -9,8 +9,10 @@ import {
   buildCarrierWebhookRequestLog,
   buildCarrierWebhookResponseLog,
   createCarrierWebhookCorrelationId,
+  classifyCarrierWebhookUserAgent,
   hasCarrierWebhookApiKeyHeader,
   hasCarrierWebhookHmacHeader,
+  parseCarrierWebhookContentLengthHeader,
   logCarrierWebhookException,
   logCarrierWebhookRequestStart,
   logCarrierWebhookResponseComplete,
@@ -67,6 +69,8 @@ export async function handleShiprocketWebhookHttpRequest(request: Request): Prom
       hasApiKey: hasCarrierWebhookApiKeyHeader(request),
       hasHmac: hasCarrierWebhookHmacHeader(request),
       bodyByteLength,
+      contentLengthHeader: parseCarrierWebhookContentLengthHeader(request),
+      userAgentFamily: classifyCarrierWebhookUserAgent(request.headers.get("user-agent")),
     }),
   );
 
