@@ -4,7 +4,10 @@ import test from "node:test";
 import {
   SHIPROCKET_DOWNLOADED_DOC_SAMPLE_IDENTIFIERS,
   SHIPROCKET_OFFICIAL_DOC_DEMO_IDENTIFIERS,
+  SHIPROCKET_PRODUCTION_DASHBOARD_LIVE_TEST_IDENTIFIERS,
+  buildShiprocketDashboardLiveTestEnvelope,
   isShiprocketConnectivityProbe,
+  isShiprocketDashboardLiveTestPayload,
   isShiprocketDownloadedDocumentationSamplePayload,
   isShiprocketOfficialDocumentationDemoPayload,
   isShiprocketWebhookTestPayload,
@@ -100,4 +103,35 @@ test("resolveShipmentLookup prefers awb then provider ids", () => {
     kind: "provider_order_id",
     value: "1373900_150876814",
   });
+});
+
+test("dashboard live test fingerprint is recognized only when all identifiers match", () => {
+  const envelope = buildShiprocketDashboardLiveTestEnvelope();
+  assert.equal(isShiprocketDashboardLiveTestPayload(envelope), true);
+  assert.equal(isShiprocketConnectivityProbe(envelope), true);
+
+  assert.equal(
+    isShiprocketDashboardLiveTestPayload({
+      ...envelope,
+      awb: SHIPROCKET_PRODUCTION_DASHBOARD_LIVE_TEST_IDENTIFIERS.awb,
+      order_id: "some-other-order",
+    }),
+    false,
+  );
+  assert.equal(
+    isShiprocketDashboardLiveTestPayload({
+      ...envelope,
+      awb: "99998887776655",
+      order_id: SHIPROCKET_PRODUCTION_DASHBOARD_LIVE_TEST_IDENTIFIERS.order_id,
+    }),
+    false,
+  );
+  assert.equal(
+    isShiprocketConnectivityProbe({
+      awb: "99998887776655",
+      order_id: "genuine-unknown-order",
+      current_status: "IN TRANSIT",
+    }),
+    false,
+  );
 });

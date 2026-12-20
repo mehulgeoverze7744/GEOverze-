@@ -11,6 +11,7 @@ import {
 import {
   downloadedSampleMatchDiagnostics,
   isShiprocketConnectivityProbe,
+  isShiprocketDashboardLiveTestPayload,
   isShiprocketOfficialDocumentationDemoPayload,
   isShiprocketWebhookTestPayload,
   resolveShipmentLookup,
@@ -87,6 +88,7 @@ export async function handleShiprocketWebhookRequest(input: {
     connectivityProbe,
     downloadSampleMatch: downloadDiag.matches,
     officialDemoMatch: isShiprocketOfficialDocumentationDemoPayload(envelope),
+    dashboardLiveTestMatch: isShiprocketDashboardLiveTestPayload(envelope),
     explicitTestPayload: isShiprocketWebhookTestPayload(envelope),
     scansIsArray: downloadDiag.scansIsArray,
     scansLength: downloadDiag.scansLength,

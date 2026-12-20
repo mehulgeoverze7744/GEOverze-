@@ -307,12 +307,120 @@ export function isShiprocketDownloadedDocumentationSamplePayload(
   return downloadedSampleMatchDiagnostics(envelope).matches;
 }
 
+/**
+ * Exact Shiprocket dashboard "Test Webhook" live payload (production correlation 3a5702e3).
+ * All identifying fields must match together — never match on AWB or order_id alone.
+ */
+export const SHIPROCKET_PRODUCTION_DASHBOARD_LIVE_TEST_IDENTIFIERS = {
+  awb: "81112233445566",
+  order_id: "shiprocket-dashboard-live-test",
+  sr_order_id: "9022113344",
+  courier_name: "Delhivery Surface",
+  current_status: "Delivered",
+  shipment_status: "Delivered",
+  current_timestamp: "23 05 2023 11:43:52",
+  etd: "2023-05-25",
+} as const;
+
+/** Scan row shape repeated twice in the dashboard live test envelope. */
+export const SHIPROCKET_DASHBOARD_LIVE_TEST_SCAN_FINGERPRINT = {
+  date: "2023-05-19 11:59:16",
+  status: "X-UCI",
+  activity: "Manifested - Manifest uploaded",
+  location: "Chomu_SamodRd_D (Rajasthan)",
+  "sr-status": "5",
+  "sr-status-label": "MANIFEST GENERATED",
+} as const;
+
+function shiprocketDashboardLiveTestScanMatches(scan: unknown): boolean {
+  if (!scan || typeof scan !== "object" || Array.isArray(scan)) return false;
+  const row = scan as Record<string, unknown>;
+  for (const key of Object.keys(SHIPROCKET_DASHBOARD_LIVE_TEST_SCAN_FINGERPRINT) as Array<
+    keyof typeof SHIPROCKET_DASHBOARD_LIVE_TEST_SCAN_FINGERPRINT
+  >) {
+    if (shiprocketWebhookString(row[key]) !== SHIPROCKET_DASHBOARD_LIVE_TEST_SCAN_FINGERPRINT[key]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function isShiprocketDashboardLiveTestPayload(
+  envelope: ShiprocketWebhookEnvelope,
+): boolean {
+  const ids = SHIPROCKET_PRODUCTION_DASHBOARD_LIVE_TEST_IDENTIFIERS;
+  const awb = shiprocketWebhookString(envelope.awb);
+  const orderId = shiprocketWebhookString(envelope.order_id);
+  const srOrderId = envelope.sr_order_id != null ? String(envelope.sr_order_id).trim() : "";
+  const courierName = shiprocketWebhookString(envelope.courier_name);
+  const currentStatus = shiprocketWebhookString(envelope.current_status);
+  const shipmentStatus = shiprocketWebhookString(envelope.shipment_status);
+  const currentTimestamp = shiprocketWebhookString(envelope.current_timestamp);
+  const etd = shiprocketWebhookString(envelope.etd);
+
+  if (awb !== ids.awb) return false;
+  if (orderId !== ids.order_id) return false;
+  if (srOrderId !== ids.sr_order_id) return false;
+  if (courierName !== ids.courier_name) return false;
+  if (currentStatus !== ids.current_status) return false;
+  if (shipmentStatus !== ids.shipment_status) return false;
+  if (currentTimestamp !== ids.current_timestamp) return false;
+  if (etd !== ids.etd) return false;
+  if (
+    !shiprocketWebhookStatusIdMatches(
+      envelope.current_status_id,
+      SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE.deliveredStatusId,
+    )
+  ) {
+    return false;
+  }
+  if (
+    !shiprocketWebhookStatusIdMatches(
+      envelope.shipment_status_id,
+      SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE.deliveredStatusId,
+    )
+  ) {
+    return false;
+  }
+
+  const scans = envelope.scans;
+  if (
+    !Array.isArray(scans) ||
+    scans.length !== SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE.scansLength
+  ) {
+    return false;
+  }
+  return scans.every(shiprocketDashboardLiveTestScanMatches);
+}
+
+/** Canonical dashboard live-test body for diagnostics and regression tests. */
+export function buildShiprocketDashboardLiveTestEnvelope(): ShiprocketWebhookEnvelope {
+  const ids = SHIPROCKET_PRODUCTION_DASHBOARD_LIVE_TEST_IDENTIFIERS;
+  const scan = { ...SHIPROCKET_DASHBOARD_LIVE_TEST_SCAN_FINGERPRINT };
+  return {
+    awb: ids.awb,
+    order_id: ids.order_id,
+    sr_order_id: Number(ids.sr_order_id),
+    courier_name: ids.courier_name,
+    current_status: ids.current_status,
+    current_status_id: SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE.deliveredStatusId,
+    shipment_status: ids.shipment_status,
+    shipment_status_id: SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE.deliveredStatusId,
+    current_timestamp: ids.current_timestamp,
+    etd: ids.etd,
+    scans: Array.from({ length: SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE.scansLength }, () => ({
+      ...scan,
+    })),
+  };
+}
+
 /** Authenticated connectivity probes that must not touch the database. */
 export function isShiprocketConnectivityProbe(envelope: ShiprocketWebhookEnvelope): boolean {
   // Evaluate strict doc samples before generic test routing (numeric awb must not throw in routing helpers).
   return (
     isShiprocketDownloadedDocumentationSamplePayload(envelope) ||
     isShiprocketOfficialDocumentationDemoPayload(envelope) ||
+    isShiprocketDashboardLiveTestPayload(envelope) ||
     isShiprocketWebhookTestPayload(envelope)
   );
 }

@@ -6,6 +6,7 @@
 import { randomUUID } from "node:crypto";
 
 import {
+  isShiprocketDashboardLiveTestPayload,
   isShiprocketDownloadedDocumentationSamplePayload,
   isShiprocketOfficialDocumentationDemoPayload,
   type ShiprocketWebhookEnvelope,
@@ -17,6 +18,7 @@ export type CarrierWebhookAckCategory =
   | "explicit_test"
   | "downloaded_sample"
   | "official_demo"
+  | "dashboard_live_test"
   | "processed_event"
   | "unauthorized"
   | "unknown_awb"
@@ -194,6 +196,7 @@ export function classifyConnectivityProbeAckCategory(
 ): CarrierWebhookAckCategory {
   if (isShiprocketDownloadedDocumentationSamplePayload(envelope)) return "downloaded_sample";
   if (isShiprocketOfficialDocumentationDemoPayload(envelope)) return "official_demo";
+  if (isShiprocketDashboardLiveTestPayload(envelope)) return "dashboard_live_test";
   return "explicit_test";
 }
 

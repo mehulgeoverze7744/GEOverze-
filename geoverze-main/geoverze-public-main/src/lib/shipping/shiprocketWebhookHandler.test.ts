@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { handleShiprocketWebhookRequest } from "./shiprocketWebhookHandler.server.ts";
+import { buildShiprocketDashboardLiveTestEnvelope } from "./shiprocketWebhookPayload.server.ts";
 
 test("invalid token returns 401", async () => {
   const prev = process.env["SHIPROCKET_WEBHOOK_TOKEN"];
@@ -83,6 +84,50 @@ test("authenticated tracking payload without service client returns 503", async 
   assert.equal(res.body.retryable, true);
 
   if (prev) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prev;
+  else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+  if (prevUrl) process.env["SUPABASE_URL"] = prevUrl;
+  if (prevKey) process.env["SUPABASE_SERVICE_ROLE_KEY"] = prevKey;
+});
+
+test("unauthenticated dashboard live test fixture returns 401", async () => {
+  const prev = process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+  process.env["SHIPROCKET_WEBHOOK_TOKEN"] = "expected-token";
+
+  const res = await handleShiprocketWebhookRequest({
+    rawBody: JSON.stringify(buildShiprocketDashboardLiveTestEnvelope()),
+    headers: { token: "wrong" },
+  });
+
+  assert.equal(res.status, 401);
+  assert.equal(res.body.reason, "unauthorized");
+
+  if (prev) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prev;
+  else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+});
+
+test("genuine unknown awb is not classified as dashboard test", async () => {
+  const prevToken = process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+  const prevUrl = process.env["SUPABASE_URL"];
+  const prevKey = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+
+  process.env["SHIPROCKET_WEBHOOK_TOKEN"] = "expected-token";
+  delete process.env["SUPABASE_URL"];
+  delete process.env["SUPABASE_SERVICE_ROLE_KEY"];
+
+  const res = await handleShiprocketWebhookRequest({
+    rawBody: JSON.stringify({
+      awb: "99998887776655",
+      order_id: "genuine-unknown-order",
+      current_status: "IN TRANSIT",
+    }),
+    headers: { token: "expected-token" },
+  });
+
+  assert.equal(res.status, 503);
+  assert.equal(res.body.reason, "service_client_unavailable");
+  assert.equal(res.ackCategory, "internal_error");
+
+  if (prevToken) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prevToken;
   else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];
   if (prevUrl) process.env["SUPABASE_URL"] = prevUrl;
   if (prevKey) process.env["SUPABASE_SERVICE_ROLE_KEY"] = prevKey;

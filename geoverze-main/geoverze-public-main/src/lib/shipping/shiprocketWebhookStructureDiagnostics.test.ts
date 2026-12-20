@@ -3,37 +3,11 @@ import test from "node:test";
 
 import { logCarrierWebhookPayloadShape } from "./shiprocketWebhookDiagnostics.server.ts";
 import {
-  SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE,
+  buildShiprocketDashboardLiveTestEnvelope,
   isShiprocketConnectivityProbe,
   shiprocketWebhookEnvelopeStructureDiagnostics,
 } from "./shiprocketWebhookPayload.server.ts";
 import { handleShiprocketWebhookRequest } from "./shiprocketWebhookHandler.server.ts";
-
-const SCAN_ROW = {
-  date: "2023-05-19 11:59:16",
-  status: "X-UCI",
-  activity: "Manifested - Manifest uploaded",
-  location: "Chomu_SamodRd_D (Rajasthan)",
-  "sr-status": "5",
-  "sr-status-label": "MANIFEST GENERATED",
-};
-
-/** Inferred from production correlation 3a5702e3 diagnostic flags (no secret values). */
-export function buildShiprocketDashboardLiveTestEnvelope() {
-  return {
-    awb: "81112233445566",
-    order_id: "shiprocket-dashboard-live-test",
-    sr_order_id: 9022113344,
-    courier_name: "Delhivery Surface",
-    current_status: "Delivered",
-    current_status_id: SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE.deliveredStatusId,
-    shipment_status: "Delivered",
-    shipment_status_id: SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE.deliveredStatusId,
-    current_timestamp: "23 05 2023 11:43:52",
-    etd: "2023-05-25",
-    scans: Array.from({ length: SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE.scansLength }, () => SCAN_ROW),
-  };
-}
 
 test("structure diagnostics expose types and scan field names only", () => {
   const envelope = buildShiprocketDashboardLiveTestEnvelope();
@@ -67,9 +41,9 @@ test("structure diagnostics expose types and scan field names only", () => {
   assert.equal(combined.includes('"scansLength":2'), true);
 });
 
-test("dashboard live shape is not a connectivity probe and hits service_client without Supabase", async () => {
+test("dashboard live shape is a connectivity probe and returns 200 without database", async () => {
   const envelope = buildShiprocketDashboardLiveTestEnvelope();
-  assert.equal(isShiprocketConnectivityProbe(envelope), false);
+  assert.equal(isShiprocketConnectivityProbe(envelope), true);
 
   const prevToken = process.env["SHIPROCKET_WEBHOOK_TOKEN"];
   const prevUrl = process.env["SUPABASE_URL"];
@@ -84,9 +58,11 @@ test("dashboard live shape is not a connectivity probe and hits service_client w
     headers: { token: "expected-token" },
   });
 
-  assert.equal(res.status, 503);
-  assert.equal(res.body.reason, "service_client_unavailable");
-  assert.equal(res.ackCategory, "internal_error");
+  assert.equal(res.status, 200);
+  assert.equal(res.body.ok, true);
+  assert.equal(res.body.test, true);
+  assert.equal(res.body.accepted, true);
+  assert.equal(res.ackCategory, "dashboard_live_test");
 
   if (prevToken) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prevToken;
   else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];

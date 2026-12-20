@@ -16,6 +16,7 @@ import {
 import {
   SHIPROCKET_DOWNLOADED_DOC_SAMPLE_IDENTIFIERS,
   SHIPROCKET_OFFICIAL_DOC_DEMO_IDENTIFIERS,
+  buildShiprocketDashboardLiveTestEnvelope,
 } from "./shiprocketWebhookPayload.server.ts";
 import { handleShiprocketWebhookHttpRequest } from "./shiprocketWebhookHttpHandler.server.ts";
 
@@ -73,6 +74,10 @@ test("classifyConnectivityProbeAckCategory distinguishes doc samples", () => {
     "official_demo",
   );
   assert.equal(classifyConnectivityProbeAckCategory({ test: true }), "explicit_test");
+  assert.equal(
+    classifyConnectivityProbeAckCategory(buildShiprocketDashboardLiveTestEnvelope()),
+    "dashboard_live_test",
+  );
 });
 
 test("serialized request logs contain only privacy-safe fields", () => {
