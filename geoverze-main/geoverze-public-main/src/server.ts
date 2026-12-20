@@ -90,8 +90,8 @@ export default {
       }
       // Paths must match CARRIER_WEBHOOK_PATHNAMES in shiprocketWebhookHttpHandler.server.ts
       if (
-        request.method === "POST" &&
-        (pathname === "/api/webhooks/shiprocket" || pathname === "/api/webhooks/carrier")
+        pathname === "/api/webhooks/shiprocket" ||
+        pathname === "/api/webhooks/carrier"
       ) {
         try {
           const { handleShiprocketWebhookHttpRequest } =

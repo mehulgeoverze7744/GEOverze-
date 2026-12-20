@@ -185,7 +185,7 @@ test("sanitizeExceptionForLog redacts inline secrets", () => {
   assert.equal(sanitized.message.includes("[redacted]"), true);
 });
 
-test("non-POST carrier webhook logs method and internal_error category", async () => {
+test("non-POST carrier webhook logs GET reachability without auth", async () => {
   const infoLines: string[] = [];
   const originalInfo = console.info;
   console.info = (...args: unknown[]) => {
@@ -196,10 +196,10 @@ test("non-POST carrier webhook logs method and internal_error category", async (
     const response = await handleShiprocketWebhookHttpRequest(
       new Request("https://gvrze.com/api/webhooks/carrier", { method: "GET" }),
     );
-    assert.equal(response.status, 405);
+    assert.equal(response.status, 200);
     const combined = infoLines.join("\n");
     assert.equal(combined.includes('"method":"GET"'), true);
-    assert.equal(combined.includes('"ackCategory":"internal_error"'), true);
+    assert.equal(combined.includes('"ackCategory":"explicit_test"'), true);
     assert.equal(combined.includes('"bodyByteLength":0'), true);
   } finally {
     console.info = originalInfo;

@@ -37,6 +37,26 @@ test("matchesCarrierWebhookRoute accepts both POST webhook paths only", () => {
   assert.equal(matchesCarrierWebhookRoute("POST", "/api/webhooks/cashfree"), false);
 });
 
+test("handleShiprocketWebhookHttpRequest rejects missing x-api-key", async () => {
+  const prev = process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+  process.env["SHIPROCKET_WEBHOOK_TOKEN"] = "expected-token";
+
+  const request = new Request("https://gvrze.com/api/webhooks/carrier", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}",
+  });
+
+  const response = await handleShiprocketWebhookHttpRequest(request);
+  const body = (await response.json()) as { ok: boolean; reason?: string };
+
+  assert.equal(response.status, 401);
+  assert.equal(body.reason, "unauthorized");
+
+  if (prev) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prev;
+  else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+});
+
 test("handleShiprocketWebhookHttpRequest rejects invalid webhook token", async () => {
   const prev = process.env["SHIPROCKET_WEBHOOK_TOKEN"];
   process.env["SHIPROCKET_WEBHOOK_TOKEN"] = "expected-token";
@@ -55,6 +75,25 @@ test("handleShiprocketWebhookHttpRequest rejects invalid webhook token", async (
   assert.equal(body.reason, "unauthorized");
 
   if (prev) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prev;
+  else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+});
+
+test("shiprocket path accepts x-api-key the same as carrier alias", async () => {
+  const prevToken = process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+  process.env["SHIPROCKET_WEBHOOK_TOKEN"] = "expected-token";
+
+  const request = new Request("https://gvrze.com/api/webhooks/shiprocket", {
+    method: "POST",
+    headers: { "x-api-key": "expected-token", "content-type": "application/json" },
+    body: JSON.stringify({ test: true }),
+  });
+
+  const response = await handleShiprocketWebhookHttpRequest(request);
+  const body = (await response.json()) as { ok: boolean };
+  assert.equal(response.status, 200);
+  assert.equal(body.ok, true);
+
+  if (prevToken) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prevToken;
   else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];
 });
 
@@ -77,6 +116,41 @@ test("handleShiprocketWebhookHttpRequest returns 200 for authenticated test call
 
   if (prevToken) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prevToken;
   else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+});
+
+test("handleShiprocketWebhookHttpRequest returns 400 for malformed JSON", async () => {
+  const prev = process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+  process.env["SHIPROCKET_WEBHOOK_TOKEN"] = "expected-token";
+
+  const request = new Request("https://gvrze.com/api/webhooks/carrier", {
+    method: "POST",
+    headers: { "x-api-key": "expected-token", "content-type": "application/json" },
+    body: "{",
+  });
+
+  const response = await handleShiprocketWebhookHttpRequest(request);
+  const body = (await response.json()) as { reason?: string };
+  assert.equal(response.status, 400);
+  assert.equal(body.reason, "invalid_json");
+
+  if (prev) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prev;
+  else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+});
+
+test("handleShiprocketWebhookHttpRequest returns 200 JSON for GET reachability probe", async () => {
+  const request = new Request("https://gvrze.com/api/webhooks/carrier", { method: "GET" });
+  const response = await handleShiprocketWebhookHttpRequest(request);
+  const body = (await response.json()) as { ok: boolean; webhook?: boolean; accepts?: string };
+  assert.equal(response.status, 200);
+  assert.equal(body.ok, true);
+  assert.equal(body.webhook, true);
+  assert.equal(body.accepts, "POST");
+});
+
+test("handleShiprocketWebhookHttpRequest returns 200 for HEAD reachability probe", async () => {
+  const request = new Request("https://gvrze.com/api/webhooks/carrier", { method: "HEAD" });
+  const response = await handleShiprocketWebhookHttpRequest(request);
+  assert.equal(response.status, 200);
 });
 
 test("handleShiprocketWebhookHttpRequest returns 200 for downloaded sample with numeric awb", async () => {

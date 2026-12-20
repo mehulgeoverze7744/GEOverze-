@@ -90,6 +90,35 @@ export async function handleShiprocketWebhookHttpRequest(request: Request): Prom
     return shiprocketWebhookJsonResponse(status, body);
   };
 
+  // Shiprocket dashboard / upstream validators may probe the URL with GET or HEAD before POST
+  // delivery. POST callbacks remain fail-closed on x-api-key.
+  if (request.method === "GET" || request.method === "HEAD") {
+    const body = { ok: true, webhook: true, accepts: "POST" as const };
+    if (request.method === "HEAD") {
+      logCarrierWebhookResponseComplete(
+        buildCarrierWebhookResponseLog({
+          correlationId,
+          status: 200,
+          ackCategory: "explicit_test",
+          elapsedMs: elapsedMsSince(startedAt),
+          responseBodyByteLength: 0,
+        }),
+      );
+      return new Response(null, {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    return complete(200, body, "explicit_test");
+  }
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: { Allow: "GET, HEAD, POST, OPTIONS" },
+    });
+  }
+
   if (request.method !== "POST") {
     return complete(405, { ok: false, reason: "method_not_allowed" }, "internal_error");
   }
