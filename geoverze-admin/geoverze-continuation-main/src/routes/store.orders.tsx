@@ -22,6 +22,7 @@ import { orderStatusSeries } from "@/features/store/data";
 import { fetchMappedGstoreOrders, fetchMappedStoreProducts } from "@/features/store/live";
 import { updateGstoreOrder } from "@/features/commerce/api";
 import { fetchGstoreShiprocketLiveMode } from "@/features/commerce/gstoreShipmentServerBridge";
+import { formatOrderLineLabel } from "@/features/store/orderLineDisplayLabel";
 import { ShiprocketLiveModeBanner } from "@/features/store/components/shiprocket-live-mode-banner";
 import { isInternalPendingShipment } from "@/features/store/shipmentStatus";
 import { adminKeys } from "@/lib/admin/keys";
@@ -351,7 +352,9 @@ function StoreOrdersPage() {
                   current.lines.map((line) => (
                     <li key={line.id} className="flex flex-col gap-1 p-3 text-sm">
                       <div className="flex items-start justify-between gap-2">
-                        <span className="min-w-0 flex-1 font-medium text-foreground">{line.name}</span>
+                        <span className="min-w-0 flex-1 font-medium text-foreground">
+                          {formatOrderLineLabel(line)}
+                        </span>
                         <span className="shrink-0 text-xs text-muted-foreground">x{line.quantity}</span>
                       </div>
                       {line.options && Object.keys(line.options).length > 0 ? (

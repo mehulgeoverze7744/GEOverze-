@@ -5,6 +5,7 @@ import {
   mapGstoreOrderItemRow,
   type GstoreOrderItemRow,
 } from "./mapGstoreOrderLines";
+import { formatOrderLinesSummary } from "./orderLineDisplayLabel";
 
 const GV_10032_ORDER_ID = "ad27ddec-b67d-457b-8962-698e2f4a2d45";
 
@@ -34,6 +35,13 @@ describe("groupGstoreOrderLinesByOrderId", () => {
     const lines = map.get(GV_10032_ORDER_ID) ?? [];
     expect(lines).toHaveLength(1);
     expect(lines.reduce((sum, l) => sum + l.quantity, 0)).toBe(1);
+  });
+
+  it("builds pending-shipment product summary from mapped OrderLine fields", () => {
+    const map = groupGstoreOrderLinesByOrderId([bloomLine]);
+    const lines = map.get(GV_10032_ORDER_ID) ?? [];
+    expect(formatOrderLinesSummary(lines)).toBe("BLOOM ×1");
+    expect(formatOrderLinesSummary(lines)).not.toContain("undefined");
   });
 
   it("does not attach lines to unrelated order ids", () => {

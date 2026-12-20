@@ -15,6 +15,7 @@ import {
   upsertGstoreProductFulfillment,
 } from "@/features/commerce/shippingApi";
 import { fetchGstoreShiprocketLiveMode } from "@/features/commerce/gstoreShipmentServerBridge";
+import { formatShipmentDetailItemLabel } from "@/features/store/orderLineDisplayLabel";
 import { getShipmentActionDecision } from "@/features/store/shipmentActionPolicy";
 import type { FulfillmentRow, GstoreShipmentAction } from "@/features/store/shipment-types";
 import {
@@ -200,7 +201,9 @@ export function OrderShipmentPanel({
           {(detail?.items ?? []).map((item) => (
             <li key={String(item["id"])} className="flex flex-wrap items-center gap-2 p-3">
               <Package className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span className="min-w-0 flex-1 font-medium">{String(item["product_name"])}</span>
+              <span className="min-w-0 flex-1 font-medium">
+                {formatShipmentDetailItemLabel(item)}
+              </span>
               <code className="text-xs text-muted-foreground">{String(item["sku"] || item["product_slug"])}</code>
               <span className="text-xs text-muted-foreground">×{String(item["quantity"])}</span>
             </li>

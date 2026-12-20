@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { fetchGstoreShippingSummaries } from "@/features/commerce/shippingApi";
 import { fetchAllGstoreOrderItems } from "@/features/commerce/api";
 import { groupGstoreOrderLinesByOrderId } from "@/features/store/mapGstoreOrderLines";
+import { formatOrderLinesSummary } from "@/features/store/orderLineDisplayLabel";
 import {
   filterPendingShipmentSummaries,
   pendingShipmentOperationalHint,
@@ -39,8 +40,7 @@ function PendingShipmentsPage() {
     const grouped = groupGstoreOrderLinesByOrderId(itemsQuery.data ?? []);
     const map = new Map<string, string>();
     for (const [orderId, lines] of grouped) {
-      const hint = lines.map((l) => `${l.product_slug} ×${l.quantity}`).join(", ");
-      map.set(orderId, hint);
+      map.set(orderId, formatOrderLinesSummary(lines));
     }
     return map;
   }, [itemsQuery.data]);
