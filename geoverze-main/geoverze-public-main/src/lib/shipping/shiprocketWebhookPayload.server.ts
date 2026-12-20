@@ -29,6 +29,7 @@ function sortedScanFieldNames(scan: unknown): string {
  */
 export type ShiprocketWebhookEnvelopeStructureDiagnostics = {
   topLevelKeyCount: number;
+  topLevelFieldNames: string;
   hasAwb: boolean;
   awbJsonType: string;
   hasOrderId: boolean;
@@ -78,6 +79,7 @@ export function shiprocketWebhookEnvelopeStructureDiagnostics(
 
   return {
     topLevelKeyCount: keys.length,
+    topLevelFieldNames: keys.sort().join(","),
     hasAwb: envelope.awb !== undefined && envelope.awb !== null && shiprocketWebhookString(envelope.awb) !== "",
     awbJsonType: shiprocketWebhookJsonType(envelope.awb),
     hasOrderId:
@@ -335,6 +337,88 @@ export const SHIPROCKET_DASHBOARD_LIVE_TEST_SCAN_FINGERPRINT = {
   "sr-status-label": "MANIFEST GENERATED",
 } as const;
 
+/** First two scan rows from Shiprocket public API documentation (inspection fingerprints only). */
+export const SHIPROCKET_APIDOC_WEBHOOK_SAMPLE_SCAN_PAIR = [
+  {
+    date: "2023-05-19 11:59:16",
+    status: "X-UCI",
+    activity: "Manifested - Manifest uploaded",
+    location: "Chomu_SamodRd_D (Rajasthan)",
+    "sr-status": "5",
+    "sr-status-label": "MANIFEST GENERATED",
+  },
+  {
+    date: "2023-05-19 15:32:17",
+    status: "X-PPOM",
+    activity: "In Transit - Shipment picked up",
+    location: "Chomu_SamodRd_D (Rajasthan)",
+    "sr-status": "42",
+    "sr-status-label": "PICKED UP",
+  },
+] as const;
+
+/** Privacy-safe flags for the 3a5702e3 sentinel matcher only (no field values). */
+export type DashboardSentinelMatchDiagnostics = {
+  matches: boolean;
+  awbOk: boolean;
+  orderIdOk: boolean;
+  srOrderIdOk: boolean;
+  courierNameOk: boolean;
+  currentStatusOk: boolean;
+  shipmentStatusOk: boolean;
+  currentTimestampOk: boolean;
+  etdOk: boolean;
+  currentStatusIdOk: boolean;
+  shipmentStatusIdOk: boolean;
+  scansLengthOk: boolean;
+  allScansFingerprintOk: boolean;
+};
+
+/** Privacy-safe payload inspection for Shiprocket dashboard investigation (does not affect routing). */
+export type ShiprocketDashboardPayloadInspectionDiagnostics = {
+  scansIsArray: boolean;
+  scansLength: number;
+  firstScanFieldNames: string;
+  lastScanFieldNames: string;
+  firstScanMatchesApidocManifestFingerprint: boolean;
+  firstScanMatchesApidocPickupFingerprint: boolean;
+  lastScanMatchesApidocManifestFingerprint: boolean;
+  lastScanMatchesApidocPickupFingerprint: boolean;
+  apidocManifestAndPickupPairMatch: boolean;
+  channelFieldPresent: boolean;
+  channelOrderIdFieldPresent: boolean;
+  hasAwb: boolean;
+  awbJsonType: string;
+  hasOrderId: boolean;
+  orderIdJsonType: string;
+  hasSrOrderId: boolean;
+  srOrderIdJsonType: string;
+  hasShipmentId: boolean;
+  shipmentIdJsonType: string;
+  hasCurrentStatus: boolean;
+  currentStatusJsonType: string;
+  hasShipmentStatus: boolean;
+  shipmentStatusJsonType: string;
+  hasCurrentStatusId: boolean;
+  currentStatusIdJsonType: string;
+  hasShipmentStatusId: boolean;
+  shipmentStatusIdJsonType: string;
+  hasCourierName: boolean;
+  courierNameJsonType: string;
+};
+
+function shiprocketWebhookScanRowMatches(
+  scan: unknown,
+  fingerprint: Record<string, string>,
+): boolean {
+  if (!scan || typeof scan !== "object" || Array.isArray(scan)) return false;
+  const row = scan as Record<string, unknown>;
+  for (const key of Object.keys(fingerprint)) {
+    if (shiprocketWebhookString(row[key]) !== fingerprint[key]) return false;
+  }
+  return true;
+}
+
 function shiprocketDashboardLiveTestScanMatches(scan: unknown): boolean {
   if (!scan || typeof scan !== "object" || Array.isArray(scan)) return false;
   const row = scan as Record<string, unknown>;
@@ -346,6 +430,132 @@ function shiprocketDashboardLiveTestScanMatches(scan: unknown): boolean {
     }
   }
   return true;
+}
+
+export function scanRowMatchesApidocManifestFingerprint(scan: unknown): boolean {
+  return shiprocketWebhookScanRowMatches(
+    scan,
+    SHIPROCKET_APIDOC_WEBHOOK_SAMPLE_SCAN_PAIR[0] as unknown as Record<string, string>,
+  );
+}
+
+export function scanRowMatchesApidocPickupFingerprint(scan: unknown): boolean {
+  return shiprocketWebhookScanRowMatches(
+    scan,
+    SHIPROCKET_APIDOC_WEBHOOK_SAMPLE_SCAN_PAIR[1] as unknown as Record<string, string>,
+  );
+}
+
+export function dashboardSentinelMatchDiagnostics(
+  envelope: ShiprocketWebhookEnvelope,
+): DashboardSentinelMatchDiagnostics {
+  const ids = SHIPROCKET_PRODUCTION_DASHBOARD_LIVE_TEST_IDENTIFIERS;
+  const awb = shiprocketWebhookString(envelope.awb);
+  const orderId = shiprocketWebhookString(envelope.order_id);
+  const srOrderId = envelope.sr_order_id != null ? String(envelope.sr_order_id).trim() : "";
+  const scans = envelope.scans;
+  const scansLength = Array.isArray(scans) ? scans.length : 0;
+  const { scansLengthMin, scansLengthMax } = SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE;
+
+  const awbOk = awb === ids.awb;
+  const orderIdOk = orderId === ids.order_id;
+  const srOrderIdOk = srOrderId === ids.sr_order_id;
+  const courierNameOk = shiprocketWebhookString(envelope.courier_name) === ids.courier_name;
+  const currentStatusOk = shiprocketWebhookString(envelope.current_status) === ids.current_status;
+  const shipmentStatusOk = shiprocketWebhookString(envelope.shipment_status) === ids.shipment_status;
+  const currentTimestampOk = shiprocketWebhookString(envelope.current_timestamp) === ids.current_timestamp;
+  const etdOk = shiprocketWebhookString(envelope.etd) === ids.etd;
+  const currentStatusIdOk = shiprocketWebhookStatusIdMatches(
+    envelope.current_status_id,
+    SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE.deliveredStatusId,
+  );
+  const shipmentStatusIdOk = shiprocketWebhookStatusIdMatches(
+    envelope.shipment_status_id,
+    SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE.deliveredStatusId,
+  );
+  const scansLengthOk = scansLength >= scansLengthMin && scansLength <= scansLengthMax;
+  const allScansFingerprintOk =
+    scansLengthOk && Array.isArray(scans) && scans.every(shiprocketDashboardLiveTestScanMatches);
+
+  const matches =
+    awbOk &&
+    orderIdOk &&
+    srOrderIdOk &&
+    courierNameOk &&
+    currentStatusOk &&
+    shipmentStatusOk &&
+    currentTimestampOk &&
+    etdOk &&
+    currentStatusIdOk &&
+    shipmentStatusIdOk &&
+    allScansFingerprintOk;
+
+  return {
+    matches,
+    awbOk,
+    orderIdOk,
+    srOrderIdOk,
+    courierNameOk,
+    currentStatusOk,
+    shipmentStatusOk,
+    currentTimestampOk,
+    etdOk,
+    currentStatusIdOk,
+    shipmentStatusIdOk,
+    scansLengthOk,
+    allScansFingerprintOk,
+  };
+}
+
+/** @deprecated Use dashboardSentinelMatchDiagnostics */
+export const dashboardLiveTestMatchDiagnostics = dashboardSentinelMatchDiagnostics;
+
+export function shiprocketDashboardPayloadInspectionDiagnostics(
+  envelope: ShiprocketWebhookEnvelope,
+): ShiprocketDashboardPayloadInspectionDiagnostics {
+  const shape = shiprocketWebhookEnvelopeStructureDiagnostics(envelope);
+  const scans = envelope.scans;
+  const scansIsArray = Array.isArray(scans);
+  const scansLength = scansIsArray ? scans.length : 0;
+  const firstScan = scansIsArray && scansLength > 0 ? scans[0] : undefined;
+  const lastScan = scansIsArray && scansLength > 0 ? scans[scansLength - 1] : undefined;
+
+  const apidocManifestAndPickupPairMatch =
+    scansLength >= 2 &&
+    scanRowMatchesApidocManifestFingerprint(scans[0]) &&
+    scanRowMatchesApidocPickupFingerprint(scans[1]);
+
+  return {
+    scansIsArray,
+    scansLength,
+    firstScanFieldNames: shape.firstScanFieldNames,
+    lastScanFieldNames: shape.lastScanFieldNames,
+    firstScanMatchesApidocManifestFingerprint: scanRowMatchesApidocManifestFingerprint(firstScan),
+    firstScanMatchesApidocPickupFingerprint: scanRowMatchesApidocPickupFingerprint(firstScan),
+    lastScanMatchesApidocManifestFingerprint: scanRowMatchesApidocManifestFingerprint(lastScan),
+    lastScanMatchesApidocPickupFingerprint: scanRowMatchesApidocPickupFingerprint(lastScan),
+    apidocManifestAndPickupPairMatch,
+    channelFieldPresent: shape.hasChannel,
+    channelOrderIdFieldPresent: shape.hasChannelOrderId,
+    hasAwb: shape.hasAwb,
+    awbJsonType: shape.awbJsonType,
+    hasOrderId: shape.hasOrderId,
+    orderIdJsonType: shape.orderIdJsonType,
+    hasSrOrderId: shape.hasSrOrderId,
+    srOrderIdJsonType: shape.srOrderIdJsonType,
+    hasShipmentId: shape.hasShipmentId,
+    shipmentIdJsonType: shape.shipmentIdJsonType,
+    hasCurrentStatus: shape.hasCurrentStatus,
+    currentStatusJsonType: shape.currentStatusJsonType,
+    hasShipmentStatus: shape.hasShipmentStatus,
+    shipmentStatusJsonType: shape.shipmentStatusJsonType,
+    hasCurrentStatusId: shape.hasCurrentStatusId,
+    currentStatusIdJsonType: shape.currentStatusIdJsonType,
+    hasShipmentStatusId: shape.hasShipmentStatusId,
+    shipmentStatusIdJsonType: shape.shipmentStatusIdJsonType,
+    hasCourierName: shape.hasCourierName,
+    courierNameJsonType: shape.courierNameJsonType,
+  };
 }
 
 export function isShiprocketDashboardLiveTestPayload(
@@ -398,7 +608,25 @@ export function isShiprocketDashboardLiveTestPayload(
   return scans.every(shiprocketDashboardLiveTestScanMatches);
 }
 
-/** Canonical dashboard live-test body for diagnostics and regression tests. */
+function isShiprocketApidocWebhookSampleScanPrefix(
+  envelope: ShiprocketWebhookEnvelope,
+  scanCount: 1 | 2,
+): boolean {
+  const scans = envelope.scans;
+  if (!Array.isArray(scans) || scans.length !== scanCount) return false;
+  const fingerprints = SHIPROCKET_APIDOC_WEBHOOK_SAMPLE_SCAN_PAIR.slice(0, scanCount);
+  return fingerprints.every((fingerprint, index) =>
+    shiprocketWebhookScanRowMatches(scans[index], fingerprint),
+  );
+}
+
+export function isShiprocketApidocWebhookSampleScanPair(
+  envelope: ShiprocketWebhookEnvelope,
+): boolean {
+  return isShiprocketApidocWebhookSampleScanPrefix(envelope, 2);
+}
+
+/** Canonical dashboard live-test body for diagnostics and regression tests (3a5702e3 sentinel). */
 export function buildShiprocketDashboardLiveTestEnvelope(): ShiprocketWebhookEnvelope {
   const ids = SHIPROCKET_PRODUCTION_DASHBOARD_LIVE_TEST_IDENTIFIERS;
   const scan = { ...SHIPROCKET_DASHBOARD_LIVE_TEST_SCAN_FINGERPRINT };
@@ -416,6 +644,34 @@ export function buildShiprocketDashboardLiveTestEnvelope(): ShiprocketWebhookEnv
     scans: Array.from({ length: SHIPROCKET_PRODUCTION_DASHBOARD_TEST_SHAPE.scansLength }, () => ({
       ...scan,
     })),
+  };
+}
+
+/**
+ * Illustrative envelope for dashboard **inspection** tests only (not a connectivity probe).
+ * Mirrors Hostinger payload_shape field presence; values are synthetic.
+ */
+export function buildShiprocketHostingerDashboardInspectionFixture(): ShiprocketWebhookEnvelope {
+  return {
+    awb: "78223344556688",
+    order_id: "merchant-order-ref-001",
+    sr_order_id: 9022110099,
+    shipment_id: 9088776655,
+    courier_name: "Delhivery Surface",
+    current_status: "Delivered",
+    current_status_id: 7,
+    shipment_status: "DELIVERED",
+    shipment_status_id: 7,
+    current_timestamp: "23 05 2023 11:43:52",
+    awb_assigned_date: "2023-05-19 11:59:16",
+    pickup_scheduled_date: "2023-05-19 11:59:17",
+    etd: "2023-05-23 15:40:19",
+    is_return: 0,
+    pod_status: "OTP Based Delivery",
+    pod: "Not Available",
+    qc_image: "",
+    qc_failure_reason: "",
+    scans: SHIPROCKET_APIDOC_WEBHOOK_SAMPLE_SCAN_PAIR.map((row) => ({ ...row })),
   };
 }
 

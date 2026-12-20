@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { handleShiprocketWebhookRequest } from "./shiprocketWebhookHandler.server.ts";
-import { buildShiprocketDashboardLiveTestEnvelope } from "./shiprocketWebhookPayload.server.ts";
+import {
+  buildShiprocketDashboardLiveTestEnvelope,
+  buildShiprocketHostingerDashboardInspectionFixture,
+} from "./shiprocketWebhookPayload.server.ts";
 
 test("invalid token returns 401", async () => {
   const prev = process.env["SHIPROCKET_WEBHOOK_TOKEN"];
@@ -104,6 +107,23 @@ test("unauthenticated dashboard live test fixture returns 401", async () => {
   if (prev) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prev;
   else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];
 });
+
+test("missing auth header on hostinger dashboard fixture returns 401", async () => {
+  const prev = process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+  process.env["SHIPROCKET_WEBHOOK_TOKEN"] = "expected-token";
+
+  const res = await handleShiprocketWebhookRequest({
+    rawBody: JSON.stringify(buildShiprocketHostingerDashboardInspectionFixture()),
+    headers: {},
+  });
+
+  assert.equal(res.status, 401);
+  assert.equal(res.body.reason, "unauthorized");
+
+  if (prev) process.env["SHIPROCKET_WEBHOOK_TOKEN"] = prev;
+  else delete process.env["SHIPROCKET_WEBHOOK_TOKEN"];
+});
+
 
 test("genuine unknown awb is not classified as dashboard test", async () => {
   const prevToken = process.env["SHIPROCKET_WEBHOOK_TOKEN"];

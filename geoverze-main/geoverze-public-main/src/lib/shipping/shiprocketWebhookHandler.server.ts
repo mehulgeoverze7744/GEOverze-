@@ -12,14 +12,17 @@ import {
   type ShiprocketWebhookEnvelope,
 } from "./shiprocketWebhookProcess.server.ts";
 import {
+  dashboardSentinelMatchDiagnostics,
   downloadedSampleMatchDiagnostics,
   isShiprocketConnectivityProbe,
   isShiprocketDashboardLiveTestPayload,
   isShiprocketOfficialDocumentationDemoPayload,
   isShiprocketWebhookTestPayload,
   resolveShipmentLookup,
+  shiprocketDashboardPayloadInspectionDiagnostics,
   shiprocketWebhookEnvelopeStructureDiagnostics,
 } from "./shiprocketWebhookPayload.server.ts";
+import { bodyUtf8ByteLength } from "./shiprocketWebhookDiagnostics.server.ts";
 import {
   mapWebhookProcessResultToHttp,
   shiprocketWebhookTestAck,
@@ -84,6 +87,9 @@ export async function handleShiprocketWebhookRequest(input: {
   logCarrierWebhookPayloadShape({ correlationId, shape });
 
   const downloadDiag = downloadedSampleMatchDiagnostics(envelope);
+  const bodyBytes = bodyUtf8ByteLength(input.rawBody);
+  const sentinelDiag = dashboardSentinelMatchDiagnostics(envelope);
+  const inspectDiag = shiprocketDashboardPayloadInspectionDiagnostics(envelope);
   const connectivityProbe = isShiprocketConnectivityProbe(envelope);
   logCarrierWebhookStage({
     event: "carrier_webhook_stage",
@@ -91,21 +97,57 @@ export async function handleShiprocketWebhookRequest(input: {
     stage: "connectivity_probe",
     authOk: true,
     connectivityProbe,
+    bodyByteLength: bodyBytes,
     downloadSampleMatch: downloadDiag.matches,
     officialDemoMatch: isShiprocketOfficialDocumentationDemoPayload(envelope),
     dashboardLiveTestMatch: isShiprocketDashboardLiveTestPayload(envelope),
     explicitTestPayload: isShiprocketWebhookTestPayload(envelope),
-    scansIsArray: downloadDiag.scansIsArray,
-    scansLength: downloadDiag.scansLength,
-    awbOk: downloadDiag.awbOk,
-    orderIdOk: downloadDiag.orderIdOk,
-    currentStatusOk: downloadDiag.currentStatusOk,
-    shipmentStatusOk: downloadDiag.shipmentStatusOk,
-    currentStatusIdOk: downloadDiag.currentStatusIdOk,
-    shipmentStatusIdOk: downloadDiag.shipmentStatusIdOk,
-    channelOrderIdOk: downloadDiag.channelOrderIdOk,
-    channelOk: downloadDiag.channelOk,
-    courierNameOk: downloadDiag.courierNameOk,
+    sentinelAwbOk: sentinelDiag.awbOk,
+    sentinelOrderIdOk: sentinelDiag.orderIdOk,
+    sentinelSrOrderIdOk: sentinelDiag.srOrderIdOk,
+    sentinelCourierNameOk: sentinelDiag.courierNameOk,
+    sentinelCurrentStatusOk: sentinelDiag.currentStatusOk,
+    sentinelShipmentStatusOk: sentinelDiag.shipmentStatusOk,
+    sentinelAllScansFingerprintOk: sentinelDiag.allScansFingerprintOk,
+    inspectScansIsArray: inspectDiag.scansIsArray,
+    inspectScansLength: inspectDiag.scansLength,
+    inspectFirstScanFieldNames: inspectDiag.firstScanFieldNames,
+    inspectLastScanFieldNames: inspectDiag.lastScanFieldNames,
+    inspectFirstScanMatchesApidocManifestFingerprint:
+      inspectDiag.firstScanMatchesApidocManifestFingerprint,
+    inspectFirstScanMatchesApidocPickupFingerprint:
+      inspectDiag.firstScanMatchesApidocPickupFingerprint,
+    inspectLastScanMatchesApidocManifestFingerprint:
+      inspectDiag.lastScanMatchesApidocManifestFingerprint,
+    inspectLastScanMatchesApidocPickupFingerprint:
+      inspectDiag.lastScanMatchesApidocPickupFingerprint,
+    inspectApidocManifestAndPickupPairMatch: inspectDiag.apidocManifestAndPickupPairMatch,
+    inspectChannelFieldPresent: inspectDiag.channelFieldPresent,
+    inspectChannelOrderIdFieldPresent: inspectDiag.channelOrderIdFieldPresent,
+    inspectHasAwb: inspectDiag.hasAwb,
+    inspectAwbJsonType: inspectDiag.awbJsonType,
+    inspectHasOrderId: inspectDiag.hasOrderId,
+    inspectOrderIdJsonType: inspectDiag.orderIdJsonType,
+    inspectHasSrOrderId: inspectDiag.hasSrOrderId,
+    inspectSrOrderIdJsonType: inspectDiag.srOrderIdJsonType,
+    inspectHasShipmentId: inspectDiag.hasShipmentId,
+    inspectShipmentIdJsonType: inspectDiag.shipmentIdJsonType,
+    inspectHasCurrentStatus: inspectDiag.hasCurrentStatus,
+    inspectHasShipmentStatus: inspectDiag.hasShipmentStatus,
+    inspectHasCurrentStatusId: inspectDiag.hasCurrentStatusId,
+    inspectHasShipmentStatusId: inspectDiag.hasShipmentStatusId,
+    inspectHasCourierName: inspectDiag.hasCourierName,
+    downloadSampleScansIsArray: downloadDiag.scansIsArray,
+    downloadSampleScansLength: downloadDiag.scansLength,
+    downloadSampleAwbOk: downloadDiag.awbOk,
+    downloadSampleOrderIdOk: downloadDiag.orderIdOk,
+    downloadSampleCurrentStatusOk: downloadDiag.currentStatusOk,
+    downloadSampleShipmentStatusOk: downloadDiag.shipmentStatusOk,
+    downloadSampleCurrentStatusIdOk: downloadDiag.currentStatusIdOk,
+    downloadSampleShipmentStatusIdOk: downloadDiag.shipmentStatusIdOk,
+    downloadSampleChannelOrderIdOk: downloadDiag.channelOrderIdOk,
+    downloadSampleChannelOk: downloadDiag.channelOk,
+    downloadSampleCourierNameOk: downloadDiag.courierNameOk,
   });
 
   if (connectivityProbe) {

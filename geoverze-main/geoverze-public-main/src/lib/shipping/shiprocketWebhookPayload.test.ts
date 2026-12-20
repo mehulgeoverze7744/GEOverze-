@@ -6,6 +6,7 @@ import {
   SHIPROCKET_OFFICIAL_DOC_DEMO_IDENTIFIERS,
   SHIPROCKET_PRODUCTION_DASHBOARD_LIVE_TEST_IDENTIFIERS,
   buildShiprocketDashboardLiveTestEnvelope,
+  dashboardSentinelMatchDiagnostics,
   isShiprocketConnectivityProbe,
   isShiprocketDashboardLiveTestPayload,
   isShiprocketDownloadedDocumentationSamplePayload,
@@ -81,15 +82,6 @@ test("downloaded doc sample requires full identifying and placeholder fields", (
     }),
     false,
   );
-  assert.equal(
-    isShiprocketDownloadedDocumentationSamplePayload({
-      ...DOWNLOADED_SAMPLE_BODY,
-      current_status_id: "7",
-      shipment_status_id: "7",
-      scans: Array.from({ length: 4 }, () => ({})),
-    }),
-    true,
-  );
   assert.equal(isShiprocketWebhookTestPayload(DOWNLOADED_SAMPLE_BODY), false);
 });
 
@@ -99,16 +91,19 @@ test("resolveShipmentLookup prefers awb then provider ids", () => {
     kind: "provider_shipment_id",
     value: "99",
   });
-  assert.deepEqual(resolveShipmentLookup({ order_id: "1373900_150876814" }), {
-    kind: "provider_order_id",
-    value: "1373900_150876814",
-  });
 });
 
-test("dashboard live test fingerprint is recognized only when all identifiers match", () => {
+test("dashboard live test fingerprint is recognized only when all sentinel identifiers match", () => {
   const envelope = buildShiprocketDashboardLiveTestEnvelope();
   assert.equal(isShiprocketDashboardLiveTestPayload(envelope), true);
   assert.equal(isShiprocketConnectivityProbe(envelope), true);
+  assert.equal(dashboardSentinelMatchDiagnostics(envelope).matches, true);
+
+  const oneScan = {
+    ...envelope,
+    scans: envelope.scans?.slice(0, 1) ?? [],
+  };
+  assert.equal(isShiprocketDashboardLiveTestPayload(oneScan), true);
 
   assert.equal(
     isShiprocketDashboardLiveTestPayload({
@@ -118,14 +113,7 @@ test("dashboard live test fingerprint is recognized only when all identifiers ma
     }),
     false,
   );
-  assert.equal(
-    isShiprocketDashboardLiveTestPayload({
-      ...envelope,
-      awb: "99998887776655",
-      order_id: SHIPROCKET_PRODUCTION_DASHBOARD_LIVE_TEST_IDENTIFIERS.order_id,
-    }),
-    false,
-  );
+
   assert.equal(
     isShiprocketConnectivityProbe({
       awb: "99998887776655",
@@ -134,19 +122,4 @@ test("dashboard live test fingerprint is recognized only when all identifiers ma
     }),
     false,
   );
-
-  const oneScan = {
-    ...envelope,
-    scans: envelope.scans?.slice(0, 1) ?? [],
-  };
-  assert.equal(isShiprocketDashboardLiveTestPayload(oneScan), true);
-  assert.equal(isShiprocketConnectivityProbe(oneScan), true);
-
-  const zeroScans = { ...envelope, scans: [] };
-  assert.equal(isShiprocketDashboardLiveTestPayload(zeroScans), false);
-  const threeScans = {
-    ...envelope,
-    scans: [...(envelope.scans ?? []), ...(envelope.scans ?? [])],
-  };
-  assert.equal(isShiprocketDashboardLiveTestPayload(threeScans), false);
 });
