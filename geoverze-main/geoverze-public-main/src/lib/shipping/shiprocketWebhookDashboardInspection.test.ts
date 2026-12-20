@@ -7,6 +7,7 @@ import {
   SHIPROCKET_APIDOC_WEBHOOK_SAMPLE_SCAN_PAIR,
   buildShiprocketDashboardLiveTestEnvelope,
   buildShiprocketHostingerDashboardInspectionFixture,
+  dashboardSentinelMatchDiagnostics,
   shiprocketDashboardPayloadInspectionDiagnostics,
 } from "./shiprocketWebhookPayload.server.ts";
 
@@ -30,6 +31,31 @@ test("inspection diagnostics report scan shape and apidoc fingerprint flags", ()
   assert.equal(diag.shipmentIdJsonType, "number");
   assert.equal(diag.hasCurrentStatus, true);
   assert.equal(diag.hasShipmentStatus, true);
+  assert.equal(diag.hasChannelId, true);
+  assert.equal(diag.channelIdJsonType, "number");
+  assert.equal(diag.firstScanMatchesSentinelManifestFingerprint, true);
+  assert.equal(diag.secondScanMatchesSentinelManifestFingerprint, false);
+  assert.equal(diag.scansFieldNamesEqual, true);
+  assert.equal(diag.shipmentStatusEqualsDeliveredTitle, false);
+  assert.equal(diag.shipmentStatusEqualsDeliveredUpper, true);
+  assert.equal(diag.hasCurrentStatusId, true);
+  assert.equal(diag.currentStatusIdJsonType, "number");
+  assert.equal(diag.hasShipmentStatusId, true);
+  assert.equal(diag.shipmentStatusIdJsonType, "number");
+});
+
+test("phase 4E.8 sentinel manifest and status flags on canonical envelopes", () => {
+  const sentinel = buildShiprocketDashboardLiveTestEnvelope();
+  const inspectSentinel = shiprocketDashboardPayloadInspectionDiagnostics(sentinel);
+  assert.equal(inspectSentinel.firstScanMatchesSentinelManifestFingerprint, true);
+  assert.equal(inspectSentinel.secondScanMatchesSentinelManifestFingerprint, true);
+  assert.equal(inspectSentinel.scansFieldNamesEqual, true);
+  assert.equal(inspectSentinel.shipmentStatusEqualsDeliveredTitle, true);
+  assert.equal(inspectSentinel.shipmentStatusEqualsDeliveredUpper, false);
+
+  const sentinelDiag = dashboardSentinelMatchDiagnostics(sentinel);
+  assert.equal(sentinelDiag.currentStatusIdOk, true);
+  assert.equal(sentinelDiag.shipmentStatusIdOk, true);
 });
 
 test("inspection serialized stage log omits sensitive values", () => {
@@ -52,6 +78,19 @@ test("inspection serialized stage log omits sensitive values", () => {
       inspectApidocManifestAndPickupPairMatch: inspect.apidocManifestAndPickupPairMatch,
       inspectHasAwb: inspect.hasAwb,
       inspectAwbJsonType: inspect.awbJsonType,
+      inspectHasChannelId: inspect.hasChannelId,
+      inspectChannelIdJsonType: inspect.channelIdJsonType,
+      inspectFirstScanMatchesSentinelManifestFingerprint:
+        inspect.firstScanMatchesSentinelManifestFingerprint,
+      inspectSecondScanMatchesSentinelManifestFingerprint:
+        inspect.secondScanMatchesSentinelManifestFingerprint,
+      inspectScansFieldNamesEqual: inspect.scansFieldNamesEqual,
+      inspectShipmentStatusEqualsDeliveredTitle: inspect.shipmentStatusEqualsDeliveredTitle,
+      inspectShipmentStatusEqualsDeliveredUpper: inspect.shipmentStatusEqualsDeliveredUpper,
+      inspectCurrentStatusIdJsonType: inspect.currentStatusIdJsonType,
+      inspectShipmentStatusIdJsonType: inspect.shipmentStatusIdJsonType,
+      sentinelCurrentStatusIdOk: true,
+      sentinelShipmentStatusIdOk: true,
     });
   } finally {
     console.info = prev;
@@ -62,7 +101,11 @@ test("inspection serialized stage log omits sensitive values", () => {
   assert.equal(combined.includes("merchant-order-ref"), false);
   assert.equal(combined.includes("Delhivery"), false);
   assert.equal(combined.includes("Chomu"), false);
+  assert.equal(combined.includes("3422553"), false);
+  assert.equal(combined.includes("Manifest uploaded"), false);
   assert.equal(combined.includes('"inspectScansLength":2'), true);
+  assert.equal(combined.includes('"inspectHasChannelId":true'), true);
+  assert.equal(combined.includes('"inspectShipmentStatusEqualsDeliveredUpper":true'), true);
 });
 
 test("hostinger inspection fixture is not a connectivity probe but sentinel envelope is", async () => {

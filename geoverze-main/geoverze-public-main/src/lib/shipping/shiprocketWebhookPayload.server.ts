@@ -387,6 +387,13 @@ export type ShiprocketDashboardPayloadInspectionDiagnostics = {
   apidocManifestAndPickupPairMatch: boolean;
   channelFieldPresent: boolean;
   channelOrderIdFieldPresent: boolean;
+  hasChannelId: boolean;
+  channelIdJsonType: string;
+  firstScanMatchesSentinelManifestFingerprint: boolean;
+  secondScanMatchesSentinelManifestFingerprint: boolean;
+  scansFieldNamesEqual: boolean;
+  shipmentStatusEqualsDeliveredTitle: boolean;
+  shipmentStatusEqualsDeliveredUpper: boolean;
   hasAwb: boolean;
   awbJsonType: string;
   hasOrderId: boolean;
@@ -444,6 +451,10 @@ export function scanRowMatchesApidocPickupFingerprint(scan: unknown): boolean {
     scan,
     SHIPROCKET_APIDOC_WEBHOOK_SAMPLE_SCAN_PAIR[1] as unknown as Record<string, string>,
   );
+}
+
+export function scanRowMatchesSentinelManifestFingerprint(scan: unknown): boolean {
+  return shiprocketDashboardLiveTestScanMatches(scan);
 }
 
 export function dashboardSentinelMatchDiagnostics(
@@ -525,11 +536,16 @@ export function shiprocketDashboardPayloadInspectionDiagnostics(
     scanRowMatchesApidocManifestFingerprint(scans[0]) &&
     scanRowMatchesApidocPickupFingerprint(scans[1]);
 
+  const firstScanFieldNames = shape.firstScanFieldNames;
+  const lastScanFieldNames = shape.lastScanFieldNames;
+  const shipmentStatus = shiprocketWebhookString(envelope.shipment_status);
+  const secondScan = scansLength >= 2 && scansIsArray ? scans[1] : undefined;
+
   return {
     scansIsArray,
     scansLength,
-    firstScanFieldNames: shape.firstScanFieldNames,
-    lastScanFieldNames: shape.lastScanFieldNames,
+    firstScanFieldNames,
+    lastScanFieldNames,
     firstScanMatchesApidocManifestFingerprint: scanRowMatchesApidocManifestFingerprint(firstScan),
     firstScanMatchesApidocPickupFingerprint: scanRowMatchesApidocPickupFingerprint(firstScan),
     lastScanMatchesApidocManifestFingerprint: scanRowMatchesApidocManifestFingerprint(lastScan),
@@ -537,6 +553,18 @@ export function shiprocketDashboardPayloadInspectionDiagnostics(
     apidocManifestAndPickupPairMatch,
     channelFieldPresent: shape.hasChannel,
     channelOrderIdFieldPresent: shape.hasChannelOrderId,
+    hasChannelId: envelope.channel_id !== undefined && envelope.channel_id !== null,
+    channelIdJsonType: shiprocketWebhookJsonType(envelope.channel_id),
+    firstScanMatchesSentinelManifestFingerprint:
+      scanRowMatchesSentinelManifestFingerprint(firstScan),
+    secondScanMatchesSentinelManifestFingerprint:
+      scanRowMatchesSentinelManifestFingerprint(secondScan),
+    scansFieldNamesEqual:
+      scansLength > 0 &&
+      firstScanFieldNames !== "" &&
+      firstScanFieldNames === lastScanFieldNames,
+    shipmentStatusEqualsDeliveredTitle: shipmentStatus === "Delivered",
+    shipmentStatusEqualsDeliveredUpper: shipmentStatus === "DELIVERED",
     hasAwb: shape.hasAwb,
     awbJsonType: shape.awbJsonType,
     hasOrderId: shape.hasOrderId,
@@ -671,6 +699,7 @@ export function buildShiprocketHostingerDashboardInspectionFixture(): Shiprocket
     pod: "Not Available",
     qc_image: "",
     qc_failure_reason: "",
+    channel_id: 3422553,
     scans: SHIPROCKET_APIDOC_WEBHOOK_SAMPLE_SCAN_PAIR.map((row) => ({ ...row })),
   };
 }
