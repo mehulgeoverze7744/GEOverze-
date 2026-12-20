@@ -8,6 +8,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { scheduleShipmentLifecycleNotification } from "../notifications/shipmentCommerceNotifications.server.ts";
 
 import { isActiveShipmentStatus } from "./shipmentEligibility.ts";
+import { shouldAdvanceShipmentStatus } from "./shipmentStatusProgress.ts";
 import { extractShiprocketTrackingUrl, normalizedCarrierTrackingUrl } from "./shiprocketTrackingExtract.server.ts";
 import {
   primaryTrackingStatus,
@@ -128,6 +129,7 @@ export async function processShiprocketWebhook(
   }
 
   const sync = await applyTrackingUpdateToShipment(client, shipment.id, {
+    currentShipmentStatus: String(shipment.shipment_status ?? "pending"),
     envelope,
     mappedStatus,
     trackingStatus,
@@ -140,6 +142,7 @@ export async function processShiprocketWebhook(
 }
 
 type TrackingSyncInput = {
+  currentShipmentStatus: string;
   envelope: ShiprocketWebhookEnvelope;
   mappedStatus: string | null;
   trackingStatus: string | undefined;
@@ -153,12 +156,14 @@ export async function applyTrackingUpdateToShipment(
   shipmentId: string,
   input: TrackingSyncInput,
 ): Promise<{ ok: true } | { ok: false; reason: string; retryable: true }> {
-  const { envelope, mappedStatus, trackingStatus, lastEvent, awb } = input;
+  const { currentShipmentStatus, envelope, mappedStatus, trackingStatus, lastEvent, awb } = input;
+  const statusAdvanced =
+    mappedStatus != null && shouldAdvanceShipmentStatus(currentShipmentStatus, mappedStatus);
   const patch: Record<string, unknown> = {
     raw_last_payload: envelope,
     last_tracking_event: lastEvent,
   };
-  if (mappedStatus) patch["shipment_status"] = mappedStatus;
+  if (statusAdvanced) patch["shipment_status"] = mappedStatus;
   if (awb) patch["awb"] = awb;
   if (envelope.shipment_id != null) patch["provider_shipment_id"] = String(envelope.shipment_id);
   if (envelope.etd) {
@@ -179,7 +184,7 @@ export async function applyTrackingUpdateToShipment(
     return { ok: false, reason: "shipment_update_failed", retryable: true };
   }
 
-  if (mappedStatus) {
+  if (statusAdvanced && mappedStatus) {
     scheduleShipmentLifecycleNotification(shipmentId, mappedStatus);
   }
 

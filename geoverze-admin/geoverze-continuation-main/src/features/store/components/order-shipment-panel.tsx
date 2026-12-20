@@ -166,7 +166,10 @@ export function OrderShipmentPanel({
         <InspectorField label="Shipping address" value={shippingAddress || "—"} />
         <InspectorField label="Shipment status" value={<Badge variant="secondary">{shipmentStatus.replace(/_/g, " ")}</Badge>} />
         <InspectorField label="Courier" value={String(shipment?.["courier_name"] ?? "—")} />
-        <InspectorField label="AWB" value={String(shipment?.["awb"] ?? "—")} />
+        <InspectorField
+          label="AWB"
+          value={awbValue?.trim() ? awbValue : "—"}
+        />
         <InspectorField
           label="Tracking URL"
           value={
@@ -193,6 +196,12 @@ export function OrderShipmentPanel({
           }
         />
         <InspectorField label="Last tracking event" value={String(shipment?.["last_tracking_event"] ?? "—")} />
+        {shipment?.["last_error"] ? (
+          <InspectorField
+            label="Last error"
+            value={<span className="text-xs text-destructive">{String(shipment["last_error"])}</span>}
+          />
+        ) : null}
       </div>
 
       <div>
