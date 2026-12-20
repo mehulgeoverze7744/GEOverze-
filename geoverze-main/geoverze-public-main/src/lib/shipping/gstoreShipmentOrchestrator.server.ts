@@ -3,25 +3,27 @@
  * Never mutates payment_status or marks orders shipped/delivered without a shipment record.
  */
 
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 
 import { GSTORE_PRODUCT_PRICES } from "../../features/store/lib/gstoreProductPrices.ts";
 
-import { aggregatePackageFromOrderLines } from "./gstorePackageAggregate.ts";
+import {
+  existingShipmentBlocksEligibility,
+  findReusableShipmentRow,
+} from "./gstoreShipmentLivePipelinePlan.ts";
 import {
   fulfillmentSlugsToLoad,
   indexFulfillmentRowsForOrderLines,
 } from "./gstoreFulfillmentSlug.ts";
 import {
   evaluateShipmentEligibility,
-  isActiveShipmentStatus,
   type FulfillmentRow,
+  slugsMissingHsn,
 } from "./shipmentEligibility.ts";
 import {
-  createAdhocOrder,
-  shiprocketLiveEnabled,
-  type CreateShipmentOrderInput,
-} from "./shiprocketClient.server.ts";
+  shiprocketLiveWritesForContext,
+  type ShiprocketLiveWriteContext,
+} from "./shiprocketLivePolicy.server.ts";
 
 function serviceClient(): SupabaseClient | null {
   const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"] ?? "";
@@ -44,7 +46,18 @@ function physicalBySlugMap(): Map<string, boolean> {
   return map;
 }
 
-export async function createGstoreShipmentIfEligible(orderId: string): Promise<ShipmentOrchestrationResult> {
+type ShipmentRow = {
+  id: string;
+  shipment_status: string;
+  provider_shipment_id: string | null;
+  provider_order_id: string | null;
+  awb: string | null;
+};
+
+export async function createGstoreShipmentIfEligible(
+  orderId: string,
+  context: ShiprocketLiveWriteContext = "post_payment",
+): Promise<ShipmentOrchestrationResult> {
   const client = serviceClient();
   if (!client) return { outcome: "error", message: "Supabase service client unavailable" };
 
@@ -67,11 +80,19 @@ export async function createGstoreShipmentIfEligible(orderId: string): Promise<S
 
   const { data: existingShipments } = await client
     .from("gstore_shipments")
-    .select("id, shipment_status")
-    .eq("order_id", orderId);
+    .select("id, shipment_status, provider_shipment_id, provider_order_id, awb")
+    .eq("order_id", orderId)
+    .order("created_at", { ascending: false });
 
-  const hasActive =
-    (existingShipments ?? []).some((s) => isActiveShipmentStatus(String(s.shipment_status))) ?? false;
+  const shipmentRows = (existingShipments ?? []) as ShipmentRow[];
+  const hasBlockingShipment = shipmentRows.some((s) =>
+    existingShipmentBlocksEligibility({
+      shipment_status: String(s.shipment_status),
+      provider_shipment_id: s.provider_shipment_id,
+      provider_order_id: s.provider_order_id,
+      awb: s.awb,
+    }),
+  );
 
   const orderItems = (order.gstore_order_items ?? []) as Array<{
     product_slug: string;
@@ -94,6 +115,14 @@ export async function createGstoreShipmentIfEligible(orderId: string): Promise<S
     slugs,
   );
 
+  const missingHsn = slugsMissingHsn(
+    orderItems.map((i) => ({ product_slug: i.product_slug, quantity: i.quantity })),
+    fulfillmentBySlug,
+  );
+  if (missingHsn.length) {
+    console.info("[gstore-shipment-orchestrator]", orderId, "missing_hsn", missingHsn.join(","));
+  }
+
   const eligibility = evaluateShipmentEligibility({
     order: order,
     lines: orderItems.map((i) => ({
@@ -102,7 +131,7 @@ export async function createGstoreShipmentIfEligible(orderId: string): Promise<S
     })),
     physicalBySlug: physicalBySlugMap(),
     fulfillmentBySlug,
-    hasActiveShipment: hasActive,
+    hasActiveShipment: hasBlockingShipment,
   });
 
   if (!eligibility.eligible) {
@@ -113,100 +142,42 @@ export async function createGstoreShipmentIfEligible(orderId: string): Promise<S
     };
   }
 
-  const { data: inserted, error: insertErr } = await client
-    .from("gstore_shipments")
-    .insert({
-      order_id: orderId,
-      provider: "shiprocket",
-      shipment_status: "pending",
-    })
-    .select("id")
-    .single();
-
-  if (insertErr) {
-    if (insertErr.code === "23505") {
-      return { outcome: "ineligible", code: "active_shipment_exists" };
-    }
-    return { outcome: "error", message: insertErr.message };
-  }
-
-  const shipmentId = inserted.id as string;
-
-  if (!shiprocketLiveEnabled()) {
-    return { outcome: "eligible_pending", shipmentId };
-  }
-
-  const dims = aggregatePackageFromOrderLines(
-    orderItems.map((i) => ({ product_slug: i.product_slug, quantity: i.quantity })),
-    fulfillmentBySlug,
+  const reusable = findReusableShipmentRow(
+    shipmentRows.map((s) => ({
+      id: s.id,
+      shipment_status: String(s.shipment_status),
+      provider_shipment_id: s.provider_shipment_id,
+      provider_order_id: s.provider_order_id,
+      awb: s.awb,
+    })),
   );
 
-  const lines = orderItems.map((i) => {
-    const hsn = fulfillmentBySlug.get(i.product_slug)?.hsn_code?.trim();
-    return {
-      name: i.product_name,
-      sku: i.sku || "gvrze-item",
-      units: i.quantity,
-      selling_price: Math.round(Number(i.unit_price_minor) / 100),
-      ...(hsn ? { hsn } : {}),
-    };
-  });
-
-  const apiInput: CreateShipmentOrderInput = {
-    gstoreOrderId: orderId,
-    orderNumber: order.order_number,
-    customerName: order.customer_name,
-    customerEmail: order.customer_email,
-    customerPhone: order.customer_phone || order.shipping_name,
-    shippingAddress: {
-      line1: order.shipping_line1,
-      line2: order.shipping_line2 ?? "",
-      city: order.shipping_city,
-      state: order.shipping_state,
-      pincode: order.shipping_pincode,
-      country: order.shipping_country || "India",
-    },
-    lines,
-    subtotalRupee: Math.round(Number(order.subtotal_minor) / 100),
-    lengthCm: dims.lengthCm,
-    breadthCm: dims.breadthCm,
-    heightCm: dims.heightCm,
-    weightKg: Math.max(dims.weightG / 1000, 0.1),
-  };
-
-  const created = await createAdhocOrder(apiInput);
-  if (!created.ok) {
-    await client
+  let shipmentId: string;
+  if (reusable) {
+    shipmentId = reusable.id;
+  } else {
+    const { data: inserted, error: insertErr } = await client
       .from("gstore_shipments")
-      .update({
-        shipment_status: "failed",
-        last_error: created.error.message,
-        retry_count: 1,
-        raw_last_payload: created.error,
+      .insert({
+        order_id: orderId,
+        provider: "shiprocket",
+        shipment_status: "pending",
       })
-      .eq("id", shipmentId);
-    return { outcome: "error", message: created.error.message };
+      .select("id")
+      .single();
+
+    if (insertErr) {
+      if (insertErr.code === "23505") {
+        return { outcome: "ineligible", code: "active_shipment_exists" };
+      }
+      return { outcome: "error", message: insertErr.message };
+    }
+    shipmentId = inserted.id as string;
   }
 
-  const raw = created.raw as Record<string, unknown>;
-  const providerOrderId =
-    raw["order_id"] != null
-      ? String(raw["order_id"])
-      : raw["shipment_id"] != null
-        ? String(raw["shipment_id"])
-        : null;
-  const providerShipmentId = raw["shipment_id"] != null ? String(raw["shipment_id"]) : null;
-
-  await client
-    .from("gstore_shipments")
-    .update({
-      shipment_status: "created",
-      provider_order_id: providerOrderId,
-      provider_shipment_id: providerShipmentId,
-      raw_last_payload: raw,
-      last_error: null,
-    })
-    .eq("id", shipmentId);
+  if (!shiprocketLiveWritesForContext(orderId, context)) {
+    return { outcome: "eligible_pending", shipmentId };
+  }
 
   return { outcome: "created", shipmentId, liveApi: true };
 }

@@ -8,6 +8,7 @@ import {
 } from "./gstoreFulfillmentSlug.ts";
 import {
   evaluateShipmentEligibility,
+  isValidIndiaPhone,
   isValidIndiaPincode,
   orderRequiresPhysicalFulfillment,
 } from "./shipmentEligibility.ts";
@@ -17,6 +18,7 @@ const physicalMap = new Map<string, boolean>([["tee-slug", true]]);
 const paidOrder = {
   payment_status: "paid",
   order_status: "confirmed",
+  customer_phone: "9876543210",
   shipping_pincode: "110001",
   shipping_line1: "12 Example St",
   shipping_city: "Delhi",
@@ -102,6 +104,32 @@ test("duplicate shipment blocked when active shipment exists", () => {
 test("pincode validation accepts six-digit India pincodes", () => {
   assert.equal(isValidIndiaPincode("110001"), true);
   assert.equal(isValidIndiaPincode("11000"), false);
+});
+
+test("missing or invalid phone blocks shipment", () => {
+  assert.equal(isValidIndiaPhone("9876543210"), true);
+  const result = evaluateShipmentEligibility({
+    order: { ...paidOrder, customer_phone: "" },
+    lines: [{ product_slug: "tee-slug", quantity: 1 }],
+    physicalBySlug: physicalMap,
+    fulfillmentBySlug: new Map([
+      [
+        "tee-slug",
+        {
+          product_slug: "tee-slug",
+          requires_shipping: true,
+          logistics_ready: true,
+          weight_g: 200,
+          length_cm: 20,
+          breadth_cm: 15,
+          height_cm: 3,
+        },
+      ],
+    ]),
+    hasActiveShipment: false,
+  });
+  assert.equal(result.eligible, false);
+  if (!result.eligible) assert.equal(result.code, "missing_phone");
 });
 
 test("non-India shipping country blocks shipment creation", () => {

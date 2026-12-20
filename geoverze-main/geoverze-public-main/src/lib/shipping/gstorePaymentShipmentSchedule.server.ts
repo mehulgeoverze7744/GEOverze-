@@ -3,10 +3,12 @@
  * Never throws to callers — payment fulfilment must not depend on shipment rows.
  */
 
+import { continueGstoreShipmentLivePipeline } from "./gstoreShipmentLivePipeline.server.ts";
 import {
   createGstoreShipmentIfEligible,
   type ShipmentOrchestrationResult,
 } from "./gstoreShipmentOrchestrator.server.ts";
+import { shiprocketLiveAutomaticForOrder } from "./shiprocketLivePolicy.server.ts";
 
 export function shouldRunPostPaymentGstoreEffects(params: {
   paymentOutcome: "success" | "failed";
@@ -44,8 +46,22 @@ export function logGstoreShipmentScheduleResult(
 export async function runGstoreShipmentScheduleForPaidOrder(orderId: string): Promise<void> {
   const trimmed = orderId?.trim();
   if (!trimmed) return;
-  const result = await createGstoreShipmentIfEligible(trimmed);
+  const result = await createGstoreShipmentIfEligible(trimmed, "post_payment");
   logGstoreShipmentScheduleResult(trimmed, result);
+  if (shiprocketLiveAutomaticForOrder(trimmed)) {
+    const pipeline = await continueGstoreShipmentLivePipeline(trimmed, "post_payment");
+    if (!pipeline.ok) {
+      console.error(
+        "[gstore-shipment-schedule]",
+        trimmed,
+        "live_pipeline",
+        pipeline.code,
+        pipeline.message ?? "",
+      );
+    } else if (pipeline.stepsRun?.length) {
+      console.info("[gstore-shipment-schedule]", trimmed, "live_pipeline", pipeline.code, pipeline.stepsRun.join(","));
+    }
+  }
 }
 
 export function scheduleGstoreShipmentAfterPaidOrder(orderId: string): void {

@@ -16,6 +16,7 @@ export type ShipmentAddress = {
 export type ShipmentOrderSnapshot = {
   payment_status: string;
   order_status: string;
+  customer_phone?: string | null;
   shipping_pincode: string;
   shipping_line1: string;
   shipping_city: string;
@@ -50,6 +51,7 @@ export type EligibilityFailureCode =
   | "invalid_pincode"
   | "unsupported_country"
   | "missing_address"
+  | "missing_phone"
   | "not_physical"
   | "missing_fulfillment_row"
   | "logistics_incomplete"
@@ -63,6 +65,26 @@ const TERMINAL_ORDER_STATUSES = new Set(["cancelled", "refunded"]);
 
 export function isValidIndiaPincode(pincode: string): boolean {
   return /^\d{6}$/.test(pincode.trim());
+}
+
+export function isValidIndiaPhone(phone: string | null | undefined): boolean {
+  if (!phone?.trim()) return false;
+  const digits = phone.replace(/\D/g, "");
+  const local = digits.length > 10 ? digits.slice(-10) : digits;
+  return /^[6-9]\d{9}$/.test(local);
+}
+
+export function slugsMissingHsn(
+  lines: ShipmentLineItem[],
+  fulfillmentBySlug: Map<string, FulfillmentRow>,
+): string[] {
+  const missing: string[] = [];
+  for (const line of lines) {
+    const row = fulfillmentBySlug.get(line.product_slug);
+    if (!row?.requires_shipping) continue;
+    if (!row.hsn_code?.trim()) missing.push(line.product_slug);
+  }
+  return missing;
 }
 
 export function orderRequiresPhysicalFulfillment(
@@ -92,6 +114,9 @@ export function evaluateShipmentEligibility(input: {
   }
   if (!order.shipping_line1?.trim() || !order.shipping_city?.trim() || !order.shipping_state?.trim()) {
     return { eligible: false, code: "missing_address" };
+  }
+  if (!isValidIndiaPhone(order.customer_phone)) {
+    return { eligible: false, code: "missing_phone" };
   }
   if (!isIndiaShippingDestination(order.shipping_country ?? "")) {
     return { eligible: false, code: "unsupported_country" };

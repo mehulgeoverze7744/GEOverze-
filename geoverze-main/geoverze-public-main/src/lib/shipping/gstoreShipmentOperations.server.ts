@@ -11,7 +11,9 @@ import {
   fulfillmentSlugsToLoad,
   indexFulfillmentRowsForOrderLines,
 } from "./gstoreFulfillmentSlug.ts";
+import { continueGstoreShipmentLivePipeline } from "./gstoreShipmentLivePipeline.server.ts";
 import { createGstoreShipmentIfEligible } from "./gstoreShipmentOrchestrator.server.ts";
+import { buildGstoreShipmentRowPatchFromAwbAssignment } from "./shiprocketAwbAssignParse.server.ts";
 import { extractShiprocketTrackingUrl } from "./shiprocketTrackingExtract.server.ts";
 import { mapShiprocketStatusToShipmentStatus } from "./shiprocketWebhookProcess.server.ts";
 import {
@@ -104,7 +106,7 @@ export async function executeGstoreShipmentAdminAction(
 
   if (!shiprocketLiveEnabled()) {
     if (action === "create_shipment" || action === "retry_shipment") {
-      const pending = await createGstoreShipmentIfEligible(orderId);
+      const pending = await createGstoreShipmentIfEligible(orderId, "admin");
       if (pending.outcome === "ineligible") {
         return { ok: false, code: pending.code, message: pending.detail };
       }
@@ -155,33 +157,48 @@ export async function executeGstoreShipmentAdminAction(
   if (!shipment) return { ok: false, code: "shipment_not_found" };
 
   if (action === "assign_awb") {
+    if (shipment.awb) {
+      return {
+        ok: true,
+        code: "awb_already_assigned",
+        shipment,
+        message: "AWB already stored; skipped duplicate Shiprocket assign call.",
+      };
+    }
     const providerId = shipment.provider_shipment_id;
     if (!providerId) return { ok: false, code: "missing_provider_shipment_id" };
-    const assigned = await assignAwb(providerId);
+    const assigned = await assignAwb(String(providerId));
     if (!assigned.ok) {
+      const keepCreated = assigned.error.code === "awb_processing" || assigned.error.code === "http_error";
       await client
         .from("gstore_shipments")
-        .update({ last_error: assigned.error.message, shipment_status: "failed" })
+        .update({
+          last_error: assigned.error.message,
+          shipment_status: keepCreated ? "created" : "failed",
+        })
         .eq("id", shipment.id);
       return { ok: false, code: assigned.error.code, message: assigned.error.message };
     }
-    const raw = assigned.raw as Record<string, unknown>;
-    const awb = raw["awb_code"] != null ? String(raw["awb_code"]) : raw["awb"] != null ? String(raw["awb"]) : null;
-    const trackingUrl = extractShiprocketTrackingUrl(raw) ?? shipment.tracking_url ?? null;
+    const rowPatch = buildGstoreShipmentRowPatchFromAwbAssignment(
+      assigned.assignment,
+      assigned.raw,
+    );
+    const trackingUrl =
+      rowPatch.tracking_url ?? (shipment.tracking_url as string | null) ?? null;
     await client
       .from("gstore_shipments")
       .update({
-        shipment_status: "awb_assigned",
-        awb,
-        tracking_url: trackingUrl,
-        courier_name: raw["courier_name"] != null ? String(raw["courier_name"]) : shipment.courier_name,
-        courier_id: raw["courier_company_id"] != null ? String(raw["courier_company_id"]) : shipment.courier_id,
-        raw_last_payload: raw,
-        last_error: null,
+        ...rowPatch,
+        ...(trackingUrl && !rowPatch.tracking_url ? { tracking_url: trackingUrl } : {}),
       })
       .eq("id", shipment.id);
     if (shipment.id) scheduleShipmentLifecycleNotification(String(shipment.id), "awb_assigned");
-    return { ok: true, code: "awb_assigned", detail: raw, shipment: { ...shipment, awb } };
+    return {
+      ok: true,
+      code: "awb_assigned",
+      detail: assigned.raw,
+      shipment: { ...shipment, awb: assigned.assignment.awbCode },
+    };
   }
 
   if (action === "schedule_pickup") {
@@ -238,9 +255,9 @@ export async function executeGstoreShipmentAdminAction(
 async function runFullCreatePipeline(
   orderId: string,
   client: SupabaseClient,
-  isRetry = false,
+  _isRetry = false,
 ): Promise<ShipmentActionResult> {
-  const created = await createGstoreShipmentIfEligible(orderId);
+  const created = await createGstoreShipmentIfEligible(orderId, "admin");
   if (created.outcome === "ineligible") {
     return { ok: false, code: created.code, message: created.detail };
   }
@@ -256,75 +273,23 @@ async function runFullCreatePipeline(
     };
   }
 
-  const shipment = await latestShipment(client, orderId);
-  if (!shipment?.provider_shipment_id) {
-    return { ok: true, code: "created", shipment, message: "Shiprocket order created without shipment id" };
-  }
-
-  const pickupPincode = process.env["SHIPROCKET_PICKUP_PINCODE"]?.trim() || "110001";
-  const { data: orderRow } = await client
-    .from("gstore_orders")
-    .select("shipping_pincode")
-    .eq("id", orderId)
-    .maybeSingle();
-  if (orderRow?.shipping_pincode) {
-    const svcCtx = await loadOrderForServiceability(client, orderId);
-    const svc = await checkServiceability({
-      pickupPincode,
-      deliveryPincode: String(orderRow.shipping_pincode),
-      weightKg: svcCtx?.weightKg ?? 0.5,
-      cod: false,
-    });
-    if (!svc.ok) {
-      await client
-        .from("gstore_shipments")
-        .update({ last_error: svc.error.message, shipment_status: "failed" })
-        .eq("id", shipment.id);
-      return { ok: false, code: "serviceability_failed", message: svc.error.message };
-    }
-  }
-
-  const awb = await assignAwb(shipment.provider_shipment_id);
-  if (!awb.ok) {
-    await client
-      .from("gstore_shipments")
-      .update({ last_error: awb.error.message, shipment_status: "failed", retry_count: isRetry ? 2 : 1 })
-      .eq("id", shipment.id);
-    return { ok: false, code: "awb_failed", message: awb.error.message };
-  }
-
-  const awbRaw = awb.raw as Record<string, unknown>;
-  const awbCode = awbRaw["awb_code"] != null ? String(awbRaw["awb_code"]) : null;
-  const pipelineTrackingUrl = extractShiprocketTrackingUrl(awbRaw);
-  await client
-    .from("gstore_shipments")
-    .update({
-      shipment_status: "awb_assigned",
-      awb: awbCode,
-      courier_name: awbRaw["courier_name"] != null ? String(awbRaw["courier_name"]) : null,
-      ...(pipelineTrackingUrl ? { tracking_url: pipelineTrackingUrl } : {}),
-      raw_last_payload: awbRaw,
-      last_error: null,
-    })
-    .eq("id", shipment.id);
-
-  scheduleShipmentLifecycleNotification(String(shipment.id), "created");
-  if (awbCode) scheduleShipmentLifecycleNotification(String(shipment.id), "awb_assigned");
-
-  const pickup = await schedulePickup([shipment.provider_shipment_id]);
-  if (pickup.ok) {
-    await client
-      .from("gstore_shipments")
-      .update({
-        shipment_status: "pickup_scheduled",
-        pickup_scheduled_at: new Date().toISOString(),
-      })
-      .eq("id", shipment.id);
-    scheduleShipmentLifecycleNotification(String(shipment.id), "pickup_scheduled");
+  const pipeline = await continueGstoreShipmentLivePipeline(orderId, "admin");
+  if (!pipeline.ok) {
+    return {
+      ok: false,
+      code: pipeline.code,
+      message: pipeline.message,
+      detail: pipeline.stepsRun,
+    };
   }
 
   const fresh = await latestShipment(client, orderId);
-  return { ok: true, code: "shipment_pipeline_complete", shipment: fresh, detail: { awb: awbRaw, pickup: pickup.ok } };
+  return {
+    ok: true,
+    code: pipeline.code === "nothing_to_do" ? "created" : "shipment_pipeline_complete",
+    shipment: fresh,
+    detail: { stepsRun: pipeline.stepsRun },
+  };
 }
 
 // Re-export type for handler

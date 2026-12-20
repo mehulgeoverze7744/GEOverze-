@@ -6,6 +6,12 @@
  */
 
 import {
+  parseShiprocketAssignAwbResponse,
+  parseShiprocketCreateAdhocResponse,
+  type ParsedAwbAssignment,
+  type ParsedCreateAdhocOrder,
+} from "./shiprocketAwbAssignParse.server.ts";
+import {
   parseShiprocketServiceabilityResponse,
   type ParsedServiceability,
 } from "./shiprocketServiceabilityParse.ts";
@@ -21,7 +27,13 @@ export type ShiprocketConfig = {
 };
 
 export type ShiprocketApiError = {
-  code: "missing_credentials" | "auth_failed" | "http_error" | "live_disabled" | "invalid_response";
+  code:
+    | "missing_credentials"
+    | "auth_failed"
+    | "http_error"
+    | "live_disabled"
+    | "invalid_response"
+    | "awb_processing";
   message: string;
   status?: number;
 };
@@ -310,9 +322,15 @@ export type CreateShipmentOrderInput = {
   weightKg: number;
 };
 
+export type CreateAdhocOrderSuccess = {
+  ok: true;
+  raw: unknown;
+  ids: ParsedCreateAdhocOrder;
+};
+
 export async function createAdhocOrder(
   input: CreateShipmentOrderInput,
-): Promise<{ ok: true; raw: unknown } | { ok: false; error: ShiprocketApiError }> {
+): Promise<CreateAdhocOrderSuccess | { ok: false; error: ShiprocketApiError }> {
   const config = readConfig();
   const orderDate = new Date().toISOString().slice(0, 10);
 
@@ -355,15 +373,27 @@ export async function createAdhocOrder(
     };
   }
   const raw = await response.json().catch(() => ({}));
-  return { ok: true, raw };
+  const parsed = parseShiprocketCreateAdhocResponse(raw);
+  if (!parsed.ok) {
+    return {
+      ok: false,
+      error: { code: "invalid_response", message: parsed.message },
+    };
+  }
+  return { ok: true, raw, ids: parsed.ids };
 }
 
-export async function assignAwb(shipmentId: string | number): Promise<
+function shiprocketShipmentIdBodyValue(shipmentId: string | number): number | string {
+  const asNumber = Number(shipmentId);
+  return Number.isFinite(asNumber) ? asNumber : String(shipmentId).trim();
+}
+
+export async function generateShipmentLabel(shipmentId: string | number): Promise<
   { ok: true; raw: unknown } | { ok: false; error: ShiprocketApiError }
 > {
-  const response = await authorizedFetch("/courier/assign/awb", {
+  const response = await authorizedFetch("/courier/generate/label", {
     method: "POST",
-    body: JSON.stringify({ shipment_id: shipmentId }),
+    body: JSON.stringify({ shipment_id: shiprocketShipmentIdBodyValue(shipmentId) }),
   });
   if ("code" in response) return { ok: false, error: response };
   if (!response.ok) {
@@ -375,6 +405,51 @@ export async function assignAwb(shipmentId: string | number): Promise<
   }
   const raw = await response.json().catch(() => ({}));
   return { ok: true, raw };
+}
+
+export type AssignAwbSuccess = {
+  ok: true;
+  raw: unknown;
+  assignment: ParsedAwbAssignment;
+};
+
+export async function assignAwb(
+  shipmentId: string | number,
+  options?: { courierId?: number },
+): Promise<AssignAwbSuccess | { ok: false; error: ShiprocketApiError }> {
+  const shipmentBody = shiprocketShipmentIdBodyValue(shipmentId);
+  const payload: Record<string, unknown> = { shipment_id: shipmentBody };
+  if (options?.courierId != null && Number.isFinite(options.courierId)) {
+    payload["courier_id"] = options.courierId;
+  }
+
+  const response = await authorizedFetch("/courier/assign/awb", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  if ("code" in response) return { ok: false, error: response };
+  if (!response.ok) {
+    const body = await response.text().catch(() => "");
+    return {
+      ok: false,
+      error: { code: "http_error", message: body.slice(0, 240), status: response.status },
+    };
+  }
+  const raw = await response.json().catch(() => ({}));
+  const parsed = parseShiprocketAssignAwbResponse(raw);
+  if (parsed.outcome === "failed") {
+    return {
+      ok: false,
+      error: { code: "invalid_response", message: parsed.message },
+    };
+  }
+  if (parsed.outcome === "processing") {
+    return {
+      ok: false,
+      error: { code: "awb_processing", message: parsed.message, status: 200 },
+    };
+  }
+  return { ok: true, raw, assignment: parsed.assignment };
 }
 
 export async function schedulePickup(shipmentIds: Array<string | number>): Promise<
