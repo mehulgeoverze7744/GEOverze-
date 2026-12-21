@@ -23,6 +23,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
+import { assertAdminFromAccessToken } from "@/lib/admin/assertAdminAccess.server";
 
 import { getPaymentRouter } from "./PaymentRouter";
 import {
@@ -317,21 +318,7 @@ const AdminAuditLogSchema = z.object({
 export const getAdminPaymentAuditLogFn = (createServerFn({ method: "POST" }) as any)
   .validator((raw: unknown) => AdminAuditLogSchema.parse(raw))
   .handler(async ({ data }: { data: ReturnType<typeof AdminAuditLogSchema.parse> }) => {
-    // Verify admin
-    const url     = process.env["VITE_SUPABASE_URL"] ?? "";
-    const anonKey = process.env["VITE_SUPABASE_ANON_KEY"] ?? "";
-    const userClient = createClient(url, anonKey, {
-      auth: { persistSession: false },
-      global: { headers: { Authorization: `Bearer ${data.access_token}` } },
-    });
-    const { data: { user }, error: userError } = await userClient.auth.getUser();
-    if (userError || !user) throw new Error("Not authenticated.");
-
-    const adminEmails = (process.env["GSTORE_ADMIN_EMAILS"] ?? "")
-      .split(",").map(e => e.trim().toLowerCase()).filter(Boolean);
-    if (!adminEmails.includes(user.email?.toLowerCase() ?? "")) {
-      throw new Error("Admin access required.");
-    }
+    await assertAdminFromAccessToken(data.access_token);
 
     const svc = makeServiceClient();
     const { data: logs, error } = await svc.rpc("admin_get_payment_audit_log", {
@@ -353,21 +340,7 @@ export const getAdminPaymentAuditLogFn = (createServerFn({ method: "POST" }) as 
 export const getAdminPaymentConfigFn = createServerFn({ method: "POST" })
   .validator((raw: unknown) => z.object({ access_token: z.string().min(10) }).parse(raw))
   .handler(async ({ data }) => {
-    // Verify admin
-    const url     = process.env["VITE_SUPABASE_URL"] ?? "";
-    const anonKey = process.env["VITE_SUPABASE_ANON_KEY"] ?? "";
-    const userClient = createClient(url, anonKey, {
-      auth: { persistSession: false },
-      global: { headers: { Authorization: `Bearer ${data.access_token}` } },
-    });
-    const { data: { user }, error: userError } = await userClient.auth.getUser();
-    if (userError || !user) throw new Error("Not authenticated.");
-
-    const adminEmails = (process.env["GSTORE_ADMIN_EMAILS"] ?? "")
-      .split(",").map(e => e.trim().toLowerCase()).filter(Boolean);
-    if (!adminEmails.includes(user.email?.toLowerCase() ?? "")) {
-      throw new Error("Admin access required.");
-    }
+    await assertAdminFromAccessToken(data.access_token);
 
     const svc = makeServiceClient();
 

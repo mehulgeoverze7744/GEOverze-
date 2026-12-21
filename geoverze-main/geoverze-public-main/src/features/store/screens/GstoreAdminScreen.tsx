@@ -2,7 +2,7 @@
  * GstoreAdminScreen — /gstore/admin
  *
  * Order management dashboard for Gstore admins.
- * Access is controlled server-side by GSTORE_ADMIN_EMAILS env var.
+ * Access is controlled server-side via is_admin() (user_roles) and optional GSTORE_ADMIN_EMAILS.
  *
  * Features:
  *   - View all orders (paginated, filterable by status)
@@ -342,7 +342,7 @@ export function GstoreAdminScreen() {
                 <p className="font-semibold">Access denied or error</p>
                 <p className="text-[12px] mt-0.5">{error}</p>
                 <p className="text-[11px] mt-1 text-red-500">
-                  Your email must be listed in the GSTORE_ADMIN_EMAILS environment variable.
+                  This console requires a verified admin or super_admin role.
                 </p>
               </div>
             </div>

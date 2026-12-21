@@ -1,59 +1,84 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { AlertCircle, ShieldCheck } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { AlertCircle, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { isPrivilegedRole, supabase } from "@/lib/supabase/client";
+import { signOut } from "@/lib/supabase/auth-sync";
 import { selectIsSignedIn, selectRole, useAuthStore } from "@/stores/authStore";
 
+import {
+  adminGoogleOAuthStart,
+  oauthErrorFromLocation,
+  resolveAdminLoginView,
+} from "./adminOAuth";
+
+function GoogleMark() {
+  return (
+    <svg className="size-4" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z"
+      />
+      <path
+        fill="currentColor"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23Z"
+      />
+      <path
+        fill="currentColor"
+        d="M5.84 14.09A6.97 6.97 0 0 1 5.48 12c0-.72.12-1.43.36-2.09V7.07H2.18A10.96 10.96 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84Z"
+      />
+      <path
+        fill="currentColor"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53Z"
+      />
+    </svg>
+  );
+}
+
 /**
- * Admin sign-in. Authenticates against the same Supabase project as the
- * public app. A successful sign-in does not by itself grant admin access —
- * the root route guard separately verifies the resulting session holds an
- * admin/super_admin role in public.user_roles before rendering the console.
+ * Google OAuth is the only admin sign-in method. A Google session is not
+ * enough — AdminGate and this page require admin/super_admin from
+ * public.user_roles.
  */
 export function LoginPage() {
   const navigate = useNavigate();
   const signedIn = useAuthStore(selectIsSignedIn);
   const role = useAuthStore(selectRole);
   const roleChecked = useAuthStore((s) => s.roleChecked);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const view = resolveAdminLoginView({
+    signedIn,
+    roleChecked,
+    privileged: isPrivilegedRole(role),
+  });
+
   useEffect(() => {
-    if (signedIn && roleChecked && isPrivilegedRole(role)) {
+    if (typeof window === "undefined") return;
+    const fromUrl = oauthErrorFromLocation(window.location.href);
+    if (fromUrl) setError(fromUrl);
+  }, []);
+
+  useEffect(() => {
+    if (view === "signed-in") {
       void navigate({ to: "/" });
     }
-  }, [navigate, role, roleChecked, signedIn]);
+  }, [navigate, view]);
 
-  const onSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const onGoogle = async () => {
     setError(null);
-
-    if (!email.trim() || !password) {
-      setError("Enter your email and password.");
-      return;
-    }
-
     setPending(true);
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-    setPending(false);
-
-    if (signInError) {
-      setError(signInError.message);
-      return;
+    const { error: oauthError } = await supabase.auth.signInWithOAuth(
+      adminGoogleOAuthStart(window.location.origin),
+    );
+    if (oauthError) {
+      setPending(false);
+      setError(oauthError.message);
     }
-
-    void navigate({ to: "/" });
   };
 
   return (
@@ -64,58 +89,65 @@ export function LoginPage() {
             <ShieldCheck className="size-5" aria-hidden="true" />
           </div>
           <CardTitle className="text-xl">GVRZE Admin</CardTitle>
-          <CardDescription>Sign in with an authorized administrator account.</CardDescription>
+          <CardDescription>
+            Sign in with your authorized Google account to access the administration dashboard.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
-          <form className="space-y-4" onSubmit={onSubmit} noValidate>
-            {error ? (
-              <Alert variant="destructive">
-                <AlertCircle className="size-4" aria-hidden="true" />
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            ) : null}
+        <CardContent className="space-y-4">
+          {view === "checking" ? (
+            <p className="text-center text-sm text-muted-foreground">Completing sign-in…</p>
+          ) : null}
 
-            <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@geoverze.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
+          {view === "access-denied" ? (
+            <div className="space-y-4 text-center">
+              <div className="mx-auto flex size-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+                <ShieldAlert className="size-5" aria-hidden="true" />
+              </div>
+              <div className="space-y-2">
+                <h2 className="text-base font-semibold text-foreground">Access denied</h2>
+                <p className="text-sm text-muted-foreground">
+                  You signed in with Google, but this account does not have an administrator role
+                  for GVRZE. Unauthorized accounts cannot open the dashboard.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                  void signOut();
+                }}
+              >
+                Sign out
+              </Button>
             </div>
+          ) : null}
 
-            <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
+          {view === "form" ? (
+            <>
+              {error ? (
+                <Alert variant="destructive">
+                  <AlertCircle className="size-4" aria-hidden="true" />
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              ) : null}
 
-            <Button type="submit" className="w-full" disabled={pending}>
-              {pending ? "Signing in…" : "Sign in"}
-            </Button>
+              <Button
+                type="button"
+                className="h-11 w-full"
+                size="lg"
+                disabled={pending}
+                onClick={() => void onGoogle()}
+              >
+                <GoogleMark />
+                {pending ? "Redirecting to Google…" : "Continue with Google"}
+              </Button>
 
-            <p className="text-center text-xs">
-              <Link to="/forgot-password" className="text-primary hover:underline">
-                Forgot password?
-              </Link>
-            </p>
-
-            <p className="text-center text-xs text-muted-foreground">
-              Access is restricted to allowlisted administrator accounts. There is no public
-              registration for this console.
-            </p>
-          </form>
+              <p className="text-center text-xs text-muted-foreground">
+                Access is restricted to authorized administrator accounts.
+              </p>
+            </>
+          ) : null}
         </CardContent>
       </Card>
     </div>

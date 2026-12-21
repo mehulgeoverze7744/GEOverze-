@@ -18,7 +18,7 @@
  *   VITE_SUPABASE_ANON_KEY    — Supabase anon key (for authenticated RPC calls)
  *   SUPABASE_SERVICE_ROLE_KEY — Supabase service role key (for guest orders, admin)
  *   MOCK_PAYMENTS_ENABLED     — Set to "true" for testing without real payments
- *   GSTORE_ADMIN_EMAILS       — Comma-separated list of admin email addresses
+ *   GSTORE_ADMIN_EMAILS       — Optional extra admin emails (verified identity still required)
  */
 
 import { createServerFn } from "@tanstack/react-start";
@@ -32,6 +32,7 @@ import {
 import { isSlugAvailableForSale } from "../data/catalogAvailability";
 import { assertRateLimit } from "@/lib/payments/paymentRateLimit";
 import { isMockPaymentsExplicit, readRazorpayKeyId } from "@/lib/payments/razorpayEnv";
+import { assertAdminFromAccessToken } from "@/lib/admin/assertAdminAccess.server";
 
 const GstoreShippingCountrySchema = z
   .string()
@@ -222,10 +223,6 @@ async function loadLatestGstoreShipmentForOrder(
   }
 }
 
-function getAdminEmails(): string[] {
-  const raw = process.env["GSTORE_ADMIN_EMAILS"] ?? "";
-  return raw.split(",").map(e => e.trim().toLowerCase()).filter(Boolean);
-}
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -1328,7 +1325,7 @@ export const getGuestOrderDetailFn = createServerFn({ method: "POST" })
 // ── 10. getAdminOrdersFn ──────────────────────────────────────────────────────
 //
 // Admin-only: returns all orders for the dashboard.
-// Verifies the calling user's email is in GSTORE_ADMIN_EMAILS.
+// Verifies the caller via is_admin() (user_roles) or GSTORE_ADMIN_EMAILS.
 
 const AdminOrdersSchema = z.object({
   access_token: z.string().min(10),
@@ -1361,22 +1358,7 @@ export type AdminOrderRow = {
 export const getAdminOrdersFn = createServerFn({ method: "POST" })
   .validator((raw: unknown) => AdminOrdersSchema.parse(raw))
   .handler(async ({ data }): Promise<{ orders: AdminOrderRow[]; total: number }> => {
-    const url     = process.env["VITE_SUPABASE_URL"];
-    const anonKey = process.env["VITE_SUPABASE_ANON_KEY"];
-    if (!url || !anonKey) throw new Error("Supabase not configured.");
-
-    // Verify caller is an admin
-    const userClient = createClient(url, anonKey, {
-      auth: { persistSession: false },
-      global: { headers: { Authorization: `Bearer ${data.access_token}` } },
-    });
-    const { data: { user }, error: userError } = await userClient.auth.getUser();
-    if (userError || !user) throw new Error("Not authenticated.");
-
-    const adminEmails = getAdminEmails();
-    if (!adminEmails.includes(user.email?.toLowerCase() ?? "")) {
-      throw new Error("Admin access required.");
-    }
+    await assertAdminFromAccessToken(data.access_token);
 
     // Use service role to query admin view
     const svc = makeServiceRoleClient();
@@ -1410,22 +1392,7 @@ const AdminUpdateOrderSchema = z.object({
 export const adminUpdateOrderFn = createServerFn({ method: "POST" })
   .validator((raw: unknown) => AdminUpdateOrderSchema.parse(raw))
   .handler(async ({ data }) => {
-    const url     = process.env["VITE_SUPABASE_URL"];
-    const anonKey = process.env["VITE_SUPABASE_ANON_KEY"];
-    if (!url || !anonKey) throw new Error("Supabase not configured.");
-
-    // Verify caller is admin
-    const userClient = createClient(url, anonKey, {
-      auth: { persistSession: false },
-      global: { headers: { Authorization: `Bearer ${data.access_token}` } },
-    });
-    const { data: { user }, error: userError } = await userClient.auth.getUser();
-    if (userError || !user) throw new Error("Not authenticated.");
-
-    const adminEmails = getAdminEmails();
-    if (!adminEmails.includes(user.email?.toLowerCase() ?? "")) {
-      throw new Error("Admin access required.");
-    }
+    await assertAdminFromAccessToken(data.access_token);
 
     const svc = makeServiceRoleClient();
     const { error } = await svc.rpc("admin_update_gstore_order", {

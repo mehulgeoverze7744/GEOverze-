@@ -35,6 +35,7 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as AnalyticsIndexRouteImport } from './routes/analytics.index'
 import { Route as AnalyticsReportsRouteImport } from './routes/analytics.reports'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as CreatorsIndexRouteImport } from './routes/creators.index'
 import { Route as CreatorsCreatorIdRouteImport } from './routes/creators.$creatorId'
 import { Route as CreditsIndexRouteImport } from './routes/credits.index'
@@ -202,6 +203,11 @@ const AnalyticsReportsRoute = AnalyticsReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
   getParentRoute: () => AnalyticsRoute,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CreatorsIndexRoute = CreatorsIndexRouteImport.update({
   id: '/',
@@ -417,6 +423,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/users': typeof UsersRoute
   '/analytics/reports': typeof AnalyticsReportsRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/creators/$creatorId': typeof CreatorsCreatorIdRoute
   '/credits/adjustments': typeof CreditsAdjustmentsRoute
   '/credits/analytics': typeof CreditsAnalyticsRoute
@@ -473,6 +480,7 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/users': typeof UsersRoute
   '/analytics/reports': typeof AnalyticsReportsRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/creators/$creatorId': typeof CreatorsCreatorIdRoute
   '/credits/adjustments': typeof CreditsAdjustmentsRoute
   '/credits/analytics': typeof CreditsAnalyticsRoute
@@ -539,6 +547,7 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/users': typeof UsersRoute
   '/analytics/reports': typeof AnalyticsReportsRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/creators/$creatorId': typeof CreatorsCreatorIdRoute
   '/credits/adjustments': typeof CreditsAdjustmentsRoute
   '/credits/analytics': typeof CreditsAnalyticsRoute
@@ -606,6 +615,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/users'
     | '/analytics/reports'
+    | '/auth/callback'
     | '/creators/$creatorId'
     | '/credits/adjustments'
     | '/credits/analytics'
@@ -662,6 +672,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/users'
     | '/analytics/reports'
+    | '/auth/callback'
     | '/creators/$creatorId'
     | '/credits/adjustments'
     | '/credits/analytics'
@@ -727,6 +738,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/users'
     | '/analytics/reports'
+    | '/auth/callback'
     | '/creators/$creatorId'
     | '/credits/adjustments'
     | '/credits/analytics'
@@ -792,6 +804,7 @@ export interface RootRouteChildren {
   SubscriptionsRoute: typeof SubscriptionsRouteWithChildren
   SupportRoute: typeof SupportRoute
   UsersRoute: typeof UsersRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -977,6 +990,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/analytics/reports'
       preLoaderRoute: typeof AnalyticsReportsRouteImport
       parentRoute: typeof AnalyticsRoute
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/creators/': {
       id: '/creators/'
@@ -1428,6 +1448,7 @@ const rootRouteChildren: RootRouteChildren = {
   SubscriptionsRoute: SubscriptionsRouteWithChildren,
   SupportRoute: SupportRoute,
   UsersRoute: UsersRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

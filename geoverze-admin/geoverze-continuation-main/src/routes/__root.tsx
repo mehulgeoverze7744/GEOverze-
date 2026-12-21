@@ -26,7 +26,7 @@ import {
 } from "@/lib/supabase/env";
 import { selectIsSignedIn, selectRole, useAuthStore } from "@/stores/authStore";
 
-const PUBLIC_PATHS = new Set(["/login", "/forgot-password", "/reset-password"]);
+const PUBLIC_PATHS = new Set(["/login", "/auth/callback", "/forgot-password", "/reset-password"]);
 
 function NotFoundComponent() {
   return (

@@ -6,6 +6,7 @@ import { getPaymentEnvironment } from "./gatewayRuntime";
 import { getCashfreeDiagnostics, isCashfreeServerConfigured } from "./cashfreeEnv";
 import { getRazorpayDiagnostics, isRazorpayServerConfigured } from "./razorpayServer";
 import { getPaymentOrchestrator } from "./PaymentOrchestrator";
+import { assertAdminFromAccessToken } from "@/lib/admin/assertAdminAccess.server";
 
 function makeServiceClient() {
   const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"] ?? "";
@@ -15,22 +16,7 @@ function makeServiceClient() {
 }
 
 async function assertAdmin(accessToken: string) {
-  const url = process.env["VITE_SUPABASE_URL"] ?? "";
-  const anonKey = process.env["VITE_SUPABASE_ANON_KEY"] ?? "";
-  const userClient = createClient(url, anonKey, {
-    auth: { persistSession: false },
-    global: { headers: { Authorization: `Bearer ${accessToken}` } },
-  });
-  const { data: { user }, error } = await userClient.auth.getUser();
-  if (error || !user) throw new Error("Not authenticated.");
-  const adminEmails = (process.env["GSTORE_ADMIN_EMAILS"] ?? "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-  if (!adminEmails.includes(user.email?.toLowerCase() ?? "")) {
-    throw new Error("Admin access required.");
-  }
-  return user;
+  return assertAdminFromAccessToken(accessToken);
 }
 
 export const getAdminGatewaySettingsFn = createServerFn({ method: "POST" })

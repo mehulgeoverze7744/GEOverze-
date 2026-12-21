@@ -4,6 +4,8 @@
 
 import { createClient } from "@supabase/supabase-js";
 
+import { isVerifiedEmailIdentity, resolveAdminAccess } from "../admin/assertAdminAccess.ts";
+
 export type AdminAuthResult =
   | { ok: true; userId: string }
   | { ok: false; status: 401 | 403; message: string };
@@ -35,10 +37,19 @@ export async function verifyAdminBearerToken(token: string | null): Promise<Admi
     return { ok: false, status: 401, message: "Invalid or expired session" };
   }
 
+  if (!isVerifiedEmailIdentity(userData.user)) {
+    return { ok: false, status: 403, message: "Verified email identity required" };
+  }
+
   const { data: isAdmin, error: adminError } = await client.rpc("is_admin");
-  if (adminError || !isAdmin) {
+  const resolved = resolveAdminAccess({
+    user: userData.user,
+    hasAdminRole: Boolean(isAdmin) && !adminError,
+    allowlist: [],
+  });
+  if (!resolved.ok) {
     return { ok: false, status: 403, message: "Admin privileges required" };
   }
 
-  return { ok: true, userId: userData.user.id };
+  return { ok: true, userId: resolved.userId };
 }

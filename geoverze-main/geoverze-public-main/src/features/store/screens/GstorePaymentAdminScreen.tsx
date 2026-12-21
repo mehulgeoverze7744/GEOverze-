@@ -9,7 +9,7 @@
  *   - Payment audit log (recent events)
  *   - Feature flags (read-only display — changes require code + deployment)
  *
- * Access is controlled by GSTORE_ADMIN_EMAILS env var (server-side).
+ * Access is controlled server-side via is_admin() (user_roles) and optional GSTORE_ADMIN_EMAILS.
  */
 
 import {
@@ -316,7 +316,7 @@ export function GstorePaymentAdminScreen() {
                 <p className="font-semibold">Access denied or configuration error</p>
                 <p className="text-[12px] mt-0.5">{error}</p>
                 <p className="text-[11px] mt-1 text-red-500">
-                  Your email must be listed in the GSTORE_ADMIN_EMAILS environment variable.
+                  This console requires a verified admin or super_admin role.
                 </p>
               </div>
             </div>
