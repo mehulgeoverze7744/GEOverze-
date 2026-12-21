@@ -37,7 +37,7 @@ export const GVRZE_STUDIO: Creator = {
   handle: GVRZE_STUDIO_HANDLE,
   name: "GVRZE Studio",
   role: "Official GVRZE Library Creator",
-  bio: "The official editorial team behind GVRZE Library, creating and curating geography articles, maps, cultural insights, and educational resources.",
+  bio: "The official editorial team behind GVRZE Library — geography, maps, cultural insights, and the Fashion desk.",
   art: "gvrze-emblem",
   verified: true,
   followers: 0,

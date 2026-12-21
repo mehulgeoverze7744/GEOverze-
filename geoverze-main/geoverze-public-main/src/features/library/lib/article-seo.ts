@@ -36,5 +36,21 @@ export function buildArticleRouteHead(meta: ArticleCatalogueMeta | null | undefi
         : []),
     ],
     links: [{ rel: "canonical", href: canonical }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: meta.title,
+          description: meta.dek,
+          url: canonical,
+          image: ogImageAbsolute ? [ogImageAbsolute] : undefined,
+          author: { "@type": "Organization", name: "GVRZE Studio" },
+          publisher: { "@type": "Organization", name: "GVRZE" },
+          mainEntityOfPage: canonical,
+        }),
+      },
+    ],
   };
 }

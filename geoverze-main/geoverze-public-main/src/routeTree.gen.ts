@@ -68,6 +68,7 @@ import { Route as CommunityTopicsRouteImport } from './routes/community.topics'
 import { Route as GeolibraryIndexRouteImport } from './routes/geolibrary.index'
 import { Route as GeolibraryBookmarksRouteImport } from './routes/geolibrary.bookmarks'
 import { Route as GeolibraryBrowseRouteImport } from './routes/geolibrary.browse'
+import { Route as GeolibraryFashionRouteImport } from './routes/geolibrary.fashion'
 import { Route as GeostoreSplatRouteImport } from './routes/geostore.$'
 import { Route as GstoreIndexRouteImport } from './routes/gstore.index'
 import { Route as GstoreAdminRouteImport } from './routes/gstore.admin'
@@ -458,6 +459,11 @@ const GeolibraryBookmarksRoute = GeolibraryBookmarksRouteImport.update({
 const GeolibraryBrowseRoute = GeolibraryBrowseRouteImport.update({
   id: '/browse',
   path: '/browse',
+  getParentRoute: () => GeolibraryRoute,
+} as any)
+const GeolibraryFashionRoute = GeolibraryFashionRouteImport.update({
+  id: '/fashion',
+  path: '/fashion',
   getParentRoute: () => GeolibraryRoute,
 } as any)
 const GeostoreSplatRoute = GeostoreSplatRouteImport.update({
@@ -1000,6 +1006,7 @@ export interface FileRoutesByFullPath {
   '/community/topics': typeof CommunityTopicsRoute
   '/geolibrary/bookmarks': typeof GeolibraryBookmarksRoute
   '/geolibrary/browse': typeof GeolibraryBrowseRoute
+  '/geolibrary/fashion': typeof GeolibraryFashionRoute
   '/geostore/$': typeof GeostoreSplatRoute
   '/gstore/admin': typeof GstoreAdminRouteWithChildren
   '/gstore/browse': typeof GstoreBrowseRoute
@@ -1148,6 +1155,7 @@ export interface FileRoutesByTo {
   '/community/topics': typeof CommunityTopicsRoute
   '/geolibrary/bookmarks': typeof GeolibraryBookmarksRoute
   '/geolibrary/browse': typeof GeolibraryBrowseRoute
+  '/geolibrary/fashion': typeof GeolibraryFashionRoute
   '/geostore/$': typeof GeostoreSplatRoute
   '/gstore/admin': typeof GstoreAdminRouteWithChildren
   '/gstore/browse': typeof GstoreBrowseRoute
@@ -1300,6 +1308,7 @@ export interface FileRoutesById {
   '/community/topics': typeof CommunityTopicsRoute
   '/geolibrary/bookmarks': typeof GeolibraryBookmarksRoute
   '/geolibrary/browse': typeof GeolibraryBrowseRoute
+  '/geolibrary/fashion': typeof GeolibraryFashionRoute
   '/geostore/$': typeof GeostoreSplatRoute
   '/gstore/admin': typeof GstoreAdminRouteWithChildren
   '/gstore/browse': typeof GstoreBrowseRoute
@@ -1458,6 +1467,7 @@ export interface FileRouteTypes {
     | '/community/topics'
     | '/geolibrary/bookmarks'
     | '/geolibrary/browse'
+    | '/geolibrary/fashion'
     | '/geostore/$'
     | '/gstore/admin'
     | '/gstore/browse'
@@ -1606,6 +1616,7 @@ export interface FileRouteTypes {
     | '/community/topics'
     | '/geolibrary/bookmarks'
     | '/geolibrary/browse'
+    | '/geolibrary/fashion'
     | '/geostore/$'
     | '/gstore/admin'
     | '/gstore/browse'
@@ -1757,6 +1768,7 @@ export interface FileRouteTypes {
     | '/community/topics'
     | '/geolibrary/bookmarks'
     | '/geolibrary/browse'
+    | '/geolibrary/fashion'
     | '/geostore/$'
     | '/gstore/admin'
     | '/gstore/browse'
@@ -2309,6 +2321,13 @@ declare module '@tanstack/react-router' {
       path: '/browse'
       fullPath: '/geolibrary/browse'
       preLoaderRoute: typeof GeolibraryBrowseRouteImport
+      parentRoute: typeof GeolibraryRoute
+    }
+    '/geolibrary/fashion': {
+      id: '/geolibrary/fashion'
+      path: '/fashion'
+      fullPath: '/geolibrary/fashion'
+      preLoaderRoute: typeof GeolibraryFashionRouteImport
       parentRoute: typeof GeolibraryRoute
     }
     '/geostore/$': {
@@ -3077,6 +3096,7 @@ const CommunityRouteWithChildren = CommunityRoute._addFileChildren(
 interface GeolibraryRouteChildren {
   GeolibraryBookmarksRoute: typeof GeolibraryBookmarksRoute
   GeolibraryBrowseRoute: typeof GeolibraryBrowseRoute
+  GeolibraryFashionRoute: typeof GeolibraryFashionRoute
   GeolibraryIndexRoute: typeof GeolibraryIndexRoute
   GeolibraryArticleSlugRoute: typeof GeolibraryArticleSlugRoute
   GeolibraryCollectionsSlugRoute: typeof GeolibraryCollectionsSlugRoute
@@ -3088,6 +3108,7 @@ interface GeolibraryRouteChildren {
 const GeolibraryRouteChildren: GeolibraryRouteChildren = {
   GeolibraryBookmarksRoute: GeolibraryBookmarksRoute,
   GeolibraryBrowseRoute: GeolibraryBrowseRoute,
+  GeolibraryFashionRoute: GeolibraryFashionRoute,
   GeolibraryIndexRoute: GeolibraryIndexRoute,
   GeolibraryArticleSlugRoute: GeolibraryArticleSlugRoute,
   GeolibraryCollectionsSlugRoute: GeolibraryCollectionsSlugRoute,

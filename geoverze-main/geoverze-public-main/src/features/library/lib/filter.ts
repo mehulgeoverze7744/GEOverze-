@@ -6,10 +6,13 @@ import { compareBookmarked, comparePopular, compareTrending } from "./engagement
 import { ARTICLES, type Article } from "../data/articles";
 import {
   READING_TIMES,
+  isFashionCategory,
+  librarySegmentForCategory,
   readingTimeBucket,
   type CategoryId,
   type ContinentId,
   type DifficultyId,
+  type LibrarySegmentId,
   type ReadingTimeId,
   type SortId,
 } from "../data/taxonomy";
@@ -20,6 +23,7 @@ export type LibraryQuery = {
   difficulty: DifficultyId | "all";
   time: ReadingTimeId | "all";
   category: CategoryId | "all";
+  segment: LibrarySegmentId | "all";
   sort: SortId;
   saved: boolean;
 };
@@ -30,6 +34,7 @@ export const EMPTY_QUERY: LibraryQuery = {
   difficulty: "all",
   time: "all",
   category: "all",
+  segment: "geography",
   sort: "popular",
   saved: false,
 };
@@ -58,6 +63,9 @@ export function filterArticles(
     if (query.difficulty !== "all" && article.difficulty !== query.difficulty) return false;
     if (query.time !== "all" && readingTimeBucket(article.minutes) !== query.time) return false;
     if (query.category !== "all" && article.category !== query.category) return false;
+    if (query.segment !== "all" && librarySegmentForCategory(article.category) !== query.segment) {
+      return false;
+    }
     if (query.saved && !saved.has(article.slug)) return false;
     return true;
   });
@@ -95,6 +103,17 @@ export const recentArticles = (limit = 6, source: readonly Article[] = ARTICLES)
 /** Engagement-weighted recency ranking for the Home Trending rail. */
 export const trendingArticles = (limit = 6, source: readonly Article[] = ARTICLES) =>
   [...source].sort(compareTrending).slice(0, limit);
+
+export function articlesInSegment(
+  source: readonly Article[],
+  segment: LibrarySegmentId,
+): Article[] {
+  return source.filter((article) => librarySegmentForCategory(article.category) === segment);
+}
+
+export function isFashionArticle(article: Article): boolean {
+  return isFashionCategory(article.category);
+}
 
 /** @deprecated Use rankRecommendedArticles via useRecommendedArticles instead. */
 export function recommendedArticles(

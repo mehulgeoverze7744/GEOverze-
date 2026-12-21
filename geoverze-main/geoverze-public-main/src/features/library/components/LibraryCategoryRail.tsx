@@ -5,7 +5,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatedSection } from "@/components/shared";
 import { cn } from "@/lib/utils";
 
-import { CATEGORIES, type CategoryId } from "../data/taxonomy";
+import {
+  CATEGORIES,
+  isFashionCategory,
+  type CategoryId,
+  type LibrarySegmentId,
+} from "../data/taxonomy";
 import {
   libraryCategoryFilterActiveClass,
   libraryCategoryFilterClass,
@@ -14,13 +19,20 @@ import {
   libraryCategoryTileClass,
 } from "../lib/library-rail-layout";
 
-function categoryBrowseSearch(categoryId: CategoryId) {
+function categoryBrowseSearch(
+  categoryId: CategoryId,
+  extras?: { segment?: LibrarySegmentId },
+) {
+  const inferredSegment: LibrarySegmentId = isFashionCategory(categoryId)
+    ? "fashion"
+    : (extras?.segment ?? "geography");
   return {
     q: "",
     continent: "all" as const,
     difficulty: "all" as const,
     time: "all" as const,
     category: categoryId,
+    segment: inferredSegment,
     sort: "popular" as const,
     saved: false,
     page: 1,
@@ -30,7 +42,19 @@ function categoryBrowseSearch(categoryId: CategoryId) {
 }
 
 /** Horizontally scrollable GVRZE Library category tiles with arrow controls. */
-export function LibraryCategoryRail({ className }: { className?: string }) {
+export function LibraryCategoryRail({
+  className,
+  title = "Explore by Subject",
+  description = "Start with a place, a people, or a phenomenon.",
+  categories = CATEGORIES,
+  browseSearchExtras,
+}: {
+  className?: string;
+  title?: string;
+  description?: string;
+  categories?: readonly { id: CategoryId; label: string; icon: typeof CATEGORIES[number]["icon"] }[];
+  browseSearchExtras?: { segment?: LibrarySegmentId };
+}) {
   const railRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -71,11 +95,9 @@ export function LibraryCategoryRail({ className }: { className?: string }) {
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:gap-4">
         <div>
           <h2 className="text-lg font-light uppercase tracking-[0.12em] text-foreground">
-            Explore by Subject
+            {title}
           </h2>
-          <p className="mt-0.5 text-xs text-foreground/45 tracking-wide">
-            Start with a place, a people, or a phenomenon.
-          </p>
+          <p className="mt-0.5 text-xs text-foreground/45 tracking-wide">{description}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {([-1, 1] as const).map((dir) => {
@@ -104,12 +126,12 @@ export function LibraryCategoryRail({ className }: { className?: string }) {
 
       <div className="min-w-0 max-w-full">
         <div ref={railRef} className="rail-scroll mt-6 flex w-full min-w-0 gap-2.5 pb-1 sm:gap-3">
-        {CATEGORIES.map((category) => (
+        {categories.map((category) => (
           <Link
             key={category.id}
             data-category-tile
             to="/geolibrary/browse"
-            search={categoryBrowseSearch(category.id)}
+            search={categoryBrowseSearch(category.id, browseSearchExtras)}
             activeOptions={{ includeSearch: true }}
             className={cn(libraryCategoryFilterClass, libraryCategoryTileClass)}
             activeProps={{

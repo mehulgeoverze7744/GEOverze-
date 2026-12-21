@@ -5,6 +5,8 @@ import { toast } from "sonner";
 
 import { MembershipEmailDeliveryPanel } from "@/features/admin/components/MembershipEmailDeliveryPanel";
 import { SmartRewardsAlertsPanel } from "@/features/admin/components/SmartRewardsAlertsPanel";
+import { articleBySlug } from "@/features/library/data/articles";
+import { categoryLabel } from "@/features/library/data/taxonomy";
 import { supabase } from "@/lib/supabase/client";
 import { selectUser, useAuthStore } from "@/stores/authStore";
 import type { Json } from "@/lib/supabase/database.types";
@@ -348,7 +350,12 @@ export function MembershipAdminScreen() {
             >
               <div>
                 <p className="text-sm font-medium">{article.title}</p>
-                <p className="text-xs text-foreground/45">{article.slug}</p>
+                <p className="text-xs text-foreground/45">
+                  {article.slug}
+                  {articleBySlug(article.slug)
+                    ? ` · ${categoryLabel(articleBySlug(article.slug)!.category)}`
+                    : ""}
+                </p>
               </div>
               <select
                 className="rounded-lg border border-bronze/25 bg-transparent px-3 py-1.5 text-xs"

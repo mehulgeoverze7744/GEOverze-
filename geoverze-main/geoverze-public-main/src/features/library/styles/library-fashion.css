@@ -1,0 +1,126 @@
+.library-segment-nav {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.2rem;
+  border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--background) 72%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.library-segment-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in oklch, var(--foreground) 62%, transparent);
+}
+
+.library-segment-nav__link.is-active {
+  background: #111;
+  color: #fff;
+}
+
+.library-segment-nav--on-dark {
+  border-color: rgb(255 255 255 / 0.18);
+  background: rgb(8 8 8 / 0.42);
+}
+
+.library-segment-nav--on-dark .library-segment-nav__link {
+  color: rgb(255 255 255 / 0.72);
+}
+
+.library-segment-nav--on-dark .library-segment-nav__link.is-active {
+  background: #fff;
+  color: #111;
+}
+
+#gvrze-library-fashion {
+  position: relative;
+}
+
+.library-fashion-hero {
+  position: relative;
+  min-height: min(72vh, 38rem);
+  overflow: hidden;
+  background-color: #111;
+  background-image: url("/assets/geolibrary/fashion/fashion-hero.jpg");
+  background-size: cover;
+  background-position: center 20%;
+}
+
+.library-fashion-hero__overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(8 8 8 / 0.72) 0%, rgb(8 8 8 / 0.28) 48%, rgb(8 8 8 / 0.08) 100%),
+    linear-gradient(180deg, rgb(8 8 8 / 0.2) 0%, rgb(8 8 8 / 0.55) 100%);
+}
+
+.library-fashion-hero__eyebrow {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.library-fashion-hero__title {
+  margin-top: 1rem;
+  max-width: 14ch;
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: #fff;
+}
+
+.library-fashion-hero__dek {
+  margin-top: 1.25rem;
+  max-width: 38rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.78);
+}
+
+.library-fashion-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  width: fit-content;
+  margin-top: 1.75rem;
+  min-height: 2.75rem;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.library-fashion-plate {
+  position: relative;
+  z-index: 1;
+  margin-top: -2.5rem;
+  padding-bottom: 4rem;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: color-mix(in oklch, var(--background) 94%, white);
+}
+
+@media (max-width: 639px) {
+  .library-fashion-hero {
+    min-height: 28rem;
+    background-position: center 30%;
+  }
+
+  .library-fashion-hero__title {
+    max-width: 12ch;
+  }
+}

@@ -6,7 +6,7 @@
  */
 import type { LibraryAccessTier } from "@/features/library/lib/access-tier";
 
-import type { CategoryId, ContinentId, DifficultyId } from "./taxonomy";
+import { librarySegmentForCategory, type CategoryId, type ContinentId, type DifficultyId } from "./taxonomy";
 import { EUROPES_SMALLEST_STATES_BLOCKS } from "./europes-smallest-states-blocks";
 import { EXPANDED_ARTICLE_BLOCKS } from "./article-expanded/index";
 import { estimateReadingMinutes } from "@/features/library/lib/article-content-utils";
@@ -368,6 +368,74 @@ export const ARTICLES: readonly Article[] = [
     bookmarks: 0,
     blocks: EXPANDED_ARTICLE_BLOCKS["megacities-and-the-limits-of-growth"],
   },
+  {
+    slug: "big-fits-main-character-energy",
+    title: "Big Fits, Main-Character Energy: The New Streetwear Uniform",
+    dek: "Oversized tees, baggy denim and relaxed silhouettes are not a mistake — they are the current street uniform. Here is how the cut evolved, and how to wear the volume without looking unstructured.",
+    category: "streetwear",
+    continent: "global",
+    difficulty: "beginner",
+    minutes: estimateReadingMinutes(EXPANDED_ARTICLE_BLOCKS["big-fits-main-character-energy"]),
+    publishedAt: "2026-12-22",
+    creator: "gvrze-studio",
+    tags: ["streetwear", "oversized", "baggy-denim", "personal-style", "gvrze-studio"],
+    views: 0,
+    likes: 0,
+    bookmarks: 0,
+    minAccessTier: null,
+    blocks: EXPANDED_ARTICLE_BLOCKS["big-fits-main-character-energy"],
+  },
+  {
+    slug: "outside-the-box-gorpcore",
+    title: "Outside the Box: How Gorpcore Took Over the Streets",
+    dek: "Trail shells and technical sneakers did not suddenly become fashion. Gorpcore named a long leak of outdoor function into city clothes — and some of it is staying.",
+    category: "fashion-trends",
+    continent: "global",
+    difficulty: "intermediate",
+    minutes: estimateReadingMinutes(EXPANDED_ARTICLE_BLOCKS["outside-the-box-gorpcore"]),
+    publishedAt: "2026-12-22",
+    creator: "gvrze-studio",
+    tags: ["gorpcore", "arcteryx", "salomon", "technical-apparel", "streetwear"],
+    views: 0,
+    likes: 0,
+    bookmarks: 0,
+    minAccessTier: "basic",
+    blocks: EXPANDED_ARTICLE_BLOCKS["outside-the-box-gorpcore"],
+  },
+  {
+    slug: "fashion-meets-gaming",
+    title: "Respawn Your Fit: How Gaming Is Leveling Up Streetwear",
+    dek: "Esports kits, avatar skins and verified house collabs — from Louis Vuitton × League of Legends to Balenciaga × Fortnite — are teaching a generation to treat outfits like loadouts.",
+    category: "fashion-gaming",
+    continent: "global",
+    difficulty: "intermediate",
+    minutes: estimateReadingMinutes(EXPANDED_ARTICLE_BLOCKS["fashion-meets-gaming"]),
+    publishedAt: "2026-12-21",
+    creator: "gvrze-studio",
+    tags: ["gaming", "esports", "digital-fashion", "collaborations", "streetwear"],
+    views: 0,
+    likes: 0,
+    bookmarks: 0,
+    minAccessTier: null,
+    blocks: EXPANDED_ARTICLE_BLOCKS["fashion-meets-gaming"],
+  },
+  {
+    slug: "rise-of-indian-streetwear",
+    title: "Made in India, Worn Everywhere: The New Wave of Indian Streetwear",
+    dek: "Huemn, NorBlack NorWhite, Almost Gods, VegNonVeg and a generation of independent labels are writing Indian streetwear as a scene — not a souvenir.",
+    category: "indian-streetwear",
+    continent: "asia",
+    difficulty: "intermediate",
+    minutes: estimateReadingMinutes(EXPANDED_ARTICLE_BLOCKS["rise-of-indian-streetwear"]),
+    publishedAt: "2026-12-20",
+    creator: "gvrze-studio",
+    tags: ["indian-streetwear", "huemn", "mumbai", "delhi", "independent-labels"],
+    views: 0,
+    likes: 0,
+    bookmarks: 0,
+    minAccessTier: "basic",
+    blocks: EXPANDED_ARTICLE_BLOCKS["rise-of-indian-streetwear"],
+  },
 ] as const;
 
 const BY_SLUG = new Map(ARTICLES.map((a) => [a.slug, a]));
@@ -384,6 +452,11 @@ export function relatedArticles(
 ): Article[] {
   return source
     .filter((candidate) => candidate.slug !== article.slug)
+    .filter(
+      (candidate) =>
+        librarySegmentForCategory(candidate.category) ===
+        librarySegmentForCategory(article.category),
+    )
     .sort((a, b) => compareRelated(article, a, b))
     .slice(0, limit);
 }

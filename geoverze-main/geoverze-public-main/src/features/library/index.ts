@@ -1,4 +1,5 @@
 export { LibraryHome } from "./components/LibraryHome";
+export { LibraryFashionHome } from "./components/LibraryFashionHome";
 export { LibraryBrowse } from "./components/LibraryBrowse";
 export { LibraryCard } from "./components/LibraryCard";
 export { ArticleScreen } from "./components/ArticleScreen";

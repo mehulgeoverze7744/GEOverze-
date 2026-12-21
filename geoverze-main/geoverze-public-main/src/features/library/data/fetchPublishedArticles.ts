@@ -1,10 +1,19 @@
 import { supabase } from "@/lib/supabase/client";
 
-import { parseLibraryAccessTier, type LibraryAccessTier } from "@/features/library/lib/access-tier";
+import {
+  getResourceAccessState,
+  parseLibraryAccessTier,
+  type LibraryAccessTier,
+} from "@/features/library/lib/access-tier";
+import { fetchLibrarySubscriptionTier } from "./fetchLibrarySubscriptionTier";
 
 import { LIBRARY_CATALOGUE } from "../lib/library-catalogue";
 
 import { applyPublishedArticleBlockFixtures } from "../lib/library-article-fixtures";
+import {
+  fashionFixtureBySlug,
+  mergeFashionCatalogueFixtures,
+} from "../lib/merge-fashion-fixtures";
 import { GVRZE_STUDIO_HANDLE } from "./creators";
 import { mapResourceRowToArticle } from "./library-mapper";
 import type { Article } from "./articles";
@@ -40,7 +49,10 @@ export async function fetchArticleCatalogueMeta(
     throw new Error(`Failed to load article SEO metadata for "${slug}": ${error.message}`);
   }
 
-  if (!data?.slug || !data.title) return null;
+  if (!data?.slug || !data.title) {
+    const fixture = fashionFixtureBySlug(slug);
+    return fixture ? { slug: fixture.slug, title: fixture.title, dek: fixture.dek } : null;
+  }
 
   return {
     slug: data.slug,
@@ -57,9 +69,7 @@ export async function fetchPublishedArticles(): Promise<Article[]> {
     .order("published_at", { ascending: false, nullsFirst: false });
 
   if (error) throw new Error(`Failed to load GVRZE Library articles: ${error.message}`);
-  if (!rows?.length) return [];
-
-  return rows.map((row) => mapResourceRowToArticle(row));
+  return mergeFashionCatalogueFixtures((rows ?? []).map((row) => mapResourceRowToArticle(row)));
 }
 
 /** Catalogue metadata for specific slugs — metadata only, no blocks. */
@@ -76,7 +86,9 @@ export async function fetchCatalogueArticlesBySlugs(slugs: readonly string[]): P
     throw new Error(`Failed to load progress article metadata: ${error.message}`);
   }
 
-  return (rows ?? []).map((row) => mapResourceRowToArticle(row));
+  return mergeFashionCatalogueFixtures((rows ?? []).map((row) => mapResourceRowToArticle(row))).filter(
+    (article) => unique.includes(article.slug),
+  );
 }
 
 export async function fetchPublishedArticleBySlug(slug: string): Promise<Article | null> {
@@ -88,7 +100,13 @@ export async function fetchPublishedArticleBySlug(slug: string): Promise<Article
     .maybeSingle();
 
   if (error) throw new Error(`Failed to load article "${slug}": ${error.message}`);
-  if (!row) return null;
+  if (!row) {
+    const fixture = fashionFixtureBySlug(slug);
+    if (fixture && !fixture.minAccessTier) {
+      return applyPublishedArticleBlockFixtures(fixture);
+    }
+    return null;
+  }
 
   const { data: blockRows, error: blocksError } = await supabase
     .from("library_resource_blocks")
@@ -130,6 +148,44 @@ export async function fetchArticlePageState(slug: string): Promise<ArticlePageSt
     };
   }
 
+  const fixture = fashionFixtureBySlug(slug);
+  if (fixture) {
+    if (!fixture.minAccessTier) {
+      return { status: "ready", article: applyPublishedArticleBlockFixtures(fixture) };
+    }
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData.session) {
+      return {
+        status: "restricted",
+        slug,
+        requiredTier: fixture.minAccessTier,
+        title: fixture.title,
+      };
+    }
+
+    try {
+      const snapshot = await fetchLibrarySubscriptionTier();
+      const access = getResourceAccessState(fixture.minAccessTier, snapshot.tier, true);
+      if (access.kind !== "open") {
+        return {
+          status: "restricted",
+          slug,
+          requiredTier: fixture.minAccessTier,
+          title: fixture.title,
+        };
+      }
+      return { status: "ready", article: applyPublishedArticleBlockFixtures(fixture) };
+    } catch {
+      return {
+        status: "restricted",
+        slug,
+        requiredTier: fixture.minAccessTier,
+        title: fixture.title,
+      };
+    }
+  }
+
   return { status: "not_found", slug };
 }
 
@@ -165,5 +221,5 @@ export async function fetchArticlesByCreator(handle: string): Promise<Article[]>
     .order("published_at", { ascending: false });
 
   if (error) throw new Error(`Failed to load creator articles: ${error.message}`);
-  return (rows ?? []).map((row) => mapResourceRowToArticle(row));
+  return mergeFashionCatalogueFixtures((rows ?? []).map((row) => mapResourceRowToArticle(row)));
 }

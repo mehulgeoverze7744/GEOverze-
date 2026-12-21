@@ -5,14 +5,19 @@ import { useLibraryStore } from "@/stores/libraryStore";
 
 import { LibraryCard } from "./LibraryCard";
 import {
+  ALL_LIBRARY_CATEGORIES,
   CATEGORIES,
   CONTINENTS,
   DIFFICULTIES,
+  FASHION_CATEGORIES,
+  LIBRARY_SEGMENTS,
   READING_TIMES,
   SORTS,
+  isFashionCategory,
   type CategoryId,
   type ContinentId,
   type DifficultyId,
+  type LibrarySegmentId,
   type ReadingTimeId,
   type SortId,
 } from "../data/taxonomy";
@@ -67,15 +72,23 @@ export function LibraryBrowse() {
   const toggleBookmark = useLibraryStore((s) => s.toggleBookmark);
   const { tier, signedIn } = useLibrarySubscriptionTier();
 
+  const segment = (search.segment as LibrarySegmentId | "all" | undefined) ?? "geography";
   const browseQuery: LibraryQuery = {
     q: search.q,
     continent: search.continent as ContinentId | "all",
     difficulty: search.difficulty as DifficultyId | "all",
     time: search.time as ReadingTimeId | "all",
     category: search.category as CategoryId | "all",
+    segment,
     sort: search.sort as SortId,
     saved: search.saved,
   };
+  const categoryOptions =
+    segment === "fashion"
+      ? FASHION_CATEGORIES
+      : segment === "all"
+        ? ALL_LIBRARY_CATEGORIES
+        : CATEGORIES;
 
   const { articles: browseResults, loading, error } = useBrowseArticles(browseQuery, bookmarks);
   const results = sortArticles(browseResults, search.sort as SortId);
@@ -109,8 +122,12 @@ export function LibraryBrowse() {
     <SectionContainer>
       <PageHeader
         eyebrow="GVRZE Library"
-        title="Browse the library"
-        description="Filter every entry by continent, category, difficulty and reading time."
+        title={segment === "fashion" ? "Browse Fashion" : "Browse the library"}
+        description={
+          segment === "fashion"
+            ? "Streetwear, culture and the next wave — filter by category, difficulty and reading time."
+            : "Filter every entry by continent, category, difficulty and reading time."
+        }
       />
 
       <div className="glass-panel surface-gradient mt-8 space-y-5 rounded-2xl p-6">
@@ -120,21 +137,45 @@ export function LibraryBrowse() {
             type="search"
             value={search.q}
             onChange={(event) => set({ q: event.target.value })}
-            placeholder="Search countries, capitals, rivers, landmarks…"
+            placeholder={
+              segment === "fashion"
+                ? "Search streetwear, gorpcore, gaming collabs, Indian labels…"
+                : "Search countries, capitals, rivers, landmarks…"
+            }
             className="w-full rounded-xl border border-bronze/20 bg-[oklch(0.14_0.006_60/0.6)] px-4 py-3 text-sm text-foreground placeholder:text-foreground/50 focus-visible:border-bronze/50 focus-visible:outline-none"
           />
         </label>
         <ChipRow
-          label="Continent"
-          options={CONTINENTS}
-          active={search.continent}
-          onSelect={(id) => set({ continent: id })}
+          label="Segment"
+          options={LIBRARY_SEGMENTS}
+          active={segment}
+          onSelect={(id) =>
+            set({
+              segment: id,
+              category: "all",
+            })
+          }
         />
+        {segment !== "fashion" ? (
+          <ChipRow
+            label="Continent"
+            options={CONTINENTS}
+            active={search.continent}
+            onSelect={(id) => set({ continent: id })}
+          />
+        ) : null}
         <ChipRow
           label="Category"
-          options={CATEGORIES}
+          options={categoryOptions}
           active={search.category}
-          onSelect={(id) => set({ category: id })}
+          onSelect={(id) =>
+            set({
+              category: id,
+              ...(id !== "all"
+                ? { segment: isFashionCategory(id) ? "fashion" : "geography" }
+                : {}),
+            })
+          }
         />
         <ChipRow
           label="Difficulty"
@@ -200,6 +241,7 @@ export function LibraryBrowse() {
               difficulty: "all",
               time: "all",
               category: "all",
+              segment: "geography",
               sort: "popular",
               saved: false,
               page: 1,

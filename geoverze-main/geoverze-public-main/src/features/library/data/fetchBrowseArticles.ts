@@ -4,6 +4,8 @@ import { LIBRARY_CATALOGUE } from "../lib/library-catalogue";
 import type { Article } from "./articles";
 import { mapResourceRowToArticle } from "./library-mapper";
 import type { LibraryQuery } from "../lib/filter";
+import { filterArticles } from "../lib/filter";
+import { mergeFashionCatalogueFixtures } from "../lib/merge-fashion-fixtures";
 import { readingTimeBucket } from "../data/taxonomy";
 
 /** Server-side browse query over published catalogue metadata. */
@@ -23,6 +25,26 @@ export async function fetchBrowseArticles(query: LibraryQuery): Promise<Article[
   }
   if (query.category !== "all") {
     request = request.eq("subject_category", query.category);
+  } else if (query.segment === "fashion") {
+    request = request.in("subject_category", [
+      "streetwear",
+      "fashion-trends",
+      "fashion-gaming",
+      "indian-streetwear",
+    ]);
+  } else if (query.segment === "geography") {
+    request = request.in("subject_category", [
+      "countries",
+      "capitals",
+      "flags",
+      "landmarks",
+      "physical",
+      "oceans",
+      "culture",
+      "climate",
+      "heritage",
+      "basics",
+    ]);
   }
 
   switch (query.sort) {
@@ -40,7 +62,10 @@ export async function fetchBrowseArticles(query: LibraryQuery): Promise<Article[
   const { data: rows, error } = await request;
   if (error) throw new Error(`Failed to browse GVRZE Library: ${error.message}`);
 
-  let articles = (rows ?? []).map((row) => mapResourceRowToArticle(row));
+  let articles = mergeFashionCatalogueFixtures(
+    (rows ?? []).map((row) => mapResourceRowToArticle(row)),
+  );
+  articles = filterArticles({ ...query, time: "all" }, [], articles);
 
   if (query.time !== "all") {
     articles = articles.filter((a) => readingTimeBucket(a.minutes) === query.time);

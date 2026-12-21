@@ -164,6 +164,7 @@ export function LibraryCard({
             fallbackArt={article.slug}
             staticImageSrc={cardImageSrc}
             icon={Icon}
+            alt={article.title}
             ratio="square"
           />
         </div>
@@ -234,6 +235,7 @@ export function LibraryCard({
             fallbackArt={article.slug}
             staticImageSrc={cardImageSrc}
             icon={Icon}
+            alt={article.title}
             ratio="video"
             fit="cover"
             overlay="none"

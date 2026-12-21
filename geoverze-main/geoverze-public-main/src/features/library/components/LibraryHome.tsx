@@ -17,7 +17,7 @@ import { usePublishedCollections } from "../hooks/usePublishedCollections";
 import { useLibrarySubscriptionTier } from "../hooks/useLibrarySubscriptionTier";
 import { getResourceAccessState } from "../lib/access-tier";
 import { sortFeaturedCollectionsByTopic } from "../lib/library-featured-collections";
-import { trendingArticles } from "../lib/filter";
+import { articlesInSegment, trendingArticles } from "../lib/filter";
 import "../styles/library-home-light.css";
 
 const trendingBrowseSearch = {
@@ -26,6 +26,7 @@ const trendingBrowseSearch = {
   difficulty: "all" as const,
   time: "all" as const,
   category: "all" as const,
+  segment: "geography" as const,
   sort: "trending" as const,
   saved: false,
   page: 1,
@@ -42,7 +43,11 @@ export function LibraryHome() {
   const { articles, error: articlesError } = usePublishedArticles();
   const { collections } = usePublishedCollections();
 
-  const trending = useMemo(() => trendingArticles(articles.length, articles), [articles]);
+  const geographyArticles = useMemo(() => articlesInSegment(articles, "geography"), [articles]);
+  const trending = useMemo(
+    () => trendingArticles(geographyArticles.length, geographyArticles),
+    [geographyArticles],
+  );
   const featured = useMemo(() => sortFeaturedCollectionsByTopic(collections), [collections]);
 
   if (articlesError) {
@@ -71,7 +76,7 @@ export function LibraryHome() {
           <LibraryCategoryRail className="" />
 
           {/* Continue Reading — only when user has active progress */}
-          <ContinueReadingSection catalogue={articles} />
+          <ContinueReadingSection catalogue={geographyArticles} />
 
           {/* Trending Now */}
           <LibraryHorizontalRail

@@ -35,20 +35,25 @@ function readEngagement(row: ArticleSourceRow) {
   return { views: 0, likes: 0, bookmarks: 0 };
 }
 
+const ALLOWED_CATEGORIES: readonly CategoryId[] = [
+  "countries",
+  "capitals",
+  "flags",
+  "landmarks",
+  "physical",
+  "oceans",
+  "culture",
+  "climate",
+  "heritage",
+  "basics",
+  "streetwear",
+  "fashion-trends",
+  "fashion-gaming",
+  "indian-streetwear",
+];
+
 function asCategoryId(value: string): CategoryId {
-  const allowed: CategoryId[] = [
-    "countries",
-    "capitals",
-    "flags",
-    "landmarks",
-    "physical",
-    "oceans",
-    "culture",
-    "climate",
-    "heritage",
-    "basics",
-  ];
-  return allowed.includes(value as CategoryId) ? (value as CategoryId) : "basics";
+  return ALLOWED_CATEGORIES.includes(value as CategoryId) ? (value as CategoryId) : "basics";
 }
 
 function asContinentId(value: string): ContinentId {

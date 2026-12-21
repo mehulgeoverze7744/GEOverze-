@@ -56,6 +56,10 @@ export const STUDIO_CATEGORIES = [
   { id: "oceans", label: "Oceans & rivers" },
   { id: "culture", label: "Culture & people" },
   { id: "economy", label: "Economy & trade" },
+  { id: "streetwear", label: "Streetwear" },
+  { id: "fashion-trends", label: "Fashion Trends" },
+  { id: "fashion-gaming", label: "Fashion Meets Gaming" },
+  { id: "indian-streetwear", label: "Indian Streetwear" },
 ] as const;
 
 export function categoryLabel(id: string): string {

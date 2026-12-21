@@ -2,10 +2,36 @@ import type { LinkProps } from "@tanstack/react-router";
 
 import { supabase } from "@/lib/supabase/client";
 
+import { ARTICLES } from "./articles";
 import { GVRZE_STUDIO } from "./creators";
+import { isFashionCategory } from "../data/taxonomy";
 import { LIBRARY_CATALOGUE } from "../lib/library-catalogue";
 import type { LibraryHit } from "../lib/search";
 import { kindIcon } from "../data/taxonomy";
+
+function mergeFashionSearchHits(
+  query: string,
+  hits: GlobalLibrarySearchHit[],
+  limit: number,
+): GlobalLibrarySearchHit[] {
+  const needle = query.toLowerCase();
+  const seen = new Set(hits.map((hit) => hit.id));
+  for (const article of ARTICLES.filter((item) => isFashionCategory(item.category))) {
+    const id = `lib-${article.slug}`;
+    if (seen.has(id)) continue;
+    const haystack = `${article.title} ${article.dek} ${article.tags.join(" ")}`.toLowerCase();
+    if (!haystack.includes(needle)) continue;
+    hits.push({
+      id,
+      group: "articles",
+      title: article.title,
+      meta: `GVRZE Library · ${article.minutes} min read`,
+      to: `/geolibrary/article/${article.slug}` as NonNullable<LinkProps["to"]>,
+      score: 80,
+    });
+  }
+  return hits.slice(0, limit);
+}
 
 export type GlobalLibrarySearchHit = {
   id: string;
@@ -32,14 +58,15 @@ export async function fetchLibrarySearchHits(
 
   if (error) throw new Error(`Library search failed: ${error.message}`);
 
-  return (data ?? []).map((row, index) => ({
+  const hits = (data ?? []).map((row, index) => ({
     id: `lib-${row.slug}`,
     group: "articles" as const,
-    title: row.title ?? "",   // Supabase DB column is NOT NULL; ?? "" keeps type happy
+    title: row.title ?? "",
     meta: `GVRZE Library · ${row.read_time_minutes} min read`,
     to: `/geolibrary/article/${row.slug}` as NonNullable<LinkProps["to"]>,
     score: 100 - index,
   }));
+  return mergeFashionSearchHits(q, hits, limit);
 }
 
 /** Library-scoped search hits for in-app library search utilities. */
@@ -55,7 +82,7 @@ export async function fetchLibraryScopedHits(query: string, limit = 24): Promise
 
   if (error) throw new Error(`Library search failed: ${error.message}`);
 
-  return (data ?? []).map((row, index) => ({
+  const hits: LibraryHit[] = (data ?? []).map((row, index) => ({
     id: `a-${row.slug}`,
     kind: "article" as const,
     title: row.title ?? "",
@@ -64,6 +91,23 @@ export async function fetchLibraryScopedHits(query: string, limit = 24): Promise
     icon: kindIcon("article"),
     target: { type: "article" as const, slug: row.slug ?? "" },
   }));
+
+  const needle = q.toLowerCase();
+  for (const article of ARTICLES.filter((item) => isFashionCategory(item.category))) {
+    if (hits.some((hit) => hit.target.slug === article.slug)) continue;
+    const haystack = `${article.title} ${article.dek} ${article.tags.join(" ")}`.toLowerCase();
+    if (!haystack.includes(needle)) continue;
+    hits.push({
+      id: `a-${article.slug}`,
+      kind: "article",
+      title: article.title,
+      meta: `Article · ${article.minutes} min read`,
+      score: 80,
+      icon: kindIcon("article"),
+      target: { type: "article", slug: article.slug },
+    });
+  }
+  return hits.slice(0, limit);
 }
 
 /** Search the official Library creator. Placeholder studio names are not returned. */

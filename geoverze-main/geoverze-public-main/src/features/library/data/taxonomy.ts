@@ -9,12 +9,15 @@ import {
   Building2,
   Coins,
   Flag,
+  Gamepad2,
   Globe2,
   Landmark,
   Languages,
   Layers,
   Mountain,
   Palette,
+  Shirt,
+  Sparkles,
   Users,
   Waves,
 } from "lucide-react";
@@ -32,7 +35,9 @@ export type ContinentId =
 
 export type DifficultyId = "beginner" | "intermediate" | "advanced";
 
-export type CategoryId =
+export type LibrarySegmentId = "geography" | "fashion";
+
+export type GeographyCategoryId =
   | "countries"
   | "capitals"
   | "flags"
@@ -43,6 +48,14 @@ export type CategoryId =
   | "climate"
   | "heritage"
   | "basics";
+
+export type FashionCategoryId =
+  | "streetwear"
+  | "fashion-trends"
+  | "fashion-gaming"
+  | "indian-streetwear";
+
+export type CategoryId = GeographyCategoryId | FashionCategoryId;
 
 export type ReadingTimeId = "short" | "medium" | "long";
 
@@ -73,7 +86,7 @@ export const READING_TIMES: readonly (Facet<ReadingTimeId> & { max: number })[] 
   { id: "long", label: "Over 10 min", max: Number.POSITIVE_INFINITY },
 ] as const;
 
-export const CATEGORIES: readonly (Facet<CategoryId> & { icon: LucideIcon })[] = [
+export const CATEGORIES: readonly (Facet<GeographyCategoryId> & { icon: LucideIcon })[] = [
   { id: "countries", label: "Countries", icon: Globe2 },
   { id: "capitals", label: "Capitals & cities", icon: Building2 },
   { id: "flags", label: "Flags & symbols", icon: Flag },
@@ -86,6 +99,20 @@ export const CATEGORIES: readonly (Facet<CategoryId> & { icon: LucideIcon })[] =
   { id: "basics", label: "Geography basics", icon: BookOpen },
 ] as const;
 
+export const FASHION_CATEGORIES: readonly (Facet<FashionCategoryId> & { icon: LucideIcon })[] = [
+  { id: "streetwear", label: "Streetwear", icon: Shirt },
+  { id: "fashion-trends", label: "Fashion Trends", icon: Sparkles },
+  { id: "fashion-gaming", label: "Fashion Meets Gaming", icon: Gamepad2 },
+  { id: "indian-streetwear", label: "Indian Streetwear", icon: Palette },
+] as const;
+
+export const LIBRARY_SEGMENTS: readonly Facet<LibrarySegmentId>[] = [
+  { id: "geography", label: "Geography" },
+  { id: "fashion", label: "Fashion" },
+] as const;
+
+export const ALL_LIBRARY_CATEGORIES = [...CATEGORIES, ...FASHION_CATEGORIES] as const;
+
 export const SORTS: readonly Facet<SortId>[] = [
   { id: "popular", label: "Popularity" },
   { id: "trending", label: "Trending" },
@@ -95,14 +122,28 @@ export const SORTS: readonly Facet<SortId>[] = [
 ] as const;
 
 const CONTINENT_LABELS = new Map(CONTINENTS.map((c) => [c.id, c.label]));
-const CATEGORY_LABELS = new Map(CATEGORIES.map((c) => [c.id, c.label]));
-const CATEGORY_ICONS = new Map(CATEGORIES.map((c) => [c.id, c.icon]));
+const CATEGORY_LABELS = new Map(ALL_LIBRARY_CATEGORIES.map((c) => [c.id, c.label]));
+const CATEGORY_ICONS = new Map(ALL_LIBRARY_CATEGORIES.map((c) => [c.id, c.icon]));
 const DIFFICULTY_LABELS = new Map(DIFFICULTIES.map((d) => [d.id, d.label]));
+const FASHION_CATEGORY_IDS = new Set(FASHION_CATEGORIES.map((c) => c.id));
+const GEOGRAPHY_CATEGORY_IDS = new Set(CATEGORIES.map((c) => c.id));
 
 export const continentLabel = (id: ContinentId) => CONTINENT_LABELS.get(id) ?? "Global";
-export const categoryLabel = (id: CategoryId) => CATEGORY_LABELS.get(id) ?? "Geography";
+export const categoryLabel = (id: CategoryId) => CATEGORY_LABELS.get(id) ?? "Library";
 export const categoryIcon = (id: CategoryId): LucideIcon => CATEGORY_ICONS.get(id) ?? BookOpen;
 export const difficultyLabel = (id: DifficultyId) => DIFFICULTY_LABELS.get(id) ?? "Beginner";
+
+export function isFashionCategory(id: string): id is FashionCategoryId {
+  return FASHION_CATEGORY_IDS.has(id as FashionCategoryId);
+}
+
+export function isGeographyCategory(id: string): id is GeographyCategoryId {
+  return GEOGRAPHY_CATEGORY_IDS.has(id as GeographyCategoryId);
+}
+
+export function librarySegmentForCategory(id: string): LibrarySegmentId {
+  return isFashionCategory(id) ? "fashion" : "geography";
+}
 
 /** Which reading-time bucket a duration falls into. */
 export function readingTimeBucket(minutes: number): ReadingTimeId {

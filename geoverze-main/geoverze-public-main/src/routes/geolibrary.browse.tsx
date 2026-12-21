@@ -10,6 +10,7 @@ const searchSchema = z.object({
   difficulty: fallback(z.string(), "all").default("all"),
   time: fallback(z.string(), "all").default("all"),
   category: fallback(z.string(), "all").default("all"),
+  segment: fallback(z.string(), "geography").default("geography"),
   sort: fallback(z.string(), "popular").default("popular"),
   saved: fallback(z.boolean(), false).default(false),
   page: fallback(z.coerce.number().int().min(1), 1).default(1),

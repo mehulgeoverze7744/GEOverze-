@@ -3043,5 +3043,577 @@ export const LIBRARY_IMAGE_MANIFEST: Record<string, LibraryImageEntry> = {
     "subject": "Palace of Westminster",
     "commonsOriginal": "1280x504",
     "upgraded": false
+  },
+  "/assets/geolibrary/articles/big-fits-main-character-energy.jpg": {
+    "role": "article-cover",
+    "width": 2400,
+    "height": 3600,
+    "fallback": "/assets/geolibrary/articles/big-fits-main-character-energy.jpg",
+    "variants": [
+      {
+        "width": 480,
+        "webp": "/assets/geolibrary/responsive/articles/big-fits-main-character-energy/w480.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/big-fits-main-character-energy/w480.jpg"
+      },
+      {
+        "width": 768,
+        "webp": "/assets/geolibrary/responsive/articles/big-fits-main-character-energy/w768.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/big-fits-main-character-energy/w768.jpg"
+      },
+      {
+        "width": 1200,
+        "webp": "/assets/geolibrary/responsive/articles/big-fits-main-character-energy/w1200.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/big-fits-main-character-energy/w1200.jpg"
+      },
+      {
+        "width": 1600,
+        "webp": "/assets/geolibrary/responsive/articles/big-fits-main-character-energy/w1600.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/big-fits-main-character-energy/w1600.jpg"
+      },
+      {
+        "width": 1920,
+        "webp": "/assets/geolibrary/responsive/articles/big-fits-main-character-energy/w1920.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/big-fits-main-character-energy/w1920.jpg"
+      },
+      {
+        "width": 2400,
+        "webp": "/assets/geolibrary/responsive/articles/big-fits-main-character-energy/w2400.webp",
+        "jpeg": "/assets/geolibrary/articles/big-fits-main-character-energy.jpg"
+      }
+    ],
+    "source": "https://www.pexels.com",
+    "license": "Pexels License",
+    "credit": "Pexels",
+    "subject": "Oversized streetwear",
+    "commonsOriginal": "2400x3600",
+    "upgraded": true
+  },
+  "/assets/geolibrary/articles/outside-the-box-gorpcore.jpg": {
+    "role": "article-cover",
+    "width": 2400,
+    "height": 1601,
+    "fallback": "/assets/geolibrary/articles/outside-the-box-gorpcore.jpg",
+    "variants": [
+      {
+        "width": 480,
+        "webp": "/assets/geolibrary/responsive/articles/outside-the-box-gorpcore/w480.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/outside-the-box-gorpcore/w480.jpg"
+      },
+      {
+        "width": 768,
+        "webp": "/assets/geolibrary/responsive/articles/outside-the-box-gorpcore/w768.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/outside-the-box-gorpcore/w768.jpg"
+      },
+      {
+        "width": 1200,
+        "webp": "/assets/geolibrary/responsive/articles/outside-the-box-gorpcore/w1200.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/outside-the-box-gorpcore/w1200.jpg"
+      },
+      {
+        "width": 1600,
+        "webp": "/assets/geolibrary/responsive/articles/outside-the-box-gorpcore/w1600.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/outside-the-box-gorpcore/w1600.jpg"
+      },
+      {
+        "width": 1920,
+        "webp": "/assets/geolibrary/responsive/articles/outside-the-box-gorpcore/w1920.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/outside-the-box-gorpcore/w1920.jpg"
+      },
+      {
+        "width": 2400,
+        "webp": "/assets/geolibrary/responsive/articles/outside-the-box-gorpcore/w2400.webp",
+        "jpeg": "/assets/geolibrary/articles/outside-the-box-gorpcore.jpg"
+      }
+    ],
+    "source": "https://www.pexels.com",
+    "license": "Pexels License",
+    "credit": "Pexels",
+    "subject": "Outdoor technical clothing",
+    "commonsOriginal": "2400x1601",
+    "upgraded": true
+  },
+  "/assets/geolibrary/articles/fashion-meets-gaming.jpg": {
+    "role": "article-cover",
+    "width": 2400,
+    "height": 1600,
+    "fallback": "/assets/geolibrary/articles/fashion-meets-gaming.jpg",
+    "variants": [
+      {
+        "width": 480,
+        "webp": "/assets/geolibrary/responsive/articles/fashion-meets-gaming/w480.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/fashion-meets-gaming/w480.jpg"
+      },
+      {
+        "width": 768,
+        "webp": "/assets/geolibrary/responsive/articles/fashion-meets-gaming/w768.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/fashion-meets-gaming/w768.jpg"
+      },
+      {
+        "width": 1200,
+        "webp": "/assets/geolibrary/responsive/articles/fashion-meets-gaming/w1200.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/fashion-meets-gaming/w1200.jpg"
+      },
+      {
+        "width": 1600,
+        "webp": "/assets/geolibrary/responsive/articles/fashion-meets-gaming/w1600.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/fashion-meets-gaming/w1600.jpg"
+      },
+      {
+        "width": 1920,
+        "webp": "/assets/geolibrary/responsive/articles/fashion-meets-gaming/w1920.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/fashion-meets-gaming/w1920.jpg"
+      },
+      {
+        "width": 2400,
+        "webp": "/assets/geolibrary/responsive/articles/fashion-meets-gaming/w2400.webp",
+        "jpeg": "/assets/geolibrary/articles/fashion-meets-gaming.jpg"
+      }
+    ],
+    "source": "https://www.pexels.com",
+    "license": "Pexels License",
+    "credit": "Pexels",
+    "subject": "Esports and gaming culture",
+    "commonsOriginal": "2400x1600",
+    "upgraded": true
+  },
+  "/assets/geolibrary/articles/rise-of-indian-streetwear.jpg": {
+    "role": "article-cover",
+    "width": 2400,
+    "height": 3595,
+    "fallback": "/assets/geolibrary/articles/rise-of-indian-streetwear.jpg",
+    "variants": [
+      {
+        "width": 480,
+        "webp": "/assets/geolibrary/responsive/articles/rise-of-indian-streetwear/w480.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/rise-of-indian-streetwear/w480.jpg"
+      },
+      {
+        "width": 768,
+        "webp": "/assets/geolibrary/responsive/articles/rise-of-indian-streetwear/w768.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/rise-of-indian-streetwear/w768.jpg"
+      },
+      {
+        "width": 1200,
+        "webp": "/assets/geolibrary/responsive/articles/rise-of-indian-streetwear/w1200.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/rise-of-indian-streetwear/w1200.jpg"
+      },
+      {
+        "width": 1600,
+        "webp": "/assets/geolibrary/responsive/articles/rise-of-indian-streetwear/w1600.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/rise-of-indian-streetwear/w1600.jpg"
+      },
+      {
+        "width": 1920,
+        "webp": "/assets/geolibrary/responsive/articles/rise-of-indian-streetwear/w1920.webp",
+        "jpeg": "/assets/geolibrary/responsive/articles/rise-of-indian-streetwear/w1920.jpg"
+      },
+      {
+        "width": 2400,
+        "webp": "/assets/geolibrary/responsive/articles/rise-of-indian-streetwear/w2400.webp",
+        "jpeg": "/assets/geolibrary/articles/rise-of-indian-streetwear.jpg"
+      }
+    ],
+    "source": "https://www.pexels.com",
+    "license": "Pexels License",
+    "credit": "Pexels",
+    "subject": "Indian streetwear",
+    "commonsOriginal": "2400x3595",
+    "upgraded": true
+  },
+  "/assets/geolibrary/fashion/fashion-hero.jpg": {
+    "role": "article-cover",
+    "width": 2400,
+    "height": 3600,
+    "fallback": "/assets/geolibrary/fashion/fashion-hero.jpg",
+    "variants": [
+      {
+        "width": 480,
+        "webp": "/assets/geolibrary/responsive/fashion/fashion-hero/w480.webp",
+        "jpeg": "/assets/geolibrary/responsive/fashion/fashion-hero/w480.jpg"
+      },
+      {
+        "width": 768,
+        "webp": "/assets/geolibrary/responsive/fashion/fashion-hero/w768.webp",
+        "jpeg": "/assets/geolibrary/responsive/fashion/fashion-hero/w768.jpg"
+      },
+      {
+        "width": 1200,
+        "webp": "/assets/geolibrary/responsive/fashion/fashion-hero/w1200.webp",
+        "jpeg": "/assets/geolibrary/responsive/fashion/fashion-hero/w1200.jpg"
+      },
+      {
+        "width": 1600,
+        "webp": "/assets/geolibrary/responsive/fashion/fashion-hero/w1600.webp",
+        "jpeg": "/assets/geolibrary/responsive/fashion/fashion-hero/w1600.jpg"
+      },
+      {
+        "width": 1920,
+        "webp": "/assets/geolibrary/responsive/fashion/fashion-hero/w1920.webp",
+        "jpeg": "/assets/geolibrary/responsive/fashion/fashion-hero/w1920.jpg"
+      },
+      {
+        "width": 2400,
+        "webp": "/assets/geolibrary/responsive/fashion/fashion-hero/w2400.webp",
+        "jpeg": "/assets/geolibrary/fashion/fashion-hero.jpg"
+      }
+    ],
+    "source": "https://www.pexels.com",
+    "license": "Pexels License",
+    "credit": "Pexels",
+    "subject": "Fashion editorial hero",
+    "commonsOriginal": "2400x3600",
+    "upgraded": true
+  },
+  "/assets/geolibrary/body/fashion-oversized-denim.jpg": {
+    "role": "article-body",
+    "width": 2400,
+    "height": 1920,
+    "fallback": "/assets/geolibrary/body/fashion-oversized-denim.jpg",
+    "variants": [
+      {
+        "width": 480,
+        "webp": "/assets/geolibrary/responsive/body/fashion-oversized-denim/w480.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-oversized-denim/w480.jpg"
+      },
+      {
+        "width": 768,
+        "webp": "/assets/geolibrary/responsive/body/fashion-oversized-denim/w768.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-oversized-denim/w768.jpg"
+      },
+      {
+        "width": 1200,
+        "webp": "/assets/geolibrary/responsive/body/fashion-oversized-denim/w1200.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-oversized-denim/w1200.jpg"
+      },
+      {
+        "width": 1600,
+        "webp": "/assets/geolibrary/responsive/body/fashion-oversized-denim/w1600.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-oversized-denim/w1600.jpg"
+      },
+      {
+        "width": 1920,
+        "webp": "/assets/geolibrary/responsive/body/fashion-oversized-denim/w1920.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-oversized-denim/w1920.jpg"
+      },
+      {
+        "width": 2400,
+        "webp": "/assets/geolibrary/responsive/body/fashion-oversized-denim/w2400.webp",
+        "jpeg": "/assets/geolibrary/body/fashion-oversized-denim.jpg"
+      }
+    ],
+    "source": "https://www.pexels.com",
+    "license": "Pexels License",
+    "credit": "Pixabay / Pexels",
+    "subject": "Baggy denim",
+    "commonsOriginal": "2400x1920",
+    "upgraded": true
+  },
+  "/assets/geolibrary/body/fashion-boxy-tee.jpg": {
+    "role": "article-body",
+    "width": 2400,
+    "height": 3600,
+    "fallback": "/assets/geolibrary/body/fashion-boxy-tee.jpg",
+    "variants": [
+      {
+        "width": 480,
+        "webp": "/assets/geolibrary/responsive/body/fashion-boxy-tee/w480.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-boxy-tee/w480.jpg"
+      },
+      {
+        "width": 768,
+        "webp": "/assets/geolibrary/responsive/body/fashion-boxy-tee/w768.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-boxy-tee/w768.jpg"
+      },
+      {
+        "width": 1200,
+        "webp": "/assets/geolibrary/responsive/body/fashion-boxy-tee/w1200.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-boxy-tee/w1200.jpg"
+      },
+      {
+        "width": 1600,
+        "webp": "/assets/geolibrary/responsive/body/fashion-boxy-tee/w1600.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-boxy-tee/w1600.jpg"
+      },
+      {
+        "width": 1920,
+        "webp": "/assets/geolibrary/responsive/body/fashion-boxy-tee/w1920.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-boxy-tee/w1920.jpg"
+      },
+      {
+        "width": 2400,
+        "webp": "/assets/geolibrary/responsive/body/fashion-boxy-tee/w2400.webp",
+        "jpeg": "/assets/geolibrary/body/fashion-boxy-tee.jpg"
+      }
+    ],
+    "source": "https://www.pexels.com",
+    "license": "Pexels License",
+    "credit": "Tyler Nix / Pexels",
+    "subject": "Oversized hoodie",
+    "commonsOriginal": "2400x3600",
+    "upgraded": true
+  },
+  "/assets/geolibrary/body/fashion-gorpcore-pack.jpg": {
+    "role": "article-body",
+    "width": 2400,
+    "height": 1600,
+    "fallback": "/assets/geolibrary/body/fashion-gorpcore-pack.jpg",
+    "variants": [
+      {
+        "width": 480,
+        "webp": "/assets/geolibrary/responsive/body/fashion-gorpcore-pack/w480.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-gorpcore-pack/w480.jpg"
+      },
+      {
+        "width": 768,
+        "webp": "/assets/geolibrary/responsive/body/fashion-gorpcore-pack/w768.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-gorpcore-pack/w768.jpg"
+      },
+      {
+        "width": 1200,
+        "webp": "/assets/geolibrary/responsive/body/fashion-gorpcore-pack/w1200.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-gorpcore-pack/w1200.jpg"
+      },
+      {
+        "width": 1600,
+        "webp": "/assets/geolibrary/responsive/body/fashion-gorpcore-pack/w1600.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-gorpcore-pack/w1600.jpg"
+      },
+      {
+        "width": 1920,
+        "webp": "/assets/geolibrary/responsive/body/fashion-gorpcore-pack/w1920.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-gorpcore-pack/w1920.jpg"
+      },
+      {
+        "width": 2400,
+        "webp": "/assets/geolibrary/responsive/body/fashion-gorpcore-pack/w2400.webp",
+        "jpeg": "/assets/geolibrary/body/fashion-gorpcore-pack.jpg"
+      }
+    ],
+    "source": "https://www.pexels.com",
+    "license": "Pexels License",
+    "credit": "Pexels",
+    "subject": "Hiking pack",
+    "commonsOriginal": "2400x1600",
+    "upgraded": true
+  },
+  "/assets/geolibrary/body/fashion-trail-footwear.jpg": {
+    "role": "article-body",
+    "width": 2400,
+    "height": 1350,
+    "fallback": "/assets/geolibrary/body/fashion-trail-footwear.jpg",
+    "variants": [
+      {
+        "width": 480,
+        "webp": "/assets/geolibrary/responsive/body/fashion-trail-footwear/w480.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-trail-footwear/w480.jpg"
+      },
+      {
+        "width": 768,
+        "webp": "/assets/geolibrary/responsive/body/fashion-trail-footwear/w768.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-trail-footwear/w768.jpg"
+      },
+      {
+        "width": 1200,
+        "webp": "/assets/geolibrary/responsive/body/fashion-trail-footwear/w1200.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-trail-footwear/w1200.jpg"
+      },
+      {
+        "width": 1600,
+        "webp": "/assets/geolibrary/responsive/body/fashion-trail-footwear/w1600.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-trail-footwear/w1600.jpg"
+      },
+      {
+        "width": 1920,
+        "webp": "/assets/geolibrary/responsive/body/fashion-trail-footwear/w1920.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-trail-footwear/w1920.jpg"
+      },
+      {
+        "width": 2400,
+        "webp": "/assets/geolibrary/responsive/body/fashion-trail-footwear/w2400.webp",
+        "jpeg": "/assets/geolibrary/body/fashion-trail-footwear.jpg"
+      }
+    ],
+    "source": "https://www.pexels.com",
+    "license": "Pexels License",
+    "credit": "Pexels",
+    "subject": "Trail footwear",
+    "commonsOriginal": "2400x1350",
+    "upgraded": true
+  },
+  "/assets/geolibrary/body/fashion-gaming-setup.jpg": {
+    "role": "article-body",
+    "width": 2400,
+    "height": 1800,
+    "fallback": "/assets/geolibrary/body/fashion-gaming-setup.jpg",
+    "variants": [
+      {
+        "width": 480,
+        "webp": "/assets/geolibrary/responsive/body/fashion-gaming-setup/w480.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-gaming-setup/w480.jpg"
+      },
+      {
+        "width": 768,
+        "webp": "/assets/geolibrary/responsive/body/fashion-gaming-setup/w768.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-gaming-setup/w768.jpg"
+      },
+      {
+        "width": 1200,
+        "webp": "/assets/geolibrary/responsive/body/fashion-gaming-setup/w1200.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-gaming-setup/w1200.jpg"
+      },
+      {
+        "width": 1600,
+        "webp": "/assets/geolibrary/responsive/body/fashion-gaming-setup/w1600.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-gaming-setup/w1600.jpg"
+      },
+      {
+        "width": 1920,
+        "webp": "/assets/geolibrary/responsive/body/fashion-gaming-setup/w1920.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-gaming-setup/w1920.jpg"
+      },
+      {
+        "width": 2400,
+        "webp": "/assets/geolibrary/responsive/body/fashion-gaming-setup/w2400.webp",
+        "jpeg": "/assets/geolibrary/body/fashion-gaming-setup.jpg"
+      }
+    ],
+    "source": "https://www.pexels.com",
+    "license": "Pexels License",
+    "credit": "Pexels",
+    "subject": "Gaming setup",
+    "commonsOriginal": "2400x1800",
+    "upgraded": true
+  },
+  "/assets/geolibrary/body/fashion-neon-street.jpg": {
+    "role": "article-body",
+    "width": 2400,
+    "height": 1600,
+    "fallback": "/assets/geolibrary/body/fashion-neon-street.jpg",
+    "variants": [
+      {
+        "width": 480,
+        "webp": "/assets/geolibrary/responsive/body/fashion-neon-street/w480.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-neon-street/w480.jpg"
+      },
+      {
+        "width": 768,
+        "webp": "/assets/geolibrary/responsive/body/fashion-neon-street/w768.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-neon-street/w768.jpg"
+      },
+      {
+        "width": 1200,
+        "webp": "/assets/geolibrary/responsive/body/fashion-neon-street/w1200.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-neon-street/w1200.jpg"
+      },
+      {
+        "width": 1600,
+        "webp": "/assets/geolibrary/responsive/body/fashion-neon-street/w1600.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-neon-street/w1600.jpg"
+      },
+      {
+        "width": 1920,
+        "webp": "/assets/geolibrary/responsive/body/fashion-neon-street/w1920.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-neon-street/w1920.jpg"
+      },
+      {
+        "width": 2400,
+        "webp": "/assets/geolibrary/responsive/body/fashion-neon-street/w2400.webp",
+        "jpeg": "/assets/geolibrary/body/fashion-neon-street.jpg"
+      }
+    ],
+    "source": "https://unsplash.com",
+    "license": "Unsplash License",
+    "credit": "Unsplash",
+    "subject": "Night street",
+    "commonsOriginal": "2400x1600",
+    "upgraded": true
+  },
+  "/assets/geolibrary/body/fashion-india-street.jpg": {
+    "role": "article-body",
+    "width": 2400,
+    "height": 3607,
+    "fallback": "/assets/geolibrary/body/fashion-india-street.jpg",
+    "variants": [
+      {
+        "width": 480,
+        "webp": "/assets/geolibrary/responsive/body/fashion-india-street/w480.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-india-street/w480.jpg"
+      },
+      {
+        "width": 768,
+        "webp": "/assets/geolibrary/responsive/body/fashion-india-street/w768.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-india-street/w768.jpg"
+      },
+      {
+        "width": 1200,
+        "webp": "/assets/geolibrary/responsive/body/fashion-india-street/w1200.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-india-street/w1200.jpg"
+      },
+      {
+        "width": 1600,
+        "webp": "/assets/geolibrary/responsive/body/fashion-india-street/w1600.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-india-street/w1600.jpg"
+      },
+      {
+        "width": 1920,
+        "webp": "/assets/geolibrary/responsive/body/fashion-india-street/w1920.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-india-street/w1920.jpg"
+      },
+      {
+        "width": 2400,
+        "webp": "/assets/geolibrary/responsive/body/fashion-india-street/w2400.webp",
+        "jpeg": "/assets/geolibrary/body/fashion-india-street.jpg"
+      }
+    ],
+    "source": "https://www.pexels.com",
+    "license": "Pexels License",
+    "credit": "Pexels",
+    "subject": "Indian street nightwear",
+    "commonsOriginal": "2400x3607",
+    "upgraded": true
+  },
+  "/assets/geolibrary/body/fashion-india-youth.jpg": {
+    "role": "article-body",
+    "width": 2400,
+    "height": 3600,
+    "fallback": "/assets/geolibrary/body/fashion-india-youth.jpg",
+    "variants": [
+      {
+        "width": 480,
+        "webp": "/assets/geolibrary/responsive/body/fashion-india-youth/w480.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-india-youth/w480.jpg"
+      },
+      {
+        "width": 768,
+        "webp": "/assets/geolibrary/responsive/body/fashion-india-youth/w768.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-india-youth/w768.jpg"
+      },
+      {
+        "width": 1200,
+        "webp": "/assets/geolibrary/responsive/body/fashion-india-youth/w1200.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-india-youth/w1200.jpg"
+      },
+      {
+        "width": 1600,
+        "webp": "/assets/geolibrary/responsive/body/fashion-india-youth/w1600.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-india-youth/w1600.jpg"
+      },
+      {
+        "width": 1920,
+        "webp": "/assets/geolibrary/responsive/body/fashion-india-youth/w1920.webp",
+        "jpeg": "/assets/geolibrary/responsive/body/fashion-india-youth/w1920.jpg"
+      },
+      {
+        "width": 2400,
+        "webp": "/assets/geolibrary/responsive/body/fashion-india-youth/w2400.webp",
+        "jpeg": "/assets/geolibrary/body/fashion-india-youth.jpg"
+      }
+    ],
+    "source": "https://www.pexels.com",
+    "license": "Pexels License",
+    "credit": "Pexels",
+    "subject": "Indian youth culture",
+    "commonsOriginal": "2400x3600",
+    "upgraded": true
   }
 };

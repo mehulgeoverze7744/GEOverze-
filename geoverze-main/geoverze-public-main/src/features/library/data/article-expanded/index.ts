@@ -15,6 +15,10 @@ import { BLOCKS as landmarks } from "./the-landmarks-everyone-misplaces";
 import { BLOCKS as topoMap } from "./how-to-read-a-topographic-map";
 import { BLOCKS as megacities } from "./megacities-and-the-limits-of-growth";
 import { BLOCKS as viceCityFlorida } from "./how-gta-vice-city-locations-compare-real-world-florida";
+import { BLOCKS as bigFits } from "./big-fits-main-character-energy";
+import { BLOCKS as gorpcore } from "./outside-the-box-gorpcore";
+import { BLOCKS as fashionGaming } from "./fashion-meets-gaming";
+import { BLOCKS as indianStreetwear } from "./rise-of-indian-streetwear";
 
 // No explicit Record<string,…> annotation — keep literal keys so
 // noUncheckedIndexedAccess doesn't add `| undefined` on known key access.
@@ -34,6 +38,10 @@ export const EXPANDED_ARTICLE_BLOCKS = {
   "how-to-read-a-topographic-map": topoMap,
   "megacities-and-the-limits-of-growth": megacities,
   "how-gta-vice-city-locations-compare-real-world-florida": viceCityFlorida,
+  "big-fits-main-character-energy": bigFits,
+  "outside-the-box-gorpcore": gorpcore,
+  "fashion-meets-gaming": fashionGaming,
+  "rise-of-indian-streetwear": indianStreetwear,
 } satisfies Record<string, readonly ArticleBlock[]>;
 
 export function expandedBlocksForSlug(slug: string): readonly ArticleBlock[] | undefined {

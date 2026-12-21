@@ -4,6 +4,9 @@ import { ArrowRight, BookOpen, Library } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SectionContainer } from "@/components/shared";
 
+import { LibrarySegmentNav } from "./LibrarySegmentNav";
+import "../styles/library-fashion.css";
+
 type LibraryHeroProps = {
   bookmarkCount: number;
 };
@@ -19,7 +22,8 @@ export function LibraryHero({ bookmarkCount }: LibraryHeroProps) {
       <div className="geolibrary-hero__overlay" aria-hidden />
 
       <SectionContainer className="relative z-10 flex min-h-[inherit] flex-col justify-start pb-16 pt-10 sm:pb-20 sm:pt-12">
-        <p className="geolibrary-hero__eyebrow">GVRZE Library</p>
+        <LibrarySegmentNav active="geography" tone="on-light" />
+        <p className="geolibrary-hero__eyebrow mt-8">GVRZE Library</p>
 
         <h1 className="geolibrary-hero__title">
           Know Earth.
