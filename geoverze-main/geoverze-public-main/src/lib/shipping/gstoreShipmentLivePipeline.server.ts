@@ -19,7 +19,7 @@ import {
 } from "./gstoreShipmentLivePipelinePlan.ts";
 import type { FulfillmentRow } from "./shipmentEligibility.ts";
 import { slugsMissingHsn } from "./shipmentEligibility.ts";
-import { extractShiprocketLabelUrl } from "./shiprocketLabelExtract.server.ts";
+import { parseShiprocketGenerateLabelResponse } from "./shiprocketLabelParse.server.ts";
 import {
   shiprocketLiveWritesForContext,
   type ShiprocketLiveWriteContext,
@@ -313,20 +313,26 @@ export async function continueGstoreShipmentLivePipeline(
       if (!providerId) continue;
       const label = await generateShipmentLabel(String(providerId));
       if (label.ok) {
-        const labelUrl = extractShiprocketLabelUrl(label.raw);
+        const parsed = parseShiprocketGenerateLabelResponse(label.raw);
         const prevRaw = (working["raw_last_payload"] as Record<string, unknown> | null) ?? {};
+        const mergedRaw = {
+          ...prevRaw,
+          gvrze_label_url: parsed.labelUrl,
+          label_response: label.raw,
+        };
         await client
           .from("gstore_shipments")
           .update({
-            raw_last_payload: { ...prevRaw, gvrze_label_url: labelUrl, label_response: label.raw },
+            raw_last_payload: mergedRaw,
+            ...(parsed.outcome === "failed"
+              ? { last_error: `label: ${parsed.message}` }
+              : {}),
           })
           .eq("id", shipmentId);
-        if (labelUrl) {
-          working = {
-            ...working,
-            raw_last_payload: { ...prevRaw, gvrze_label_url: labelUrl },
-          };
-        }
+        working = {
+          ...working,
+          raw_last_payload: mergedRaw,
+        };
       }
       stepsRun.push(step);
       continue;

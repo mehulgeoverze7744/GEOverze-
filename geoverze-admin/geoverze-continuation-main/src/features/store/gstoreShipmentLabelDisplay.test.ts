@@ -42,18 +42,20 @@ describe("resolveGstoreShippingLabelState", () => {
     expect(state.statusMessage).toMatch(/not been generated/i);
   });
 
-  it("reports empty URL after label_response with no link", () => {
+  it("reports Shiprocket message for GV-10051 label_response shape", () => {
     const state = resolveGstoreShippingLabelState(
       {
-        awb: "AWB1",
-        provider_shipment_id: "sr-9",
-        raw_last_payload: { label_response: { status: 1 } },
+        awb: "7D147434823",
+        provider_shipment_id: "1822041882",
+        raw_last_payload: {
+          label_response: { response: "error while creating label", label_created: 0 },
+        },
       },
       { shiprocketLive: true },
     );
     expect(state.url).toBeNull();
     expect(state.canRetry).toBe(true);
-    expect(state.statusMessage).toMatch(/no downloadable URL/i);
+    expect(state.statusMessage).toMatch(/error while creating label/i);
   });
 });
 

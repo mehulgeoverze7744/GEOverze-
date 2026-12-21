@@ -391,9 +391,10 @@ function shiprocketShipmentIdBodyValue(shipmentId: string | number): number | st
 export async function generateShipmentLabel(shipmentId: string | number): Promise<
   { ok: true; raw: unknown } | { ok: false; error: ShiprocketApiError }
 > {
+  const id = shiprocketShipmentIdBodyValue(shipmentId);
   const response = await authorizedFetch("/courier/generate/label", {
     method: "POST",
-    body: JSON.stringify({ shipment_id: shiprocketShipmentIdBodyValue(shipmentId) }),
+    body: JSON.stringify({ shipment_id: [id] }),
   });
   if ("code" in response) return { ok: false, error: response };
   if (!response.ok) {

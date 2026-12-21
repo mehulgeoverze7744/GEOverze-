@@ -8,6 +8,23 @@ function normalizedHttpUrl(value: unknown): string | null {
 }
 
 /** Mirrors storefront `extractShiprocketLabelUrl` for persisted `label_response` blobs. */
+/** Stored `label_response` from Shiprocket when label_created is 0 (e.g. GV-10051). */
+export function readShiprocketLabelFailureMessage(labelResponse: unknown): string | null {
+  if (!labelResponse || typeof labelResponse !== "object" || Array.isArray(labelResponse)) {
+    return null;
+  }
+  const row = labelResponse as Record<string, unknown>;
+  const created = row["label_created"];
+  const failed =
+    created === 0 || created === false || (typeof created === "number" && created < 1);
+  if (!failed) return null;
+  const response = row["response"];
+  if (typeof response === "string" && response.trim()) {
+    return `Shiprocket label error: ${response.trim()}`;
+  }
+  return "Shiprocket reported label_created = 0 with no message.";
+}
+
 export function extractShiprocketLabelUrlFromPayload(raw: unknown): string | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const row = raw as Record<string, unknown>;
@@ -76,10 +93,14 @@ export function resolveGstoreShippingLabelState(
   }
 
   const live = options?.shiprocketLive ?? false;
-  if (raw?.["label_response"]) {
+  const labelResponse = raw?.["label_response"];
+  const shiprocketLabelMessage = readShiprocketLabelFailureMessage(labelResponse);
+  if (labelResponse) {
     return {
       url: null,
-      statusMessage: "Label generation ran but Shiprocket returned no downloadable URL.",
+      statusMessage:
+        shiprocketLabelMessage ??
+        "Label generation ran but Shiprocket returned no downloadable URL.",
       canRetry: live,
       source: null,
     };

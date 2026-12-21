@@ -24,7 +24,7 @@ import {
   shiprocketLiveEnabled,
   trackByAwb,
 } from "./shiprocketClient.server.ts";
-import { extractShiprocketLabelUrl } from "./shiprocketLabelExtract.server.ts";
+import { parseShiprocketGenerateLabelResponse } from "./shiprocketLabelParse.server.ts";
 import type { GstoreShipmentAction } from "./gstoreShipmentActionTypes";
 
 function serviceClient(): SupabaseClient | null {
@@ -211,25 +211,35 @@ export async function executeGstoreShipmentAdminAction(
     if (!label.ok) {
       return { ok: false, code: label.error.code, message: label.error.message };
     }
-    const labelUrl = extractShiprocketLabelUrl(label.raw);
+    const parsed = parseShiprocketGenerateLabelResponse(label.raw);
     const prevRaw = (shipment.raw_last_payload as Record<string, unknown> | null) ?? {};
     const mergedRaw = {
       ...prevRaw,
-      gvrze_label_url: labelUrl,
+      gvrze_label_url: parsed.labelUrl,
       label_response: label.raw,
     };
     await client
       .from("gstore_shipments")
-      .update({ raw_last_payload: mergedRaw })
+      .update({
+        raw_last_payload: mergedRaw,
+        ...(parsed.outcome === "failed" ? { last_error: `label: ${parsed.message}` } : { last_error: null }),
+      })
       .eq("id", shipment.id);
+    if (parsed.outcome === "failed") {
+      return {
+        ok: false,
+        code: "label_not_created",
+        message: parsed.message,
+        shipment: { ...shipment, raw_last_payload: mergedRaw },
+        detail: { labelCreated: parsed.labelCreated, notCreated: parsed.notCreated },
+      };
+    }
     return {
       ok: true,
-      code: labelUrl ? "label_ready" : "label_no_url",
-      message: labelUrl
-        ? "Shipping label URL stored."
-        : "Shiprocket label API succeeded but returned no downloadable URL.",
+      code: "label_ready",
+      message: parsed.message || "Shipping label URL stored.",
       shipment: { ...shipment, raw_last_payload: mergedRaw },
-      detail: { labelUrl },
+      detail: { labelUrl: parsed.labelUrl },
     };
   }
 
