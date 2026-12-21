@@ -29,6 +29,7 @@ import { formatShipmentDetailItemLabel } from "@/features/store/orderLineDisplay
 import { getShipmentActionDecision } from "@/features/store/shipmentActionPolicy";
 import { resolveGstoreShippingLabelState } from "@/features/store/gstoreShipmentLabelDisplay";
 import {
+  formatAdminEstimatedDeliveryDisplay,
   formatAdminLastTrackingEvent,
   resolveGstoreTrackingUrl,
 } from "@/features/store/gstoreShipmentTrackingDisplay";
@@ -365,11 +366,7 @@ export function OrderShipmentPanel({
         />
         <InspectorField
           label="Estimated delivery"
-          value={
-            shipment?.["estimated_delivery_date"]
-              ? formatDate(String(shipment["estimated_delivery_date"]))
-              : "—"
-          }
+          value={formatAdminEstimatedDeliveryDisplay(shipment?.["estimated_delivery_date"])}
         />
         <InspectorField label="Last tracking event" value={lastTrackingDisplay} />
         {shipment?.["last_error"] ? (

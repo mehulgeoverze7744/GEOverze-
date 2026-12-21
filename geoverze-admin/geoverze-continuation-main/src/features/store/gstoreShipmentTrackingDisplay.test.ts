@@ -1,9 +1,20 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatAdminEstimatedDeliveryDisplay,
   formatAdminLastTrackingEvent,
   resolveGstoreTrackingUrl,
 } from "./gstoreShipmentTrackingDisplay";
+
+describe("formatAdminEstimatedDeliveryDisplay", () => {
+  it("formats a persisted YYYY-MM-DD as 26 December 2026", () => {
+    expect(formatAdminEstimatedDeliveryDisplay("2026-12-26")).toBe("26 December 2026");
+  });
+
+  it("falls back when ETD is missing", () => {
+    expect(formatAdminEstimatedDeliveryDisplay(null)).toBe("Awaiting courier estimate");
+  });
+});
 
 describe("formatAdminLastTrackingEvent", () => {
   it("shows awaiting scan for AWB with pickup scheduled and no event", () => {

@@ -3,11 +3,17 @@
  * Does not invent tracking URLs — only uses persisted tracking_url values.
  */
 
+import {
+  AWAITING_COURIER_ESTIMATE,
+  formatEstimatedDeliveryDateLabel,
+} from "../../../lib/shipping/shiprocketEtdParse.ts";
+
 export type GstoreShipmentSnapshot = {
   awb: string | null;
   courier_name: string | null;
   tracking_url: string | null;
   shipment_status: string | null;
+  estimated_delivery_date?: string | null;
 };
 
 export type GstoreShippingCustomerView = {
@@ -16,8 +22,22 @@ export type GstoreShippingCustomerView = {
   trackingUrl: string | null;
   awbLabel: string | null;
   courierName: string | null;
+  estimatedDeliveryLabel: string | null;
+  showEstimatedDelivery: boolean;
   showTrackButton: boolean;
 };
+
+function estimatedDeliveryFields(shipment: GstoreShipmentSnapshot | null): {
+  estimatedDeliveryLabel: string | null;
+  showEstimatedDelivery: boolean;
+} {
+  const label = formatEstimatedDeliveryDateLabel(shipment?.estimated_delivery_date);
+  if (label) return { estimatedDeliveryLabel: label, showEstimatedDelivery: true };
+  if (shipment?.awb?.trim()) {
+    return { estimatedDeliveryLabel: AWAITING_COURIER_ESTIMATE, showEstimatedDelivery: true };
+  }
+  return { estimatedDeliveryLabel: null, showEstimatedDelivery: false };
+}
 
 function normalizedHttpUrl(value: string | null | undefined): string | null {
   const trimmed = value?.trim() ?? "";
@@ -97,6 +117,7 @@ export function buildGstoreShippingCustomerView(input: {
   const awbLabel = shipmentAwb || legacyAwb;
   const courierName = input.shipment?.courier_name?.trim() || null;
   const shipmentStatus = input.shipment?.shipment_status?.trim() || null;
+  const etd = estimatedDeliveryFields(input.shipment);
 
   if (trackingUrl) {
     return {
@@ -105,6 +126,7 @@ export function buildGstoreShippingCustomerView(input: {
       trackingUrl,
       awbLabel,
       courierName,
+      ...etd,
       showTrackButton: true,
     };
   }
@@ -116,6 +138,8 @@ export function buildGstoreShippingCustomerView(input: {
       trackingUrl: null,
       awbLabel: null,
       courierName: null,
+      estimatedDeliveryLabel: null,
+      showEstimatedDelivery: false,
       showTrackButton: false,
     };
   }
@@ -127,6 +151,8 @@ export function buildGstoreShippingCustomerView(input: {
       trackingUrl: null,
       awbLabel: null,
       courierName: null,
+      estimatedDeliveryLabel: null,
+      showEstimatedDelivery: false,
       showTrackButton: false,
     };
   }
@@ -139,6 +165,7 @@ export function buildGstoreShippingCustomerView(input: {
       trackingUrl: null,
       awbLabel: null,
       courierName,
+      ...etd,
       showTrackButton: false,
     };
   }
@@ -150,6 +177,7 @@ export function buildGstoreShippingCustomerView(input: {
       trackingUrl: null,
       awbLabel: null,
       courierName,
+      ...etd,
       showTrackButton: false,
     };
   }
@@ -162,6 +190,7 @@ export function buildGstoreShippingCustomerView(input: {
       trackingUrl: null,
       awbLabel,
       courierName,
+      ...etd,
       showTrackButton: false,
     };
   }
@@ -175,6 +204,7 @@ export function buildGstoreShippingCustomerView(input: {
       trackingUrl: null,
       awbLabel,
       courierName,
+      ...etd,
       showTrackButton: false,
     };
   }
@@ -185,6 +215,7 @@ export function buildGstoreShippingCustomerView(input: {
     trackingUrl: null,
     awbLabel: null,
     courierName,
+    ...etd,
     showTrackButton: false,
   };
 }

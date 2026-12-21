@@ -15,6 +15,7 @@ import { continueGstoreShipmentLivePipeline } from "./gstoreShipmentLivePipeline
 import { createGstoreShipmentIfEligible } from "./gstoreShipmentOrchestrator.server.ts";
 import { buildGstoreShipmentRowPatchFromAwbAssignment } from "./shiprocketAwbAssignParse.server.ts";
 import { extractShiprocketTrackingUrl } from "./shiprocketTrackingExtract.server.ts";
+import { resolvePersistedEstimatedDeliveryDate } from "./shiprocketEtdParse.ts";
 import { mapShiprocketStatusToShipmentStatus } from "./shiprocketWebhookProcess.server.ts";
 import {
   assignAwb,
@@ -284,6 +285,13 @@ export async function executeGstoreShipmentAdminAction(
     const mapped = mapShiprocketStatusToShipmentStatus(trackStatus ?? undefined);
     const trackingUrl = extractShiprocketTrackingUrl(raw) ?? shipment.tracking_url ?? null;
     const prevTrackRaw = (shipment.raw_last_payload as Record<string, unknown> | null) ?? {};
+    const estimatedDeliveryDate = resolvePersistedEstimatedDeliveryDate({
+      incomingRaw: raw,
+      previous:
+        shipment.estimated_delivery_date != null
+          ? String(shipment.estimated_delivery_date)
+          : null,
+    });
     await client
       .from("gstore_shipments")
       .update({
@@ -291,6 +299,7 @@ export async function executeGstoreShipmentAdminAction(
         last_tracking_event: trackStatus,
         ...(mapped ? { shipment_status: mapped } : {}),
         ...(trackingUrl ? { tracking_url: trackingUrl } : {}),
+        ...(estimatedDeliveryDate ? { estimated_delivery_date: estimatedDeliveryDate } : {}),
       })
       .eq("id", shipment.id);
     return { ok: true, code: "tracking_refreshed", detail: raw };

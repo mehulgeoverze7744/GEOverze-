@@ -64,6 +64,40 @@ test("shipment with valid tracking URL enables Track My Order", () => {
   assert.equal(view.trackingUrl, "https://track.carrier.example/awb/123");
 });
 
+test("paid shipment with persisted ETD shows 26 December 2026", () => {
+  const view = buildGstoreShippingCustomerView({
+    payment_status: "paid",
+    order_status: "confirmed",
+    tracking_number: null,
+    shipment: {
+      awb: "7D147434823",
+      courier_name: "DTDC Surface",
+      tracking_url: "https://shiprocket.co/tracking/7D147434823",
+      shipment_status: "pickup_scheduled",
+      estimated_delivery_date: "2026-12-26",
+    },
+  });
+  assert.equal(view.showEstimatedDelivery, true);
+  assert.equal(view.estimatedDeliveryLabel, "26 December 2026");
+});
+
+test("AWB without ETD shows awaiting courier estimate", () => {
+  const view = buildGstoreShippingCustomerView({
+    payment_status: "paid",
+    order_status: "confirmed",
+    tracking_number: null,
+    shipment: {
+      awb: "7D147434823",
+      courier_name: "DTDC Surface",
+      tracking_url: null,
+      shipment_status: "pickup_scheduled",
+      estimated_delivery_date: null,
+    },
+  });
+  assert.equal(view.showEstimatedDelivery, true);
+  assert.equal(view.estimatedDeliveryLabel, "Awaiting courier estimate");
+});
+
 test("rejects non-http tracking_url values", () => {
   const view = buildGstoreShippingCustomerView({
     payment_status: "paid",

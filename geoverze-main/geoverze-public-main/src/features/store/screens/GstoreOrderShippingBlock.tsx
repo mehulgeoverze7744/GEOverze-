@@ -59,6 +59,12 @@ export function GstoreOrderShippingBlock({
               AWB: <span className="font-medium text-[#111827]">{view.awbLabel}</span>
             </p>
           ) : null}
+          {view.showEstimatedDelivery && view.estimatedDeliveryLabel ? (
+            <p className="mt-2 text-[12px] text-[#4b5563]">
+              Estimated delivery:{" "}
+              <span className="font-medium text-[#111827]">{view.estimatedDeliveryLabel}</span>
+            </p>
+          ) : null}
           {lastUpdate ? (
             <p className="mt-2 text-[12px] text-[#4b5563]">
               Latest update: <span className="text-[#111827]">{lastUpdate}</span>

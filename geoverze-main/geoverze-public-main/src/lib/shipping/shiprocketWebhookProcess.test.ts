@@ -1,10 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { resolvePersistedEstimatedDeliveryDate } from "./shiprocketEtdParse.ts";
 import {
   mapShiprocketStatusToShipmentStatus,
   resolveProviderEventId,
 } from "./shiprocketWebhookProcess.server.ts";
+
+test("webhook ETD persists date-only from envelope.etd", () => {
+  const etd = resolvePersistedEstimatedDeliveryDate({
+    incomingRaw: { etd: "2026-12-26 00:00:00", current_status: "Out for Pickup" },
+    previous: null,
+  });
+  assert.equal(etd, "2026-12-26");
+});
 
 test("mapShiprocketStatusToShipmentStatus normalizes carrier labels", () => {
   assert.equal(mapShiprocketStatusToShipmentStatus("Out For Delivery"), "out_for_delivery");

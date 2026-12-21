@@ -10,6 +10,7 @@ import { scheduleShipmentLifecycleNotification } from "../notifications/shipment
 import { isActiveShipmentStatus } from "./shipmentEligibility.ts";
 import { shouldAdvanceShipmentStatus } from "./shipmentStatusProgress.ts";
 import { extractShiprocketTrackingUrl, normalizedCarrierTrackingUrl } from "./shiprocketTrackingExtract.server.ts";
+import { resolvePersistedEstimatedDeliveryDate } from "./shiprocketEtdParse.ts";
 import {
   primaryTrackingStatus,
   resolveShipmentLookup,
@@ -79,7 +80,9 @@ export async function processShiprocketWebhook(
   const lookup = resolveShipmentLookup(envelope);
   if (!lookup) return { ok: false, reason: "missing_routing_fields" };
 
-  let shipmentQuery = client.from("gstore_shipments").select("id, shipment_status, order_id");
+  let shipmentQuery = client
+    .from("gstore_shipments")
+    .select("id, shipment_status, order_id, estimated_delivery_date, raw_last_payload");
   switch (lookup.kind) {
     case "awb":
       shipmentQuery = shipmentQuery.eq("awb", lookup.value);
@@ -135,6 +138,12 @@ export async function processShiprocketWebhook(
     trackingStatus,
     lastEvent,
     awb,
+    previousEstimatedDeliveryDate:
+      shipment.estimated_delivery_date != null ? String(shipment.estimated_delivery_date) : null,
+    previousRawPayload:
+      shipment.raw_last_payload && typeof shipment.raw_last_payload === "object"
+        ? (shipment.raw_last_payload as Record<string, unknown>)
+        : null,
   });
   if (!sync.ok) return sync;
 
@@ -148,6 +157,8 @@ type TrackingSyncInput = {
   trackingStatus: string | undefined;
   lastEvent: string | null;
   awb: string | undefined;
+  previousEstimatedDeliveryDate?: string | null;
+  previousRawPayload?: Record<string, unknown> | null;
 };
 
 /** Idempotent shipment row sync after event row exists (or duplicate event retry). */
@@ -159,17 +170,19 @@ export async function applyTrackingUpdateToShipment(
   const { currentShipmentStatus, envelope, mappedStatus, trackingStatus, lastEvent, awb } = input;
   const statusAdvanced =
     mappedStatus != null && shouldAdvanceShipmentStatus(currentShipmentStatus, mappedStatus);
+  const previousRaw = input.previousRawPayload ?? {};
   const patch: Record<string, unknown> = {
-    raw_last_payload: envelope,
+    raw_last_payload: { ...previousRaw, webhook_payload: envelope },
     last_tracking_event: lastEvent,
   };
   if (statusAdvanced) patch["shipment_status"] = mappedStatus;
   if (awb) patch["awb"] = awb;
   if (envelope.shipment_id != null) patch["provider_shipment_id"] = String(envelope.shipment_id);
-  if (envelope.etd) {
-    const d = new Date(envelope.etd);
-    if (!Number.isNaN(d.getTime())) patch["estimated_delivery_date"] = d.toISOString().slice(0, 10);
-  }
+  const estimatedDeliveryDate = resolvePersistedEstimatedDeliveryDate({
+    incomingRaw: envelope,
+    previous: input.previousEstimatedDeliveryDate,
+  });
+  if (estimatedDeliveryDate) patch["estimated_delivery_date"] = estimatedDeliveryDate;
   const webhookTracking =
     normalizedCarrierTrackingUrl(
       typeof envelope === "object" && envelope && "tracking_url" in envelope

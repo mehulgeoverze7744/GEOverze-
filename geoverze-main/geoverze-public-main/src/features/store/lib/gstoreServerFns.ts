@@ -186,7 +186,7 @@ async function loadLatestGstoreShipmentForOrder(
     const svc = makeServiceRoleClient();
     const { data, error } = await svc
       .from("gstore_shipments")
-      .select("id, awb, courier_name, tracking_url, shipment_status, last_tracking_event")
+      .select("id, awb, courier_name, tracking_url, shipment_status, last_tracking_event, estimated_delivery_date")
       .eq("order_id", orderId)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -199,6 +199,7 @@ async function loadLatestGstoreShipmentForOrder(
       tracking_url?: string | null;
       shipment_status?: string | null;
       last_tracking_event?: string | null;
+      estimated_delivery_date?: string | null;
     };
     const shipmentId = row.id;
     let tracking_events: GstoreCustomerShipmentDetail["tracking_events"] = [];
@@ -216,6 +217,10 @@ async function loadLatestGstoreShipmentForOrder(
       tracking_url: row.tracking_url?.trim() ? row.tracking_url.trim() : null,
       shipment_status: row.shipment_status?.trim() ? row.shipment_status.trim() : null,
       last_tracking_event: row.last_tracking_event?.trim() ? row.last_tracking_event.trim() : null,
+      estimated_delivery_date:
+        row.estimated_delivery_date != null && String(row.estimated_delivery_date).trim()
+          ? String(row.estimated_delivery_date).trim()
+          : null,
       tracking_events,
     };
   } catch {
