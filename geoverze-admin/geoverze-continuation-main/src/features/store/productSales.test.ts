@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { aggregatePaidProductSales } from "./productSales";
 
 describe("aggregatePaidProductSales", () => {
-  it("sums units and GST-inclusive line totals for paid items only", () => {
+  it("sums units and collected line totals for paid items only", () => {
     const now = new Date("2026-11-30T00:00:00.000Z");
     const map = aggregatePaidProductSales(
       [

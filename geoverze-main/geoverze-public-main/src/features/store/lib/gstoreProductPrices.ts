@@ -1,3 +1,5 @@
+import { gstEnabled } from "../../../lib/gst/gstEnabled.ts";
+
 /**
  * Server-authoritative Gstore product price catalog.
  *
@@ -679,9 +681,10 @@ export function cartHasGstoreStickerSlugs(slugs: readonly string[]): boolean {
 export const FREE_SHIPPING_THRESHOLD_MINOR = 0;
 
 /**
- * GST rate applicable to Gstore physical products (18%).
- * Product prices are MRP / GST-inclusive — the 18 % GST is already embedded
- * in the displayed price. It must be EXTRACTED for accounting, not added again.
+ * Dormant GST rate for Gstore physical products (18%).
+ * Kept so GST can be re-enabled via GST_ENABLED=true without rebuilding
+ * pricing. While GST is disabled, computeTaxMinor returns 0 and payable
+ * totals are subtotal + shipping − discount.
  */
 export const GSTORE_GST_RATE = 0.18;
 
@@ -733,33 +736,25 @@ export function computeShippingMinor(
 }
 
 /**
- * Extract the GST component from a GST-INCLUSIVE product subtotal.
- *
- * All Gstore product prices are GST-inclusive MRPs (the customer sees the
- * all-in price). GST must be EXTRACTED for display / tax reporting — it must
- * NOT be added on top of the product price.
- *
- * Formula:  GST_included = Inclusive_Price × Rate / (100 + Rate)
- * Example:  ₹1,849 × 18 / 118 = ₹282.05  (extracted, not added)
- *
- * Order total = Subtotal (inclusive) + Shipping  ← GST already in Subtotal
- *
- * @param subtotalMinor  GST-inclusive product subtotal in paise
- * @param _shippingMinor Shipping amount (kept for API compatibility; not re-taxed)
+ * Dormant inclusive-GST extract. Used only when GST_ENABLED=true.
+ * Formula: Inclusive_Price × Rate / (1 + Rate). Never added on top of prices.
  */
-export function computeTaxMinor(subtotalMinor: number, _shippingMinor: number): number {
-  // Extract GST from the inclusive product subtotal only.
-  // Uses integer-paise arithmetic; Math.round prevents half-paise drift.
+export function extractInclusiveGstMinor(subtotalMinor: number): number {
   return Math.round((subtotalMinor * GSTORE_GST_RATE) / (1 + GSTORE_GST_RATE));
 }
 
 /**
- * Compute the final order total.
- *
- * Total = GST-inclusive product subtotal + shipping cost
- *
- * GST is already embedded in every product price — do NOT add taxMinor again.
- * taxMinor is an extracted reporting figure only.
+ * Tax stored on new Gstore orders.
+ * While GST_ENABLED is false this is always 0 — shipping is not taxed.
+ */
+export function computeTaxMinor(subtotalMinor: number, _shippingMinor: number): number {
+  if (!gstEnabled()) return 0;
+  return extractInclusiveGstMinor(subtotalMinor);
+}
+
+/**
+ * Payable amount sent to checkout, Razorpay, webhooks, admin, and invoices.
+ * Total = product subtotal + shipping − discount. Tax is never added.
  */
 export function computeOrderTotalMinor(
   subtotalMinor: number,
@@ -767,6 +762,18 @@ export function computeOrderTotalMinor(
   discountMinor = 0,
 ): number {
   return subtotalMinor + shippingMinor - discountMinor;
+}
+
+/** Checkout / payment initiation amounts for a Gstore order. */
+export function gstorePayableTotals(
+  subtotalMinor: number,
+  shippingMinor: number,
+  discountMinor = 0,
+): { taxMinor: number; totalMinor: number } {
+  return {
+    taxMinor: computeTaxMinor(subtotalMinor, shippingMinor),
+    totalMinor: computeOrderTotalMinor(subtotalMinor, shippingMinor, discountMinor),
+  };
 }
 
 /** Format paise as a rupee string: ₹2,699 */

@@ -291,7 +291,7 @@ export type CreateGstoreOrderResult = {
   order_id:         string;
   order_number:     string;
   payment_id:       string;
-  /** GST-inclusive total = subtotal + shipping - membership discount. */
+  /** Payable total = subtotal + shipping - membership discount. */
   total_minor:      number;
   discount_minor?:  number;
   discount_bps?:    number;
@@ -353,10 +353,8 @@ export const createGstoreOrderFn = createServerFn({ method: "POST" })
     }
 
     // ── Compute totals server-side ─────────────────────────────────────────
-    // Product prices are GST-inclusive MRPs.
-    // taxMinor is the GST EXTRACTED from the inclusive subtotal (for accounting).
-    // It is stored in the DB for tax reporting but NOT added to the total.
-    // Total = subtotal (inclusive) + shipping   ← no extra tax layer
+    // Payable = catalog subtotal + shipping − membership discount.
+    // taxMinor is 0 while GST_ENABLED is false; never added to the total.
     const subtotalMinor = validatedItems.reduce(
       (sum, i) => sum + i.line_total_minor, 0,
     );
@@ -377,7 +375,7 @@ export const createGstoreOrderFn = createServerFn({ method: "POST" })
     const membershipDiscount = await quoteMembershipDiscount(sb, subtotalMinor);
     const discountMinor = membershipDiscount.discountMinor;
     const discountedSubtotal = Math.max(0, subtotalMinor - discountMinor);
-    const taxMinor   = computeTaxMinor(discountedSubtotal, shippingMinor); // extracted, not added
+    const taxMinor   = computeTaxMinor(discountedSubtotal, shippingMinor);
     const totalMinor = computeOrderTotalMinor(subtotalMinor, shippingMinor, discountMinor);
 
     // ── Create DB order via RPC ───────────────────────────────────────────
@@ -1034,8 +1032,7 @@ export const createGstoreGuestOrderFn = createServerFn({ method: "POST" })
       });
     }
 
-    // GST is extracted from the inclusive product subtotal (for accounting only).
-    // Total = inclusive subtotal + shipping — no extra tax layer.
+    // Payable = catalog subtotal + shipping. taxMinor is 0 while GST_ENABLED is false.
     if (!isGstoreShippingMethod(data.details.shippingMethod ?? "standard")) {
       throw new Error("Invalid delivery method.");
     }
@@ -1045,7 +1042,7 @@ export const createGstoreGuestOrderFn = createServerFn({ method: "POST" })
       hasPhysical,
       hasStickers,
     );
-    const taxMinor      = computeTaxMinor(subtotalMinor, shippingMinor); // extracted, not added
+    const taxMinor      = computeTaxMinor(subtotalMinor, shippingMinor);
     const totalMinor    = computeOrderTotalMinor(subtotalMinor, shippingMinor, 0);
 
     // 2. Create DB order via service role (no auth.uid() needed for guests)

@@ -151,8 +151,7 @@ export function TryOnStudio({
     ? computeShippingMinor("standard", subtotalMinor, catalog.physical)
     : 0;
   const totalMinor = subtotalMinor + shippingMinor;
-  const includedNote =
-    shippingMinor === 0 ? "(GST + Shipping Included)" : "(GST included)";
+  const includedNote = shippingMinor === 0 ? "(Shipping included)" : "";
 
   const buildSearch = () => {
     const search: Record<string, string> = {

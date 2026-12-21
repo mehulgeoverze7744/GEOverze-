@@ -12,7 +12,7 @@ import {
   membershipDiscountLabel,
 } from "./membershipDiscount.ts";
 
-test("Basic 3% and Pro 10% discounts apply once to GST-inclusive subtotal", () => {
+test("Basic 3% and Pro 10% discounts apply once to catalog subtotal", () => {
   const subtotal = GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR;
   const basic = computeMembershipDiscountMinor(subtotal, 300);
   const pro = computeMembershipDiscountMinor(subtotal, 1000);
@@ -30,7 +30,7 @@ test("discount is never stacked from a client-supplied second percentage", () =>
   assert.equal(computeMembershipDiscountMinor(subtotal, 1000), first);
 });
 
-test("GST is extracted from the discounted inclusive amount and not added again", () => {
+test("membership discount is subtracted with GST amount kept at zero", () => {
   const subtotal = GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR;
   const shipping = 0;
   const discount = computeMembershipDiscountMinor(subtotal, 300);
@@ -38,8 +38,7 @@ test("GST is extracted from the discounted inclusive amount and not added again"
   const gst = computeTaxMinor(discounted, shipping);
   const total = computeOrderTotalMinor(subtotal, shipping, discount);
   assert.equal(total, discounted);
-  assert.ok(gst > 0);
-  assert.notEqual(total + gst, total);
+  assert.equal(gst, 0);
 });
 
 test("zero and invalid basis points produce no discount", () => {

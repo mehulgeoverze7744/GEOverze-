@@ -20,6 +20,7 @@ export {
   subscriptionGstUiEnabled,
   SUBSCRIPTION_GST_UI_ENABLED,
 } from "./lib/gstConfig";
+export { gstEnabled, gstUiEnabled } from "@/lib/gst/gstEnabled";
 export type { GstConfig } from "./lib/gstConfig";
 export { isMockPaymentEnabled } from "./lib/mock-payment";
 export { MockPaymentGateway } from "./components/MockPaymentGateway";

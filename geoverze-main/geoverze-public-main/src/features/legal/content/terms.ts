@@ -60,7 +60,7 @@ export const termsSections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "Explorer is the free tier. Basic, Pro, and Advance are paid tiers with monthly and annual billing intervals and benefits described on the pricing pages. Prices, GST treatment, and totals are shown at checkout before payment.",
+        text: "Explorer is the free tier. Basic, Pro, and Advance are paid tiers with monthly and annual billing intervals and benefits described on the pricing pages. Prices and totals are shown at checkout before payment.",
       },
       {
         kind: "p",
@@ -92,7 +92,7 @@ export const termsSections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "Gstore sells physical merchandise and certain credit-priced items as described on each product page. Variants (such as size and colour) must be selected before purchase. Prices and GST-inclusive totals are calculated server-side and shown before payment.",
+        text: "Gstore sells physical merchandise and certain credit-priced items as described on each product page. Variants (such as size and colour) must be selected before purchase. Prices and totals are calculated server-side and shown before payment. The amount due is the product subtotal plus any shipping charges shown at checkout.",
       },
       {
         kind: "p",

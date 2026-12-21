@@ -192,13 +192,9 @@ export function GstoreOrderDetailScreen() {
                 <span>Shipping</span>
                 <span>{order.shipping_minor === 0 ? "Free" : formatInrPaise(order.shipping_minor)}</span>
               </div>
-              <div className="flex justify-between text-[13px] text-[#9ca3af]">
-                <span>GST (included)</span><span>{formatInrPaise(order.tax_minor)}</span>
-              </div>
               <div className={`flex justify-between border-t border-[#ececec] pt-2.5 text-[16px] font-bold text-[#111827] ${SF_UI_FONT}`}>
                 <div>
                   <span>Total</span>
-                  <p className="mt-0.5 text-[10px] font-normal text-[#9ca3af]">Inclusive of all taxes</p>
                 </div>
                 <span>{formatInrPaise(order.total_minor)}</span>
               </div>

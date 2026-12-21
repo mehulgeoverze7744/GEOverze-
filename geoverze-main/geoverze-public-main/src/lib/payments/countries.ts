@@ -116,8 +116,8 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     },
     tax: {
       taxName:       "GST",
-      rate:          0.18,
-      taxInclusive:  false,   // We add 18% GST on top of listed prices
+      rate:          0.18,    // Dormant until GST_ENABLED=true. Not applied to checkout.
+      taxInclusive:  true,    // Listed prices are the payable amount; do not add GST.
       hasTaxId:      true,
       taxIdLabel:    "GSTIN (optional — for B2B invoices)",
       taxIdExample:  "22AAAAA0000A1Z5",

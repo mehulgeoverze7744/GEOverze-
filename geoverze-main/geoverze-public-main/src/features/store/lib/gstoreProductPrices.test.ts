@@ -6,6 +6,7 @@ import {
   computeShippingBreakdown,
   computeShippingMinor,
   computeTaxMinor,
+  extractInclusiveGstMinor,
   GSTORE_BASICS_MONOGRAM_EARTHFORM_LAUNCH_PRICE_MINOR,
   GSTORE_BASICS_MONOGRAM_EARTHFORM_PRICE_MINOR,
   GSTORE_BASICS_TEE_LAUNCH_PRICE_MINOR,
@@ -126,12 +127,14 @@ test("Monogram and Earthform launch selling prices are ₹1,199", () => {
   }
 });
 
-test("GST is extracted from inclusive launch subtotal and never added again", () => {
+test("GST is not charged on new orders while GST_ENABLED is false", () => {
   const subtotal = GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR;
   const shipping = 0;
   const gst = computeTaxMinor(subtotal, shipping);
+  const dormant = extractInclusiveGstMinor(subtotal);
   const expected = Math.round((subtotal * GSTORE_GST_RATE) / (1 + GSTORE_GST_RATE));
-  assert.equal(gst, expected);
+  assert.equal(gst, 0);
+  assert.equal(dormant, expected);
   assert.equal(computeOrderTotalMinor(subtotal, shipping), subtotal);
 });
 
@@ -172,7 +175,7 @@ test("tee-only cart never receives sticker shipping", () => {
   assert.equal(computeShippingMinor("standard", GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR, true, false), 0);
 });
 
-test("sticker collections are ₹150 GST-inclusive", () => {
+test("sticker collections are ₹150", () => {
   for (const slug of [
     "different-by-default",
     "off-the-map",

@@ -54,7 +54,7 @@ export const shippingSections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "Shipping charges, if any, are shown in Gstore checkout before you pay. Standard delivery may be shown as free for eligible physical orders under the rates configured in the store; express delivery may carry a separate surcharge in INR. GST on merchandise is handled as described at checkout (prices are GST-inclusive where stated).",
+        text: "Shipping charges, if any, are shown in Gstore checkout before you pay. Standard delivery may be shown as free for eligible physical orders under the rates configured in the store; express delivery may carry a separate surcharge in INR. The amount due is the product subtotal plus those shipping charges.",
       },
       {
         kind: "p",

@@ -86,8 +86,6 @@ import {
   formatInrPaise,
   cartHasGstoreStickerSlugs,
   computeShippingBreakdown,
-  computeShippingMinor,
-  computeTaxMinor,
   computeOrderTotalMinor,
   gstoreDeliveryEstimateLabel,
   getProductPrice,
@@ -104,6 +102,7 @@ import { useEntitlements } from "@/hooks/useEntitlements";
 import { isSlugAvailableForSale } from "../data/catalogAvailability";
 import { productImageForSlug } from "../data/productImages";
 import { checkoutSizeForProduct } from "../storefront/sizeGuide";
+import { gstUiEnabled } from "@/lib/gst/gstEnabled.ts";
 import { MockPaymentGateway } from "../components/MockPaymentGateway";
 import {
   GSTORE_PAYMENT_CREDITS,
@@ -405,16 +404,12 @@ export function GstoreCheckoutScreen() {
 
   const listSubtotalMinor = creditsCheckout ? 0 : subtotalMinor + launchOfferSavingsMinor;
 
-  // Product prices are GST-inclusive selling prices (launch offer where applicable).
-  // taxMinor = GST extracted from the inclusive subtotal (display/reporting only).
-  // totalMinor = inclusive subtotal + shipping — GST is NOT added again.
+  // Payable = catalog subtotal + shipping − membership discount. GST is not added.
   const shippingBreakdown = computeShippingBreakdown(shippingMethod, hasPhysical, hasStickers);
   const shippingMinor = shippingBreakdown.totalMinor;
   const discountMinor = user
     ? computeMembershipDiscountMinor(subtotalMinor, gstoreDiscountBps)
     : 0;
-  const discountedSubtotal = Math.max(0, subtotalMinor - discountMinor);
-  const taxMinor      = computeTaxMinor(discountedSubtotal, shippingMinor); // extracted, not added
   const inrDueMinor = creditsCheckout
     ? shippingMinor
     : computeOrderTotalMinor(subtotalMinor, shippingMinor, discountMinor);
@@ -1112,7 +1107,7 @@ export function GstoreCheckoutScreen() {
       {!creditsCheckout ? (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 md:pt-6 pb-0">
           <p className={`text-[12px] leading-relaxed text-[#666] ${SF_UI_FONT}`}>
-            Standard Gstore checkout with GST and Razorpay.
+            Standard Gstore checkout with Razorpay.
           </p>
         </div>
       ) : null}
@@ -1764,10 +1759,10 @@ export function GstoreCheckoutScreen() {
                   <span className="text-emerald-600 font-semibold">FREE</span>
                 </div>
               ) : null}
-              {!creditsCheckout ? (
+              {gstUiEnabled() && !creditsCheckout ? (
                 <div className="flex justify-between">
                   <span className="text-[#6B7280]">GST (included)</span>
-                  <span className="text-[#9CA3AF]">{formatInrPaise(taxMinor)}</span>
+                  <span className="text-[#9CA3AF]">{formatInrPaise(0)}</span>
                 </div>
               ) : null}
 
@@ -1778,13 +1773,13 @@ export function GstoreCheckoutScreen() {
                   <span className="font-bold text-base text-[#111827]">
                     {creditsCheckout ? "INR due today" : "Total"}
                   </span>
-                  <p className="text-[10px] text-[#9CA3AF] font-normal mt-0.5">
-                    {creditsCheckout
-                      ? shippingMinor > 0
+                  {creditsCheckout ? (
+                    <p className="text-[10px] text-[#9CA3AF] font-normal mt-0.5">
+                      {shippingMinor > 0
                         ? "Product paid in credits · shipping in INR"
-                        : "Product paid in credits only"
-                      : "Inclusive of all taxes"}
-                  </p>
+                        : "Product paid in credits only"}
+                    </p>
+                  ) : null}
                 </div>
                 <span className="font-bold text-lg text-[#111827]">
                   {creditsCheckout && shippingMinor === 0

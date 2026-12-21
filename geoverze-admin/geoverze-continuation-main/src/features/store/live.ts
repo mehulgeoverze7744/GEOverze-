@@ -18,6 +18,7 @@ import {
 import { mergeShippingSummary } from "@/features/store/shipmentFilters";
 import type { FulfillmentRow, ShippingSummaryRow } from "@/features/store/shipment-types";
 import { aggregatePaidProductSales } from "@/features/store/productSales";
+import { mapGstoreOrderMoney } from "@/features/store/gstoreOrderTotals";
 import type { OrderStatus, RedemptionItem, StoreOrder, StoreProduct } from "@/features/store/types";
 
 function productStatus(active: boolean): StoreProduct["status"] {
@@ -194,6 +195,7 @@ export async function fetchMappedGstoreOrders(): Promise<StoreOrder[]> {
     const lineSlugs = lines.map((line) => line.product_slug);
     const summary = applyOrbitAwareLogisticsToSummary(byOrder.get(row.id), lineSlugs, catalog);
     const shipping = mergeShippingSummary(row.id, summary);
+    const money = mapGstoreOrderMoney(row);
     return {
       id: row.id,
       customer: row.customer_name,
@@ -201,10 +203,10 @@ export async function fetchMappedGstoreOrders(): Promise<StoreOrder[]> {
       channel: "Gstore",
       status: mapOrderStatus(row.order_status, row.payment_status),
       lines: linesByOrder.get(row.id) ?? [],
-      subtotal: Number(row.subtotal_minor) / 100,
-      shipping: Number(row.shipping_minor) / 100,
-      discount: Number(row.discount_minor) / 100,
-      total: Number(row.total_minor) / 100,
+      subtotal: money.subtotal,
+      shipping: money.shipping,
+      discount: money.discount,
+      total: money.total,
       couponCode: null,
       shippingAddress: `${row.shipping_line1}, ${row.shipping_city}`,
       placedAt: row.created_at,

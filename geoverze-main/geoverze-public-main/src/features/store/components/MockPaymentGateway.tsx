@@ -61,7 +61,7 @@ type MockPaymentMethod = "upi" | "card" | "netbanking" | "wallet";
 type InternalOutcome = "success" | "failed" | "cancel" | "pending";
 
 export type MockPaymentGatewayProps = {
-  /** GST-inclusive total in paise (matches server-computed total). */
+  /** Payable total in paise (matches server-computed total). */
   totalMinor: number;
   /** e.g. "GVRZE-2026-0001" */
   orderNumber: string;
@@ -445,7 +445,7 @@ export function MockPaymentGateway({
           <span className="font-bold text-lg text-[#111827]">{formatInrPaise(totalMinor)}</span>
         </div>
         <p className="text-xs text-[#9CA3AF] mt-0.5">
-          GST-inclusive · No real payment will be processed
+          No real payment will be processed
         </p>
       </div>
 

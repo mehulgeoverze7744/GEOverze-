@@ -16,6 +16,7 @@ import {
   type CommerceNoticeChannel,
   type CommerceNoticeKind,
 } from "./commerceNotificationLedger.server";
+import { gstoreOrderEmailAmountLines } from "./gstoreOrderEmailCopy.ts";
 
 export type { CommerceNoticeChannel, CommerceNoticeKind };
 
@@ -183,16 +184,20 @@ export async function notifyPaidGstoreOrder(orderId: string): Promise<void> {
     .filter(Boolean)
     .join(", ");
 
+  const amounts = gstoreOrderEmailAmountLines({
+    subtotal_minor: Number(order.subtotal_minor),
+    shipping_minor: Number(order.shipping_minor),
+    tax_minor: Number(order.tax_minor),
+    discount_minor: Number(order.discount_minor),
+    total_minor: Number(order.total_minor),
+  });
+
   const text = [
     `GVRZE order ${order.order_number} is confirmed.`,
     "",
     itemLines,
     "",
-    `Subtotal (GST-inclusive): ${formatInrPaise(Number(order.subtotal_minor))}`,
-    `GST (included): ${formatInrPaise(Number(order.tax_minor))}`,
-    `Shipping: ${formatInrPaise(Number(order.shipping_minor))}`,
-    Number(order.discount_minor) > 0 ? `Discount: −${formatInrPaise(Number(order.discount_minor))}` : "",
-    `Total paid: ${formatInrPaise(Number(order.total_minor))}`,
+    ...amounts.text,
     `Status: ${order.order_status}`,
     `Ship to: ${shipping}`,
     "",
@@ -205,11 +210,7 @@ export async function notifyPaidGstoreOrder(orderId: string): Promise<void> {
     <p>Thanks for your GVRZE order <strong>${escapeHtmlForEmail(order.order_number)}</strong>.</p>
     <ul>${itemHtml}</ul>
     <p>
-      Subtotal (GST-inclusive): ${formatInrPaise(Number(order.subtotal_minor))}<br/>
-      GST (included in prices): ${formatInrPaise(Number(order.tax_minor))}<br/>
-      Shipping: ${formatInrPaise(Number(order.shipping_minor))}<br/>
-      ${Number(order.discount_minor) > 0 ? `Discount: −${formatInrPaise(Number(order.discount_minor))}<br/>` : ""}
-      <strong>Total paid: ${formatInrPaise(Number(order.total_minor))}</strong>
+      ${amounts.html.join("<br/>\n      ")}
     </p>
     <p>Status: ${escapeHtmlForEmail(String(order.order_status))}<br/>Ship to: ${escapeHtmlForEmail(shipping)}</p>
     <p><a href="${origin}/gstore/orders">Manage your order</a></p>

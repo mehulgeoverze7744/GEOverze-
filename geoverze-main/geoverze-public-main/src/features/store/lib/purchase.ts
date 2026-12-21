@@ -10,7 +10,7 @@ import type { Order, OrderLine } from "../data/orders";
 import {
   cartHasGstoreStickerSlugs,
   computeShippingBreakdown,
-} from "./gstoreProductPrices";
+} from "./gstoreProductPrices.ts";
 
 export const SHIPPING_METHODS = [
   { id: "standard", label: "Standard Delivery — FREE", note: "Delivery within 7 days", amount: 0 },
@@ -19,6 +19,7 @@ export const SHIPPING_METHODS = [
 
 export type ShippingMethodId = (typeof SHIPPING_METHODS)[number]["id"];
 
+/** Dormant exclusive-add rate. Unused while GST_ENABLED is false. */
 export const TAX_RATE = 0.08;
 
 export type Totals = {
@@ -72,7 +73,7 @@ export function computeTotals(
       : { stickerShippingMinor: 0, deliverySurchargeMinor: 0, totalMinor: 0 };
   const shipping = shippingBreakdown.totalMinor;
   const stickerShipping = shippingBreakdown.stickerShippingMinor;
-  const tax = Math.round(subtotal * TAX_RATE);
+  const tax = 0;
 
   const spendable = Math.max(0, options.balance - creditsDue);
   const creditsApplied = Math.max(0, Math.min(options.creditsToApply, spendable, subtotal));
@@ -84,7 +85,7 @@ export function computeTotals(
     stickerShipping,
     tax,
     creditDiscount,
-    total: Math.max(0, subtotal + shipping + tax - creditDiscount),
+    total: Math.max(0, subtotal + shipping - creditDiscount),
     creditsDue,
     creditsApplied,
     needsShipping,

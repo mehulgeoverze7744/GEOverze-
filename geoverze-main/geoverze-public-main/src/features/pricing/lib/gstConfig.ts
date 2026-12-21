@@ -1,3 +1,5 @@
+import { gstEnabled } from "../../../lib/gst/gstEnabled.ts";
+
 /**
  * Centralized GST (Goods and Services Tax) configuration for GVRZE billing.
  *
@@ -65,7 +67,7 @@ export const GST_CONFIG: GstConfig = {
 export const SUBSCRIPTION_GST_UI_ENABLED = false;
 
 export function subscriptionGstUiEnabled(): boolean {
-  return SUBSCRIPTION_GST_UI_ENABLED;
+  return gstEnabled() && SUBSCRIPTION_GST_UI_ENABLED;
 }
 
 /**
@@ -81,6 +83,11 @@ export function calcGst(
 ): { baseRupees: number; gstRupees: number; totalRupees: number } {
   if (catalogRupees <= 0) {
     return { baseRupees: 0, gstRupees: 0, totalRupees: 0 };
+  }
+
+  if (!gstEnabled()) {
+    const totalRupees = round2(catalogRupees);
+    return { baseRupees: totalRupees, gstRupees: 0, totalRupees };
   }
 
   if (config.taxInclusive) {
@@ -110,5 +117,8 @@ export function gstBreakdownSummary(
   config: GstConfig = GST_CONFIG,
 ): string {
   const { baseRupees, gstRupees, totalRupees } = calcGst(catalogRupees, config);
+  if (!gstEnabled() || gstRupees === 0) {
+    return `₹${totalRupees.toFixed(0)}`;
+  }
   return `₹${baseRupees.toFixed(2)} + ₹${gstRupees.toFixed(2)} ${config.taxLabel} = ₹${totalRupees.toFixed(0)}`;
 }

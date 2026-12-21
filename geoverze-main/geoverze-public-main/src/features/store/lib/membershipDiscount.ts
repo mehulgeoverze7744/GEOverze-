@@ -1,9 +1,8 @@
 /**
  * Gstore membership discount math.
  *
- * Product prices are GST-inclusive MRPs. Discount is applied once to the
- * inclusive merchandise subtotal, then GST is extracted from the reduced
- * amount. Shipping is never discounted.
+ * Discount is applied once to the merchandise subtotal. Shipping is never
+ * discounted. GST is not added while GST_ENABLED is false.
  */
 
 export function clampDiscountBps(bps: number): number {

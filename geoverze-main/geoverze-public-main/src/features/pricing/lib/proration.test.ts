@@ -22,9 +22,23 @@ test("fresh Basic-to-Pro month uses ₹399 minus ₹99 credit = ₹300", () => {
   assert.equal(result.upgradeRupees, 300);
 });
 
-test("GST remains inclusive on the upgrade amount", () => {
+test("upgrade charge equals catalog amount with GST disabled", () => {
   const gst = calcGst(300);
   assert.equal(gst.totalRupees, 300);
-  assert.ok(gst.gstRupees > 0);
-  assert.ok(Math.abs(gst.baseRupees + gst.gstRupees - 300) < 0.02);
+  assert.equal(gst.gstRupees, 0);
+  assert.equal(gst.baseRupees, 300);
+});
+
+test("dormant GST extract returns when GST_ENABLED=true", () => {
+  const prev = process.env["GST_ENABLED"];
+  process.env["GST_ENABLED"] = "true";
+  try {
+    const gst = calcGst(300);
+    assert.equal(gst.totalRupees, 300);
+    assert.ok(gst.gstRupees > 0);
+    assert.ok(Math.abs(gst.baseRupees + gst.gstRupees - 300) < 0.02);
+  } finally {
+    if (prev === undefined) delete process.env["GST_ENABLED"];
+    else process.env["GST_ENABLED"] = prev;
+  }
 });
