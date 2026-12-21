@@ -198,9 +198,11 @@
   }
 }
 
-/* Bag drawer — crisp white panel; viewport blur comes from the shared scrim above. */
+/* Bag drawer — Frame 11: 365px white panel on a 1920px canvas. */
 .sf-cart-drawer {
   isolation: isolate;
+  width: min(100%, 365px);
+  max-width: 365px;
   background-color: #fff !important;
   border-left: 1px solid #e5e7eb !important;
   box-shadow:
@@ -213,7 +215,55 @@
   display: none;
 }
 
-/* Mobile: full-viewport bag (unchanged presentation vs prior full-screen cart). */
+.sf-cart-recs {
+  display: flex;
+  gap: 6px;
+}
+
+.sf-cart-recs__thumb {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  aspect-ratio: 80 / 100;
+  border-radius: 11px;
+  background: #f3f4f6;
+}
+
+.sf-cart-recs__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sf-cart-collection {
+  display: grid;
+  gap: 12px;
+}
+
+.sf-cart-collection__banner {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 81px;
+  border-radius: 11px;
+  background: #111;
+}
+
+.sf-cart-collection__banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.sf-cart-collection__banner[aria-disabled="true"] {
+  cursor: default;
+}
+
+/* Mobile: full-viewport bag so the close control stays reachable. */
 @media (max-width: 639px) {
   .sf-cart-drawer {
     width: 100% !important;
@@ -223,7 +273,8 @@
 
 @media (min-width: 640px) {
   .sf-cart-drawer {
-    max-width: 28rem;
+    width: 365px !important;
+    max-width: 365px !important;
   }
 }
 

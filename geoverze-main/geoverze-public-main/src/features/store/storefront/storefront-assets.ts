@@ -150,6 +150,21 @@ export const SF_ASSETS = {
   iconMenu: { src: `${BASE}/icon-menu.svg`, width: 20, height: 9 },
   iconPlus: { src: `${BASE}/icon-plus.svg`, width: 18, height: 18 },
   iconArrow: { src: `${BASE}/icon-arrow.svg`, width: 17, height: 16 },
+  cartCollectionTees: {
+    src: `${BASE}/cart-drawer/collection-tees.png`,
+    width: 425,
+    height: 81,
+  },
+  cartCollectionHoodies: {
+    src: `${BASE}/cart-drawer/collection-hoodies.png`,
+    width: 425,
+    height: 81,
+  },
+  cartCollectionAccessories: {
+    src: `${BASE}/cart-drawer/collection-accessories.png`,
+    width: 424,
+    height: 81,
+  },
 } as const;
 
 /** Montserrat (body) and Inter (section headings, navigation). */
