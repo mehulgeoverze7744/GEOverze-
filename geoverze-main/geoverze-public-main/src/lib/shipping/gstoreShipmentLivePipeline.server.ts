@@ -340,12 +340,16 @@ export async function continueGstoreShipmentLivePipeline(
       if (!pickup.ok) {
         return { ok: false, code: "pickup_failed", message: pickup.error.message, stepsRun };
       }
+      const prevPickupRaw = (working["raw_last_payload"] as Record<string, unknown> | null) ?? {};
       const { data: updated } = await client
         .from("gstore_shipments")
         .update({
           shipment_status: "pickup_scheduled",
           pickup_scheduled_at: new Date().toISOString(),
-          raw_last_payload: pickup.raw as Record<string, unknown>,
+          raw_last_payload: {
+            ...prevPickupRaw,
+            pickup_response: pickup.raw as Record<string, unknown>,
+          },
         })
         .eq("id", shipmentId)
         .select("*")

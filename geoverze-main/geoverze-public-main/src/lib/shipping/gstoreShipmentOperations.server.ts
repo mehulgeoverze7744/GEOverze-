@@ -19,10 +19,12 @@ import { mapShiprocketStatusToShipmentStatus } from "./shiprocketWebhookProcess.
 import {
   assignAwb,
   checkServiceability,
+  generateShipmentLabel,
   schedulePickup,
   shiprocketLiveEnabled,
   trackByAwb,
 } from "./shiprocketClient.server.ts";
+import { extractShiprocketLabelUrl } from "./shiprocketLabelExtract.server.ts";
 import type { GstoreShipmentAction } from "./gstoreShipmentActionTypes";
 
 function serviceClient(): SupabaseClient | null {
@@ -201,6 +203,36 @@ export async function executeGstoreShipmentAdminAction(
     };
   }
 
+  if (action === "generate_label") {
+    if (!shipment.awb) return { ok: false, code: "missing_awb" };
+    const providerId = shipment.provider_shipment_id;
+    if (!providerId) return { ok: false, code: "missing_provider_shipment_id" };
+    const label = await generateShipmentLabel(String(providerId));
+    if (!label.ok) {
+      return { ok: false, code: label.error.code, message: label.error.message };
+    }
+    const labelUrl = extractShiprocketLabelUrl(label.raw);
+    const prevRaw = (shipment.raw_last_payload as Record<string, unknown> | null) ?? {};
+    const mergedRaw = {
+      ...prevRaw,
+      gvrze_label_url: labelUrl,
+      label_response: label.raw,
+    };
+    await client
+      .from("gstore_shipments")
+      .update({ raw_last_payload: mergedRaw })
+      .eq("id", shipment.id);
+    return {
+      ok: true,
+      code: labelUrl ? "label_ready" : "label_no_url",
+      message: labelUrl
+        ? "Shipping label URL stored."
+        : "Shiprocket label API succeeded but returned no downloadable URL.",
+      shipment: { ...shipment, raw_last_payload: mergedRaw },
+      detail: { labelUrl },
+    };
+  }
+
   if (action === "schedule_pickup") {
     const providerId = shipment.provider_shipment_id;
     if (!providerId) return { ok: false, code: "missing_provider_shipment_id" };
@@ -208,12 +240,16 @@ export async function executeGstoreShipmentAdminAction(
     if (!pickup.ok) {
       return { ok: false, code: pickup.error.code, message: pickup.error.message };
     }
+    const prevPickupRaw = (shipment.raw_last_payload as Record<string, unknown> | null) ?? {};
     await client
       .from("gstore_shipments")
       .update({
         shipment_status: "pickup_scheduled",
         pickup_scheduled_at: new Date().toISOString(),
-        raw_last_payload: pickup.raw as Record<string, unknown>,
+        raw_last_payload: {
+          ...prevPickupRaw,
+          pickup_response: pickup.raw as Record<string, unknown>,
+        },
       })
       .eq("id", shipment.id);
     scheduleShipmentLifecycleNotification(String(shipment.id), "pickup_scheduled");
@@ -237,10 +273,11 @@ export async function executeGstoreShipmentAdminAction(
           : null;
     const mapped = mapShiprocketStatusToShipmentStatus(trackStatus ?? undefined);
     const trackingUrl = extractShiprocketTrackingUrl(raw) ?? shipment.tracking_url ?? null;
+    const prevTrackRaw = (shipment.raw_last_payload as Record<string, unknown> | null) ?? {};
     await client
       .from("gstore_shipments")
       .update({
-        raw_last_payload: raw,
+        raw_last_payload: { ...prevTrackRaw, tracking_response: raw },
         last_tracking_event: trackStatus,
         ...(mapped ? { shipment_status: mapped } : {}),
         ...(trackingUrl ? { tracking_url: trackingUrl } : {}),

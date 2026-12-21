@@ -45,6 +45,7 @@ export type GstoreShipmentAction =
   | "check_serviceability"
   | "assign_awb"
   | "schedule_pickup"
+  | "generate_label"
   | "refresh_tracking";
 
 export type FulfillmentRow = {

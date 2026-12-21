@@ -4,6 +4,7 @@ export type GstoreShipmentAction =
   | "check_serviceability"
   | "assign_awb"
   | "schedule_pickup"
+  | "generate_label"
   | "refresh_tracking";
 
 export const GSTORE_SHIPMENT_SERVER_ACTIONS = new Set<GstoreShipmentAction>([
@@ -12,5 +13,6 @@ export const GSTORE_SHIPMENT_SERVER_ACTIONS = new Set<GstoreShipmentAction>([
   "check_serviceability",
   "assign_awb",
   "schedule_pickup",
+  "generate_label",
   "refresh_tracking",
 ]);

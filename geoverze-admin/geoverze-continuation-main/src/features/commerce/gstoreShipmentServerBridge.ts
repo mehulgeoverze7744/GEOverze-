@@ -16,6 +16,7 @@ const SERVER_ACTIONS = new Set<GstoreShipmentAction>([
   "check_serviceability",
   "assign_awb",
   "schedule_pickup",
+  "generate_label",
   "refresh_tracking",
 ]);
 

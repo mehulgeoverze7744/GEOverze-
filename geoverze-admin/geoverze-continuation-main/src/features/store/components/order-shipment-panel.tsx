@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Loader2, Package, RefreshCw, Truck } from "lucide-react";
+import {
+  AlertTriangle,
+  Copy,
+  Download,
+  ExternalLink,
+  Loader2,
+  Package,
+  RefreshCw,
+  Truck,
+} from "lucide-react";
+import { toast } from "sonner";
 
 import { ActivityTimeline } from "@/components/shared/activity-timeline";
 import { InspectorField } from "@/components/shared/inspector-panel";
@@ -17,6 +27,11 @@ import {
 import { fetchGstoreShiprocketLiveMode } from "@/features/commerce/gstoreShipmentServerBridge";
 import { formatShipmentDetailItemLabel } from "@/features/store/orderLineDisplayLabel";
 import { getShipmentActionDecision } from "@/features/store/shipmentActionPolicy";
+import { resolveGstoreShippingLabelState } from "@/features/store/gstoreShipmentLabelDisplay";
+import {
+  formatAdminLastTrackingEvent,
+  resolveGstoreTrackingUrl,
+} from "@/features/store/gstoreShipmentTrackingDisplay";
 import { formatAdminShipmentPhaseLabel } from "@/features/store/shipmentStatus";
 import type { FulfillmentRow, GstoreShipmentAction } from "@/features/store/shipment-types";
 import {
@@ -146,6 +161,23 @@ export function OrderShipmentPanel({
     ],
   );
 
+  const labelDisplay = useMemo(
+    () => resolveGstoreShippingLabelState(shipment, { shiprocketLive }),
+    [shipment, shiprocketLive],
+  );
+
+  const trackingUrl = useMemo(() => resolveGstoreTrackingUrl(shipment), [shipment]);
+
+  const lastTrackingDisplay = useMemo(
+    () =>
+      formatAdminLastTrackingEvent({
+        shipmentStatus,
+        awb: awbValue,
+        lastTrackingEvent: shipment?.["last_tracking_event"],
+      }),
+    [shipmentStatus, awbValue, shipment],
+  );
+
   const disabledActionReasons = useMemo(() => {
     const reasons: Array<{ action: GstoreShipmentAction; label: string; reason: string }> = [];
     for (const action of Object.keys(ACTION_LABELS) as GstoreShipmentAction[]) {
@@ -190,6 +222,47 @@ export function OrderShipmentPanel({
         <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">{message}</p>
       )}
 
+      <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Shipping label</p>
+        {labelDisplay.url ? (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <Button size="sm" asChild>
+              <a href={labelDisplay.url} target="_blank" rel="noopener noreferrer">
+                <Download className="size-4" aria-hidden="true" />
+                Download shipping label
+              </a>
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              Opens the carrier label in a new tab
+              {labelDisplay.source === "gvrze_label_url" ? " (stored after generation)." : "."}
+            </span>
+          </div>
+        ) : (
+          <div className="mt-2 space-y-2">
+            <p className="text-sm text-foreground">{labelDisplay.statusMessage}</p>
+            {labelDisplay.canRetry ? (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={Boolean(actionBusy)}
+                onClick={() => void runAction("generate_label")}
+              >
+                {actionBusy === "generate_label" ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <RefreshCw className="size-4" aria-hidden="true" />
+                )}
+                Regenerate label
+              </Button>
+            ) : null}
+            <p className="text-xs text-muted-foreground">
+              Regenerates only the label for the existing Shiprocket shipment — it does not create a new
+              shipment or AWB.
+            </p>
+          </div>
+        )}
+      </div>
+
       <div>
         <InspectorField label="Order ID" value={<code className="text-xs">{orderId}</code>} />
         <InspectorField label="Order number" value={String(order["order_number"] ?? "—")} />
@@ -219,17 +292,72 @@ export function OrderShipmentPanel({
           value={awbValue?.trim() ? awbValue : "—"}
         />
         <InspectorField
+          label="Shiprocket order ID"
+          value={
+            providerOrderId != null && String(providerOrderId).trim()
+              ? String(providerOrderId)
+              : "—"
+          }
+        />
+        <InspectorField
+          label="Shiprocket shipment ID"
+          value={
+            providerShipmentId != null && String(providerShipmentId).trim()
+              ? String(providerShipmentId)
+              : "—"
+          }
+        />
+        <InspectorField
           label="Tracking URL"
           value={
-            shipment?.["tracking_url"] ? (
-              <a
-                href={String(shipment["tracking_url"])}
-                className="text-xs text-primary underline"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open tracking
-              </a>
+            trackingUrl ? (
+              <span className="inline-flex flex-wrap items-center gap-2">
+                <a
+                  href={trackingUrl}
+                  className="inline-flex items-center gap-1 text-xs text-primary underline"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open carrier tracking
+                  <ExternalLink className="size-3" aria-hidden="true" />
+                </a>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(trackingUrl).then(
+                      () => toast.success("Tracking URL copied"),
+                      () => toast.error("Could not copy tracking URL"),
+                    );
+                  }}
+                >
+                  <Copy className="size-3" aria-hidden="true" />
+                  Copy URL
+                </Button>
+              </span>
+            ) : awbValue?.trim() ? (
+              <span className="inline-flex flex-wrap items-center gap-2">
+                <span className="text-xs text-muted-foreground">
+                  No tracking link stored yet — use Refresh tracking after the first courier scan.
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(awbValue).then(
+                      () => toast.success("AWB copied"),
+                      () => toast.error("Could not copy AWB"),
+                    );
+                  }}
+                >
+                  <Copy className="size-3" aria-hidden="true" />
+                  Copy AWB
+                </Button>
+              </span>
             ) : (
               "—"
             )
@@ -243,7 +371,7 @@ export function OrderShipmentPanel({
               : "—"
           }
         />
-        <InspectorField label="Last tracking event" value={String(shipment?.["last_tracking_event"] ?? "—")} />
+        <InspectorField label="Last tracking event" value={lastTrackingDisplay} />
         {shipment?.["last_error"] ? (
           <InspectorField
             label="Last error"
