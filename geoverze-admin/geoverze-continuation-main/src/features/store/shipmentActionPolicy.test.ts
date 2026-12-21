@@ -2,20 +2,80 @@ import { describe, expect, it } from "vitest";
 
 import { getShipmentActionDecision } from "./shipmentActionPolicy";
 
-const GV_10049_ID = "09e47da1-dee4-4e06-8485-2b285ca58f89";
-
 describe("getShipmentActionDecision", () => {
-  it("disables create when pending active shipment exists (GV-10049)", () => {
+  it("allows create for paid live mode with internal pending and no provider IDs (GV-10051)", () => {
     const decision = getShipmentActionDecision({
       action: "create_shipment",
       paymentStatus: "paid",
       shipmentStatus: "pending",
       logisticsIncomplete: false,
-      shiprocketLiveEnabled: false,
+      shiprocketLiveEnabled: true,
+      awb: null,
+      providerOrderId: null,
+      providerShipmentId: null,
+    });
+    expect(decision.allowed).toBe(true);
+    expect(decision.reason).toMatch(/internal pending|Resumes the live/i);
+  });
+
+  it("blocks create when pending has a provider shipment ID", () => {
+    const decision = getShipmentActionDecision({
+      action: "create_shipment",
+      paymentStatus: "paid",
+      shipmentStatus: "pending",
+      logisticsIncomplete: false,
+      shiprocketLiveEnabled: true,
+      awb: null,
+      providerOrderId: null,
+      providerShipmentId: "sr-123",
     });
     expect(decision.allowed).toBe(false);
-    expect(decision.reason).toMatch(/active shipment/i);
-    expect(GV_10049_ID.length).toBeGreaterThan(0);
+    expect(decision.reason).toMatch(/carrier shipment|provider ID|AWB/i);
+  });
+
+  it("blocks create when pending has an AWB", () => {
+    const decision = getShipmentActionDecision({
+      action: "create_shipment",
+      paymentStatus: "paid",
+      shipmentStatus: "pending",
+      logisticsIncomplete: false,
+      shiprocketLiveEnabled: true,
+      awb: "AWB999",
+      providerOrderId: null,
+      providerShipmentId: null,
+    });
+    expect(decision.allowed).toBe(false);
+    expect(decision.reason).toMatch(/carrier shipment|provider ID|AWB/i);
+  });
+
+  it("blocks assign AWB for internal pending without provider shipment ID", () => {
+    const decision = getShipmentActionDecision({
+      action: "assign_awb",
+      paymentStatus: "paid",
+      shipmentStatus: "pending",
+      logisticsIncomplete: false,
+      shiprocketLiveEnabled: true,
+      awb: null,
+      providerOrderId: null,
+      providerShipmentId: null,
+    });
+    expect(decision.allowed).toBe(false);
+    expect(decision.reason).toMatch(/create the carrier shipment first/i);
+  });
+
+  it("blocks schedule pickup for internal pending without AWB", () => {
+    const decision = getShipmentActionDecision({
+      action: "schedule_pickup",
+      paymentStatus: "paid",
+      shipmentStatus: "pending",
+      logisticsIncomplete: false,
+      shiprocketLiveEnabled: true,
+      awb: null,
+      providerOrderId: null,
+      providerShipmentId: null,
+    });
+    expect(decision.allowed).toBe(false);
+    expect(decision.reason).toMatch(/create the carrier shipment|AWB/i);
   });
 
   it("disables retry for pending shipments", () => {
@@ -58,8 +118,9 @@ describe("getShipmentActionDecision", () => {
         shipmentStatus: "created",
         logisticsIncomplete: false,
         shiprocketLiveEnabled: false,
-        hasProviderShipmentId: true,
-        hasAwb: true,
+        awb: "AWB1",
+        providerOrderId: "o1",
+        providerShipmentId: "s1",
       });
       expect(decision.allowed).toBe(false);
       expect(decision.reason).toMatch(/live mode is off/i);
@@ -75,5 +136,20 @@ describe("getShipmentActionDecision", () => {
       shiprocketLiveEnabled: false,
     });
     expect(decision.allowed).toBe(true);
+  });
+
+  it("blocks create when carrier-booked created status exists", () => {
+    const decision = getShipmentActionDecision({
+      action: "create_shipment",
+      paymentStatus: "paid",
+      shipmentStatus: "created",
+      logisticsIncomplete: false,
+      shiprocketLiveEnabled: true,
+      awb: null,
+      providerOrderId: "o-1",
+      providerShipmentId: "s-1",
+    });
+    expect(decision.allowed).toBe(false);
+    expect(decision.reason).toMatch(/carrier/i);
   });
 });

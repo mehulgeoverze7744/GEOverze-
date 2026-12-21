@@ -120,6 +120,43 @@ export function OrderShipmentPanel({
     onChanged?.();
   };
 
+  const logisticsIncomplete = fulfillmentDrafts.some((f) => f.requires_shipping && !f.logistics_ready);
+  const providerOrderId = shipment?.["provider_order_id"];
+  const providerShipmentId = shipment?.["provider_shipment_id"];
+  const awbValue = shipment?.["awb"] != null ? String(shipment["awb"]) : null;
+
+  const shipmentDecisionContext = useMemo(
+    () => ({
+      paymentStatus,
+      shipmentStatus,
+      logisticsIncomplete,
+      shiprocketLiveEnabled: shiprocketLive,
+      awb: awbValue,
+      providerOrderId: providerOrderId != null ? String(providerOrderId) : null,
+      providerShipmentId: providerShipmentId != null ? String(providerShipmentId) : null,
+    }),
+    [
+      paymentStatus,
+      shipmentStatus,
+      logisticsIncomplete,
+      shiprocketLive,
+      awbValue,
+      providerOrderId,
+      providerShipmentId,
+    ],
+  );
+
+  const disabledActionReasons = useMemo(() => {
+    const reasons: Array<{ action: GstoreShipmentAction; label: string; reason: string }> = [];
+    for (const action of Object.keys(ACTION_LABELS) as GstoreShipmentAction[]) {
+      const decision = getShipmentActionDecision({ action, ...shipmentDecisionContext });
+      if (!decision.allowed && decision.reason) {
+        reasons.push({ action, label: ACTION_LABELS[action], reason: decision.reason });
+      }
+    }
+    return reasons;
+  }, [shipmentDecisionContext]);
+
   if (loading && !detail) {
     return (
       <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
@@ -128,11 +165,6 @@ export function OrderShipmentPanel({
       </div>
     );
   }
-
-  const logisticsIncomplete = fulfillmentDrafts.some((f) => f.requires_shipping && !f.logistics_ready);
-  const providerOrderId = shipment?.["provider_order_id"];
-  const providerShipmentId = shipment?.["provider_shipment_id"];
-  const awbValue = shipment?.["awb"] != null ? String(shipment["awb"]) : null;
 
   return (
     <div className="space-y-6">
@@ -241,13 +273,7 @@ export function OrderShipmentPanel({
           {(Object.keys(ACTION_LABELS) as GstoreShipmentAction[]).map((action) => {
             const decision = getShipmentActionDecision({
               action,
-              paymentStatus,
-              shipmentStatus,
-              logisticsIncomplete,
-              shiprocketLiveEnabled: shiprocketLive,
-              hasProviderShipmentId:
-                providerShipmentId != null && String(providerShipmentId).trim().length > 0,
-              hasAwb: Boolean(awbValue?.trim()),
+              ...shipmentDecisionContext,
             });
             return (
               <Button
@@ -272,8 +298,17 @@ export function OrderShipmentPanel({
             Refresh
           </Button>
         </div>
+        {disabledActionReasons.length > 0 ? (
+          <ul className="space-y-1 rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+            {disabledActionReasons.map(({ action, label, reason }) => (
+              <li key={action}>
+                <span className="font-medium text-foreground">{label}:</span> {reason}
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <p className="text-xs text-muted-foreground">
-          Disabled actions show a reason on hover. Server-side checks always apply even if an action is enabled.
+          Server-side checks always apply even if an action is enabled.
         </p>
       </div>
 

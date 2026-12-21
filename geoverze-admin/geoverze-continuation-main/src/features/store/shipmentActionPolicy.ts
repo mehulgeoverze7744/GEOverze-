@@ -1,6 +1,6 @@
 import type { GstoreShipmentAction } from "@/features/store/shipment-types";
 
-import { isActiveShipmentStatus } from "./shipmentStatus";
+import { isActiveShipmentStatus, isInternalPendingShipment } from "./shipmentStatus";
 
 export type ShipmentActionDecision = {
   allowed: boolean;
@@ -12,14 +12,19 @@ export function hasActiveGstoreShipment(shipmentStatus: string): boolean {
   return isActiveShipmentStatus(shipmentStatus);
 }
 
+function hasTrimmedId(value: string | null | undefined): boolean {
+  return value != null && String(value).trim().length > 0;
+}
+
 export function getShipmentActionDecision(input: {
   action: GstoreShipmentAction;
   paymentStatus: string;
   shipmentStatus: string;
   logisticsIncomplete: boolean;
   shiprocketLiveEnabled: boolean;
-  hasProviderShipmentId?: boolean;
-  hasAwb?: boolean;
+  awb?: string | null;
+  providerOrderId?: string | null;
+  providerShipmentId?: string | null;
 }): ShipmentActionDecision {
   const {
     action,
@@ -27,9 +32,20 @@ export function getShipmentActionDecision(input: {
     shipmentStatus,
     logisticsIncomplete,
     shiprocketLiveEnabled,
-    hasProviderShipmentId,
-    hasAwb,
+    awb,
+    providerOrderId,
+    providerShipmentId,
   } = input;
+
+  const hasProviderShipmentId = hasTrimmedId(providerShipmentId);
+  const hasProviderOrderId = hasTrimmedId(providerOrderId);
+  const hasAwb = hasTrimmedId(awb);
+  const internalPending = isInternalPendingShipment({
+    shipmentStatus,
+    awb,
+    providerOrderId,
+    providerShipmentId,
+  });
 
   const active = hasActiveGstoreShipment(shipmentStatus);
   const failed = shipmentStatus === "failed";
@@ -45,16 +61,24 @@ export function getShipmentActionDecision(input: {
     if (logisticsIncomplete) {
       return { allowed: false, reason: "Weight and dimensions are incomplete for one or more items." };
     }
-    if (active) {
+    if (hasAwb || hasProviderShipmentId || hasProviderOrderId) {
       return {
         allowed: false,
-        reason: "An active shipment record already exists for this order.",
+        reason: "A carrier shipment is already booked for this order (provider ID or AWB on file).",
+      };
+    }
+    if (active && !internalPending) {
+      return {
+        allowed: false,
+        reason: "An active carrier shipment already exists for this order.",
       };
     }
     return {
       allowed: true,
       reason: shiprocketLiveEnabled
-        ? "Creates a Shiprocket order and may assign AWB when serviceability succeeds."
+        ? internalPending
+          ? "Resumes the live Shiprocket pipeline on the internal pending shipment row."
+          : "Creates a Shiprocket order and may assign AWB when serviceability succeeds."
         : "Creates or confirms an internal pending shipment only (live mode is off).",
     };
   }
@@ -98,6 +122,9 @@ export function getShipmentActionDecision(input: {
           reason: "Shiprocket has not accepted this order yet — create the carrier shipment first.",
         };
       }
+    }
+    if (action === "schedule_pickup" && !hasAwb) {
+      return { allowed: false, reason: "AWB is required before scheduling pickup." };
     }
     if (action === "refresh_tracking" && !hasAwb) {
       return { allowed: false, reason: "AWB is required before refreshing tracking." };
