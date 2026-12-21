@@ -10,6 +10,7 @@ import type { ProductImage } from "../data/productImages";
 import { storefrontRewardCardTitle } from "../data/storefrontRewards";
 import type { StoreCatalogueProduct } from "../lib/mergeCatalogue";
 import { SF_UI_FONT } from "./storefront-ui";
+import "./gstore-reward-card.css";
 
 type GstoreRewardCardProps = {
   product: StoreCatalogueProduct;
@@ -35,7 +36,7 @@ export function GstoreRewardCard({
   return (
     <article
       className={cn(
-        "gvrze-reward-card group relative flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-[#e8e8e8] bg-white shadow-[0_12px_28px_-18px_rgb(17_17_17_/_0.22)] transition-[border-color,box-shadow,transform] duration-200",
+        "gvrze-reward-card group relative overflow-hidden rounded-[14px] border border-[#e8e8e8] bg-white shadow-[0_12px_28px_-18px_rgb(17_17_17_/_0.22)] transition-[border-color,box-shadow,transform] duration-200",
         "hover:border-[#cfcfcf] hover:shadow-[0_16px_36px_-16px_rgb(17_17_17_/_0.28)]",
         className,
       )}
@@ -43,20 +44,18 @@ export function GstoreRewardCard({
       <Link
         to="/gstore/product/$slug"
         params={{ slug: product.slug }}
-        className="flex min-h-0 flex-1 flex-col text-left no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black/30"
+        className="gvrze-reward-card__link text-left no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black/30"
         aria-label={`${cardTitle} — ${credits.toLocaleString("en-IN")} credits. ${comingSoon ? "Coming soon. " : ""}View reward details.`}
       >
-        <div className="gvrze-reward-card__image-wrap relative aspect-[4/3] w-full overflow-hidden bg-[#e8e8e8]">
+        <div className="gvrze-reward-card__image-wrap">
           {image ? (
             <img
               src={image.src}
               alt={image.alt}
               loading="lazy"
               decoding="async"
-              style={
-                image.objectPosition ? { objectPosition: image.objectPosition } : undefined
-              }
-              className="gvrze-reward-card__image absolute inset-0 block h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transform-none"
+              style={{ objectPosition: image.objectPosition ?? "50% 50%" }}
+              className="gvrze-reward-card__image transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transform-none"
             />
           ) : null}
           {owned ? (
@@ -66,8 +65,8 @@ export function GstoreRewardCard({
           ) : null}
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col px-4 pb-5 pt-3.5 sm:px-5 sm:pb-6 sm:pt-4">
-          <div className="min-h-0 flex-1">
+        <div className="gvrze-reward-card__body px-4 pb-5 pt-3.5 sm:px-5 sm:pb-6 sm:pt-4">
+          <div className="gvrze-reward-card__copy">
             <p className={cn("text-[11px] font-medium uppercase tracking-[0.16em] text-[#666]", SF_UI_FONT)}>
               {categoryLabel(product.category)}
             </p>
@@ -77,42 +76,42 @@ export function GstoreRewardCard({
             >
               {cardTitle}
             </h3>
-            {product.tagline ? (
-              <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[#555] sm:text-sm">
-                {product.tagline}
-              </p>
-            ) : null}
+            <p className="gvrze-reward-card__tagline mt-1.5 text-[13px] leading-relaxed text-[#555] sm:text-sm">
+              {product.tagline ?? ""}
+            </p>
           </div>
 
-          <div className="mt-4 shrink-0">
-            <div className="flex items-center gap-2">
-              <Coins className="h-4 w-4 shrink-0 text-[#8EB8D4]" strokeWidth={1.75} aria-hidden />
-              <p className={cn("text-[15px] font-bold tabular-nums text-black sm:text-base", SF_UI_FONT)}>
-                {credits.toLocaleString("en-IN")} credits
-              </p>
+          <div className="gvrze-reward-card__footer">
+            <div className="mt-4 shrink-0">
+              <div className="flex items-center gap-2">
+                <Coins className="h-4 w-4 shrink-0 text-[#8EB8D4]" strokeWidth={1.75} aria-hidden />
+                <p className={cn("text-[15px] font-bold tabular-nums text-black sm:text-base", SF_UI_FONT)}>
+                  {credits.toLocaleString("en-IN")} credits
+                </p>
+              </div>
+              {affordable && !owned && !comingSoon ? (
+                <p className="mt-1.5 text-[12px] text-[#666]">
+                  You have enough credits to claim this reward.
+                </p>
+              ) : null}
             </div>
-            {affordable && !owned && !comingSoon ? (
-              <p className="mt-1.5 text-[12px] text-[#666]">
-                You have enough credits to claim this reward.
-              </p>
-            ) : null}
-          </div>
 
-          <div className="mt-6 flex shrink-0 justify-center sm:mt-7">
-            <span
-              aria-disabled={comingSoon || owned || undefined}
-              className={cn(
-                "inline-flex min-h-[44px] w-[min(100%,13.75rem)] items-center justify-center rounded-full border px-6 text-[13px] font-semibold sm:text-sm",
-                SF_UI_FONT,
-                owned
-                  ? "border-[#e5e7eb] bg-[#f5f5f5] text-[#888]"
-                  : comingSoon
-                    ? "cursor-not-allowed border-black bg-black text-white"
-                    : "border-black bg-black text-white group-hover:bg-[#1a1a1a]",
-              )}
-            >
-              {claimLabel}
-            </span>
+            <div className="gvrze-reward-card__action mt-6 sm:mt-7">
+              <span
+                aria-disabled={comingSoon || owned || undefined}
+                className={cn(
+                  "gvrze-reward-card__button rounded-full border px-6 text-[13px] font-semibold sm:text-sm",
+                  SF_UI_FONT,
+                  owned
+                    ? "border-[#e5e7eb] bg-[#f5f5f5] text-[#888]"
+                    : comingSoon
+                      ? "cursor-not-allowed border-black bg-black text-white"
+                      : "border-black bg-black text-white group-hover:bg-[#1a1a1a]",
+                )}
+              >
+                {claimLabel}
+              </span>
+            </div>
           </div>
         </div>
       </Link>

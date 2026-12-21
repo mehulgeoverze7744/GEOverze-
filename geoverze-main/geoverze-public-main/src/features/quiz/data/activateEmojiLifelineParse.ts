@@ -48,6 +48,9 @@ export function emojiLifelineErrorMessage(error: { message?: string; code?: stri
   if (/Authentication required/i.test(msg) || error.code === "PGRST301") {
     return "Sign in to use Smart Lifeline.";
   }
+  if (/guided questions/i.test(msg)) {
+    return "Answer options are already included on this question.";
+  }
   if (/Question not found/i.test(msg) || /Lifeline is not available for this question/i.test(msg)) {
     return "This question is not available for a lifeline.";
   }

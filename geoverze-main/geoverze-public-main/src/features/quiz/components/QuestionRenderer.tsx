@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 
 import { SkeletonBlock } from "@/components/shared";
 import { QUESTION_TYPE_LABEL, type Choice, type QuizQuestion } from "../data/types";
-import { isEmojiLifelineEligible, lifelineCorrectOptionId } from "../lib/emojiLifeline";
+import { lifelineCorrectOptionId } from "../lib/emojiLifeline";
 import { EmojiLifelineTypeInput } from "./EmojiLifelineTypeInput";
 import { EmojiSmartLifelineCard } from "./EmojiSmartLifelineCard";
 import { MultipleChoiceQuestion } from "./questions/MultipleChoiceQuestion";
@@ -37,6 +37,10 @@ export type EmojiLifelineUiState = {
   signedIn: boolean;
   shuffledOptions: Choice[] | null;
   onReveal: () => void;
+  /** Guided mode: options are already free — never show the paid prompt. */
+  hidePaidPrompt?: boolean;
+  /** Challenge / legacy emoji: keep the type-in field even before reveal. */
+  showTypeInput?: boolean;
 };
 
 export function QuestionRenderer({
@@ -47,49 +51,80 @@ export function QuestionRenderer({
   quizId,
   emojiLifeline,
 }: QuestionViewProps & { quizId?: string; emojiLifeline?: EmojiLifelineUiState | null }) {
-  const lifelineActive =
-    emojiLifeline && isEmojiLifelineEligible(quizId, question);
+  const compatible =
+    question.type === "single" || question.type === "typed" || question.type === "image";
+
+  const renderRevealedOptions = (options: Choice[]) => {
+    if (question.type === "image") {
+      return (
+        <ImageSelectQuestion
+          question={{ ...question, options }}
+          value={value}
+          locked={locked}
+          onSelect={onSelect}
+        />
+      );
+    }
+    return (
+      <SingleChoiceQuestion
+        question={
+          question.type === "single"
+            ? { ...question, options }
+            : {
+                ...question,
+                type: "single" as const,
+                options,
+                answerId: lifelineCorrectOptionId(options, question),
+              }
+        }
+        value={value}
+        locked={locked}
+        onSelect={onSelect}
+      />
+    );
+  };
 
   const renderAnswers = () => {
-    if (lifelineActive && (question.type === "single" || question.type === "typed")) {
+    if (emojiLifeline && compatible) {
       const options = emojiLifeline.shuffledOptions;
+      const showType = Boolean(emojiLifeline.showTypeInput);
+      const showCard = !emojiLifeline.hidePaidPrompt;
+      const showOptions =
+        emojiLifeline.revealed && options && options.length > 0;
+
+      if (emojiLifeline.hidePaidPrompt && showOptions) {
+        return (
+          <Suspense fallback={<SkeletonBlock className="h-40 w-full rounded-2xl" />}>
+            <div className="space-y-4">{renderRevealedOptions(options)}</div>
+          </Suspense>
+        );
+      }
+
       return (
+        <Suspense fallback={<SkeletonBlock className="h-40 w-full rounded-2xl" />}>
         <div className="space-y-4">
-          <EmojiLifelineTypeInput
-            question={question}
-            value={value}
-            locked={locked}
-            onSelect={onSelect}
-            optionsRevealed={emojiLifeline.revealed}
-            lifelineOptions={options ?? []}
-          />
-          <EmojiSmartLifelineCard
-            credits={emojiLifeline.credits}
-            signedIn={emojiLifeline.signedIn}
-            revealed={emojiLifeline.revealed}
-            activating={emojiLifeline.activating}
-            onReveal={emojiLifeline.onReveal}
-          />
-          {emojiLifeline.revealed && options && options.length > 0 ? (
-            <div className="pt-1">
-              <SingleChoiceQuestion
-                question={
-                  question.type === "single"
-                    ? { ...question, options }
-                    : {
-                        ...question,
-                        type: "single" as const,
-                        options,
-                        answerId: lifelineCorrectOptionId(options, question),
-                      }
-                }
-                value={value}
-                locked={locked}
-                onSelect={onSelect}
-              />
-            </div>
+          {showType ? (
+            <EmojiLifelineTypeInput
+              question={question}
+              value={value}
+              locked={locked}
+              onSelect={onSelect}
+              optionsRevealed={emojiLifeline.revealed}
+              lifelineOptions={options ?? []}
+            />
           ) : null}
+          {showCard ? (
+            <EmojiSmartLifelineCard
+              credits={emojiLifeline.credits}
+              signedIn={emojiLifeline.signedIn}
+              revealed={emojiLifeline.revealed}
+              activating={emojiLifeline.activating}
+              onReveal={emojiLifeline.onReveal}
+            />
+          ) : null}
+          {showOptions ? <div className="pt-1">{renderRevealedOptions(options)}</div> : null}
         </div>
+        </Suspense>
       );
     }
 

@@ -176,17 +176,20 @@ const REWARD_SHELF_IMAGES: Readonly<Record<string, ProductImage>> = {
     src: rewardIphoneDuo,
     alt: "iPhone Duo — paired midnight devices against a concrete studio wall",
     fillFrame: true,
+    objectPosition: "50% 50%",
   },
   ps5: {
     src: rewardPs5,
     alt: "PS5 Black Edition — console and DualSense in a bronze-lit studio field",
     fillFrame: true,
+    objectPosition: "68% 50%",
   },
   // Official Jason and Lucia rooftop key art from https://www.rockstargames.com/VI/media/artwork-wallpapers
   "gta-vi": {
     src: rewardGtaVi,
     alt: "Grand Theft Auto VI — official Jason and Lucia rooftop artwork from Rockstar Games",
     fillFrame: true,
+    objectPosition: "50% 42%",
   },
 };
 

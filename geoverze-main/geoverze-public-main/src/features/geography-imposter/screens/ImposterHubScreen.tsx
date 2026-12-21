@@ -27,7 +27,7 @@ const HOW_IT_WORKS = [
   {
     title: "Secret Words",
     icon: Eye,
-    body: "Each player secretly receives a geography word — everyone gets the same one except one player (the imposter) who gets a related but different word.",
+    body: "Each player secretly receives a word — pizza, a penguin, Paris, a robot, or something weirder. Everyone gets the same one except the imposter, who gets a related but different word.",
   },
   {
     title: "Give Your Clue",

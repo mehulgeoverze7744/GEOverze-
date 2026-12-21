@@ -22,7 +22,7 @@ export const GAME_TYPES: readonly GameType[] = [
   {
     id: "draw-guess",
     title: "Draw & Guess",
-    description: "Draw countries, landmarks, flags and geography clues while others guess.",
+    description: "Draw everyday objects, animals, food, professions, landmarks and wild cards while others guess.",
     emoji: "🎨",
     art: "draw-guess",
     tags: ["Party", "Live"],
@@ -35,7 +35,7 @@ export const GAME_TYPES: readonly GameType[] = [
   {
     id: "geography-imposter",
     title: "GeoSus",
-    description: "Find the imposter using geography clues before they fool everyone.",
+    description: "Find the imposter using short clues — the secret word might be pizza, a penguin, or Paris.",
     emoji: "🕵️‍♂️",
     art: "geography-imposter",
     tags: ["Social", "Deduction"],

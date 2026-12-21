@@ -56,9 +56,9 @@ function RewardStorefrontGrid({ products }: { products: readonly StoreCatalogueP
   if (listed.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+    <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
       {listed.map((product) => (
-        <div key={product.slug} className="flex min-h-0 min-w-0 w-full">
+        <div key={product.slug} className="flex h-full min-h-0 min-w-0 w-full">
           {renderCard(product)}
         </div>
       ))}
@@ -86,7 +86,7 @@ function RewardCarousel({
         <div
           key={product.slug}
           data-rail-item
-          className="w-[min(82vw,18rem)] shrink-0 snap-start sm:w-[18rem]"
+          className="flex h-full w-[min(82vw,18rem)] shrink-0 snap-start sm:w-[18rem]"
         >
           {renderCard(product)}
         </div>

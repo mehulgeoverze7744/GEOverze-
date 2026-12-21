@@ -1,14 +1,10 @@
+import { PARTY_WORD_CATEGORIES } from "@/features/play/data/partyWordCategories";
+
 import type { DrawCategory, DrawDifficulty } from "../types";
 
 /** Client-facing category labels only — the actual word bank lives server-side. */
-export const DRAW_CATEGORY_OPTIONS: readonly { id: DrawCategory; label: string }[] = [
-  { id: "geography_countries", label: "Geography & Countries" },
-  { id: "capitals_flags", label: "Capitals & Flags" },
-  { id: "landmarks_monuments", label: "Landmarks & Monuments" },
-  { id: "maps_physical", label: "Maps & Physical Geography" },
-  { id: "space_astronomy", label: "Space & Astronomy" },
-  { id: "planets_universe", label: "Planets & The Universe" },
-] as const;
+export const DRAW_CATEGORY_OPTIONS: readonly { id: DrawCategory; label: string }[] =
+  PARTY_WORD_CATEGORIES.map((category) => ({ id: category.id, label: category.label }));
 
 export const DRAW_DIFFICULTY_OPTIONS: readonly { id: DrawDifficulty; label: string }[] = [
   { id: "easy", label: "Easy" },

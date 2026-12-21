@@ -168,6 +168,20 @@ export function CluePhasePanel({ roomState, myUserId, onStateUpdate }: CluePhase
             <Mic className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden />
             Your turn — give a clue!
           </div>
+          {private_info?.clue_hints && private_info.clue_hints.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {private_info.clue_hints.map((hint) => (
+                <button
+                  key={hint}
+                  type="button"
+                  onClick={() => setClueInput(hint)}
+                  className="rounded-full border border-[#2563EB]/20 bg-white px-2.5 py-1 text-[0.72rem] font-medium text-[#2563EB] transition-colors hover:border-[#2563EB]/40 hover:bg-[#2563EB]/5"
+                >
+                  {hint}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <div className="flex gap-2">
             <input
               className="flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#667085]/50 focus:border-[#2563EB]/40 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
@@ -191,7 +205,7 @@ export function CluePhasePanel({ roomState, myUserId, onStateUpdate }: CluePhase
             </GeoButton>
           </div>
           <p className={`text-[0.72rem] ${geosus.muted}`}>
-            Do not say the word itself. Max 120 characters.
+            Do not say the word itself. Hints are for your word only. Max 120 characters.
           </p>
         </div>
       )}

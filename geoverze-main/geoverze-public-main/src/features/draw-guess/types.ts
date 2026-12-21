@@ -1,13 +1,9 @@
+import type { PartyWordCategory } from "@/features/play/data/partyWordCategories";
+
 /** Server-controlled Draw & Guess room lifecycle. */
 export type DrawRoomStatus = "waiting" | "ready" | "playing" | "completed" | "cancelled";
 
-export type DrawCategory =
-  | "geography_countries"
-  | "capitals_flags"
-  | "landmarks_monuments"
-  | "maps_physical"
-  | "space_astronomy"
-  | "planets_universe";
+export type DrawCategory = PartyWordCategory;
 
 export type DrawDifficulty = "easy" | "medium" | "hard";
 

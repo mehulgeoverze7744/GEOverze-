@@ -1354,9 +1354,11 @@ export type Database = {
           p_attempt_id: string
           p_quiz_id: string
           p_question_id: string
+          p_play_mode?: string
         }
         Returns: Json
       }
+      solo_quiz_guided_question_count: { Args: never; Returns: number }
       assign_random_quiz: {
         Args: { p_category_id: string; p_difficulty: string }
         Returns: Json

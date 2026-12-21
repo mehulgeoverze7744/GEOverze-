@@ -71,6 +71,13 @@ describe("emojiLifelineErrorMessage", () => {
     );
   });
 
+  it("maps guided-question rejections", () => {
+    assert.match(
+      emojiLifelineErrorMessage({ message: "Lifeline is not available during guided questions" }),
+      /already included/i,
+    );
+  });
+
   it("maps insufficient credit exceptions", () => {
     assert.match(
       emojiLifelineErrorMessage({ message: "insufficient credit balance: available 0, requested 1" }),

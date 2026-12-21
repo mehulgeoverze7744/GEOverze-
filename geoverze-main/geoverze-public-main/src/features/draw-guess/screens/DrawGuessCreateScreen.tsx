@@ -1,18 +1,26 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
+  Briefcase,
   Check,
+  Clapperboard,
+  Cpu,
   Flag,
   Flame,
   Gamepad2,
   Globe2,
   Landmark,
+  Laugh,
   Map,
   Orbit,
+  PawPrint,
   Pencil,
+  Smartphone,
   Sparkles,
+  Tent,
   Trophy,
   Users,
+  UtensilsCrossed,
   Zap,
 } from "lucide-react";
 import { useState } from "react";
@@ -41,12 +49,20 @@ const ROUND_META: Record<1 | 3 | 5, { label: string; icon: typeof Zap }> = {
 };
 
 const DIFFICULTY_BLURB: Record<"easy" | "medium" | "hard", string> = {
-  easy: "Relaxed sketching",
-  medium: "A balanced challenge",
-  hard: "Think fast. Draw smart.",
+  easy: "Common objects, food, animals, and familiar activities",
+  medium: "Professions, entertainment, tech, and less obvious ideas",
+  hard: "Abstract concepts, unusual objects, and tricky associations",
 };
 
 const CATEGORY_ICON: Record<DrawCategory, typeof Globe2> = {
+  everyday_objects: Smartphone,
+  food_drinks: UtensilsCrossed,
+  animals_nature: PawPrint,
+  entertainment_pop: Clapperboard,
+  lifestyle_activities: Tent,
+  professions_people: Briefcase,
+  technology_gaming: Cpu,
+  funny_concepts: Laugh,
   geography_countries: Globe2,
   capitals_flags: Flag,
   landmarks_monuments: Landmark,

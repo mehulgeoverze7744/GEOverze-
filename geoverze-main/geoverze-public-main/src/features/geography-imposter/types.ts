@@ -1,3 +1,6 @@
+import type { PartyWordCategory } from "@/features/play/data/partyWordCategories";
+import { PARTY_WORD_CATEGORIES } from "@/features/play/data/partyWordCategories";
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Geography Imposter — TypeScript types
 // These mirror the Supabase schema defined in the GI-1 migration.
@@ -5,13 +8,7 @@
 
 export type ImpRoomStatus = "waiting" | "ready" | "playing" | "completed" | "cancelled";
 export type ImpGamePhase = "clue" | "discussion" | "voting" | "finalizing" | "reveal";
-export type ImpWordCategory =
-  | "geography_countries"
-  | "capitals_flags"
-  | "landmarks_monuments"
-  | "maps_physical"
-  | "space_astronomy"
-  | "planets_universe";
+export type ImpWordCategory = PartyWordCategory;
 export type ImpDifficulty = "easy" | "medium" | "hard";
 export type ImpPlayerRole = "regular" | "imposter";
 
@@ -90,6 +87,8 @@ export interface ImpChatMessage {
 export interface ImpPrivateInfo {
   role: ImpPlayerRole;
   received_word: string;
+  /** Short related hints for the caller's own word only. Never the other role's word. */
+  clue_hints?: string[];
 }
 
 // ── Vote status ──────────────────────────────────────────────────────────────
@@ -163,12 +162,11 @@ export interface ImpCategoryMeta {
 
 export const IMP_CATEGORIES: ImpCategoryMeta[] = [
   { value: null, label: "Mixed (All Categories)", emoji: "🌐" },
-  { value: "geography_countries", label: "Countries & Regions", emoji: "🗺️" },
-  { value: "capitals_flags", label: "Capitals & Flags", emoji: "🏛️" },
-  { value: "landmarks_monuments", label: "Landmarks & Monuments", emoji: "🗼" },
-  { value: "maps_physical", label: "Physical Geography", emoji: "⛰️" },
-  { value: "space_astronomy", label: "Space & Astronomy", emoji: "🔭" },
-  { value: "planets_universe", label: "Planets & Universe", emoji: "🪐" },
+  ...PARTY_WORD_CATEGORIES.map((category) => ({
+    value: category.id,
+    label: category.label,
+    emoji: category.emoji,
+  })),
 ];
 
 export const IMP_DIFFICULTIES: { value: ImpDifficulty; label: string }[] = [

@@ -892,6 +892,7 @@ export type Database = {
           turn_order: string[]
           turn_seconds: number
           used_word_ids: string[]
+          last_word_category: Database["public"]["Enums"]["draw_word_category"] | null
         }
         Insert: {
           categories?: Database["public"]["Enums"]["draw_word_category"][]
@@ -910,6 +911,7 @@ export type Database = {
           turn_order?: string[]
           turn_seconds?: number
           used_word_ids?: string[]
+          last_word_category?: Database["public"]["Enums"]["draw_word_category"] | null
         }
         Update: {
           categories?: Database["public"]["Enums"]["draw_word_category"][]
@@ -928,6 +930,7 @@ export type Database = {
           turn_order?: string[]
           turn_seconds?: number
           used_word_ids?: string[]
+          last_word_category?: Database["public"]["Enums"]["draw_word_category"] | null
         }
         Relationships: []
       }
@@ -1555,6 +1558,8 @@ export type Database = {
           room_code: string
           started_at: string | null
           status: Database["public"]["Enums"]["imp_room_status"]
+          used_pair_ids: string[]
+          last_word_category: Database["public"]["Enums"]["imp_word_category"] | null
         }
         Insert: {
           category?: Database["public"]["Enums"]["imp_word_category"] | null
@@ -1579,6 +1584,8 @@ export type Database = {
           room_code: string
           started_at?: string | null
           status?: Database["public"]["Enums"]["imp_room_status"]
+          used_pair_ids?: string[]
+          last_word_category?: Database["public"]["Enums"]["imp_word_category"] | null
         }
         Update: {
           category?: Database["public"]["Enums"]["imp_word_category"] | null
@@ -1603,6 +1610,8 @@ export type Database = {
           room_code?: string
           started_at?: string | null
           status?: Database["public"]["Enums"]["imp_room_status"]
+          used_pair_ids?: string[]
+          last_word_category?: Database["public"]["Enums"]["imp_word_category"] | null
         }
         Relationships: []
       }
@@ -1691,27 +1700,33 @@ export type Database = {
       imp_word_pairs: {
         Row: {
           actual_word: string
+          actual_clues: string[]
           category: Database["public"]["Enums"]["imp_word_category"]
           created_at: string
           difficulty: Database["public"]["Enums"]["imp_difficulty"]
           id: string
           imposter_word: string
+          imposter_clues: string[]
         }
         Insert: {
           actual_word: string
+          actual_clues?: string[]
           category: Database["public"]["Enums"]["imp_word_category"]
           created_at?: string
           difficulty: Database["public"]["Enums"]["imp_difficulty"]
           id?: string
           imposter_word: string
+          imposter_clues?: string[]
         }
         Update: {
           actual_word?: string
+          actual_clues?: string[]
           category?: Database["public"]["Enums"]["imp_word_category"]
           created_at?: string
           difficulty?: Database["public"]["Enums"]["imp_difficulty"]
           id?: string
           imposter_word?: string
+          imposter_clues?: string[]
         }
         Relationships: []
       }
@@ -4331,6 +4346,14 @@ export type Database = {
         | "completed"
         | "cancelled"
       draw_word_category:
+        | "everyday_objects"
+        | "food_drinks"
+        | "animals_nature"
+        | "entertainment_pop"
+        | "lifestyle_activities"
+        | "professions_people"
+        | "technology_gaming"
+        | "funny_concepts"
         | "geography_countries"
         | "capitals_flags"
         | "landmarks_monuments"
@@ -4347,6 +4370,14 @@ export type Database = {
         | "completed"
         | "cancelled"
       imp_word_category:
+        | "everyday_objects"
+        | "food_drinks"
+        | "animals_nature"
+        | "entertainment_pop"
+        | "lifestyle_activities"
+        | "professions_people"
+        | "technology_gaming"
+        | "funny_concepts"
         | "geography_countries"
         | "capitals_flags"
         | "landmarks_monuments"
@@ -4534,6 +4565,14 @@ export const Constants = {
         "cancelled",
       ],
       draw_word_category: [
+        "everyday_objects",
+        "food_drinks",
+        "animals_nature",
+        "entertainment_pop",
+        "lifestyle_activities",
+        "professions_people",
+        "technology_gaming",
+        "funny_concepts",
         "geography_countries",
         "capitals_flags",
         "landmarks_monuments",
@@ -4552,6 +4591,14 @@ export const Constants = {
         "cancelled",
       ],
       imp_word_category: [
+        "everyday_objects",
+        "food_drinks",
+        "animals_nature",
+        "entertainment_pop",
+        "lifestyle_activities",
+        "professions_people",
+        "technology_gaming",
+        "funny_concepts",
         "geography_countries",
         "capitals_flags",
         "landmarks_monuments",

@@ -97,7 +97,8 @@ export function ImposterCreateScreen() {
           <div className={geosusPanel()}>
             <h2 className={`text-[0.92rem] font-semibold ${geosus.text}`}>Difficulty</h2>
             <p className={`mt-1.5 text-[0.78rem] ${geosus.muted}`}>
-              Controls how similar the imposter's word will be to the real word.
+              Easy uses familiar objects and food. Medium leans on professions and entertainment.
+              Hard uses abstract or unusual pairs. The imposter still gets a related decoy word.
             </p>
             <div className="mt-3 flex gap-2">
               {IMP_DIFFICULTIES.map((d) => (
@@ -117,7 +118,7 @@ export function ImposterCreateScreen() {
           <div className={geosusPanel()}>
             <h2 className={`text-[0.92rem] font-semibold ${geosus.text}`}>Category</h2>
             <p className={`mt-1.5 text-[0.78rem] ${geosus.muted}`}>
-              Leave on Mixed to draw from all geography topics.
+              Leave on Mixed to draw from objects, food, animals, entertainment, geography, and more.
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {IMP_CATEGORIES.map((cat) => (

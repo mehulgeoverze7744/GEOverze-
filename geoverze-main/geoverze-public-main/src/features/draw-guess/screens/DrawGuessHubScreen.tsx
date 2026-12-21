@@ -57,11 +57,12 @@ export function DrawGuessHubScreen() {
             Draw &amp; Guess
           </MetaChip>
           <h1 className="mt-5 text-[clamp(1.8rem,4vw,2.8rem)] font-semibold leading-[1.08] tracking-tight text-foreground">
-            Draw the world together
+            Draw anything. Guess everything.
           </h1>
           <p className="mt-4 text-[0.9rem] leading-relaxed text-foreground/60">
-            Take turns drawing geography clues while your friends race to guess. Create a private
-            room or join one with a six-character code.
+            Take turns drawing pizza, penguins, detectives, landmarks, or something completely
+            unexpected while friends race to guess. Create a private room or join with a six-character
+            code.
           </p>
         </AnimatedSection>
 

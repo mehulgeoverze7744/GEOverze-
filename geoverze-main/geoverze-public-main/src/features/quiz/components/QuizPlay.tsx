@@ -13,11 +13,14 @@ import { useQuizStore, type QuizMode } from "@/stores/quizStore";
 import { activateEmojiQuizLifeline } from "../data/activateEmojiLifeline";
 import type { Choice, QuizSet } from "../data/types";
 import { isEmojiRebusMedia } from "../lib/emojiMedia";
+import { gradeEmojiLifelineAnswer, lifelineOptionsForQuestion } from "../lib/emojiLifeline";
 import {
-  gradeEmojiLifelineAnswer,
-  isEmojiLifelineEligible,
-  lifelineOptionsForQuestion,
-} from "../lib/emojiLifeline";
+  SOLO_GUIDED_QUESTION_COUNT,
+  isSoloQuizPlayMode,
+  shouldAutoShowSoloOptions,
+  shouldChargeForOptionReveal,
+  soloQuizPhaseForIndex,
+} from "../lib/soloQuizProgression";
 import { loadQuizRun, saveQuizRun } from "../lib/quizRunPersist";
 import { resolveMediaSrcSync } from "../lib/mediaUrl";
 import { correctLabels, isCorrect, isPlayable } from "../lib/session";
@@ -84,7 +87,16 @@ export function QuizPlay({
   >({});
 
   const lifelineRevealed = lifelineRevealedIds.includes(question.id);
-  const lifelineEligible = isEmojiLifelineEligible(set.id, question);
+  const soloPhase = isSoloQuizPlayMode(mode) ? soloQuizPhaseForIndex(index) : null;
+  const guidedAutoOptions = shouldAutoShowSoloOptions(mode, index, question);
+  const paidLifeline = shouldChargeForOptionReveal(mode, index, question, set.id);
+  const optionsVisible = guidedAutoOptions || (paidLifeline && lifelineRevealed);
+  const displayOptions = useMemo(() => {
+    const cached = lifelineOptionsByQuestion[question.id];
+    if (cached) return cached;
+    if (optionsVisible) return lifelineOptionsForQuestion(question, set.questions);
+    return null;
+  }, [lifelineOptionsByQuestion, optionsVisible, question, set.questions]);
 
   const { requestExit } = useGameExit();
   useGameExitGuard({ when: quizStatus === "active", onQuit: onExit, handlesNavigation: true });
@@ -97,16 +109,16 @@ export function QuizPlay({
   }, [attemptId, persistScope]);
 
   useEffect(() => {
-    if (!lifelineRevealed || lifelineOptionsByQuestion[question.id]) return;
+    if (!displayOptions || lifelineOptionsByQuestion[question.id]) return;
     setLifelineOptionsByQuestion((prev) => ({
       ...prev,
-      [question.id]: lifelineOptionsForQuestion(question, set.questions),
+      [question.id]: displayOptions,
     }));
-  }, [lifelineOptionsByQuestion, lifelineRevealed, question, set.questions]);
+  }, [displayOptions, lifelineOptionsByQuestion, question.id]);
 
   const activateLifeline = useCallback(async () => {
     if (useQuizStore.getState().status !== "active") return;
-    if (!lifelineEligible || lifelineRevealed || lifelineInFlightRef.current) return;
+    if (!paidLifeline || lifelineRevealed || lifelineInFlightRef.current) return;
     if (!signedIn || !user?.id) {
       toast.error("Sign in to use Smart Lifeline.");
       return;
@@ -120,6 +132,7 @@ export function QuizPlay({
         attemptId,
         quizId: set.id,
         questionId: question.id,
+        playMode: mode,
       });
       if (result.insufficient_credits) {
         toast.error("You don't have enough credits to use this lifeline.");
@@ -154,7 +167,8 @@ export function QuizPlay({
     }
   }, [
     attemptId,
-    lifelineEligible,
+    mode,
+    paidLifeline,
     lifelineRevealed,
     question,
     set.id,
@@ -199,16 +213,16 @@ export function QuizPlay({
   const isLast = index >= total - 1;
 
   const gradeCurrent = useCallback(() => {
-    if (lifelineEligible) {
+    if (paidLifeline || guidedAutoOptions) {
       return gradeEmojiLifelineAnswer(
         question,
         value,
-        lifelineRevealed,
-        lifelineOptionsByQuestion[question.id] ?? [],
+        optionsVisible,
+        displayOptions ?? [],
       );
     }
     return isCorrect(question, value);
-  }, [lifelineEligible, lifelineOptionsByQuestion, lifelineRevealed, question, value]);
+  }, [displayOptions, guidedAutoOptions, optionsVisible, paidLifeline, question, value]);
 
   const commit = useCallback(
     (skipped: boolean) => {
@@ -255,10 +269,10 @@ export function QuizPlay({
       }
       if (locked || !/^[1-9]$/.test(event.key)) return;
       const slot = Number(event.key) - 1;
-      if (lifelineEligible && !lifelineRevealed) return;
+      if (paidLifeline && !lifelineRevealed) return;
       const options =
-        lifelineEligible && lifelineRevealed
-          ? (lifelineOptionsByQuestion[question.id] ?? []).map((o) => o.id)
+        optionsVisible
+          ? (displayOptions ?? []).map((o) => o.id)
           : question.type === "single" || question.type === "multiple" || question.type === "image"
           ? question.options.map((o) => o.id)
           : question.type === "boolean"
@@ -283,9 +297,10 @@ export function QuizPlay({
     advance,
     canCheck,
     commit,
-    lifelineEligible,
-    lifelineOptionsByQuestion,
+    displayOptions,
     lifelineRevealed,
+    optionsVisible,
+    paidLifeline,
     locked,
     question,
   ]);
@@ -329,6 +344,25 @@ export function QuizPlay({
     >
       <div className={cn("pt-5 sm:pt-8", sidebar && "grid gap-6 lg:grid-cols-[1fr_18rem]")}>
         <div>
+          {soloPhase ? (
+            <div
+              className={cn(
+                "mb-4 overflow-hidden rounded-2xl border px-4 py-3 transition-colors duration-500",
+                soloPhase === "challenge"
+                  ? "border-amber-200/80 bg-amber-50"
+                  : "border-[#E2E8F0] bg-[#F8FAFC]",
+              )}
+            >
+              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[#2b74c4]">
+                {soloPhase === "guided" ? "Guided mode" : "Challenge mode"}
+              </p>
+              <p className="mt-1 text-[0.8rem] leading-relaxed text-[#475569]">
+                {soloPhase === "guided"
+                  ? `Questions 1–${SOLO_GUIDED_QUESTION_COUNT} include four answer options at no credit cost.`
+                  : "Type your answer, or spend 1 credit to reveal four options. Manual answering stays free."}
+              </p>
+            </div>
+          ) : null}
           <QuestionRenderer
             key={question.id}
             quizId={set.id}
@@ -339,14 +373,16 @@ export function QuizPlay({
               if (!locked) setValue(nextValue);
             }}
             emojiLifeline={
-              lifelineEligible
+              paidLifeline || guidedAutoOptions
                 ? {
-                    revealed: lifelineRevealed,
+                    revealed: optionsVisible,
                     activating: lifelineActivating,
                     credits: signedIn ? credits : null,
                     signedIn,
-                    shuffledOptions: lifelineOptionsByQuestion[question.id] ?? null,
+                    shuffledOptions: displayOptions,
                     onReveal: () => void activateLifeline(),
+                    hidePaidPrompt: guidedAutoOptions,
+                    showTypeInput: paidLifeline,
                   }
                 : null
             }
