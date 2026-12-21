@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { GeoButton } from "@/components/shared";
 import { RoomCreateQuizPicker } from "@/features/play/components/RoomCreateQuizPicker";
+import { rememberPlayExitOrigin } from "@/features/play/exit";
 import { createMultiplayerRoom } from "../data/multiplayerRoomApi";
 import {
   DEFAULT_MULTIPLAYER_CAPACITY,
@@ -23,9 +24,10 @@ export function MultiplayerCreateScreen() {
     setCreatingId(quizId);
     try {
       const state = await createMultiplayerRoom(quizId, maxPlayers);
+      if (category) rememberPlayExitOrigin({ categoryId: category, mode: "multiplayer" });
       navigate({
         to: "/play/multiplayer/room",
-        search: { room: state.room.id, code: state.room.room_code },
+        search: { room: state.room.id, code: state.room.room_code, category },
       });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not create room");

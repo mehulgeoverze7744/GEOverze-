@@ -101,6 +101,7 @@ export function ActiveGameExitProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const handleStay = useCallback(() => {
+    if (quittingRef.current) return;
     blockerResetRef.current?.();
     closeDialog();
   }, [closeDialog]);
@@ -110,7 +111,9 @@ export function ActiveGameExitProvider({ children }: { children: ReactNode }) {
     quittingRef.current = true;
     setQuitting(true);
     const proceed = blockerProceedRef.current;
+    const resetBlocker = blockerResetRef.current;
     const after = afterQuitRef.current;
+    const handlesNavigation = Boolean(guardRef.current?.handlesNavigation);
     afterQuitRef.current = null;
     blockerProceedRef.current = null;
     blockerResetRef.current = null;
@@ -119,7 +122,10 @@ export function ActiveGameExitProvider({ children }: { children: ReactNode }) {
       if (guard?.isActive()) {
         await guard.onQuit();
       }
-      if (proceed) {
+      if (handlesNavigation) {
+        // Cancel the blocked history change so onQuit's category navigation wins.
+        resetBlocker?.();
+      } else if (proceed) {
         proceed();
       } else {
         await after?.();
@@ -152,6 +158,7 @@ export function ActiveGameExitProvider({ children }: { children: ReactNode }) {
     withResolver: true,
     enableBeforeUnload: guardActive,
     shouldBlockFn: ({ current, next }) => {
+      if (quittingRef.current) return false;
       if (!guardRef.current?.isActive()) return false;
       if (isAllowedPlayFlowNavigation(current.pathname, next.pathname)) return false;
       return current.pathname !== next.pathname;

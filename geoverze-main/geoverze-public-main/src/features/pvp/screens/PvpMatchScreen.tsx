@@ -15,7 +15,7 @@ import { selectUser, useAuthStore } from "@/stores/authStore";
 import { refreshProgression } from "@/lib/supabase/auth-sync";
 import { useQuizStore } from "@/stores/quizStore";
 import { clearQuizRun, loadQuizRun, saveQuizRun } from "@/features/quiz/lib/quizRunPersist";
-import { useGameExitGuard } from "@/features/play/exit";
+import { quitPlaySession, rememberPlayExitOrigin, resolvePlayExitCategory, useGameExitGuard } from "@/features/play/exit";
 import { PvpMatchResult } from "../components/PvpMatchResult";
 import { PvpOpponentPanel } from "../components/PvpOpponentPanel";
 import { submitPvpAttempt } from "../data/pvpRoomApi";
@@ -25,6 +25,7 @@ import type { PvpRoomState } from "../types";
 type PvpMatchScreenProps = {
   roomId: string | undefined;
   code: string | undefined;
+  category?: string;
   state: PvpRoomState | null;
   loading: boolean;
   error: string | null;
@@ -35,6 +36,7 @@ type PvpMatchScreenProps = {
 export function PvpMatchScreen({
   roomId,
   code,
+  category,
   state,
   loading,
   error,
@@ -52,7 +54,6 @@ export function PvpMatchScreen({
   const finishedAt = useQuizStore((s) => s.finishedAt);
   const start = useQuizStore((s) => s.start);
   const hydrate = useQuizStore((s) => s.hydrate);
-  const reset = useQuizStore((s) => s.reset);
   const index = useQuizStore((s) => s.index);
 
   const [submitting, setSubmitting] = useState(false);
@@ -68,12 +69,29 @@ export function PvpMatchScreen({
   const opponentSubmitted = Boolean(opponent?.submitted_at);
   const rewardsSettled = Boolean(state?.room.rewards_settled_at);
 
+  const quitMatch = useCallback(async () => {
+    const target = await quitPlaySession({
+      mode: "pvp",
+      persistScope: roomId ? `pvp:${roomId}` : `pvp:${set?.id ?? "unknown"}`,
+      roomId,
+      searchCategory: category,
+      quizCategoryId: set?.categoryId,
+    });
+    await navigate({ ...target, replace: true });
+  }, [category, navigate, roomId, set?.categoryId, set?.id]);
+
+  useEffect(() => {
+    const categoryId = resolvePlayExitCategory({
+      searchCategory: category,
+      quizCategoryId: set?.categoryId,
+      mode: "pvp",
+    });
+    if (categoryId) rememberPlayExitOrigin({ categoryId, mode: "pvp" });
+  }, [category, set?.categoryId]);
+
   useGameExitGuard({
     when: state?.room.status === "playing" && quizStatus !== "active",
-    onQuit: () => {
-      reset();
-      void navigate({ to: "/play/pvp" });
-    },
+    onQuit: () => void quitMatch(),
     handlesNavigation: true,
   });
 
@@ -305,10 +323,7 @@ export function PvpMatchScreen({
       onFinish={() => {
         /* finish() is called inside QuizPlay; submission effect handles RPC */
       }}
-      onExit={() => {
-        reset();
-        void navigate({ to: "/play/pvp" });
-      }}
+      onExit={() => quitMatch()}
     />
   );
 }

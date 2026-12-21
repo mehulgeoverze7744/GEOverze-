@@ -1,15 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { parseRoomPlaySearch } from "@/features/play/exit";
 import { PvpRoomScreen } from "@/features/pvp";
 
 const t = "PvP Room — GVRZE";
 const d = "Private GVRZE PvP room with lobby, ready states, and synchronized match start.";
 
 export const Route = createFileRoute("/play/pvp/room")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    room: typeof search["room"] === "string" ? search["room"] : undefined,
-    code: typeof search["code"] === "string" ? search["code"] : undefined,
-  }),
+  validateSearch: parseRoomPlaySearch,
   head: () => ({
     meta: [
       { title: t },

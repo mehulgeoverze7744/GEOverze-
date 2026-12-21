@@ -55,6 +55,10 @@ import {
   GSTORE_PAYMENT_OPTION_KEY,
 } from "./gstoreDualPricing";
 import { computeMembershipDiscountMinor } from "./membershipDiscount";
+import {
+  mapCustomerShipmentEvents,
+  type GstoreCustomerShipmentDetail,
+} from "./gstoreCustomerShipment";
 import type { GstoreShipmentSnapshot } from "./gstoreOrderShipment";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -176,28 +180,42 @@ function makeServiceRoleClient(): SupabaseClient {
 
 async function loadLatestGstoreShipmentForOrder(
   orderId: string,
-): Promise<GstoreShipmentSnapshot | null> {
+): Promise<GstoreCustomerShipmentDetail | null> {
   try {
     const svc = makeServiceRoleClient();
     const { data, error } = await svc
       .from("gstore_shipments")
-      .select("awb, courier_name, tracking_url, shipment_status")
+      .select("id, awb, courier_name, tracking_url, shipment_status, last_tracking_event")
       .eq("order_id", orderId)
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
     if (error || !data) return null;
     const row = data as {
+      id?: string;
       awb?: string | null;
       courier_name?: string | null;
       tracking_url?: string | null;
       shipment_status?: string | null;
+      last_tracking_event?: string | null;
     };
+    const shipmentId = row.id;
+    let tracking_events: GstoreCustomerShipmentDetail["tracking_events"] = [];
+    if (shipmentId) {
+      const { data: eventRows } = await svc
+        .from("gstore_shipment_events")
+        .select("id, status, event_description, event_timestamp, created_at")
+        .eq("shipment_id", shipmentId)
+        .order("event_timestamp", { ascending: true });
+      tracking_events = mapCustomerShipmentEvents(eventRows ?? []);
+    }
     return {
       awb: row.awb?.trim() ? row.awb.trim() : null,
       courier_name: row.courier_name?.trim() ? row.courier_name.trim() : null,
       tracking_url: row.tracking_url?.trim() ? row.tracking_url.trim() : null,
       shipment_status: row.shipment_status?.trim() ? row.shipment_status.trim() : null,
+      last_tracking_event: row.last_tracking_event?.trim() ? row.last_tracking_event.trim() : null,
+      tracking_events,
     };
   } catch {
     return null;
@@ -780,7 +798,7 @@ export type GstoreOrderDetail = GstoreOrderRow & {
   tax_minor:        number;
   discount_minor:   number;
   latest_payment_id: string | null;
-  shipment: GstoreShipmentSnapshot | null;
+  shipment: GstoreCustomerShipmentDetail | null;
 };
 
 export const getGstoreOrderDetailFn = createServerFn({ method: "GET" })
@@ -1274,7 +1292,7 @@ export type GuestOrderRow = {
   shipping_country: string;
   is_mock: boolean;
   created_at: string;
-  shipment: GstoreShipmentSnapshot | null;
+  shipment: GstoreCustomerShipmentDetail | null;
   items: Array<{
     id: string;
     product_name: string;

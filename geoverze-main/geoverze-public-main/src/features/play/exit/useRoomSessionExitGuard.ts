@@ -6,6 +6,7 @@ import { useGameExitGuard } from "./ActiveGameExitProvider";
 export function useRoomSessionExitGuard(options: {
   when: boolean;
   onLeaveRoom: () => void | Promise<void>;
+  handlesNavigation?: boolean;
 }) {
   const onQuit = useCallback(async () => {
     await options.onLeaveRoom();
@@ -14,5 +15,6 @@ export function useRoomSessionExitGuard(options: {
   useGameExitGuard({
     when: options.when,
     onQuit,
+    handlesNavigation: options.handlesNavigation,
   });
 }

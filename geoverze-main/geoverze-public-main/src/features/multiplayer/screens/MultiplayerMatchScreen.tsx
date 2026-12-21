@@ -9,7 +9,7 @@ import { GeoButton, SectionContainer } from "@/components/shared";
 import { dashboardQuizAttemptsQueryKey } from "@/features/dashboard/hooks/useDashboardQuizAttempts";
 import { quizProgressStatsQueryKey } from "@/features/dashboard/hooks/useQuizProgressStats";
 import { streakStatsQueryKey } from "@/features/progression/data/fetchStreakStats";
-import { useGameExitGuard } from "@/features/play/exit";
+import { quitPlaySession, rememberPlayExitOrigin, resolvePlayExitCategory, useGameExitGuard } from "@/features/play/exit";
 import { QuizPlay } from "@/features/quiz/components/QuizPlay";
 import { useQuizSet } from "@/features/quiz";
 import { buildAnswerPayload } from "@/features/pvp/lib/buildAnswerPayload";
@@ -25,6 +25,7 @@ import type { MultiplayerRoomState } from "../types";
 type MultiplayerMatchScreenProps = {
   roomId: string | undefined;
   code: string | undefined;
+  category?: string;
   state: MultiplayerRoomState | null;
   loading: boolean;
   error: string | null;
@@ -35,6 +36,7 @@ type MultiplayerMatchScreenProps = {
 export function MultiplayerMatchScreen({
   roomId,
   code,
+  category,
   state,
   loading,
   error,
@@ -52,7 +54,6 @@ export function MultiplayerMatchScreen({
   const finishedAt = useQuizStore((s) => s.finishedAt);
   const start = useQuizStore((s) => s.start);
   const hydrate = useQuizStore((s) => s.hydrate);
-  const reset = useQuizStore((s) => s.reset);
   const index = useQuizStore((s) => s.index);
 
   const [submitting, setSubmitting] = useState(false);
@@ -69,12 +70,29 @@ export function MultiplayerMatchScreen({
   const submittedCount = state?.participants.filter((p) => Boolean(p.submitted_at)).length ?? 0;
   const othersStillPlaying = youSubmitted && !roomCompleted && submittedCount < activeCount;
 
+  const quitMatch = useCallback(async () => {
+    const target = await quitPlaySession({
+      mode: "multiplayer",
+      persistScope: roomId ? `multiplayer:${roomId}` : `multiplayer:${set?.id ?? "unknown"}`,
+      roomId,
+      searchCategory: category,
+      quizCategoryId: set?.categoryId,
+    });
+    await navigate({ ...target, replace: true });
+  }, [category, navigate, roomId, set?.categoryId, set?.id]);
+
+  useEffect(() => {
+    const categoryId = resolvePlayExitCategory({
+      searchCategory: category,
+      quizCategoryId: set?.categoryId,
+      mode: "multiplayer",
+    });
+    if (categoryId) rememberPlayExitOrigin({ categoryId, mode: "multiplayer" });
+  }, [category, set?.categoryId]);
+
   useGameExitGuard({
     when: state?.room.status === "playing" && quizStatus !== "active",
-    onQuit: () => {
-      reset();
-      void navigate({ to: "/play/multiplayer" });
-    },
+    onQuit: () => void quitMatch(),
     handlesNavigation: true,
   });
 
@@ -306,10 +324,7 @@ export function MultiplayerMatchScreen({
       onFinish={() => {
         /* finish() is called inside QuizPlay; submission effect handles RPC */
       }}
-      onExit={() => {
-        reset();
-        void navigate({ to: "/play/multiplayer" });
-      }}
+      onExit={() => quitMatch()}
     />
   );
 }

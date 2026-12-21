@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { RoomCreateQuizPicker } from "@/features/play/components/RoomCreateQuizPicker";
+import { rememberPlayExitOrigin } from "@/features/play/exit";
 import { createPvpRoom } from "../data/pvpRoomApi";
 
 /** /play/pvp/create — browse categories, pick a quiz, create a private room. */
@@ -15,9 +16,10 @@ export function PvpCreateScreen() {
     setCreatingId(quizId);
     try {
       const state = await createPvpRoom(quizId);
+      if (category) rememberPlayExitOrigin({ categoryId: category, mode: "pvp" });
       navigate({
         to: "/play/pvp/room",
-        search: { room: state.room.id, code: state.room.room_code },
+        search: { room: state.room.id, code: state.room.room_code, category },
       });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not create room");

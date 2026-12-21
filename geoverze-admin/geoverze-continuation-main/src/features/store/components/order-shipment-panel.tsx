@@ -17,6 +17,7 @@ import {
 import { fetchGstoreShiprocketLiveMode } from "@/features/commerce/gstoreShipmentServerBridge";
 import { formatShipmentDetailItemLabel } from "@/features/store/orderLineDisplayLabel";
 import { getShipmentActionDecision } from "@/features/store/shipmentActionPolicy";
+import { formatAdminShipmentPhaseLabel } from "@/features/store/shipmentStatus";
 import type { FulfillmentRow, GstoreShipmentAction } from "@/features/store/shipment-types";
 import {
   InternalPendingShipmentCallout,
@@ -164,7 +165,22 @@ export function OrderShipmentPanel({
         <InspectorField label="Customer" value={String(order["customer_name"] ?? "—")} />
         <InspectorField label="Email" value={String(order["customer_email"] ?? "—")} />
         <InspectorField label="Shipping address" value={shippingAddress || "—"} />
-        <InspectorField label="Shipment status" value={<Badge variant="secondary">{shipmentStatus.replace(/_/g, " ")}</Badge>} />
+        <InspectorField
+          label="Shipment status"
+          value={
+            <div className="flex flex-col gap-1">
+              <Badge variant="secondary">{shipmentStatus.replace(/_/g, " ")}</Badge>
+              <span className="text-xs text-muted-foreground">
+                {formatAdminShipmentPhaseLabel({
+                  shipmentStatus,
+                  awb: awbValue,
+                  providerOrderId: providerOrderId != null ? String(providerOrderId) : null,
+                  providerShipmentId: providerShipmentId != null ? String(providerShipmentId) : null,
+                })}
+              </span>
+            </div>
+          }
+        />
         <InspectorField label="Courier" value={String(shipment?.["courier_name"] ?? "—")} />
         <InspectorField
           label="AWB"

@@ -1,11 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { parseQuizPlaySearch } from "@/features/play/exit";
 import { QuizLobbyScreen } from "@/features/quiz";
 
 export const Route = createFileRoute("/play/quiz/")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    quiz: typeof search["quiz"] === "string" ? (search["quiz"] as string) : undefined,
-  }),
+  validateSearch: parseQuizPlaySearch,
   head: () => ({
     meta: [
       { title: "Quiz Lobby — GVRZE" },

@@ -27,7 +27,8 @@ test("GV-10032: paid order with shipment row but no AWB shows preparation in pro
     },
   });
   assert.equal(view.showTrackButton, false);
-  assert.equal(view.headline, "Shipment preparation in progress");
+  assert.equal(view.headline, "Shipment booking pending");
+  assert.match(view.detail ?? "", /Courier booking is not complete/i);
 });
 
 test("paid order with AWB but no tracking URL does not invent a link", () => {

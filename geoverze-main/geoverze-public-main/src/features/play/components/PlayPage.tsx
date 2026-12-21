@@ -15,11 +15,7 @@ import {
 import { useBookmarksStore } from "@/stores/bookmarksStore";
 import { getFeaturedCategories, type QuizCategory } from "../data/categories";
 import { GAME_MODES, isGameModeAvailable, type GameMode } from "../data/gameModes";
-import {
-  buildFeaturedHeroSlides,
-  buildPopularHeroSlides,
-  type FeaturedHeroSlide,
-} from "../data/featuredHero";
+import { buildFeaturedHeroSlides, buildPopularHeroSlides } from "../data/featuredHero";
 import { DISCOVERY_RAILS, type Quiz } from "../data/quizzes";
 import { usePublishedQuizzes } from "../hooks/usePublishedQuizzes";
 import { INITIAL_FILTERS, applyFilters, type PlayFilterState } from "../lib/filter";
@@ -61,36 +57,14 @@ export function PlayPage() {
   const patch = (next: Partial<PlayFilterState>) => setFilters((f) => ({ ...f, ...next }));
 
   /** Pre-run lobby for a specific published quiz id. */
-  const openQuizLobby = (quizId: string) =>
-    navigate({ to: "/play/quiz", search: { quiz: quizId } });
+  const openQuizLobby = (quizId: string, categoryId?: string) =>
+    navigate({ to: "/play/quiz", search: { quiz: quizId, category: categoryId } });
 
   /** Mode lobby — mode id is separate from quizzes.id (see /play/lobby). */
   const openModeLobby = (modeId: string) =>
     navigate({ to: "/play/lobby", search: { mode: modeId, quiz: undefined } });
 
-  const playQuiz = (quiz: Quiz) => openQuizLobby(quiz.id);
-  const playFeatured = (slide: FeaturedHeroSlide) => {
-    if (slide.action.kind === "quiz") {
-      openQuizLobby(slide.action.quizId);
-      return;
-    }
-    if (slide.action.to === "/play/draw-guess") {
-      navigate({ to: "/play/draw-guess" });
-      return;
-    }
-    if (slide.action.to === "/play/geosus") {
-      navigate({ to: "/play/geosus" });
-      return;
-    }
-    if (slide.action.to === "/play/catalogue") {
-      navigate({ to: "/play/catalogue" });
-      return;
-    }
-    navigate({
-      to: slide.action.to,
-      search: slide.action.search ?? { q: undefined, category: undefined },
-    });
-  };
+  const playQuiz = (quiz: Quiz) => openQuizLobby(quiz.id, quiz.categoryId);
   const playCategory = (category: QuizCategory) =>
     navigate({ to: "/play/search", search: { q: undefined, category: category.id } });
   const playMode = (mode: GameMode) => {
@@ -147,7 +121,6 @@ export function PlayPage() {
               <FeaturedCarousel
                 slides={featuredSlides}
                 popularSlides={popularSlides}
-                onPlay={playFeatured}
               />
             )}
           </AnimatedSection>

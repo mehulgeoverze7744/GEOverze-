@@ -4,7 +4,19 @@ import {
   buildGstoreShippingCustomerView,
   type GstoreShipmentSnapshot,
 } from "../lib/gstoreOrderShipment";
+import type { GstoreCustomerShipmentDetail } from "../lib/gstoreCustomerShipment";
 import { SF_UI_FONT } from "../storefront/storefront-ui";
+
+function formatEventTime(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  } catch {
+    return iso;
+  }
+}
 
 export function GstoreOrderShippingBlock({
   paymentStatus,
@@ -15,7 +27,7 @@ export function GstoreOrderShippingBlock({
   paymentStatus: string;
   orderStatus: string;
   trackingNumber: string | null;
-  shipment: GstoreShipmentSnapshot | null;
+  shipment: GstoreShipmentSnapshot | GstoreCustomerShipmentDetail | null;
 }) {
   const view = buildGstoreShippingCustomerView({
     payment_status: paymentStatus,
@@ -23,6 +35,10 @@ export function GstoreOrderShippingBlock({
     tracking_number: trackingNumber,
     shipment,
   });
+
+  const detailShipment = shipment as GstoreCustomerShipmentDetail | null;
+  const lastUpdate = detailShipment?.last_tracking_event?.trim() || null;
+  const events = detailShipment?.tracking_events ?? [];
 
   return (
     <div className={`mt-5 rounded-xl border border-[#ececec] bg-[#f7f8fa] px-4 py-4 ${SF_UI_FONT}`}>
@@ -33,9 +49,19 @@ export function GstoreOrderShippingBlock({
           {view.detail ? (
             <p className="mt-1 text-[12px] leading-relaxed text-[#6b7280]">{view.detail}</p>
           ) : null}
+          {view.courierName ? (
+            <p className="mt-2 text-[12px] text-[#4b5563]">
+              Courier: <span className="font-medium text-[#111827]">{view.courierName}</span>
+            </p>
+          ) : null}
           {view.awbLabel ? (
             <p className="mt-2 text-[12px] text-[#4b5563]">
               AWB: <span className="font-medium text-[#111827]">{view.awbLabel}</span>
+            </p>
+          ) : null}
+          {lastUpdate ? (
+            <p className="mt-2 text-[12px] text-[#4b5563]">
+              Latest update: <span className="text-[#111827]">{lastUpdate}</span>
             </p>
           ) : null}
           {view.showTrackButton && view.trackingUrl ? (
@@ -48,6 +74,25 @@ export function GstoreOrderShippingBlock({
               Track my order
               <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             </a>
+          ) : null}
+          {events.length > 0 ? (
+            <div className="mt-4 border-t border-[#e5e7eb] pt-3">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#6b7280]">
+                Tracking history
+              </p>
+              <ol className="mt-2 space-y-2">
+                {events.map((event) => (
+                  <li key={event.id} className="text-[12px] text-[#4b5563]">
+                    <span className="font-medium text-[#111827]">
+                      {event.description || event.status || "Update"}
+                    </span>
+                    <span className="mt-0.5 block text-[11px] text-[#9ca3af]">
+                      {formatEventTime(event.occurred_at)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
           ) : null}
         </div>
       </div>

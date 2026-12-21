@@ -682,6 +682,36 @@ export type Database = {
           },
         ]
       }
+      quiz_lifeline_activations: {
+        Row: {
+          attempt_id: string
+          created_at: string
+          id: string
+          question_id: string
+          quiz_id: string
+          revealed_options: Json
+          user_id: string
+        }
+        Insert: {
+          attempt_id: string
+          created_at?: string
+          id?: string
+          question_id: string
+          quiz_id: string
+          revealed_options?: Json
+          user_id: string
+        }
+        Update: {
+          attempt_id?: string
+          created_at?: string
+          id?: string
+          question_id?: string
+          quiz_id?: string
+          revealed_options?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
       quizzes: {
         Row: {
           art: string

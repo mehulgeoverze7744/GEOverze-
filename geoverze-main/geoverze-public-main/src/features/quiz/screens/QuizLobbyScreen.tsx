@@ -1,6 +1,7 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 
 import { PageShell } from "@/components/layout/PageShell";
+import { parsePlayCategoryParam, rememberPlayExitOrigin } from "@/features/play/exit";
 import { useQuizStore } from "@/stores/quizStore";
 import { QuizLayout } from "../components/QuizLayout";
 import { QuizLobby } from "../components/QuizLobby";
@@ -8,7 +9,7 @@ import { useQuizSet } from "../hooks/useQuizSet";
 
 /** Route screen for /play/quiz — the pre-run lobby. */
 export function QuizLobbyScreen() {
-  const { quiz } = useSearch({ from: "/play/quiz/" });
+  const { quiz, category } = useSearch({ from: "/play/quiz/" });
   const navigate = useNavigate();
   const start = useQuizStore((s) => s.start);
   const { set, loading, error } = useQuizSet(quiz);
@@ -56,8 +57,13 @@ export function QuizLobbyScreen() {
         <QuizLobby
           set={set}
           onStart={() => {
+            const originCategory = parsePlayCategoryParam(category) ?? parsePlayCategoryParam(set.categoryId);
+            if (originCategory) rememberPlayExitOrigin({ categoryId: originCategory, mode: "solo" });
             start(set.id, "solo");
-            navigate({ to: "/play/quiz/solo", search: { quiz: set.id } });
+            navigate({
+              to: "/play/quiz/solo",
+              search: { quiz: set.id, category: originCategory },
+            });
           }}
         />
       </QuizLayout>

@@ -46,6 +46,7 @@ export type PvpLeaveResult = {
   room_id: string;
   left: boolean;
   cancelled: boolean;
+  already_left?: boolean;
 };
 
 export type PvpSubmitResult = {

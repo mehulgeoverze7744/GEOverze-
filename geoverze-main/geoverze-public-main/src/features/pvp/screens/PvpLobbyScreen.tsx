@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Clock, Copy, HelpCircle, Play, ShieldCheck, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -13,7 +13,6 @@ import { PlayerSlot, ReservedSlot } from "@/features/matchmaking/components/Play
 import { useQuizSet } from "@/features/quiz";
 import { selectUser, useAuthStore } from "@/stores/authStore";
 import { useGameExit } from "@/features/play/exit";
-import { leavePvpRoom } from "../data/pvpRoomApi";
 import type { PvpRoomState } from "../types";
 import { toMatchPlayer } from "../lib/participantMapper";
 
@@ -28,6 +27,8 @@ const STATUS_LABEL: Record<string, string> = {
 type PvpLobbyScreenProps = {
   roomId: string | undefined;
   code: string | undefined;
+  category?: string;
+  onConfirmLeave: () => void | Promise<void>;
   state: PvpRoomState | null;
   loading: boolean;
   error: string | null;
@@ -39,8 +40,8 @@ type PvpLobbyScreenProps = {
 
 /** Private PvP waiting lobby with live roster sync. */
 export function PvpLobbyScreen({
-  roomId,
   code,
+  onConfirmLeave,
   state,
   loading,
   error,
@@ -49,7 +50,6 @@ export function PvpLobbyScreen({
   toggleReady,
   startMatch,
 }: PvpLobbyScreenProps) {
-  const navigate = useNavigate();
   const { requestExit } = useGameExit();
   const user = useAuthStore(selectUser);
   const { set, loading: setLoading } = useQuizSet(state?.room.quiz_id);
@@ -84,16 +84,6 @@ export function PvpLobbyScreen({
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Could not copy room code");
-    }
-  };
-
-  const leaveRoom = async () => {
-    if (!roomId) return;
-    try {
-      await leavePvpRoom(roomId);
-      navigate({ to: "/play/pvp" });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not leave room");
     }
   };
 
@@ -274,11 +264,7 @@ export function PvpLobbyScreen({
                   variant="ghost"
                   size="md"
                   className="mt-3 w-full"
-                  onClick={() =>
-                    requestExit(() => {
-                      void navigate({ to: "/play/pvp", replace: true });
-                    })
-                  }
+                  onClick={() => requestExit(() => void onConfirmLeave())}
                 >
                   Leave room
                 </GeoButton>

@@ -32,7 +32,8 @@ export function CollectionDetailPage() {
     return pick([...collection.quizIds], catalog);
   }, [collection, catalog]);
 
-  const playQuiz = (quiz: Quiz) => navigate({ to: "/play/quiz", search: { quiz: quiz.id } });
+  const playQuiz = (quiz: Quiz) =>
+    navigate({ to: "/play/quiz", search: { quiz: quiz.id, category: quiz.categoryId } });
 
   if (!collection) {
     return (

@@ -1,32 +1,70 @@
-import { useSearch } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useCallback, useEffect } from "react";
 
-import { useRoomSessionExitGuard } from "@/features/play/exit";
+import {
+  parsePlayCategoryParam,
+  quitPlaySession,
+  rememberPlayExitOrigin,
+  useRoomSessionExitGuard,
+} from "@/features/play/exit";
+import { useQuizSet } from "@/features/quiz";
 import { RoomSyncBanner } from "@/features/rooms/components/RoomSyncBanner";
-import { leavePvpRoom } from "../data/pvpRoomApi";
 import { usePvpRoom } from "../hooks/usePvpRoom";
 import { PvpLobbyScreen } from "./PvpLobbyScreen";
 import { PvpMatchScreen } from "./PvpMatchScreen";
 
 /** /play/pvp/room — lobby while waiting/ready; match shell once playing. */
 export function PvpRoomScreen() {
-  const { room, code } = useSearch({ from: "/play/pvp/room" });
+  const { room, code, category } = useSearch({ from: "/play/pvp/room" });
+  const navigate = useNavigate();
   const { syncStatus, ...roomState } = usePvpRoom(room);
   const roomStatus = roomState.state?.room.status;
+  const { set } = useQuizSet(roomState.state?.room.quiz_id);
+  const resolvedCategory =
+    parsePlayCategoryParam(category) ?? parsePlayCategoryParam(set?.categoryId);
+
+  useEffect(() => {
+    if (!resolvedCategory) return;
+    rememberPlayExitOrigin({ categoryId: resolvedCategory, mode: "pvp" });
+    if (resolvedCategory === category) return;
+    void navigate({
+      to: "/play/pvp/room",
+      search: { room, code, category: resolvedCategory },
+      replace: true,
+    });
+  }, [category, code, navigate, resolvedCategory, room]);
+
+  const leaveToOrigin = useCallback(async () => {
+    const target = await quitPlaySession({
+      mode: "pvp",
+      persistScope: room ? `pvp:${room}` : "pvp",
+      roomId: room,
+      searchCategory: resolvedCategory,
+      quizCategoryId: set?.categoryId,
+    });
+    await navigate({ ...target, replace: true });
+  }, [navigate, resolvedCategory, room, set?.categoryId]);
+
   useRoomSessionExitGuard({
     when:
       Boolean(room && roomState.state) &&
       (roomStatus === "waiting" || roomStatus === "ready") &&
       !roomState.loading,
-    onLeaveRoom: async () => {
-      if (room) await leavePvpRoom(room);
-    },
+    onLeaveRoom: leaveToOrigin,
+    handlesNavigation: true,
   });
 
   const body =
     roomState.state?.room.status === "playing" || roomState.state?.room.status === "completed" ? (
-      <PvpMatchScreen roomId={room} code={code} {...roomState} />
+      <PvpMatchScreen roomId={room} code={code} category={resolvedCategory} {...roomState} />
     ) : (
-      <PvpLobbyScreen roomId={room} code={code} {...roomState} />
+      <PvpLobbyScreen
+        roomId={room}
+        code={code}
+        category={resolvedCategory}
+        onConfirmLeave={leaveToOrigin}
+        {...roomState}
+      />
     );
 
   return (

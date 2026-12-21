@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Check, Flag, SkipForward } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { GeoButton } from "@/components/shared";
@@ -8,6 +8,7 @@ import { useAccountCredits } from "@/lib/account/useAccountData";
 import { refreshProgression } from "@/lib/supabase/auth-sync";
 import { cn } from "@/lib/utils";
 import { selectIsSignedIn, selectUser, useAuthStore } from "@/stores/authStore";
+import { useProgressionStore } from "@/stores/progressionStore";
 import { useQuizStore, type QuizMode } from "@/stores/quizStore";
 import { activateEmojiQuizLifeline } from "../data/activateEmojiLifeline";
 import type { Choice, QuizSet } from "../data/types";
@@ -47,7 +48,7 @@ export function QuizPlay({
   set: QuizSet;
   mode: QuizMode;
   onFinish: () => void;
-  onExit: () => void;
+  onExit: () => void | Promise<void>;
   sidebar?: React.ReactNode;
 }) {
   const index = useQuizStore((s) => s.index);
@@ -73,6 +74,7 @@ export function QuizPlay({
   const [locked, setLocked] = useState(false);
   const [questionStart, setQuestionStart] = useState(() => Date.now());
   const [lifelineActivating, setLifelineActivating] = useState(false);
+  const lifelineInFlightRef = useRef(false);
   const [lifelineRevealedIds, setLifelineRevealedIds] = useState<string[]>(() => {
     const saved = loadQuizRun(persistScope);
     return saved?.lifelineRevealed ?? [];
@@ -103,13 +105,15 @@ export function QuizPlay({
   }, [lifelineOptionsByQuestion, lifelineRevealed, question, set.questions]);
 
   const activateLifeline = useCallback(async () => {
-    if (!lifelineEligible || lifelineRevealed || lifelineActivating) return;
+    if (useQuizStore.getState().status !== "active") return;
+    if (!lifelineEligible || lifelineRevealed || lifelineInFlightRef.current) return;
     if (!signedIn || !user?.id) {
       toast.error("Sign in to use Smart Lifeline.");
       return;
     }
     if (!attemptId) return;
 
+    lifelineInFlightRef.current = true;
     setLifelineActivating(true);
     try {
       const result = await activateEmojiQuizLifeline({
@@ -125,25 +129,31 @@ export function QuizPlay({
         toast.error("Could not activate lifeline. Please try again.");
         return;
       }
+      const player = useProgressionStore.getState().player;
+      useProgressionStore.getState().setPlayer({
+        ...player,
+        credits: result.new_balance,
+      });
       if (result.credits_spent > 0) {
         toast.success("Lifeline activated! 1 credit used.");
       }
-      void refreshProgression(user);
+      void refreshProgression(user.id);
       setLifelineRevealedIds((ids) =>
         ids.includes(question.id) ? ids : [...ids, question.id],
       );
       setLifelineOptionsByQuestion((prev) => ({
         ...prev,
-        [question.id]: lifelineOptionsForQuestion(question, set.questions),
+        [question.id]:
+          result.options ?? lifelineOptionsForQuestion(question, set.questions),
       }));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not activate lifeline.");
     } finally {
+      lifelineInFlightRef.current = false;
       setLifelineActivating(false);
     }
   }, [
     attemptId,
-    lifelineActivating,
     lifelineEligible,
     lifelineRevealed,
     question,
@@ -175,7 +185,9 @@ export function QuizPlay({
   }, [question.id, recorded]);
 
   const playable = isPlayable(question);
+  const sessionActive = quizStatus === "active";
   const canCheck =
+    sessionActive &&
     !locked &&
     playable &&
     value !== null &&
@@ -200,6 +212,7 @@ export function QuizPlay({
 
   const commit = useCallback(
     (skipped: boolean) => {
+      if (useQuizStore.getState().status !== "active") return;
       record({
         questionId: question.id,
         value: skipped ? null : value,
@@ -213,6 +226,7 @@ export function QuizPlay({
   );
 
   const advance = useCallback(() => {
+    if (useQuizStore.getState().status !== "active") return;
     if (isLast) {
       finish();
       onFinish();
@@ -228,6 +242,7 @@ export function QuizPlay({
   // 1-9 pick an option, Enter checks or advances.
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
+      if (useQuizStore.getState().status !== "active") return;
       const target = event.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
         if (event.key === "Enter" && canCheck) commit(false);

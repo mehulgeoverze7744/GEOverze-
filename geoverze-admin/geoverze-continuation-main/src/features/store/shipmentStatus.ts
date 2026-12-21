@@ -40,3 +40,31 @@ export function carrierBookedShipment(shipmentStatus: string): boolean {
     ACTIVE_SHIPMENT_STATUSES.has(shipmentStatus) && shipmentStatus !== "pending"
   );
 }
+
+const ADMIN_PHASE_LABELS: Record<string, string> = {
+  pending: "Internal pending",
+  created: "Carrier booked",
+  awb_assigned: "AWB assigned",
+  pickup_scheduled: "Pickup scheduled",
+  picked_up: "Picked up",
+  in_transit: "In transit",
+  out_for_delivery: "Out for delivery",
+  delivered: "Delivered",
+  failed: "Failed",
+  cancelled: "Cancelled",
+  exception: "Exception / return",
+};
+
+/** Admin-readable shipment phase (internal pending vs carrier-booked). */
+export function formatAdminShipmentPhaseLabel(input: {
+  shipmentStatus: string;
+  awb: string | null | undefined;
+  providerOrderId?: string | null;
+  providerShipmentId?: string | null;
+}): string {
+  if (isInternalPendingShipment(input)) {
+    return "Internal pending — shipment booking not sent to carrier";
+  }
+  const status = input.shipmentStatus?.trim() || "none";
+  return ADMIN_PHASE_LABELS[status] ?? status.replace(/_/g, " ");
+}

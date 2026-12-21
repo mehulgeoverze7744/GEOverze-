@@ -11,6 +11,9 @@ export type FeaturedHeroAction =
       search?: GameTypeSearch;
     };
 
+export type { FeaturedHeroDestination } from "./featuredHeroDestination";
+export { featuredHeroDestination } from "./featuredHeroDestination";
+
 export type FeaturedHeroSlide = {
   id: string;
   title: string;

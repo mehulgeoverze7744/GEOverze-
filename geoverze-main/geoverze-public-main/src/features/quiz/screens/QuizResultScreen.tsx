@@ -318,7 +318,10 @@ export function QuizResultScreen() {
       persistToAccount={Boolean(user?.id)}
       onPlayAgain={() => {
         start(set.id, mode ?? "solo");
-        navigate({ to: "/play/quiz/solo", search: { quiz: set.id } });
+        navigate({
+          to: "/play/quiz/solo",
+          search: { quiz: set.id, category: set.categoryId },
+        });
       }}
       {...(liveForThisQuiz || Object.keys(hydratedResult?.answers ?? {}).length > 0
         ? { reviewSearch: { quiz: set.id } }

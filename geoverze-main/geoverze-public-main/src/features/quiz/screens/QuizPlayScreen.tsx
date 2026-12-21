@@ -1,6 +1,7 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect } from "react";
 
+import { quitPlaySession, rememberPlayExitOrigin, resolvePlayExitCategory } from "@/features/play/exit";
 import { useQuizStore, type QuizMode } from "@/stores/quizStore";
 import { OpponentPanel } from "../components/OpponentPanel";
 import { QuizPlay } from "../components/QuizPlay";
@@ -18,15 +19,24 @@ type PlayRoute = "/play/quiz/solo" | "/play/quiz/pvp" | "/play/quiz/multiplayer"
  * opponent panel differ while the realtime service is still to come.
  */
 export function QuizPlayScreen({ mode, from }: { mode: QuizMode; from: PlayRoute }) {
-  const { quiz } = useSearch({ from });
+  const { quiz, category } = useSearch({ from });
   const navigate = useNavigate();
   const status = useQuizStore((s) => s.status);
   const quizId = useQuizStore((s) => s.quizId);
   const storeMode = useQuizStore((s) => s.mode);
   const start = useQuizStore((s) => s.start);
   const hydrate = useQuizStore((s) => s.hydrate);
-  const reset = useQuizStore((s) => s.reset);
   const { set, loading, error } = useQuizSet(quiz);
+
+  useEffect(() => {
+    const exitMode = mode === "pvp" || mode === "multiplayer" ? mode : "solo";
+    const categoryId = resolvePlayExitCategory({
+      searchCategory: category,
+      quizCategoryId: set?.categoryId,
+      mode: exitMode,
+    });
+    if (categoryId) rememberPlayExitOrigin({ categoryId, mode: exitMode });
+  }, [category, mode, set?.categoryId]);
 
   // Deep-linked or refreshed runs start cleanly rather than showing an empty state.
   // Guard on set being loaded — do not call start() until questions are available.
@@ -101,9 +111,15 @@ export function QuizPlayScreen({ mode, from }: { mode: QuizMode; from: PlayRoute
           },
         });
       }}
-      onExit={() => {
-        reset();
-        navigate({ to: "/play" });
+      onExit={async () => {
+        const exitMode = mode === "pvp" || mode === "multiplayer" ? mode : "solo";
+        const target = await quitPlaySession({
+          mode: exitMode,
+          persistScope: `${mode}:${set.id}`,
+          searchCategory: category,
+          quizCategoryId: set.categoryId,
+        });
+        await navigate({ ...target, replace: true });
       }}
     />
   );

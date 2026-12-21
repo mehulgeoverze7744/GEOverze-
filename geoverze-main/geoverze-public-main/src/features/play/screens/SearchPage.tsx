@@ -48,7 +48,8 @@ export function SearchPage() {
     });
   };
 
-  const playQuiz = (quiz: Quiz) => navigate({ to: "/play/quiz", search: { quiz: quiz.id } });
+  const playQuiz = (quiz: Quiz) =>
+    navigate({ to: "/play/quiz", search: { quiz: quiz.id, category: quiz.categoryId } });
   const emojiFun = filters.category === "emoji-fun";
 
   if (error) {

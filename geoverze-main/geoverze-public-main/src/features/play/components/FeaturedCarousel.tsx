@@ -1,8 +1,10 @@
+import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Play, Star, Users } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { GeoButton } from "@/components/shared";
 import { cn } from "@/lib/utils";
+import { featuredHeroDestination } from "../data/featuredHeroDestination";
 import type { FeaturedHeroSlide } from "../data/featuredHero";
 import { DifficultyBadge } from "./Badges";
 import { CoverArt } from "./CoverArt";
@@ -17,6 +19,38 @@ const FILTERS = [
 
 type CarouselFilter = (typeof FILTERS)[number]["id"];
 
+const HeroSlideLink = forwardRef<
+  HTMLAnchorElement,
+  {
+    slide: FeaturedHeroSlide;
+    className?: string;
+    children?: ReactNode;
+    "aria-label"?: string;
+  }
+>(function HeroSlideLink({ slide, className, children, "aria-label": ariaLabel }, ref) {
+  const dest = featuredHeroDestination(slide);
+  const shared = {
+    ref,
+    className,
+    children,
+    ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
+  };
+
+  if (dest.to === "/play/quiz") {
+    return <Link to="/play/quiz" search={dest.search} {...shared} />;
+  }
+  if (dest.to === "/play/draw-guess") {
+    return <Link to="/play/draw-guess" {...shared} />;
+  }
+  if (dest.to === "/play/geosus") {
+    return <Link to="/play/geosus" {...shared} />;
+  }
+  if (dest.to === "/play/catalogue") {
+    return <Link to="/play/catalogue" {...shared} />;
+  }
+  return <Link to="/play/search" search={dest.search} {...shared} />;
+});
+
 /**
  * Featured carousel. One large slide at a time, auto-advancing until the user
  * interacts, with filter tabs, dot controls and banner arrows.
@@ -24,11 +58,9 @@ type CarouselFilter = (typeof FILTERS)[number]["id"];
 export function FeaturedCarousel({
   slides,
   popularSlides = [],
-  onPlay,
 }: {
   slides: FeaturedHeroSlide[];
   popularSlides?: FeaturedHeroSlide[];
-  onPlay: (slide: FeaturedHeroSlide) => void;
 }) {
   const [filter, setFilter] = useState<CarouselFilter>("featured");
   const [index, setIndex] = useState(0);
@@ -105,6 +137,12 @@ export function FeaturedCarousel({
         imageAlt={active.imageAlt}
       />
       <div className="featured-carousel-scrim" />
+      <HeroSlideLink
+        key={`hit-${filter}-${active.id}`}
+        slide={active}
+        className="featured-carousel-hit"
+        aria-label={`Play ${active.title}`}
+      />
 
       <div className="featured-carousel-filters" role="tablist" aria-label="Banner categories">
         {FILTERS.map((option) => {
@@ -117,7 +155,10 @@ export function FeaturedCarousel({
               role="tab"
               aria-selected={selected}
               disabled={disabled}
-              onClick={() => selectFilter(option.id)}
+              onClick={(event) => {
+                event.stopPropagation();
+                selectFilter(option.id);
+              }}
               className={cn("featured-carousel-filter", selected && "is-active")}
             >
               {option.label}
@@ -131,7 +172,10 @@ export function FeaturedCarousel({
           <button
             type="button"
             aria-label="Previous banner"
-            onClick={() => step(-1)}
+            onClick={(event) => {
+              event.stopPropagation();
+              step(-1);
+            }}
             className="featured-carousel-arrow featured-carousel-arrow--prev"
           >
             <ChevronLeft strokeWidth={2.2} aria-hidden />
@@ -139,7 +183,10 @@ export function FeaturedCarousel({
           <button
             type="button"
             aria-label="Next banner"
-            onClick={() => step(1)}
+            onClick={(event) => {
+              event.stopPropagation();
+              step(1);
+            }}
             className="featured-carousel-arrow featured-carousel-arrow--next"
           >
             <ChevronRight strokeWidth={2.2} aria-hidden />
@@ -175,13 +222,15 @@ export function FeaturedCarousel({
           </div>
         ) : null}
         <GeoButton
+          asChild
           variant="solid"
           size="lg"
-          className={hasMeta ? "mt-5" : "mt-4"}
-          onClick={() => onPlay(active)}
+          className={cn(hasMeta ? "mt-5" : "mt-4", "featured-carousel-play")}
         >
-          <Play className="h-4 w-4" strokeWidth={2.4} />
-          Play now
+          <HeroSlideLink slide={active}>
+            <Play className="h-4 w-4" strokeWidth={2.4} />
+            Play now
+          </HeroSlideLink>
         </GeoButton>
       </div>
 
@@ -190,7 +239,10 @@ export function FeaturedCarousel({
           <button
             key={slide.id}
             type="button"
-            onClick={() => go(i)}
+            onClick={(event) => {
+              event.stopPropagation();
+              go(i);
+            }}
             aria-label={`Show ${slide.title}`}
             aria-current={i === index ? true : undefined}
             className={cn(

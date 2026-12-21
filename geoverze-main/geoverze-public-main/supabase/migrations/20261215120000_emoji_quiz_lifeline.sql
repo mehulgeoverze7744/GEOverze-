@@ -1,4 +1,5 @@
 -- Emoji quiz Smart Lifeline — server-side credit deduction + idempotency per attempt/question.
+-- quiz_attempts rows are written at submit time; in-progress play uses a client UUID as p_attempt_id.
 
 CREATE TABLE IF NOT EXISTS public.quiz_lifeline_activations (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -6,10 +7,14 @@ CREATE TABLE IF NOT EXISTS public.quiz_lifeline_activations (
   attempt_id   UUID NOT NULL,
   quiz_id      TEXT NOT NULL,
   question_id  UUID NOT NULL,
+  revealed_options JSONB NOT NULL DEFAULT '[]'::jsonb,
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
   CONSTRAINT quiz_lifeline_activations_unique_attempt_question
     UNIQUE (user_id, attempt_id, question_id)
 );
+
+ALTER TABLE public.quiz_lifeline_activations
+  ADD COLUMN IF NOT EXISTS revealed_options JSONB NOT NULL DEFAULT '[]'::jsonb;
 
 CREATE INDEX IF NOT EXISTS quiz_lifeline_activations_user_attempt_idx
   ON public.quiz_lifeline_activations (user_id, attempt_id);
@@ -21,10 +26,27 @@ CREATE POLICY quiz_lifeline_activations_select_own
   ON public.quiz_lifeline_activations
   FOR SELECT
   TO authenticated
-  USING (user_id = auth.uid());
+  USING (user_id = (SELECT auth.uid()));
 
 REVOKE ALL ON TABLE public.quiz_lifeline_activations FROM PUBLIC, anon;
 GRANT SELECT ON TABLE public.quiz_lifeline_activations TO authenticated;
+
+-- Drop any previous overloads so PostgREST sees a single signature.
+DO $$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN
+    SELECT p.oid::regprocedure AS sig
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.proname IN ('activate_emoji_quiz_lifeline', '_emoji_quiz_lifeline_options')
+  LOOP
+    EXECUTE format('DROP FUNCTION IF EXISTS %s', r.sig);
+  END LOOP;
+END
+$$;
 
 CREATE OR REPLACE FUNCTION public.activate_emoji_quiz_lifeline(
   p_attempt_id  UUID,
@@ -37,37 +59,77 @@ SECURITY DEFINER
 SET search_path = public, auth
 AS $$
 DECLARE
-  v_user_id         UUID;
-  v_existing        public.quiz_lifeline_activations%ROWTYPE;
-  v_balance         INTEGER;
-  v_idempotency_key TEXT;
-  v_spend_result    JSONB;
-  v_activation_id   UUID;
-  v_q_exists        BOOLEAN;
+  v_user_id          UUID;
+  v_existing         public.quiz_lifeline_activations%ROWTYPE;
+  v_balance          INTEGER;
+  v_idempotency_key  TEXT;
+  v_spend_result     JSONB;
+  v_activation_id    UUID;
+  v_q_exists         BOOLEAN;
+  v_q_type           TEXT;
+  v_q_options        JSONB;
+  v_q_accepted       TEXT[];
+  v_attempt_user     UUID;
+  v_attempt_quiz     TEXT;
+  v_options          JSONB;
+  v_correct          TEXT;
+  v_labels           TEXT[];
+  v_fallbacks        TEXT[] := ARRAY['Brazil', 'Canada', 'Egypt', 'India', 'Kenya', 'Norway', 'Spain', 'Vietnam'];
+  v_label            TEXT;
 BEGIN
   v_user_id := auth.uid();
   IF v_user_id IS NULL THEN
-    RAISE EXCEPTION 'Authentication required' USING ERRCODE = 'P0001';
+    RAISE EXCEPTION 'Authentication required' USING ERRCODE = '28000';
   END IF;
 
-  IF p_attempt_id IS NULL OR p_quiz_id IS NULL OR p_question_id IS NULL THEN
-    RAISE EXCEPTION 'attempt_id, quiz_id and question_id are required' USING ERRCODE = 'P0002';
+  IF p_attempt_id IS NULL OR p_quiz_id IS NULL OR btrim(p_quiz_id) = '' OR p_question_id IS NULL THEN
+    RAISE EXCEPTION 'attempt_id, quiz_id and question_id are required' USING ERRCODE = '22023';
   END IF;
 
   IF p_quiz_id NOT LIKE 'q-emo-%' THEN
-    RAISE EXCEPTION 'Lifeline is only available for Emoji Fun quizzes' USING ERRCODE = 'P0003';
+    RAISE EXCEPTION 'Lifeline is only available for Emoji Fun quizzes' USING ERRCODE = '22023';
   END IF;
 
-  SELECT EXISTS (
-    SELECT 1
-    FROM public.quiz_questions qq
-    WHERE qq.id = p_question_id
-      AND qq.quiz_id = p_quiz_id
-  )
-  INTO v_q_exists;
+  PERFORM pg_advisory_xact_lock(
+    hashtext('emoji_quiz_lifeline'),
+    hashtext(v_user_id::text || ':' || p_attempt_id::text || ':' || p_question_id::text)
+  );
 
-  IF NOT v_q_exists THEN
-    RAISE EXCEPTION 'Question not found for quiz' USING ERRCODE = 'P0004';
+  IF NOT EXISTS (SELECT 1 FROM public.quizzes q WHERE q.id = p_quiz_id) THEN
+    RAISE EXCEPTION 'Quiz not found' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT
+    TRUE,
+    qq.type::text,
+    COALESCE(qq.options, '[]'::jsonb),
+    qq.accepted
+  INTO v_q_exists, v_q_type, v_q_options, v_q_accepted
+  FROM public.quiz_questions qq
+  WHERE qq.id = p_question_id
+    AND qq.quiz_id = p_quiz_id;
+
+  IF v_q_exists IS NOT TRUE THEN
+    RAISE EXCEPTION 'Question not found for quiz' USING ERRCODE = '22023';
+  END IF;
+
+  IF v_q_type NOT IN ('single', 'typed', 'image') THEN
+    RAISE EXCEPTION 'Lifeline is not available for this question' USING ERRCODE = '22023';
+  END IF;
+
+  -- Completed attempts are ownership-checked. In-progress play has no quiz_attempts row yet.
+  SELECT qa.user_id, qa.quiz_id
+  INTO v_attempt_user, v_attempt_quiz
+  FROM public.quiz_attempts qa
+  WHERE qa.attempt_id = p_attempt_id;
+
+  IF FOUND THEN
+    IF v_attempt_user IS DISTINCT FROM v_user_id THEN
+      RAISE EXCEPTION 'Quiz attempt not found' USING ERRCODE = '42501';
+    END IF;
+    IF v_attempt_quiz IS DISTINCT FROM p_quiz_id THEN
+      RAISE EXCEPTION 'Quiz does not match this attempt' USING ERRCODE = '22023';
+    END IF;
   END IF;
 
   SELECT *
@@ -86,8 +148,76 @@ BEGIN
       'activated', true,
       'already_activated', true,
       'new_balance', COALESCE(v_balance, 0),
-      'credits_spent', 0
+      'credits_spent', 0,
+      'options', COALESCE(v_existing.revealed_options, '[]'::jsonb)
     );
+  END IF;
+
+  IF v_q_type IN ('single', 'image') THEN
+    SELECT COALESCE(jsonb_agg(elem ORDER BY md5(p_attempt_id::text || elem::text)), '[]'::jsonb)
+    INTO v_options
+    FROM jsonb_array_elements(COALESCE(v_q_options, '[]'::jsonb)) AS elem;
+
+    IF v_options IS NULL OR jsonb_array_length(v_options) < 2 THEN
+      RAISE EXCEPTION 'Lifeline is not available for this question' USING ERRCODE = '22023';
+    END IF;
+  ELSE
+    v_correct := COALESCE(v_q_accepted[1], '');
+    IF btrim(v_correct) = '' THEN
+      RAISE EXCEPTION 'Lifeline is not available for this question' USING ERRCODE = '22023';
+    END IF;
+
+    v_labels := ARRAY[v_correct];
+
+    FOR v_label IN
+      SELECT x.label
+      FROM (
+        SELECT DISTINCT trim(qq.accepted[1]) AS label
+        FROM public.quiz_questions qq
+        WHERE qq.quiz_id = p_quiz_id
+          AND qq.id <> p_question_id
+          AND qq.accepted IS NOT NULL
+          AND cardinality(qq.accepted) > 0
+          AND lower(trim(qq.accepted[1])) <> lower(trim(v_correct))
+        LIMIT 8
+      ) x
+      ORDER BY md5(p_attempt_id::text || x.label)
+    LOOP
+      EXIT WHEN cardinality(v_labels) >= 4;
+      IF v_label IS NULL OR btrim(v_label) = '' THEN
+        CONTINUE;
+      END IF;
+      IF EXISTS (
+        SELECT 1 FROM unnest(v_labels) l WHERE lower(trim(l)) = lower(trim(v_label))
+      ) THEN
+        CONTINUE;
+      END IF;
+      v_labels := v_labels || v_label;
+    END LOOP;
+
+    FOREACH v_label IN ARRAY v_fallbacks
+    LOOP
+      EXIT WHEN cardinality(v_labels) >= 4;
+      IF lower(trim(v_label)) = lower(trim(v_correct)) THEN
+        CONTINUE;
+      END IF;
+      IF EXISTS (
+        SELECT 1 FROM unnest(v_labels) l WHERE lower(trim(l)) = lower(trim(v_label))
+      ) THEN
+        CONTINUE;
+      END IF;
+      v_labels := v_labels || v_label;
+    END LOOP;
+
+    SELECT COALESCE(
+      jsonb_agg(
+        jsonb_build_object('id', 'lifeline-' || (ord - 1)::text, 'label', lab)
+        ORDER BY md5(p_attempt_id::text || lab)
+      ),
+      '[]'::jsonb
+    )
+    INTO v_options
+    FROM unnest(v_labels) WITH ORDINALITY AS t(lab, ord);
   END IF;
 
   SELECT up.credits
@@ -97,7 +227,7 @@ BEGIN
   FOR UPDATE;
 
   IF NOT FOUND THEN
-    RAISE EXCEPTION 'user_progression row not found' USING ERRCODE = 'P0005';
+    RAISE EXCEPTION 'user_progression row not found' USING ERRCODE = 'P0001';
   END IF;
 
   IF v_balance < 1 THEN
@@ -105,42 +235,75 @@ BEGIN
       'activated', false,
       'insufficient_credits', true,
       'new_balance', v_balance,
-      'credits_spent', 0
+      'credits_spent', 0,
+      'options', '[]'::jsonb
     );
   END IF;
 
   v_idempotency_key := 'lifeline:' || p_attempt_id::text || ':' || p_question_id::text;
-  v_activation_id := gen_random_uuid();
+  v_activation_id := (
+    substr(md5(v_idempotency_key), 1, 8) || '-' ||
+    substr(md5(v_idempotency_key), 9, 4) || '-' ||
+    substr(md5(v_idempotency_key), 13, 4) || '-' ||
+    substr(md5(v_idempotency_key), 17, 4) || '-' ||
+    substr(md5(v_idempotency_key), 21, 12)
+  )::uuid;
 
-  v_spend_result := public.spend_credits(
-    v_user_id,
-    1,
-    v_idempotency_key,
-    'store_spend',
-    'quiz_lifeline',
-    v_activation_id,
-    jsonb_build_object(
-      'kind', 'emoji_quiz_lifeline',
-      'quiz_id', p_quiz_id,
-      'question_id', p_question_id,
-      'attempt_id', p_attempt_id
-    )
-  );
+  BEGIN
+    v_spend_result := public.spend_credits(
+      v_user_id,
+      1,
+      v_idempotency_key,
+      'store_spend',
+      'quiz_lifeline',
+      v_activation_id,
+      jsonb_build_object(
+        'kind', 'emoji_quiz_lifeline',
+        'quiz_id', p_quiz_id,
+        'question_id', p_question_id,
+        'attempt_id', p_attempt_id
+      )
+    );
+  EXCEPTION
+    WHEN OTHERS THEN
+      IF SQLERRM ILIKE 'insufficient credit%' THEN
+        SELECT up.credits INTO v_balance
+        FROM public.user_progression up
+        WHERE up.user_id = v_user_id;
+
+        RETURN jsonb_build_object(
+          'activated', false,
+          'insufficient_credits', true,
+          'new_balance', COALESCE(v_balance, 0),
+          'credits_spent', 0,
+          'options', '[]'::jsonb
+        );
+      END IF;
+      RAISE;
+  END;
 
   INSERT INTO public.quiz_lifeline_activations (
-    id, user_id, attempt_id, quiz_id, question_id
+    id, user_id, attempt_id, quiz_id, question_id, revealed_options
   ) VALUES (
-    v_activation_id, v_user_id, p_attempt_id, p_quiz_id, p_question_id
+    v_activation_id, v_user_id, p_attempt_id, p_quiz_id, p_question_id, v_options
   );
 
   RETURN jsonb_build_object(
     'activated', true,
     'already_activated', false,
     'new_balance', (v_spend_result->>'new_balance')::INTEGER,
-    'credits_spent', 1
+    'credits_spent', 1,
+    'options', v_options
   );
 EXCEPTION
   WHEN unique_violation THEN
+    SELECT *
+    INTO v_existing
+    FROM public.quiz_lifeline_activations qla
+    WHERE qla.user_id = v_user_id
+      AND qla.attempt_id = p_attempt_id
+      AND qla.question_id = p_question_id;
+
     SELECT up.credits INTO v_balance
     FROM public.user_progression up
     WHERE up.user_id = v_user_id;
@@ -149,7 +312,8 @@ EXCEPTION
       'activated', true,
       'already_activated', true,
       'new_balance', COALESCE(v_balance, 0),
-      'credits_spent', 0
+      'credits_spent', 0,
+      'options', COALESCE(v_existing.revealed_options, '[]'::jsonb)
     );
 END;
 $$;
@@ -159,3 +323,5 @@ GRANT EXECUTE ON FUNCTION public.activate_emoji_quiz_lifeline(UUID, TEXT, UUID) 
 
 COMMENT ON FUNCTION public.activate_emoji_quiz_lifeline IS
   'Deducts 1 credit (idempotent per attempt+question) to unlock MC options on Emoji Fun quizzes.';
+
+NOTIFY pgrst, 'reload schema';

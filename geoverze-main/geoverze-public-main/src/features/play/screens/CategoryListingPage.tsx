@@ -14,6 +14,7 @@ import { useBookmarksStore } from "@/stores/bookmarksStore";
 import { AssignmentDifficultyPicker } from "../components/AssignmentDifficultyPicker";
 import { QuizCard } from "../components/QuizCard";
 import { usePublishedQuizzes } from "../hooks/usePublishedQuizzes";
+import { rememberPlayExitOrigin } from "../exit";
 import { categoryMeta } from "../lib/categoryMeta";
 import {
   ASSIGNMENT_DIFFICULTIES,
@@ -100,7 +101,11 @@ export function CategoryListingPage() {
         setBusy(false);
         return;
       }
-      void navigate({ to: "/play/quiz/solo", search: { quiz: result.quizId } });
+      rememberPlayExitOrigin({ categoryId, mode: "solo" });
+      void navigate({
+        to: "/play/quiz/solo",
+        search: { quiz: result.quizId, category: categoryId },
+      });
     } catch {
       setAssignError("Could not assign a quiz right now. Try again.");
       inFlight.current = false;

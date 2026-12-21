@@ -29,7 +29,7 @@ export function GameExitConfirmDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!next) onStay();
+        if (!next && !quitting) onStay();
       }}
     >
       <DialogContent
@@ -39,11 +39,11 @@ export function GameExitConfirmDialog({
         )}
         onInteractOutside={(event) => {
           event.preventDefault();
-          onStay();
+          if (!quitting) onStay();
         }}
         onEscapeKeyDown={(event) => {
           event.preventDefault();
-          onStay();
+          if (!quitting) onStay();
         }}
       >
         <DialogHeader className="space-y-3 text-left">
@@ -61,7 +61,7 @@ export function GameExitConfirmDialog({
             Stay in game
           </button>
           <button type="button" className={quitClass} onClick={onQuit} disabled={quitting}>
-            Quit game
+            {quitting ? "Leaving…" : "Quit game"}
           </button>
         </div>
       </DialogContent>

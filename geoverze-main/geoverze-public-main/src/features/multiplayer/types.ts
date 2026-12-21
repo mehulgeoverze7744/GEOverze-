@@ -49,6 +49,7 @@ export type MultiplayerLeaveResult = {
   room_id: string;
   left: boolean;
   cancelled: boolean;
+  already_left?: boolean;
 };
 
 export type MultiplayerSubmitResult = {

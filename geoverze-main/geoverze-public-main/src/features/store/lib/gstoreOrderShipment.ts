@@ -30,6 +30,14 @@ function isPaid(paymentStatus: string): boolean {
   return paymentStatus === "paid";
 }
 
+function isInternalPendingCustomerShipment(
+  shipment: GstoreShipmentSnapshot | null | undefined,
+): boolean {
+  if (!shipment) return false;
+  if (shipment.shipment_status !== "pending") return false;
+  return !shipment.awb?.trim();
+}
+
 const CUSTOMER_STATUS_COPY: Record<string, { headline: string; detail: string }> = {
   pending: {
     headline: "Preparing your order",
@@ -70,6 +78,10 @@ const CUSTOMER_STATUS_COPY: Record<string, { headline: string; detail: string }>
   cancelled: {
     headline: "Shipment cancelled",
     detail: "This shipment was cancelled. Contact support if you need help.",
+  },
+  failed: {
+    headline: "Shipment issue",
+    detail: "There was a problem preparing your shipment. Our team has been notified and will follow up.",
   },
 };
 
@@ -115,6 +127,18 @@ export function buildGstoreShippingCustomerView(input: {
       trackingUrl: null,
       awbLabel: null,
       courierName: null,
+      showTrackButton: false,
+    };
+  }
+
+  if (isInternalPendingCustomerShipment(input.shipment)) {
+    return {
+      headline: "Shipment booking pending",
+      detail:
+        "Your payment is confirmed. Courier booking is not complete yet — tracking and AWB will appear after dispatch.",
+      trackingUrl: null,
+      awbLabel: null,
+      courierName,
       showTrackButton: false,
     };
   }

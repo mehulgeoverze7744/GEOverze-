@@ -997,6 +997,22 @@ body:has(#lets-play-page) footer .mt-16.border-t {
   );
 }
 
+#lets-play-page .featured-carousel-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: pointer;
+}
+
+#lets-play-page .featured-carousel-hit:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -6px;
+}
+
+#lets-play-page .featured-carousel-copy .featured-carousel-play {
+  pointer-events: auto;
+}
+
 #lets-play-page .featured-carousel-filters {
   position: absolute;
   top: 0;
@@ -1051,6 +1067,7 @@ body:has(#lets-play-page) footer .mt-16.border-t {
   left: 0;
   z-index: 3;
   padding: 0 1.5rem 0;
+  pointer-events: none;
 }
 
 @media (min-width: 768px) {

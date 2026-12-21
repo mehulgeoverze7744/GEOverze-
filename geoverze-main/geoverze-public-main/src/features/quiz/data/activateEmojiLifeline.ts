@@ -1,12 +1,16 @@
 import { supabase } from "@/lib/supabase/client";
+import {
+  emojiLifelineErrorMessage,
+  parseActivateEmojiLifelineResult,
+  type ActivateEmojiLifelineResult,
+} from "./activateEmojiLifelineParse";
 
-export type ActivateEmojiLifelineResult = {
-  activated: boolean;
-  already_activated?: boolean;
-  insufficient_credits?: boolean;
-  new_balance: number;
-  credits_spent: number;
-};
+export type { ActivateEmojiLifelineResult } from "./activateEmojiLifelineParse";
+export {
+  emojiLifelineErrorMessage,
+  parseActivateEmojiLifelineResult,
+  parseLifelineChoices,
+} from "./activateEmojiLifelineParse";
 
 export async function activateEmojiQuizLifeline(input: {
   attemptId: string;
@@ -20,15 +24,8 @@ export async function activateEmojiQuizLifeline(input: {
   });
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error(emojiLifelineErrorMessage(error));
   }
 
-  const row = data as Record<string, unknown>;
-  return {
-    activated: Boolean(row.activated),
-    already_activated: row.already_activated === true,
-    insufficient_credits: row.insufficient_credits === true,
-    new_balance: typeof row.new_balance === "number" ? row.new_balance : Number(row.new_balance ?? 0),
-    credits_spent: typeof row.credits_spent === "number" ? row.credits_spent : Number(row.credits_spent ?? 0),
-  };
+  return parseActivateEmojiLifelineResult(data);
 }
