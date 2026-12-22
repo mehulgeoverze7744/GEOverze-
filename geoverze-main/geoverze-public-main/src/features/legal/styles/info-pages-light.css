@@ -332,18 +332,6 @@ body:has(header[data-surface="info"]) footer span[aria-label$="coming soon"] {
   color: #111111;
 }
 
-/* About principle cards */
-#gvrze-info .gvrze-info-principles [class*="text-bronze"],
-#gvrze-info .gvrze-info-principles .text-bronze {
-  color: #17191d;
-}
-
-#gvrze-info .gvrze-info-principles span.inline-flex {
-  border-color: #dde2e7;
-  background: #eaf1f7;
-  color: #17191d;
-}
-
 #gvrze-info .gvrze-info-note {
   background: #ffffff;
   border: 1px solid #dde2e7;

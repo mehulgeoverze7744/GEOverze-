@@ -1,15 +1,8 @@
 import { PageShell } from "@/components/layout/PageShell";
-import {
-  AnimatedSection,
-  FeatureCard,
-  PageHeader,
-  SectionContainer,
-} from "@/components/shared";
+import { AnimatedSection, PageHeader, SectionContainer } from "@/components/shared";
 import { InfoPageShell } from "@/features/legal/components/InfoPageShell";
 
 import { companyLeadership } from "@/config/site";
-
-import { principles } from "../data/about";
 
 function LeadershipProfileCard({ role, name }: { role: string; name: string }) {
   return (
@@ -30,21 +23,12 @@ export function AboutPage() {
         <PageHeader
           eyebrow="About Us"
           title="A universe built to make Earth legible"
-          description="GVRZE turns geography into something you move through: cast in bronze, lit like a film set and structured like a serious reference."
           breadcrumb={[{ label: "Home", to: "/" }, { label: "About Us" }]}
         />
 
         <section className="pb-[var(--space-section-sm)]">
           <SectionContainer size="wide">
-            <div className="gvrze-info-principles grid gap-5 md:grid-cols-3">
-              {principles.map((item, i) => (
-                <AnimatedSection key={item.title} delay={i * 100}>
-                  <FeatureCard {...item} />
-                </AnimatedSection>
-              ))}
-            </div>
-
-            <AnimatedSection className="mt-14">
+            <AnimatedSection>
               <p className="eyebrow">Our leadership</p>
               <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <LeadershipProfileCard role="Founder" name={companyLeadership.founderName} />
