@@ -107,20 +107,11 @@ export function StorefrontCategoryCards({ className }: { className?: string }) {
               src={SF_ASSETS.categoryAccessories.src}
               width={SF_ASSETS.categoryAccessories.width}
               height={SF_ASSETS.categoryAccessories.height}
-              alt="GVRZE sticker collections arranged on the Accessories category card"
+              alt="GVRZE sticker collections arranged around ACCESSORIES"
               loading="lazy"
               decoding="async"
               className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover/cat:scale-[1.03] motion-reduce:transition-none"
             />
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-black/55 via-black/20 to-transparent"
-            />
-            <span className="sf-category-card__label-wrap pointer-events-none absolute inset-0 z-[1]">
-              <span className={cn(TITLE_CASE_LABEL, "absolute bottom-[9.8%] left-[8%]")}>
-                Accessories
-              </span>
-            </span>
           </>
         )}
       </CategoryCard>
