@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { WishlistScreen } from "@/features/store/components/StoreFlowScreens";
+import { GstoreWishlistScreen } from "@/features/store/screens/GstoreWishlistScreen";
 import { gstoreHeadExtras } from "@/features/store/lib/gstoreStorefrontPath";
 
 const seo = gstoreHeadExtras("/gstore/wishlist", { noindex: true });
@@ -18,5 +18,5 @@ export const Route = createFileRoute("/gstore/wishlist")({
     ],
     links: seo.links,
   }),
-  component: WishlistScreen,
+  component: GstoreWishlistScreen,
 });

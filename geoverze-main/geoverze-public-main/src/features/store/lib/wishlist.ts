@@ -2,11 +2,15 @@ import type { CartLine } from "@/stores/cartStore";
 
 import type { Product } from "../data/products";
 import { cartLineIdForProduct, defaultOptions } from "./cart";
-import { formatWishlistOptionSummary, uniqueWishlistSlugs } from "./wishlist-display";
+import {
+  formatWishlistItemTitle,
+  formatWishlistOptionSummary,
+  uniqueWishlistSlugs,
+} from "./wishlist-display";
 import type { WishlistItem } from "./wishlist-types";
 
 export type { WishlistItem } from "./wishlist-types";
-export { formatWishlistOptionSummary, uniqueWishlistSlugs };
+export { formatWishlistItemTitle, formatWishlistOptionSummary, uniqueWishlistSlugs };
 
 export function wishlistItemFromCartLine(line: CartLine): WishlistItem {
   return {

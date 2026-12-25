@@ -71,6 +71,7 @@ import { Route as GeolibraryBrowseRouteImport } from './routes/geolibrary.browse
 import { Route as GeolibraryFashionRouteImport } from './routes/geolibrary.fashion'
 import { Route as GeostoreSplatRouteImport } from './routes/geostore.$'
 import { Route as GstoreIndexRouteImport } from './routes/gstore.index'
+import { Route as GstoreAccountRouteImport } from './routes/gstore.account'
 import { Route as GstoreAdminRouteImport } from './routes/gstore.admin'
 import { Route as GstoreBrowseRouteImport } from './routes/gstore.browse'
 import { Route as GstoreCartRouteImport } from './routes/gstore.cart'
@@ -123,6 +124,8 @@ import { Route as GeolibraryCollectionsIndexRouteImport } from './routes/geolibr
 import { Route as GeolibraryCollectionsSlugRouteImport } from './routes/geolibrary.collections.$slug'
 import { Route as GeolibraryCreatorsIndexRouteImport } from './routes/geolibrary.creators.index'
 import { Route as GeolibraryCreatorsHandleRouteImport } from './routes/geolibrary.creators.$handle'
+import { Route as GstoreAccountAddressesRouteImport } from './routes/gstore.account_.addresses'
+import { Route as GstoreAccountProfileRouteImport } from './routes/gstore.account_.profile'
 import { Route as GstoreAdminPaymentsRouteImport } from './routes/gstore.admin.payments'
 import { Route as GstoreCategorySlugRouteImport } from './routes/gstore.category.$slug'
 import { Route as GstoreOrderOrderIdRouteImport } from './routes/gstore.order.$orderId'
@@ -476,6 +479,11 @@ const GstoreIndexRoute = GstoreIndexRouteImport.update({
   path: '/',
   getParentRoute: () => GstoreRoute,
 } as any)
+const GstoreAccountRoute = GstoreAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => GstoreRoute,
+} as any)
 const GstoreAdminRoute = GstoreAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -739,6 +747,16 @@ const GeolibraryCreatorsHandleRoute =
     path: '/creators/$handle',
     getParentRoute: () => GeolibraryRoute,
   } as any)
+const GstoreAccountAddressesRoute = GstoreAccountAddressesRouteImport.update({
+  id: '/account_/addresses',
+  path: '/account/addresses',
+  getParentRoute: () => GstoreRoute,
+} as any)
+const GstoreAccountProfileRoute = GstoreAccountProfileRouteImport.update({
+  id: '/account_/profile',
+  path: '/account/profile',
+  getParentRoute: () => GstoreRoute,
+} as any)
 const GstoreAdminPaymentsRoute = GstoreAdminPaymentsRouteImport.update({
   id: '/payments',
   path: '/payments',
@@ -1008,6 +1026,7 @@ export interface FileRoutesByFullPath {
   '/geolibrary/browse': typeof GeolibraryBrowseRoute
   '/geolibrary/fashion': typeof GeolibraryFashionRoute
   '/geostore/$': typeof GeostoreSplatRoute
+  '/gstore/account': typeof GstoreAccountRoute
   '/gstore/admin': typeof GstoreAdminRouteWithChildren
   '/gstore/browse': typeof GstoreBrowseRoute
   '/gstore/cart': typeof GstoreCartRoute
@@ -1061,6 +1080,8 @@ export interface FileRoutesByFullPath {
   '/geolibrary/article/$slug': typeof GeolibraryArticleSlugRoute
   '/geolibrary/collections/$slug': typeof GeolibraryCollectionsSlugRoute
   '/geolibrary/creators/$handle': typeof GeolibraryCreatorsHandleRoute
+  '/gstore/account/addresses': typeof GstoreAccountAddressesRoute
+  '/gstore/account/profile': typeof GstoreAccountProfileRoute
   '/gstore/admin/payments': typeof GstoreAdminPaymentsRoute
   '/gstore/category/$slug': typeof GstoreCategorySlugRoute
   '/gstore/order/$orderId': typeof GstoreOrderOrderIdRoute
@@ -1157,6 +1178,7 @@ export interface FileRoutesByTo {
   '/geolibrary/browse': typeof GeolibraryBrowseRoute
   '/geolibrary/fashion': typeof GeolibraryFashionRoute
   '/geostore/$': typeof GeostoreSplatRoute
+  '/gstore/account': typeof GstoreAccountRoute
   '/gstore/admin': typeof GstoreAdminRouteWithChildren
   '/gstore/browse': typeof GstoreBrowseRoute
   '/gstore/cart': typeof GstoreCartRoute
@@ -1204,6 +1226,8 @@ export interface FileRoutesByTo {
   '/geolibrary/article/$slug': typeof GeolibraryArticleSlugRoute
   '/geolibrary/collections/$slug': typeof GeolibraryCollectionsSlugRoute
   '/geolibrary/creators/$handle': typeof GeolibraryCreatorsHandleRoute
+  '/gstore/account/addresses': typeof GstoreAccountAddressesRoute
+  '/gstore/account/profile': typeof GstoreAccountProfileRoute
   '/gstore/admin/payments': typeof GstoreAdminPaymentsRoute
   '/gstore/category/$slug': typeof GstoreCategorySlugRoute
   '/gstore/order/$orderId': typeof GstoreOrderOrderIdRoute
@@ -1310,6 +1334,7 @@ export interface FileRoutesById {
   '/geolibrary/browse': typeof GeolibraryBrowseRoute
   '/geolibrary/fashion': typeof GeolibraryFashionRoute
   '/geostore/$': typeof GeostoreSplatRoute
+  '/gstore/account': typeof GstoreAccountRoute
   '/gstore/admin': typeof GstoreAdminRouteWithChildren
   '/gstore/browse': typeof GstoreBrowseRoute
   '/gstore/cart': typeof GstoreCartRoute
@@ -1363,6 +1388,8 @@ export interface FileRoutesById {
   '/geolibrary/article/$slug': typeof GeolibraryArticleSlugRoute
   '/geolibrary/collections/$slug': typeof GeolibraryCollectionsSlugRoute
   '/geolibrary/creators/$handle': typeof GeolibraryCreatorsHandleRoute
+  '/gstore/account_/addresses': typeof GstoreAccountAddressesRoute
+  '/gstore/account_/profile': typeof GstoreAccountProfileRoute
   '/gstore/admin/payments': typeof GstoreAdminPaymentsRoute
   '/gstore/category/$slug': typeof GstoreCategorySlugRoute
   '/gstore/order/$orderId': typeof GstoreOrderOrderIdRoute
@@ -1469,6 +1496,7 @@ export interface FileRouteTypes {
     | '/geolibrary/browse'
     | '/geolibrary/fashion'
     | '/geostore/$'
+    | '/gstore/account'
     | '/gstore/admin'
     | '/gstore/browse'
     | '/gstore/cart'
@@ -1522,6 +1550,8 @@ export interface FileRouteTypes {
     | '/geolibrary/article/$slug'
     | '/geolibrary/collections/$slug'
     | '/geolibrary/creators/$handle'
+    | '/gstore/account/addresses'
+    | '/gstore/account/profile'
     | '/gstore/admin/payments'
     | '/gstore/category/$slug'
     | '/gstore/order/$orderId'
@@ -1618,6 +1648,7 @@ export interface FileRouteTypes {
     | '/geolibrary/browse'
     | '/geolibrary/fashion'
     | '/geostore/$'
+    | '/gstore/account'
     | '/gstore/admin'
     | '/gstore/browse'
     | '/gstore/cart'
@@ -1665,6 +1696,8 @@ export interface FileRouteTypes {
     | '/geolibrary/article/$slug'
     | '/geolibrary/collections/$slug'
     | '/geolibrary/creators/$handle'
+    | '/gstore/account/addresses'
+    | '/gstore/account/profile'
     | '/gstore/admin/payments'
     | '/gstore/category/$slug'
     | '/gstore/order/$orderId'
@@ -1770,6 +1803,7 @@ export interface FileRouteTypes {
     | '/geolibrary/browse'
     | '/geolibrary/fashion'
     | '/geostore/$'
+    | '/gstore/account'
     | '/gstore/admin'
     | '/gstore/browse'
     | '/gstore/cart'
@@ -1823,6 +1857,8 @@ export interface FileRouteTypes {
     | '/geolibrary/article/$slug'
     | '/geolibrary/collections/$slug'
     | '/geolibrary/creators/$handle'
+    | '/gstore/account_/addresses'
+    | '/gstore/account_/profile'
     | '/gstore/admin/payments'
     | '/gstore/category/$slug'
     | '/gstore/order/$orderId'
@@ -2344,6 +2380,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GstoreIndexRouteImport
       parentRoute: typeof GstoreRoute
     }
+    '/gstore/account': {
+      id: '/gstore/account'
+      path: '/account'
+      fullPath: '/gstore/account'
+      preLoaderRoute: typeof GstoreAccountRouteImport
+      parentRoute: typeof GstoreRoute
+    }
     '/gstore/admin': {
       id: '/gstore/admin'
       path: '/admin'
@@ -2707,6 +2750,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/geolibrary/creators/$handle'
       preLoaderRoute: typeof GeolibraryCreatorsHandleRouteImport
       parentRoute: typeof GeolibraryRoute
+    }
+    '/gstore/account_/addresses': {
+      id: '/gstore/account_/addresses'
+      path: '/account/addresses'
+      fullPath: '/gstore/account/addresses'
+      preLoaderRoute: typeof GstoreAccountAddressesRouteImport
+      parentRoute: typeof GstoreRoute
+    }
+    '/gstore/account_/profile': {
+      id: '/gstore/account_/profile'
+      path: '/account/profile'
+      fullPath: '/gstore/account/profile'
+      preLoaderRoute: typeof GstoreAccountProfileRouteImport
+      parentRoute: typeof GstoreRoute
     }
     '/gstore/admin/payments': {
       id: '/gstore/admin/payments'
@@ -3146,6 +3203,7 @@ const GstoreAdminRouteWithChildren = GstoreAdminRoute._addFileChildren(
 )
 
 interface GstoreRouteChildren {
+  GstoreAccountRoute: typeof GstoreAccountRoute
   GstoreAdminRoute: typeof GstoreAdminRouteWithChildren
   GstoreBrowseRoute: typeof GstoreBrowseRoute
   GstoreCartRoute: typeof GstoreCartRoute
@@ -3158,12 +3216,15 @@ interface GstoreRouteChildren {
   GstoreTryOnRoute: typeof GstoreTryOnRoute
   GstoreWishlistRoute: typeof GstoreWishlistRoute
   GstoreIndexRoute: typeof GstoreIndexRoute
+  GstoreAccountAddressesRoute: typeof GstoreAccountAddressesRoute
+  GstoreAccountProfileRoute: typeof GstoreAccountProfileRoute
   GstoreCategorySlugRoute: typeof GstoreCategorySlugRoute
   GstoreOrderOrderIdRoute: typeof GstoreOrderOrderIdRoute
   GstoreProductSlugRoute: typeof GstoreProductSlugRoute
 }
 
 const GstoreRouteChildren: GstoreRouteChildren = {
+  GstoreAccountRoute: GstoreAccountRoute,
   GstoreAdminRoute: GstoreAdminRouteWithChildren,
   GstoreBrowseRoute: GstoreBrowseRoute,
   GstoreCartRoute: GstoreCartRoute,
@@ -3176,6 +3237,8 @@ const GstoreRouteChildren: GstoreRouteChildren = {
   GstoreTryOnRoute: GstoreTryOnRoute,
   GstoreWishlistRoute: GstoreWishlistRoute,
   GstoreIndexRoute: GstoreIndexRoute,
+  GstoreAccountAddressesRoute: GstoreAccountAddressesRoute,
+  GstoreAccountProfileRoute: GstoreAccountProfileRoute,
   GstoreCategorySlugRoute: GstoreCategorySlugRoute,
   GstoreOrderOrderIdRoute: GstoreOrderOrderIdRoute,
   GstoreProductSlugRoute: GstoreProductSlugRoute,

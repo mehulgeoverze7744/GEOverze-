@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  formatWishlistItemTitle,
   formatWishlistOptionSummary,
   uniqueWishlistSlugs,
 } from "./wishlist-display.ts";
@@ -15,6 +16,15 @@ describe("wishlist helpers", () => {
       [GSTORE_PAYMENT_OPTION_KEY]: GSTORE_PAYMENT_INR,
     });
     assert.equal(summary, "Size: L · Colour: Black");
+  });
+
+  it("appends selected size to the product title", () => {
+    assert.equal(
+      formatWishlistItemTitle("Midnight Black T-Shirt", { Size: "M" }),
+      "Midnight Black T-Shirt (M)",
+    );
+    assert.equal(formatWishlistItemTitle("Orbit Tee", { Colour: "Black" }), "Orbit Tee");
+    assert.equal(formatWishlistItemTitle("Orbit Tee", {}), "Orbit Tee");
   });
 
   it("dedupes slugs for server merge", () => {

@@ -8,6 +8,7 @@ import { useStoreStore } from "@/stores/storeStore";
 import { isPurchaseLocked, type Product } from "../data/products";
 import { cartLineIdForProduct, defaultOptions, toCartLine } from "./cart";
 import {
+  GSTORE_PAYMENT_CREDITS,
   gstorePaymentMethodFromOptions,
   productSupportsDualPayment,
   toGstoreDualPaymentCartLine,
@@ -165,15 +166,78 @@ export function useStoreActions() {
     addProduct(product, item.options, item.quantity, payment);
   };
 
-  const removeFromWishlist = (itemId: string) => {
+  const checkoutWishlistItem = (itemId: string) => {
+    const item = wishlistItems.find((row) => row.id === itemId);
+    if (!item) return;
+    const product =
+      resolveStoreProduct(item.slug) ??
+      resolveStoreProduct(item.slug.replace(/^gstore-/, ""));
+    if (!product) {
+      toast.error("This product is no longer available.");
+      void removeWishlistItem(itemId);
+      return;
+    }
+
+    const missing = wishlistItemMissingOptions(product, item.options);
+    if (missing.length > 0) {
+      toast.message("Choose your options", {
+        description: `Select ${missing.join(" and ")} on the product page before checkout.`,
+        action: {
+          label: "View product",
+          onClick: () =>
+            void navigate({ to: "/gstore/product/$slug", params: { slug: product.slug } }),
+        },
+      });
+      return;
+    }
+
+    if (isPurchaseLocked(product)) {
+      toast.message("Coming soon", {
+        description: `${product.name} isn’t available to purchase yet.`,
+      });
+      return;
+    }
+
+    if (product.stock === "sold-out") {
+      toast.error(`${product.name} is sold out`, { description: "We restock most items weekly." });
+      return;
+    }
+
+    const payment = productSupportsDualPayment(product)
+      ? gstorePaymentMethodFromOptions(item.options)
+      : undefined;
+
+    void navigate({
+      to: "/gstore/checkout",
+      search: {
+        buyNow: "1",
+        slug: product.slug,
+        qty: String(item.quantity),
+        Size: item.options.Size || undefined,
+        Colour: item.options.Colour || undefined,
+        Design: item.options.Design || undefined,
+        CustomDesign: item.options.CustomDesign || undefined,
+        Instructions: item.options.Instructions || undefined,
+        Payment: payment === "credits" ? GSTORE_PAYMENT_CREDITS : undefined,
+      },
+    });
+  };
+
+  const removeFromWishlist = async (itemId: string) => {
     const item = wishlistItems.find((row) => row.id === itemId);
     if (!item) return;
     const product = resolveStoreProduct(item.slug);
-    removeWishlistItem(itemId);
-    toast.message("Removed from wishlist", {
-      duration: 3000,
-      description: product?.name ?? item.slug,
-    });
+    try {
+      await removeWishlistItem(itemId);
+      toast.message("Removed from wishlist", {
+        duration: 3000,
+        description: product?.name ?? item.slug,
+      });
+    } catch {
+      toast.error("Couldn’t remove this item", {
+        description: "It’s still in your wishlist. Please try again.",
+      });
+    }
   };
 
   const wishlist = wishlistItems.map((entry) => entry.slug);
@@ -186,6 +250,7 @@ export function useStoreActions() {
     wishlistItems,
     saveCartLineForLater,
     moveWishlistItemToBag,
+    checkoutWishlistItem,
     removeFromWishlist,
   };
 }

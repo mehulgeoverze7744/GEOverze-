@@ -41,7 +41,7 @@ type StoreState = PersistedStoreState & {
   removeWishlist: (slug: string) => void;
   replaceWishlist: (slugs: string[]) => void;
   addWishlistFromCartLine: (line: CartLine) => void;
-  removeWishlistItem: (id: string) => void;
+  removeWishlistItem: (id: string) => Promise<void>;
   view: (slug: string) => void;
   rememberSearch: (query: string) => void;
   clearRecentSearches: () => void;
@@ -153,15 +153,28 @@ export const useStoreStore = create<StoreState>()(
         persistActiveStoreSnapshot(snapshotFromState(get()));
         maybeSyncWishlist(useAuthStore.getState().user?.id, line.slug, true);
       },
-      removeWishlistItem: (id) => {
+      removeWishlistItem: async (id) => {
         const items = get().wishlistItems;
         const target = items.find((row) => row.id === id);
         if (!target) return;
         const next = items.filter((row) => row.id !== id);
         set({ wishlistItems: next });
         persistActiveStoreSnapshot(snapshotFromState(get()));
-        if (!slugStillInWishlist(next, target.slug)) {
-          maybeSyncWishlist(useAuthStore.getState().user?.id, target.slug, false);
+        if (slugStillInWishlist(next, target.slug)) return;
+
+        const userId = useAuthStore.getState().user?.id;
+        if (!userId) return;
+
+        try {
+          await syncWishlistToggle(userId, target.slug, false);
+        } catch (error) {
+          console.error("Gstore wishlist sync failed", error);
+          const current = get().wishlistItems;
+          if (!current.some((row) => row.id === target.id)) {
+            set({ wishlistItems: [target, ...current] });
+            persistActiveStoreSnapshot(snapshotFromState(get()));
+          }
+          throw error;
         }
       },
       view: (slug) =>

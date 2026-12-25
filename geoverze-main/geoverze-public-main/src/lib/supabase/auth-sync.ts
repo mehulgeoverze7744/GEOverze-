@@ -442,9 +442,14 @@ export function initAuthSync(queryClient?: QueryClient) {
   };
 }
 
-/** Signs out of Supabase and clears the local mirror. Use this, not store.clear(), for user-initiated logout. */
+/**
+ * Signs out of the current browser session and clears the local mirror.
+ * Uses local scope so other devices stay signed in. The shared auth listener
+ * then updates every GVRZE section in this browser. Use this, not store.clear(),
+ * for user-initiated logout.
+ */
 export async function signOut() {
-  const { error } = await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut({ scope: "local" });
   if (error) console.error("Sign out failed", error);
   useAuthStore.getState().clear();
   useProfileStore.getState().reset();

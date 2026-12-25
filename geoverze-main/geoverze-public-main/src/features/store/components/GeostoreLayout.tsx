@@ -16,7 +16,8 @@ export function isFashionStorefront(pathname: string) {
     pathname.startsWith("/gstore/order") ||
     pathname.startsWith("/gstore/cart") ||
     pathname.startsWith("/gstore/checkout") ||
-    pathname.startsWith("/gstore/wishlist")
+    pathname.startsWith("/gstore/wishlist") ||
+    pathname.startsWith("/gstore/account")
   );
 }
 

@@ -9,6 +9,15 @@ export function formatWishlistOptionSummary(options: Record<string, string>): st
     .join(" · ");
 }
 
+/** Product title with selected size, matching the Figma "Name (M)" pattern. */
+export function formatWishlistItemTitle(
+  name: string,
+  options: Record<string, string> | undefined,
+): string {
+  const size = options?.Size?.trim();
+  return size ? `${name} (${size})` : name;
+}
+
 export function uniqueWishlistSlugs(items: Pick<WishlistItem, "slug">[]): string[] {
   const slugs: string[] = [];
   for (const entry of items) {

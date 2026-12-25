@@ -1101,6 +1101,54 @@ export type Database = {
         }
         Relationships: []
       }
+      gstore_saved_addresses: {
+        Row: {
+          city: string
+          country: string
+          created_at: string
+          id: string
+          is_default: boolean
+          line1: string
+          line2: string
+          phone: string
+          pincode: string
+          recipient_name: string
+          state: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          city: string
+          country?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          line1: string
+          line2?: string
+          phone?: string
+          pincode: string
+          recipient_name: string
+          state: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          city?: string
+          country?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          line1?: string
+          line2?: string
+          phone?: string
+          pincode?: string
+          recipient_name?: string
+          state?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_library_progress: {
         Row: {
           completed_at: string | null
