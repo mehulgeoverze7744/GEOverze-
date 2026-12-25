@@ -57,7 +57,7 @@ export function LibraryFashionHome() {
     <div id="gvrze-library-fashion">
       <header className="library-fashion-hero">
         <div className="library-fashion-hero__overlay" aria-hidden />
-        <SectionContainer className="library-fashion-hero__content relative z-10 flex min-h-[inherit] flex-col justify-end pb-16 pt-10 sm:pb-20 sm:pt-14">
+        <SectionContainer className="library-fashion-hero__content relative z-10 flex min-h-[inherit] flex-col justify-start pb-16 pt-10 sm:pb-20 sm:pt-12">
           <LibrarySegmentNav active="fashion" tone="on-dark" />
           <p className="library-fashion-hero__eyebrow mt-8">Fashion / Style / Culture</p>
           <h1 className="library-fashion-hero__title">Fashion is more than what you wear.</h1>
