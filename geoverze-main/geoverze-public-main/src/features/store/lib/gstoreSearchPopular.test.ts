@@ -9,7 +9,7 @@ describe("Gstore search modal destinations", () => {
   it("maps popular chips to existing category slugs", () => {
     assert.deepEqual(
       GSTORE_SEARCH_POPULAR.map((chip) => chip.label),
-      ["T-Shirts", "Hoodie", "Accessories"],
+      ["T-shirts", "Hoodie", "Accessories"],
     );
     assert.deepEqual(
       GSTORE_SEARCH_POPULAR.map((chip) => chip.slug),

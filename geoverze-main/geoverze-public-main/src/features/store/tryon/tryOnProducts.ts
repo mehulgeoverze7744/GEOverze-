@@ -26,6 +26,7 @@ import {
   type Product,
   type StockState,
 } from "../data/products";
+import { categoryLabel } from "../data/taxonomy.ts";
 import { STOREFRONT_TEES, type StorefrontTeeProduct } from "../storefront/storefront-product-data";
 import { money } from "../lib/format";
 
@@ -33,7 +34,7 @@ export const TRY_ON_CATEGORY_IDS = ["tshirts", "hoodies", "sweatshirts"] as cons
 export type TryOnCategoryId = (typeof TRY_ON_CATEGORY_IDS)[number];
 
 export const TRY_ON_CATEGORY_LABELS: Record<TryOnCategoryId, string> = {
-  tshirts: "T-Shirts",
+  tshirts: categoryLabel("tshirts"),
   hoodies: "Hoodies",
   sweatshirts: "Sweatshirts",
 };

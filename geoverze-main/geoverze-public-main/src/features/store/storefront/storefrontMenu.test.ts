@@ -28,7 +28,7 @@ describe("Gstore menu destinations", () => {
   it("keeps only the four shopping categories", () => {
     assert.deepEqual(
       GSTORE_MENU_SHOP_LINKS.map((item) => item.label),
-      ["T-Shirts", "Hoodies", "Accessories", "Collections"],
+      ["T-shirts", "Hoodies", "Accessories", "Collections"],
     );
     assert.equal(GSTORE_MENU_SHOP_LINKS[0]?.params?.slug, "tshirts");
     assert.equal(GSTORE_MENU_SHOP_LINKS[1]?.params?.slug, "hoodies");

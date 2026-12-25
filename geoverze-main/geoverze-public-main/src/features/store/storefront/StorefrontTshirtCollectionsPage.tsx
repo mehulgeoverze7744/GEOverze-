@@ -3,6 +3,8 @@
  */
 import { cn } from "@/lib/utils";
 
+import { categoryLabel } from "../data/taxonomy";
+
 import { type EditorialItem } from "./EditorialCard";
 import { StorefrontCategoryGrid } from "./StorefrontCategoryGrid";
 import { StorefrontNav } from "./StorefrontNav";
@@ -69,7 +71,7 @@ export function StorefrontTshirtCollectionsPage({
               className="text-[22px] font-semibold tracking-tight text-black md:text-[40px]"
               style={{ fontFamily: "var(--sf-font-body)" }}
             >
-              T-Shirts
+              {categoryLabel("tshirts")}
             </h1>
             <p className="mt-1 hidden text-sm text-black/50 md:block">
               Collections: PRIME signature graphics and BASICS everyday essentials.

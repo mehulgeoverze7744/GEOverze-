@@ -1,5 +1,7 @@
 import type { LinkProps } from "@tanstack/react-router";
 
+import { categoryLabel } from "../data/taxonomy.ts";
+
 type MenuTo = NonNullable<LinkProps["to"]>;
 
 export type GstoreMenuLink = {
@@ -19,7 +21,7 @@ export const GSTORE_MENU_ACCOUNT_LINKS: readonly GstoreMenuLink[] = [
 
 /** Simplified shopping categories only. */
 export const GSTORE_MENU_SHOP_LINKS: readonly GstoreMenuLink[] = [
-  { label: "T-Shirts", to: "/gstore/category/$slug", params: { slug: "tshirts" } },
+  { label: categoryLabel("tshirts"), to: "/gstore/category/$slug", params: { slug: "tshirts" } },
   { label: "Hoodies", to: "/gstore/category/$slug", params: { slug: "hoodies" } },
   { label: "Accessories", to: "/gstore/category/$slug", params: { slug: "accessories" } },
   { label: "Collections", to: "/gstore/browse" },

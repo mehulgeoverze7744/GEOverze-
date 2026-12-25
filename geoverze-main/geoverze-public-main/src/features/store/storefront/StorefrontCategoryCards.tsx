@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { isComingSoonCategory, type StoreCategoryId } from "../data/taxonomy";
+import { categoryLabel, isComingSoonCategory, type StoreCategoryId } from "../data/taxonomy";
 import { SF_ASSETS } from "./storefront-assets";
 
 const LABEL =
@@ -45,7 +45,7 @@ function CategoryCard({
 export function StorefrontCategoryCards({ className }: { className?: string }) {
   return (
     <div className={cn("grid grid-cols-1 gap-[10px] sm:grid-cols-2 lg:grid-cols-3", className)}>
-      <CategoryCard id="tshirts" name="Tees">
+      <CategoryCard id="tshirts" name={categoryLabel("tshirts")}>
         {() => (
           <>
             <span className="tees-banner relative absolute inset-0 overflow-hidden rounded-[inherit]">
@@ -64,7 +64,9 @@ export function StorefrontCategoryCards({ className }: { className?: string }) {
               className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-black/55 via-black/20 to-transparent"
             />
             <span className="sf-category-card__label-wrap pointer-events-none absolute inset-0 z-[1]">
-              <span className={cn(LABEL, "absolute bottom-[9.8%] left-[8%]")}>TEES</span>
+              <span className={cn(LABEL, "absolute bottom-[9.8%] left-[8%]")}>
+                {categoryLabel("tshirts")}
+              </span>
             </span>
           </>
         )}

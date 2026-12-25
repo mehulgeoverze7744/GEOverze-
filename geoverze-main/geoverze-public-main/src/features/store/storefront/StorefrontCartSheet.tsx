@@ -15,7 +15,7 @@ import { useCartStore } from "@/stores/cartStore";
 import { cn } from "@/lib/utils";
 
 import { productImageForSlug } from "../data/productImages";
-import { isComingSoonCategory, type StoreCategoryId } from "../data/taxonomy";
+import { categoryLabel, isComingSoonCategory, type StoreCategoryId } from "../data/taxonomy";
 import { resolveCartLine } from "../lib/cart";
 import { money } from "../lib/format";
 import { computeTotals } from "../lib/purchase";
@@ -43,7 +43,7 @@ const COLLECTION_BANNERS: readonly {
   label: string;
   asset: { src: string; width: number; height: number };
 }[] = [
-  { id: "tshirts", label: "Tees", asset: SF_ASSETS.cartCollectionTees },
+  { id: "tshirts", label: categoryLabel("tshirts"), asset: SF_ASSETS.cartCollectionTees },
   { id: "hoodies", label: "Hoodies", asset: SF_ASSETS.cartCollectionHoodies },
   { id: "accessories", label: "Accessories", asset: SF_ASSETS.cartCollectionAccessories },
 ];
