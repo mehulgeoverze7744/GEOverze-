@@ -72,12 +72,19 @@
   z-index: 10;
 }
 
+/* Beat #gvrze-library-page light-theme ink on h1/p inside the fashion hero only. */
+#gvrze-library-page .library-fashion-hero__eyebrow,
+#gvrze-library-page .library-fashion-hero__title,
+#gvrze-library-page .library-fashion-hero__dek {
+  color: #ffffff;
+}
+
 .library-fashion-hero__eyebrow {
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.92);
+  color: #ffffff;
   text-shadow: 0 1px 12px rgb(0 0 0 / 0.45);
 }
 
@@ -99,7 +106,7 @@
   max-width: 38rem;
   font-size: 1.05rem;
   line-height: 1.6;
-  color: rgb(255 255 255 / 0.92);
+  color: #ffffff;
   text-shadow: 0 1px 14px rgb(0 0 0 / 0.5);
 }
 
