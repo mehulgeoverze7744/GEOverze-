@@ -1,0 +1,296 @@
+/*
+ * Gstore My Orders — Figma 131:109.
+ * Scoped so Rewards and other account pages stay independent.
+ */
+
+#gvrze-storefront.gvrze-gstore-orders {
+  background: #ffffff;
+  overflow-x: clip;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-page {
+  display: flex;
+  min-height: calc(100dvh - 64px);
+  flex-direction: column;
+  background: #ffffff;
+}
+
+@media (min-width: 768px) {
+  #gvrze-storefront.gvrze-gstore-orders .gstore-orders-page {
+    min-height: calc(100dvh - 72px);
+  }
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-body {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 56px 24px 48px;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-body--empty {
+  justify-content: center;
+  padding-bottom: 24px;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-title {
+  margin: 0 0 48px;
+  font-family: var(--sf-font-ui);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #111111;
+  text-align: center;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-empty {
+  display: flex;
+  max-width: 420px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-empty-title {
+  margin: 0;
+  font-family: var(--sf-font-body);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #111111;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-empty-copy {
+  margin: 10px 0 0;
+  max-width: 280px;
+  font-family: var(--sf-font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #8b8b8b;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-empty-cta {
+  display: inline-flex;
+  height: 48px;
+  min-width: 280px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 28px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font-family: var(--sf-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-empty-cta:hover {
+  background: #000000;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-status {
+  margin: 8px 0 0;
+  font-family: var(--sf-font-body);
+  font-size: 14px;
+  color: #8b8b8b;
+  text-align: center;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-list {
+  display: flex;
+  width: 100%;
+  max-width: 560px;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-card {
+  padding: 20px 22px;
+  border: 1px solid #e6e6e6;
+  border-radius: 11px;
+  background: #ffffff;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-card-number {
+  margin: 0;
+  font-family: var(--sf-font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  color: #111111;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-card-date {
+  margin: 4px 0 0;
+  font-family: var(--sf-font-body);
+  font-size: 12px;
+  color: #8b8b8b;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-card-total {
+  margin: 0;
+  font-family: var(--sf-font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  color: #111111;
+  text-align: right;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-card-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid #ececec;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-card-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--sf-font-body);
+  font-size: 13px;
+  color: #333333;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-card-item-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-card-item-meta {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: #8b8b8b;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-card-item-qty {
+  flex-shrink: 0;
+  color: #555555;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-card-track {
+  margin: 14px 0 0;
+  font-family: var(--sf-font-body);
+  font-size: 12px;
+  color: #555555;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-card-link {
+  display: inline-flex;
+  margin-top: 14px;
+  font-family: var(--sf-font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: #111111;
+  text-decoration: none;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-card-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-showcase {
+  width: 100%;
+  margin-top: auto;
+  padding: 0 0 max(24px, env(safe-area-inset-bottom));
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-showcase-viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-showcase-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: gstore-orders-marquee-ltr 48s linear infinite;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-showcase:hover .gstore-orders-showcase-track {
+  animation-play-state: paused;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-showcase-seq {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+  padding: 0 12px 0 0;
+  list-style: none;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-showcase-item {
+  flex: 0 0 auto;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-showcase-link {
+  display: block;
+  width: 170px;
+  height: 214px;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #f3f3f3;
+}
+
+#gvrze-storefront.gvrze-gstore-orders .gstore-orders-showcase-link img {
+  display: block;
+  width: 170px;
+  height: 214px;
+  object-fit: cover;
+  object-position: center top;
+}
+
+@media (max-width: 640px) {
+  #gvrze-storefront.gvrze-gstore-orders .gstore-orders-showcase-link,
+  #gvrze-storefront.gvrze-gstore-orders .gstore-orders-showcase-link img {
+    width: 132px;
+    height: 166px;
+  }
+
+  #gvrze-storefront.gvrze-gstore-orders .gstore-orders-empty-cta {
+    min-width: 240px;
+  }
+}
+
+@keyframes gstore-orders-marquee-ltr {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #gvrze-storefront.gvrze-gstore-orders .gstore-orders-showcase-track {
+    animation: none;
+    transform: none;
+  }
+
+  #gvrze-storefront.gvrze-gstore-orders .gstore-orders-showcase-viewport {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}

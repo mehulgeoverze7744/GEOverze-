@@ -1,25 +1,27 @@
 import { Link } from "@tanstack/react-router";
-import { Clock3, Coins, Lock, Search, ShoppingBag } from "lucide-react";
+import { Search } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { Modal, SearchBar } from "@/components/shared";
-import { CoverArt } from "@/features/play/components/CoverArt";
 import { cn } from "@/lib/utils";
-import { selectRecentSearches, useStoreStore } from "@/stores/storeStore";
+import { useStoreStore } from "@/stores/storeStore";
 
 import { geostoreActionLinkClass } from "./geostore-action-link";
-import { isPurchaseLocked, PRODUCTS } from "../data/products";
+import { PRODUCTS } from "../data/products";
 import { productImageForSlug } from "../data/productImages";
-import { categoryIcon, categoryLabel } from "../data/taxonomy";
+import { categoryLabel } from "../data/taxonomy";
 import { searchStoreProducts } from "../lib/filter";
-import { credits as formatCredits, money } from "../lib/format";
+import { gstoreOrdersShowcaseProducts } from "../lib/gstoreOrdersShowcase";
+import { GSTORE_SEARCH_POPULAR } from "../lib/gstoreSearchPopular";
 
 import "./geostore-search.css";
+
+const SEARCH_DEBOUNCE_MS = 280;
 
 /**
  * Fixed Gstore search icon — opens the product search panel.
  * `renderTrigger` lets a surface with its own visual language (the storefront)
- * supply the opener while reusing the same search panel and recent searches.
+ * supply the opener while reusing the same search panel and catalogue search.
  */
 export function GeostoreSearchButton({
   className,
@@ -33,8 +35,8 @@ export function GeostoreSearchButton({
   const [submittedQuery, setSubmittedQuery] = useState("");
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const recentSearches = useStoreStore(selectRecentSearches);
   const rememberSearch = useStoreStore((state) => state.rememberSearch);
+  const thumbs = useMemo(() => gstoreOrdersShowcaseProducts(), []);
 
   const results = useMemo(
     () => searchStoreProducts(PRODUCTS, submittedQuery, 12),
@@ -51,22 +53,37 @@ export function GeostoreSearchButton({
     return () => window.cancelAnimationFrame(frame);
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handle = window.setTimeout(() => {
+      const next = query.trim().replace(/\s+/g, " ");
+      setSubmittedQuery(next);
+      if (next.length >= 2) rememberSearch(next);
+    }, SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(handle);
+  }, [open, query, rememberSearch]);
+
   const close = () => {
     setOpen(false);
     setQuery("");
     setSubmittedQuery("");
   };
 
-  const runSearch = (value: string) => {
-    const next = value.trim().replace(/\s+/g, " ");
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const next = query.trim().replace(/\s+/g, " ");
     setQuery(next);
     setSubmittedQuery(next);
     if (next) rememberSearch(next);
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    runSearch(query);
   };
 
   return (
@@ -92,22 +109,18 @@ export function GeostoreSearchButton({
           else setOpen(true);
         }}
         title="Search Gstore"
-        description="Find exact products from the catalogue."
-        className="gvrze-gstore-search"
+        className="gvrze-gstore-search gap-0 overflow-hidden"
       >
-        <div className="space-y-5">
+        <div className="gvrze-gstore-search__body">
           <form onSubmit={handleSubmit}>
             <SearchBar
               id={inputId}
               ref={inputRef}
               label="Search Gstore products"
-              placeholder="Search hoodies, mugs, packs…"
-              className="border-[#E2E5E9] bg-white text-[#172335] placeholder:text-[#687586] focus:border-[#2B74C4] focus:ring-[#2B74C4]/20"
+              placeholder="Search Tshirts, Hoodies..."
+              autoComplete="off"
               value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                if (!event.target.value.trim()) setSubmittedQuery("");
-              }}
+              onChange={(event) => setQuery(event.target.value)}
               onClear={() => {
                 setQuery("");
                 setSubmittedQuery("");
@@ -125,132 +138,83 @@ export function GeostoreSearchButton({
           <p className="sr-only" aria-live="polite">
             {hasSubmitted
               ? `${results.length} products for ${submittedQuery}`
-              : "Type a product name and press Enter"}
+              : "Type a product name to search"}
           </p>
 
           {hasSubmitted ? (
             results.length > 0 ? (
-              <ul className="max-h-[min(48vh,22rem)] space-y-2 overflow-y-auto pr-1">
+              <ul className="gvrze-gstore-search__results">
                 {results.map((product) => {
                   const image = productImageForSlug(product.slug);
-                  const Icon = categoryIcon(product.category);
-                  const locked = isPurchaseLocked(product);
-                  const rowClass =
-                    "gvrze-gstore-search__result flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors motion-fast";
-                  const content = (
-                    <>
-                      <div className="gvrze-gstore-search__thumb relative h-12 w-12 shrink-0 overflow-hidden rounded-lg">
-                        {image ? (
-                          <img
-                            src={image.src}
-                            alt=""
-                            className={cn(
-                              "h-full w-full object-cover",
-                              locked && "scale-[1.14] blur-[8px]",
-                            )}
-                            loading="lazy"
-                          />
-                        ) : (
-                          <CoverArt
-                            art={product.slug}
-                            icon={Icon}
-                            ratio="square"
-                            className="h-full w-full rounded-none"
-                          />
-                        )}
-                      </div>
-                      <span className="min-w-0 flex-1">
-                        <span className="gvrze-gstore-search__result-name block truncate text-sm">
-                          {product.name}
-                        </span>
-                        <span className="gvrze-gstore-search__result-meta mt-0.5 block truncate text-[0.66rem] uppercase tracking-[0.14em]">
-                          {locked ? "Coming soon" : categoryLabel(product.category)}
-                        </span>
-                        {locked ? null : (
-                          <span className="gvrze-gstore-search__result-meta mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-                            {product.price !== null ? <span>{money(product.price)}</span> : null}
-                            {product.credits !== null ? (
-                              <span className="inline-flex items-center gap-1">
-                                <Coins className="h-3 w-3" strokeWidth={1.6} aria-hidden />
-                                {formatCredits(product.credits)}
-                              </span>
-                            ) : null}
-                          </span>
-                        )}
-                      </span>
-                      {locked ? (
-                        <Lock
-                          className="gvrze-gstore-search__result-icon h-3.5 w-3.5 shrink-0"
-                          strokeWidth={1.6}
-                          aria-hidden
-                        />
-                      ) : (
-                        <ShoppingBag
-                          className="gvrze-gstore-search__result-icon h-3.5 w-3.5 shrink-0"
-                          strokeWidth={1.6}
-                          aria-hidden
-                        />
-                      )}
-                    </>
-                  );
                   return (
                     <li key={product.id}>
-                      {locked && product.category === "hoodies" ? (
-                        <div className={cn(rowClass, "cursor-default")} aria-disabled="true">
-                          {content}
-                        </div>
-                      ) : (
-                        <Link
-                          to="/gstore/product/$slug"
-                          params={{ slug: product.slug }}
-                          onClick={close}
-                          className={cn(
-                            rowClass,
-                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B74C4]/40",
-                          )}
-                        >
-                          {content}
-                        </Link>
-                      )}
+                      <Link
+                        to="/gstore/product/$slug"
+                        params={{ slug: product.slug }}
+                        onClick={close}
+                        className="gvrze-gstore-search__result"
+                      >
+                        <span className="gvrze-gstore-search__result-thumb">
+                          {image ? (
+                            <img src={image.src} alt="" width={48} height={60} loading="lazy" />
+                          ) : null}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="gvrze-gstore-search__result-name">{product.name}</span>
+                          <span className="gvrze-gstore-search__result-meta">
+                            {categoryLabel(product.category)}
+                          </span>
+                        </span>
+                      </Link>
                     </li>
                   );
                 })}
               </ul>
             ) : (
-              <div className="gvrze-gstore-search__empty rounded-2xl px-5 py-8 text-center">
-                <p className="text-sm">No products found</p>
-                <p className="mt-2 text-xs leading-relaxed">
-                  No Gstore matches for “{submittedQuery}”. Try another name or category.
-                </p>
-              </div>
+              <p className="gvrze-gstore-search__empty">
+                No Gstore matches for “{submittedQuery}”.
+              </p>
             )
           ) : (
-            <div className="space-y-3">
-              <p className="gvrze-gstore-search__recent-label">
-                <Clock3 className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden />
-                Recent searches
-              </p>
-              {recentSearches.length > 0 ? (
-                <ul className="space-y-1.5">
-                  {recentSearches.map((entry) => (
-                    <li key={entry}>
-                      <button
-                        type="button"
-                        onClick={() => runSearch(entry)}
-                        className="gvrze-gstore-search__recent-item flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors motion-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B74C4]/40"
+            <>
+              <p className="gvrze-gstore-search__popular-label">Popular Searches</p>
+              <div className="gvrze-gstore-search__chips">
+                {GSTORE_SEARCH_POPULAR.map((chip) => (
+                  <Link
+                    key={chip.label}
+                    to="/gstore/category/$slug"
+                    params={{ slug: chip.slug }}
+                    onClick={close}
+                    className="gvrze-gstore-search__chip"
+                  >
+                    {chip.label}
+                  </Link>
+                ))}
+              </div>
+              {thumbs.length > 0 ? (
+                <ul className="gvrze-gstore-search__thumbs" aria-label="Featured Gstore products">
+                  {thumbs.map((item) => (
+                    <li key={item.slug}>
+                      <Link
+                        to="/gstore/product/$slug"
+                        params={{ slug: item.slug }}
+                        onClick={close}
+                        className="gvrze-gstore-search__thumb-link"
                       >
-                        <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
-                        <span className="truncate">{entry}</span>
-                      </button>
+                        <img
+                          src={item.src}
+                          alt={item.alt}
+                          width={79}
+                          height={100}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </Link>
                     </li>
                   ))}
                 </ul>
-              ) : (
-                <p className="gvrze-gstore-search__empty rounded-xl px-4 py-5 text-xs leading-relaxed">
-                  Your previous Gstore searches will appear here after you search for a product.
-                </p>
-              )}
-            </div>
+              ) : null}
+            </>
           )}
         </div>
       </Modal>

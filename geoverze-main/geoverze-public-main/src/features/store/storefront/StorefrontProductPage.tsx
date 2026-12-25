@@ -54,6 +54,8 @@ import {
   StorefrontProductTitleRow,
 } from "./StorefrontLaunchOfferPrice";
 import { productSupportsDualPayment, type GstorePaymentMethod } from "../lib/gstoreDualPricing";
+import { isLookbookProduct } from "../data/catalogAvailability";
+import { isPurchaseLocked, productBySlug } from "../data/products";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -129,6 +131,8 @@ export type StorefrontProductPageProps = {
   tshirtCollectionLine?: "prime" | "basics";
   /** Lookbook preview — blurred gallery, disabled purchase, wishlist still works. */
   comingSoon?: boolean;
+  /** Shelf hidden / purchase paused — full PDP, cart and checkout blocked. */
+  purchaseLocked?: boolean;
   /** Exclusive colourway badge on the main gallery image. */
   specialColour?: boolean;
   /** Third-tab label. Defaults to Washcare so T-shirt pages stay unchanged. */
@@ -395,6 +399,7 @@ export function StorefrontProductPage({
   productCategory,
   tshirtCollectionLine,
   comingSoon = false,
+  purchaseLocked = false,
   specialColour = false,
   careTabLabel = "Washcare",
   galleryImageFit = "cover",
@@ -431,7 +436,7 @@ export function StorefrontProductPage({
   const hybridInrMinor = getProductPrice(slug)?.priceMinor ?? product?.price ?? null;
   const launchMrpMinor = gstoreTeeCompareAtMinorForSlug(slug);
   const dualPayment =
-    Boolean(product && productSupportsDualPayment(product) && !comingSoon) &&
+    Boolean(product && productSupportsDualPayment(product) && !comingSoon && !purchaseLocked) &&
     hybridCreditPrice !== null &&
     hybridInrMinor !== null &&
     hybridInrMinor > 0;
@@ -606,7 +611,7 @@ export function StorefrontProductPage({
   }
 
   function handleAddToCart() {
-    if (comingSoon) return;
+    if (comingSoon || purchaseLocked) return;
     if (!assertSelectableSize()) return;
     if (!product) {
       toast.error("This product isn’t available to add yet.");
@@ -621,7 +626,7 @@ export function StorefrontProductPage({
   }
 
   function handleBuyNow() {
-    if (comingSoon) return;
+    if (comingSoon || purchaseLocked) return;
     if (!assertSelectableSize()) return;
     // Navigate to checkout in Buy Now mode.
     // The server validates the price by slug — the client only passes identifiers.
@@ -907,6 +912,13 @@ export function StorefrontProductPage({
                   Coming soon
                 </p>
               ) : null}
+              {purchaseLocked && !comingSoon ? (
+                <p
+                  className={`mt-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-black/40 ${SF_UI_FONT}`}
+                >
+                  Temporarily unavailable to purchase
+                </p>
+              ) : null}
 
               {colorPickerColors && !comingSoon ? (
                 <div className="mt-5">
@@ -993,6 +1005,14 @@ export function StorefrontProductPage({
                     className="sfpp-cta h-11 w-full cursor-not-allowed rounded-[26px] bg-black/80 text-[13px] font-semibold tracking-wide text-white opacity-70"
                   >
                     COMING SOON
+                  </button>
+                ) : purchaseLocked ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="sfpp-cta h-11 w-full cursor-not-allowed rounded-[26px] bg-black/80 text-[13px] font-semibold tracking-wide text-white opacity-70"
+                  >
+                    UNAVAILABLE
                   </button>
                 ) : (
                   <>
@@ -1128,6 +1148,19 @@ import {
 
 /** Renders a storefront signature tee on the standard product detail page. */
 export function StorefrontTeeProductPage({ tee }: { tee: StorefrontTeeProduct }) {
+  const catalog = productBySlug(tee.id);
+  const comingSoon = catalog
+    ? isLookbookProduct({
+        slug: catalog.slug,
+        category: catalog.category,
+        comingSoon: catalog.comingSoon,
+      })
+    : false;
+  const purchaseLocked =
+    !comingSoon &&
+    (catalog
+      ? isPurchaseLocked(catalog)
+      : isPurchaseLocked({ slug: tee.id, category: "tshirts" }));
   const related = relatedStorefrontTees(tee.id);
   const showColorSelector = teeShowsColorSelector(tee);
 
@@ -1172,6 +1205,8 @@ export function StorefrontTeeProductPage({ tee }: { tee: StorefrontTeeProduct })
       tshirtCollectionLine={storefrontTeeCollectionLine(tee.id)}
       sizes={[...TSHIRT_SELECTABLE_SIZES]}
       showQuantity
+      comingSoon={comingSoon}
+      purchaseLocked={purchaseLocked}
       specialColour={tee.specialColour === true}
     />
   );

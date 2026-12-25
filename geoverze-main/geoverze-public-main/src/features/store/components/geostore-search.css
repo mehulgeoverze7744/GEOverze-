@@ -1,35 +1,35 @@
 /*
- * GStore product-search overlay only.
- * Other Dialogs / Modals / GlobalSearch keep their own chrome.
+ * Gstore search modal — Figma 167:53.
+ * Replaces the previous panel chrome; search still uses searchStoreProducts.
  */
 
 .gvrze-gstore-search,
 .gvrze-gstore-search.glass-panel-strong {
-  --gstore-search-bg: #ffffff;
-  --gstore-search-soft: #f4f6f8;
-  --gstore-search-ink: #172335;
-  --gstore-search-muted: #687586;
-  --gstore-search-line: #e2e5e9;
-  --gstore-search-blue: #2b74c4;
+  --gstore-search-ink: #111111;
+  --gstore-search-muted: #aaaaaa;
+  --gstore-search-chip: #d9d9d9;
+  --gstore-search-line: #c2c2c2;
   box-sizing: border-box;
-  width: min(34rem, calc(100vw - 1.5rem));
-  max-width: calc(100vw - 1.5rem);
-  max-height: min(88dvh, 42rem);
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: 1.4rem 1.4rem 1.5rem;
+  display: flex;
+  width: min(713px, calc(100vw - 1.5rem)) !important;
+  max-width: min(713px, calc(100vw - 1.5rem)) !important;
+  max-height: min(88dvh, 520px);
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  padding: 40px 46px 36px !important;
   color: var(--gstore-search-ink);
-  background: var(--gstore-search-bg) !important;
-  background-color: var(--gstore-search-bg) !important;
+  background: rgb(255 255 255 / 0.51) !important;
+  background-color: rgb(255 255 255 / 0.51) !important;
   background-image: none !important;
-  border: 1px solid var(--gstore-search-line) !important;
-  border-radius: 1.25rem;
+  border: 0 !important;
+  border-radius: 30px !important;
   box-shadow:
-    0 1px 2px rgb(23 35 53 / 0.04),
-    0 24px 48px -22px rgb(23 35 53 / 0.2);
-  backdrop-filter: blur(0) !important;
-  -webkit-backdrop-filter: blur(0) !important;
-  color-scheme: light;
+    0 4px 4px rgb(0 0 0 / 0.25),
+    0 8px 18px -6px rgb(24 39 75 / 0.12);
+  backdrop-filter: blur(20px) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.2) !important;
+  font-family: var(--sf-font-body), Montserrat, ui-sans-serif, system-ui, sans-serif;
 }
 
 .gvrze-gstore-search::before,
@@ -38,181 +38,316 @@
 }
 
 .overlay-scrim:has(+ .gvrze-gstore-search) {
-  background-color: rgb(23 35 53 / 0.16) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  background-color: rgb(255 255 255 / 0.28) !important;
+  backdrop-filter: blur(28px) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.2) !important;
+}
+
+/* Overlay backdrop-filter is dropped by the dialog fade animation in Chromium.
+   Blur the storefront itself (portal overlay + modal stay siblings of the app). */
+body:has(.gvrze-gstore-search) > :not(.overlay-scrim):not([role="dialog"]):not(script) {
+  filter: blur(16px);
 }
 
 .gvrze-gstore-search h2,
 .gvrze-gstore-search [data-slot="dialog-title"] {
+  margin: 0;
+  padding-right: 48px;
   color: var(--gstore-search-ink);
+  font-family: var(--sf-font-ui), Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 24px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-align: left !important;
 }
 
-.gvrze-gstore-search p,
-.gvrze-gstore-search [class*="text-foreground"] {
-  color: var(--gstore-search-muted);
+.gvrze-gstore-search [data-slot="dialog-description"],
+.gvrze-gstore-search .gvrze-gstore-search__sr-desc {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
-.gvrze-gstore-search [class*="text-bronze"],
-.gvrze-gstore-search [class*="text-bronze-glow"] {
-  color: var(--gstore-search-ink);
-}
-
-.gvrze-gstore-search > button {
-  top: 1.1rem;
-  right: 1.1rem;
+.gvrze-gstore-search > button.absolute {
+  top: 26px;
+  right: 28px;
+  z-index: 3;
   display: inline-flex;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 37px;
+  height: 37px;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: var(--gstore-search-soft);
-  color: var(--gstore-search-ink);
+  border: 1px solid rgb(17 17 17 / 0.18);
+  background: rgb(255 255 255 / 0.55);
+  color: #111111;
   opacity: 1;
   box-shadow: none;
 }
 
-.gvrze-gstore-search > button:hover,
-.gvrze-gstore-search > button:focus-visible {
-  background: #e8ecf0;
-  color: var(--gstore-search-ink);
+.gvrze-gstore-search > button.absolute:hover,
+.gvrze-gstore-search > button.absolute:focus-visible {
+  background: rgb(255 255 255 / 0.85);
   opacity: 1;
 }
 
-.gvrze-gstore-search > button:focus-visible {
-  outline: 2px solid var(--gstore-search-blue);
+.gvrze-gstore-search > button.absolute:focus-visible {
+  outline: 2px solid rgb(17 17 17 / 0.28);
   outline-offset: 2px;
-  box-shadow: none;
 }
 
-.gvrze-gstore-search > button svg {
-  width: 1rem;
-  height: 1rem;
-  color: var(--gstore-search-ink);
+.gvrze-gstore-search > button.absolute svg {
+  width: 16px;
+  height: 16px;
+}
+
+.gvrze-gstore-search__body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  margin-top: 22px;
 }
 
 .gvrze-gstore-search input[type="search"] {
-  background: #ffffff !important;
-  background-color: #ffffff !important;
+  height: 70px !important;
+  padding: 0 48px 0 56px !important;
+  border: 1px solid var(--gstore-search-line) !important;
+  border-radius: 11px !important;
+  background: rgb(255 255 255 / 0.51) !important;
+  background-color: rgb(255 255 255 / 0.51) !important;
   color: var(--gstore-search-ink) !important;
-  border-color: var(--gstore-search-line) !important;
-  box-shadow: 0 1px 2px rgb(23 35 53 / 0.04) !important;
-  backdrop-filter: blur(0) !important;
-  -webkit-backdrop-filter: blur(0) !important;
+  font-family: inherit;
+  font-size: 20px !important;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.gvrze-gstore-search input[type="search"]::-webkit-search-decoration,
+.gvrze-gstore-search input[type="search"]::-webkit-search-cancel-button,
+.gvrze-gstore-search input[type="search"]::-webkit-search-results-button {
+  display: none;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .gvrze-gstore-search input[type="search"]::placeholder {
   color: var(--gstore-search-muted);
+  font-weight: 500;
 }
 
 .gvrze-gstore-search input[type="search"]:focus,
 .gvrze-gstore-search input[type="search"]:focus-visible {
-  border-color: var(--gstore-search-blue) !important;
-  box-shadow:
-    0 1px 2px rgb(23 35 53 / 0.04),
-    0 0 0 3px rgb(43 116 196 / 0.14) !important;
+  border-color: #111111 !important;
+  box-shadow: 0 0 0 3px rgb(17 17 17 / 0.08) !important;
+  outline: none;
 }
 
 .gvrze-gstore-search .relative > svg {
-  color: #111111;
+  left: 22px;
+  width: 22px;
+  height: 22px;
+  color: #aaaaaa;
 }
 
 .gvrze-gstore-search button[aria-label="Clear search"] {
-  color: var(--gstore-search-muted);
+  right: 14px;
+  color: #666666;
 }
 
 .gvrze-gstore-search button[aria-label="Clear search"]:hover {
-  color: var(--gstore-search-ink);
-  background: var(--gstore-search-soft);
+  color: #111111;
+  background: rgb(255 255 255 / 0.6);
 }
 
-.gvrze-gstore-search__recent-label {
+.gvrze-gstore-search__popular-label {
+  margin: 28px 0 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #111111;
+}
+
+.gvrze-gstore-search__chips {
   display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 0;
+}
+
+.gvrze-gstore-search__chip {
+  display: inline-flex;
+  height: 34px;
+  min-width: 104px;
   align-items: center;
-  gap: 0.5rem;
-  padding-bottom: 0.7rem;
-  margin-bottom: 0.15rem;
-  border-bottom: 1px solid var(--gstore-search-line);
-  color: #3b4758;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  justify-content: center;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--gstore-search-chip);
+  color: #111111;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
 }
 
-.gvrze-gstore-search__recent-label svg {
-  color: #3b4758;
+.gvrze-gstore-search__chip:hover,
+.gvrze-gstore-search__chip:focus-visible {
+  background: #cfcfcf;
 }
 
-.gvrze-gstore-search__empty {
-  background: var(--gstore-search-soft) !important;
-  border: 1px solid var(--gstore-search-line) !important;
-  color: var(--gstore-search-muted);
-  box-shadow: none;
+.gvrze-gstore-search__chip:focus-visible {
+  outline: 2px solid rgb(17 17 17 / 0.28);
+  outline-offset: 2px;
 }
 
-.gvrze-gstore-search__recent-item {
-  color: var(--gstore-search-ink);
-  background: transparent;
-  border: 1px solid transparent;
+.gvrze-gstore-search__thumbs {
+  display: flex;
+  gap: 10px;
+  margin: 28px -8px 0;
+  padding: 0 8px 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  list-style: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
 }
 
-.gvrze-gstore-search__recent-item:hover,
-.gvrze-gstore-search__recent-item:focus-visible {
-  background: var(--gstore-search-soft);
-  border-color: var(--gstore-search-line);
-  color: var(--gstore-search-ink);
+.gvrze-gstore-search__thumbs > li {
+  flex: 0 0 auto;
 }
 
-.gvrze-gstore-search__recent-item svg {
-  color: #4b5563;
+.gvrze-gstore-search__thumbs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.gvrze-gstore-search__thumb-link {
+  display: block;
+  width: 79px;
+  height: 100px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #f3f3f3;
+}
+
+.gvrze-gstore-search__thumb-link img {
+  display: block;
+  width: 79px;
+  height: 100px;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.gvrze-gstore-search__results {
+  display: flex;
+  max-height: min(38vh, 220px);
+  flex-direction: column;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
 }
 
 .gvrze-gstore-search__result {
-  background: #ffffff;
-  border: 1px solid var(--gstore-search-line);
-  color: var(--gstore-search-ink);
-  box-shadow: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  color: #111111;
+  text-decoration: none;
 }
 
 .gvrze-gstore-search__result:hover,
 .gvrze-gstore-search__result:focus-visible {
-  background: var(--gstore-search-soft);
-  border-color: #d5dae1;
+  background: rgb(255 255 255 / 0.45);
 }
 
-.gvrze-gstore-search__thumb {
-  background: var(--gstore-search-soft);
-  border: 1px solid var(--gstore-search-line);
+.gvrze-gstore-search__result-thumb {
+  width: 48px;
+  height: 60px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f3f3f3;
+}
+
+.gvrze-gstore-search__result-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
 }
 
 .gvrze-gstore-search__result-name {
-  color: var(--gstore-search-ink) !important;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .gvrze-gstore-search__result-meta {
-  color: var(--gstore-search-muted) !important;
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #6b6b6b;
 }
 
-.gvrze-gstore-search__result-icon {
-  color: #4b5563;
+.gvrze-gstore-search__empty {
+  margin: 28px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b6b6b;
+  text-align: center;
 }
 
 @media (max-width: 767px) {
   .gvrze-gstore-search,
   .gvrze-gstore-search.glass-panel-strong {
-    width: calc(100vw - 1.25rem);
-    max-width: calc(100vw - 1.25rem);
-    max-height: min(86dvh, 38rem);
-    padding: 1.2rem 1.05rem 1.25rem;
-    border-radius: 1.15rem;
+    width: calc(100vw - 1.25rem) !important;
+    max-width: calc(100vw - 1.25rem) !important;
+    max-height: min(86dvh, 34rem);
+    padding: 28px 20px 24px !important;
+    border-radius: 24px !important;
   }
 
-  .gvrze-gstore-search > button {
-    top: 0.95rem;
-    right: 0.9rem;
+  .gvrze-gstore-search > button.absolute {
+    top: 18px;
+    right: 16px;
+  }
+
+  .gvrze-gstore-search h2,
+  .gvrze-gstore-search [data-slot="dialog-title"] {
+    font-size: 22px;
+    padding-right: 40px;
+  }
+
+  .gvrze-gstore-search input[type="search"] {
+    height: 52px !important;
+    padding: 0 40px 0 44px !important;
+    font-size: 16px !important;
+  }
+
+  .gvrze-gstore-search .relative > svg {
+    left: 16px;
+    width: 18px;
+    height: 18px;
   }
 }

@@ -28,7 +28,7 @@ import {
   isBasicsCompositeParentSlug,
   isPurchaseLockedProduct,
   isRetiredProductSlug,
-  isStorefrontUnlistedSlug,
+  isStorefrontDiscoverableSlug,
   LISTING_HIDDEN_PRODUCT_SLUGS,
 } from "./catalogAvailability";
 import { categoryById, type StoreCategoryId, type StoreGroupId } from "./taxonomy";
@@ -162,11 +162,7 @@ const APPAREL_COLOURS: ProductOption = {
 export { LISTING_HIDDEN_PRODUCT_SLUGS };
 
 export function isProductListed(product: Pick<Product, "slug">): boolean {
-  return (
-    !isStorefrontUnlistedSlug(product.slug) &&
-    !isRetiredProductSlug(product.slug) &&
-    !isBasicsCompositeParentSlug(product.slug)
-  );
+  return isStorefrontDiscoverableSlug(product.slug);
 }
 
 export function isPurchaseLocked(

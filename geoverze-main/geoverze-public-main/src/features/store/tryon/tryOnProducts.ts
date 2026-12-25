@@ -18,6 +18,7 @@ import { resolveGstorePriceMinor } from "../lib/gstoreProductPrices";
 import { APPAREL_MERCH_SPECS } from "../data/apparelMerchSpecs";
 import { HOODIE_MERCH_SPECS, hoodieColorsWithImages } from "../data/hoodieMerchSpecs";
 import { productImageForSlug } from "../data/productImages";
+import { isStorefrontDiscoverableSlug } from "../data/catalogAvailability";
 import {
   isPurchaseLocked,
   PRODUCTS,
@@ -364,6 +365,7 @@ export function getTryOnGarments(): readonly TryOnGarment[] {
 
   // Signature tees first — they are the Figma studio default.
   for (const tee of STOREFRONT_TEES) {
+    if (!isStorefrontDiscoverableSlug(tee.id)) continue;
     push(fromSignature(tee));
   }
 

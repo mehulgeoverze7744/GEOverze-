@@ -104,6 +104,33 @@ export function isStorefrontUnlistedSlug(slug: string): boolean {
 }
 
 /**
+ * Hidden from browse, search, recommendations and category grids only.
+ * Product pages stay reachable at `/gstore/product/{slug}`; purchase is blocked
+ * server-side. Remove a slug here to put it back on the shelf.
+ */
+export const TEMPORARILY_DISCOVERY_HIDDEN_PRODUCT_SLUGS = [
+  "monogram-starlight",
+  "monogram-espresso",
+] as const;
+
+export const STOREFRONT_DISCOVERY_HIDDEN_SLUGS = new Set<string>(
+  TEMPORARILY_DISCOVERY_HIDDEN_PRODUCT_SLUGS,
+);
+
+export function isStorefrontDiscoveryHiddenSlug(slug: string): boolean {
+  return STOREFRONT_DISCOVERY_HIDDEN_SLUGS.has(slug);
+}
+
+/** Public shelves and discovery APIs — not the same as PDP availability. */
+export function isStorefrontDiscoverableSlug(slug: string): boolean {
+  if (isRetiredProductSlug(slug)) return false;
+  if (isStorefrontUnlistedSlug(slug)) return false;
+  if (isStorefrontDiscoveryHiddenSlug(slug)) return false;
+  if (isBasicsCompositeParentSlug(slug)) return false;
+  return true;
+}
+
+/**
  * Accessory merch that is lookbook-only (blurred Coming Soon).
  * Stickers use category `stickers`, so they stay shoppable.
  * Hoodies are tracked separately so their existing Coming Soon page is unchanged.
@@ -175,6 +202,7 @@ export function isPurchaseLockedProduct(product: {
   return (
     isRetiredProductSlug(product.slug) ||
     isStorefrontUnlistedSlug(product.slug) ||
+    isStorefrontDiscoveryHiddenSlug(product.slug) ||
     isComingSoonRewardSlug(product.slug) ||
     isLookbookProduct(product)
   );
@@ -190,6 +218,7 @@ export function isPurchaseLockedProduct(product: {
 export function isSlugAvailableForSale(slug: string, priceCategory?: string): boolean {
   if (isRetiredProductSlug(slug)) return false;
   if (isStorefrontUnlistedSlug(slug)) return false;
+  if (isStorefrontDiscoveryHiddenSlug(slug)) return false;
   if (isComingSoonRewardSlug(slug)) return false;
   if (isShopableStickerSlug(slug)) return true;
   if (LOOKBOOK_PRODUCT_SLUGS.has(slug)) return false;
@@ -200,6 +229,7 @@ export function isSlugAvailableForSale(slug: string, priceCategory?: string): bo
 export function isCartLinePurchaseLocked(line: { slug: string; category: string }): boolean {
   if (isRetiredProductSlug(line.slug)) return true;
   if (isStorefrontUnlistedSlug(line.slug)) return true;
+  if (isStorefrontDiscoveryHiddenSlug(line.slug)) return true;
   if (isComingSoonRewardSlug(line.slug)) return true;
   if (isShopableStickerSlug(line.slug)) return false;
   if (LOOKBOOK_PRODUCT_SLUGS.has(line.slug)) return true;

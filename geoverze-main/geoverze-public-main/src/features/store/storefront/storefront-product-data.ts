@@ -7,6 +7,7 @@
  * to individual product detail pages at /gstore/product/$slug.
  */
 
+import { isStorefrontDiscoverableSlug } from "../data/catalogAvailability.ts";
 import {
   storefrontTeePriceLabelForCollection,
   storefrontTeePriceLabelForSlug,
@@ -1071,5 +1072,6 @@ export function relatedStorefrontTees(
   if (!product) return [];
   return product.relatedIds
     .map((rid) => storefrontTeeById(rid))
-    .filter((p): p is StorefrontTeeProduct => p !== undefined);
+    .filter((p): p is StorefrontTeeProduct => p !== undefined)
+    .filter((p) => isStorefrontDiscoverableSlug(p.id));
 }

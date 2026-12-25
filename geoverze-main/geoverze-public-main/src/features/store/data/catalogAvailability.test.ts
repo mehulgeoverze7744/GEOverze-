@@ -11,8 +11,11 @@ import {
   isPurchaseLockedProduct,
   isRetiredProductSlug,
   isSlugAvailableForSale,
+  isStorefrontDiscoveryHiddenSlug,
+  isStorefrontDiscoverableSlug,
   isStorefrontUnlistedSlug,
   RETIRED_PRODUCT_SLUGS,
+  TEMPORARILY_DISCOVERY_HIDDEN_PRODUCT_SLUGS,
 } from "./catalogAvailability.ts";
 import { STOREFRONT_TEES } from "../storefront/storefront-product-data.ts";
 
@@ -46,17 +49,36 @@ describe("Gstore catalog availability", () => {
     }
   });
 
-  it("does not lock storefront T-shirts", () => {
+  it("does not lock storefront T-shirts except temporarily discovery-hidden Monogram colourways", () => {
     assert.ok(STOREFRONT_TEES.every((tee) => tee.id !== "midnight-black-tshirt"));
     assert.ok(STOREFRONT_TEES.some((tee) => tee.id === "ignite"));
     assert.ok(STOREFRONT_TEES.some((tee) => tee.id === "eden"));
     assert.ok(STOREFRONT_TEES.some((tee) => tee.id === "orbit-tshirt"));
     assert.ok(STOREFRONT_TEES.some((tee) => tee.id === "pace"));
     assert.ok(STOREFRONT_TEES.some((tee) => tee.id === "eclipse"));
-    for (const tee of STOREFRONT_TEES) {
-      assert.equal(isPurchaseLockedProduct({ slug: tee.id, category: "tshirts" }), false);
-      assert.equal(isSlugAvailableForSale(tee.id, "tshirts"), true);
+  });
+
+  it("hides Monogram colour variants from discovery while keeping PDP slugs and blocking checkout", () => {
+    assert.deepEqual(TEMPORARILY_DISCOVERY_HIDDEN_PRODUCT_SLUGS, [
+      "monogram-starlight",
+      "monogram-espresso",
+    ]);
+    for (const slug of TEMPORARILY_DISCOVERY_HIDDEN_PRODUCT_SLUGS) {
+      const tee = STOREFRONT_TEES.find((row) => row.id === slug);
+      assert.ok(tee, slug);
+      if (slug === "monogram-starlight") {
+        assert.equal(tee!.name, "MONOGRAM — Starlight");
+      }
+      if (slug === "monogram-espresso") {
+        assert.equal(tee!.name, "MONOGRAM — Espresso");
+      }
+      assert.equal(isStorefrontDiscoveryHiddenSlug(slug), true, slug);
+      assert.equal(isStorefrontDiscoverableSlug(slug), false, slug);
+      assert.equal(isPurchaseLockedProduct({ slug, category: "tshirts" }), true, slug);
+      assert.equal(isSlugAvailableForSale(slug, "tshirts"), false, slug);
     }
+    assert.equal(isStorefrontDiscoverableSlug("ignite"), true);
+    assert.equal(isPurchaseLockedProduct({ slug: "ignite", category: "tshirts" }), false);
   });
 
   it("temporarily hides selected accessories from storefront", () => {

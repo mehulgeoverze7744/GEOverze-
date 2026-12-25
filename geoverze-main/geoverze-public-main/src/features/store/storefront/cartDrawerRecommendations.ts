@@ -1,3 +1,4 @@
+import { isStorefrontDiscoverableSlug } from "../data/catalogAvailability.ts";
 import { STOREFRONT_TEES, type StorefrontTeeProduct } from "./storefront-product-data.ts";
 
 /**
@@ -25,6 +26,7 @@ export function cartDrawerRecommendedTees(
 
   const consider = (id: string) => {
     if (picked.length >= count || excluded.has(id) || seen.has(id)) return;
+    if (!isStorefrontDiscoverableSlug(id)) return;
     const tee = byId.get(id);
     if (!tee?.image.src) return;
     seen.add(id);
