@@ -174,6 +174,11 @@
   color: #ffffff;
 }
 
+#gvrze-library-home .library-category-metal,
+#gvrze-library-home .library-category-metal .library-category-metal-label {
+  font-weight: 600;
+}
+
 /* Rail arrows + View all */
 #gvrze-library-home .gvrze-library-home__content button.rounded-full {
   background: rgb(255 255 255 / 0.88);
