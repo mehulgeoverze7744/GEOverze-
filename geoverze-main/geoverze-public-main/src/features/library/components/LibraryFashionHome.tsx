@@ -7,14 +7,15 @@ import { useLibraryStore } from "@/stores/libraryStore";
 
 import { ContinueReadingSection } from "./ContinueReadingSection";
 import { LibraryCard } from "./LibraryCard";
-import { LibraryCategoryRail } from "./LibraryCategoryRail";
 import { LibraryHorizontalRail } from "./LibraryHorizontalRail";
 import { LibrarySegmentNav } from "./LibrarySegmentNav";
-import { FASHION_CATEGORIES } from "../data/taxonomy";
+import { SHOW_FASHION_HOME_CATEGORY_RAIL } from "../lib/library-fashion-ui";
 import { usePublishedArticles } from "../hooks/usePublishedArticles";
 import { useLibrarySubscriptionTier } from "../hooks/useLibrarySubscriptionTier";
 import { getResourceAccessState } from "../lib/access-tier";
 import { articlesInSegment, trendingArticles } from "../lib/filter";
+import { LibraryCategoryRail } from "./LibraryCategoryRail";
+import { FASHION_CATEGORIES } from "../data/taxonomy";
 import "../styles/library-fashion.css";
 
 const fashionTrendingSearch = {
@@ -73,12 +74,14 @@ export function LibraryFashionHome() {
 
       <div className="library-fashion-plate library-fashion-plate--ready">
         <SectionContainer className="min-w-0 pt-10 pb-4">
-          <LibraryCategoryRail
-            title="Explore Fashion"
-            description="Streetwear, trends, gaming culture and Indian labels."
-            categories={FASHION_CATEGORIES}
-            browseSearchExtras={{ segment: "fashion" }}
-          />
+          {SHOW_FASHION_HOME_CATEGORY_RAIL ? (
+            <LibraryCategoryRail
+              title="Explore Fashion"
+              description="Streetwear, trends, gaming culture and Indian labels."
+              categories={FASHION_CATEGORIES}
+              browseSearchExtras={{ segment: "fashion" }}
+            />
+          ) : null}
 
           <ContinueReadingSection catalogue={fashionArticles} />
 
