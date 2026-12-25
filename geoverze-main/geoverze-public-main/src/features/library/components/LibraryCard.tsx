@@ -13,7 +13,7 @@ import {
 import { LibraryMediaImage } from "./LibraryMediaImage";
 import { LibraryTierBadge } from "./LibraryTierBadge";
 import { articleCardImageSrc } from "../data/article-card-images";
-import { categoryIcon, categoryLabel, difficultyLabel } from "../data/taxonomy";
+import { categoryIcon, categoryLabel, difficultyLabel, isFashionCategory } from "../data/taxonomy";
 import { creatorByHandle } from "../data/creators";
 import { usePublishedCreators } from "../hooks/usePublishedCreators";
 import {
@@ -69,6 +69,7 @@ export function LibraryCard({
     getResourceAccessState(article.minAccessTier, "explorer", !article.minAccessTier);
   const restricted = isResourceAccessRestricted(resolvedAccess);
   const showTierBadge = Boolean(article.minAccessTier);
+  const fashionPosterLabels = isFashionCategory(article.category);
   const cardImageSrc = articleCardImageSrc(article.slug);
 
   const meta = (
@@ -242,7 +243,14 @@ export function LibraryCard({
             className="h-full w-full bg-transparent"
           />
         </div>
-        <span className="library-article-card__category absolute right-3 top-3 rounded-full border border-bronze/35 bg-[oklch(0.12_0.006_60/0.85)] px-3 py-1 text-[0.58rem] font-semibold uppercase tracking-[0.2em] text-bronze/85">
+        <span
+          className={cn(
+            "library-article-card__category absolute right-3 top-3 rounded-full px-3 py-1 text-[0.58rem] font-semibold uppercase tracking-[0.2em]",
+            fashionPosterLabels
+              ? "library-article-card__category--fashion-poster"
+              : "border border-bronze/35 bg-[oklch(0.12_0.006_60/0.85)] text-bronze/85",
+          )}
+        >
           {categoryLabel(article.category)}
         </span>
         {headerAction ? (
@@ -254,6 +262,7 @@ export function LibraryCard({
               tier={article.minAccessTier}
               accessState={resolvedAccess}
               showLock={restricted}
+              className={fashionPosterLabels ? "library-tier-badge--fashion-poster" : undefined}
             />
           </span>
         ) : null}
