@@ -11,7 +11,7 @@ import {
   type ResourceAccessState,
 } from "../lib/access-tier";
 import { LibraryMediaImage } from "./LibraryMediaImage";
-import { LibraryTierBadge } from "./LibraryTierBadge";
+import { LibraryTierBadge, LIBRARY_TIER_BADGE_FASHION_POSTER_CLASS } from "./LibraryTierBadge";
 import { articleCardImageSrc } from "../data/article-card-images";
 import { categoryIcon, categoryLabel, difficultyLabel, isFashionCategory } from "../data/taxonomy";
 import { creatorByHandle } from "../data/creators";
@@ -247,7 +247,7 @@ export function LibraryCard({
           className={cn(
             "library-article-card__category absolute right-3 top-3 rounded-full px-3 py-1 text-[0.58rem] font-semibold uppercase tracking-[0.2em]",
             fashionPosterLabels
-              ? "library-article-card__category--fashion-poster"
+              ? "library-article-card__category--fashion-poster z-20"
               : "border border-bronze/35 bg-[oklch(0.12_0.006_60/0.85)] text-bronze/85",
           )}
         >
@@ -257,12 +257,17 @@ export function LibraryCard({
           <div className="pointer-events-auto absolute left-3 top-3 z-20">{headerAction}</div>
         ) : null}
         {showTierBadge && article.minAccessTier ? (
-          <span className={cn("absolute top-3", headerAction ? "left-12" : "left-3")}>
+          <span
+            className={cn(
+              "absolute top-3 z-20",
+              headerAction ? "left-12" : "left-3",
+            )}
+          >
             <LibraryTierBadge
               tier={article.minAccessTier}
               accessState={resolvedAccess}
               showLock={restricted}
-              className={fashionPosterLabels ? "library-tier-badge--fashion-poster" : undefined}
+              className={fashionPosterLabels ? LIBRARY_TIER_BADGE_FASHION_POSTER_CLASS : undefined}
             />
           </span>
         ) : null}

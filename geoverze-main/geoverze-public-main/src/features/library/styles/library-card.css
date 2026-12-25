@@ -26,10 +26,17 @@
   backdrop-filter: blur(6px);
 }
 
+/* Beat Glibrary light-theme ink / Tailwind tier utilities on poster overlays. */
+#gvrze-library-page .library-article-card .library-tier-badge--fashion-poster,
 .library-article-card .library-tier-badge--fashion-poster {
-  border-color: rgb(255 255 255 / 0.22);
-  background: rgb(0 0 0 / 0.58);
-  color: #ffffff;
+  border: 1px solid rgb(255 255 255 / 0.22) !important;
+  background: rgb(0 0 0 / 0.62) !important;
+  color: #ffffff !important;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
+}
+
+#gvrze-library-page .library-article-card .library-tier-badge--fashion-poster svg,
+.library-article-card .library-tier-badge--fashion-poster svg {
+  color: #ffffff;
 }
