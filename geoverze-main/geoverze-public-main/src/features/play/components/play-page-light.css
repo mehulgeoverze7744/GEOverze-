@@ -46,13 +46,7 @@ body:has(#ggaming-page) header:has(nav[aria-label="Main"]) {
   box-shadow: none;
 }
 
-body:has(#ggaming-page) header:has(nav[aria-label="Main"])[data-scrolled="true"] {
-  background-color: rgb(244 246 248 / 0.96);
-  border-bottom: 1px solid rgb(23 32 51 / 0.08);
-  backdrop-filter: blur(16px) saturate(1.05);
-  -webkit-backdrop-filter: blur(16px) saturate(1.05);
-  box-shadow: none;
-}
+/* Scrolled chrome: see nav-layout.css (global). */
 
 body:has(#ggaming-page) header:has(nav[aria-label="Main"]) > div {
   width: 100%;

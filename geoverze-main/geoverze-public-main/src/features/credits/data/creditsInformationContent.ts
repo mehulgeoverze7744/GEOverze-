@@ -7,6 +7,45 @@ import { CREDIT_EXPIRY_NOTE, CREDIT_RULES } from "../../progression/data/credits
 
 export const CREDITS_PAGE_TAGLINE = "Play. Earn. Unlock more." as const;
 
+export const CREDITS_EARN_HEADING = "How to Earn Credits" as const;
+
+export const CREDITS_EARN_INTRO =
+  "Play games, challenge other players and earn credits as you progress through GVRZE." as const;
+
+export const CREDITS_PVP_NOTE =
+  "Rewards reset according to the calendar month." as const;
+
+export const CREDITS_MULTIPLAYER_EXPLANATION =
+  "Finish in the top three when a multiplayer match is completed and its results are successfully settled on the server." as const;
+
+export const CREDITS_MULTIPLAYER_PLACEMENTS = [
+  { place: "1st Place", award: "+5 Credits" },
+  { place: "2nd Place", award: "+3 Credits" },
+  { place: "3rd Place", award: "+2 Credits" },
+] as const;
+
+export const CREDITS_SOLO_QUIZ_POINTS = [
+  "Complete eligible quizzes.",
+  "Submit your answers while signed in.",
+  "Earn credits based on quiz configuration and your score.",
+  "Check your result screen and credit history to see your rewards.",
+] as const;
+
+export const CREDITS_SOLO_QUIZ_NOTE = "Not every quiz awards credits." as const;
+
+export const CREDITS_MEMBERSHIP_POINTS = [
+  "Basic and Pro memberships may include monthly credit grants.",
+  "Credits are added to your wallet according to the membership configuration.",
+] as const;
+
+export const CREDITS_IMPORTANT_RULES = [
+  "Only eligible games and quizzes award credits.",
+  "PvP and multiplayer rewards are calculated server-side.",
+  "Rewards are subject to the existing monthly limits and eligibility rules.",
+  "Credits are associated with the authenticated user's wallet.",
+  "Daily and weekly XP challenges are not necessarily credit-earning activities.",
+] as const;
+
 export type CreditsEarningMethod = {
   id: string;
   title: string;
@@ -28,8 +67,7 @@ export const CREDITS_EARNING_METHODS: readonly CreditsEarningMethod[] = [
   {
     id: "multiplayer",
     title: "Multiplayer match placements",
-    description:
-      "Finish in the top three when a multiplayer room completes and results settle on the server.",
+    description: CREDITS_MULTIPLAYER_EXPLANATION,
     detail: "1st place: +5 credits · 2nd: +3 · 3rd: +2 (applied at settlement).",
     status: "active",
   },
@@ -67,19 +105,12 @@ export const CREDITS_USAGE_POINTS = [
     id: "gstore-hybrid",
     title: "Eligible Gstore products",
     description:
-      "Select physical items with dual pricing can be purchased with INR or GVRZE Credits at checkout. The credit price is shown on the product and verified again on the server.",
+      "Select physical items with dual pricing can be purchased with INR or GVRZE Credits at checkout.",
   },
   {
     id: "rewards",
     title: "Gstore rewards catalogue",
-    description:
-      "Spend credits on digital and member rewards listed in Gstore when a listing is available and your balance is sufficient.",
-  },
-  {
-    id: "not-cash",
-    title: "Not withdrawable",
-    description:
-      "Credits are platform balance only. They cannot be exchanged for cash or transferred to another person.",
+    description: "Spend credits on digital and member rewards when a listing is available.",
   },
 ] as const;
 
@@ -87,8 +118,6 @@ export const CREDITS_FAIR_PLAY = [
   "Credits must be earned through legitimate gameplay and membership entitlements.",
   "Manipulating scores, abusing disconnects, or exploiting bugs to farm rewards is prohibited.",
   "Duplicate settlement for the same match is blocked server-side where idempotency keys apply.",
-  "Suspicious activity may be reviewed; invalid sessions may not receive rewards.",
-  "Platform reward and membership terms apply alongside this guide.",
 ] as const;
 
 export type CreditsFaqItem = { id: string; question: string; answer: string };
@@ -106,38 +135,8 @@ export const CREDITS_FAQ: readonly CreditsFaqItem[] = [
     answer: `PvP wins follow the monthly duel table (${CREDIT_RULES[0]?.award ?? "+5"} for a first win vs a new opponent this month, ${CREDIT_RULES[1]?.award ?? "+1"} for rematches). Multiplayer podiums pay +5 / +3 / +2 for 1st / 2nd / 3rd when results settle. Some solo quizzes and paid plans can add credits too — see your credit history for exact amounts.`,
   },
   {
-    id: "when",
-    question: "When will my credits appear?",
-    answer:
-      "After the server confirms your attempt or match settlement. PvP and multiplayer credits post when the room is graded; Gstore spends and membership grants appear as ledger entries tied to those actions.",
-  },
-  {
-    id: "multiplayer",
-    question: "Can I earn credits by playing multiplayer?",
-    answer:
-      "Yes, when you place 1st, 2nd, or 3rd in a completed multiplayer match. Lower placements do not receive placement credits from the current settlement rules.",
-  },
-  {
-    id: "gstore",
-    question: "Can I use credits in Gstore?",
-    answer:
-      "Yes, on products that show both an INR price and a credit price. Choose Credits as the payment method before checkout; your balance is verified on the server before the order is placed.",
-  },
-  {
     id: "expire",
     question: "Do credits expire?",
     answer: CREDIT_EXPIRY_NOTE,
-  },
-  {
-    id: "disconnect",
-    question: "What happens if I disconnect during a game?",
-    answer:
-      "Credits are awarded only when a match or quiz attempt completes under the server rules. Disconnecting or leaving before settlement may forfeit placement or victory rewards for that session. Reconnect when possible and finish the run to qualify.",
-  },
-  {
-    id: "balance",
-    question: "Where can I check my current credit balance?",
-    answer:
-      "Signed-in players see their wallet on this page, in the dashboard progression summary, and on the full credit history ledger under Ggaming → Credit history.",
   },
 ] as const;

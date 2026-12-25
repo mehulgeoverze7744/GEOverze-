@@ -73,10 +73,7 @@ body:has(#gvrze-checkout) header {
   backdrop-filter: blur(14px) saturate(1.1);
 }
 
-body:has(#gvrze-checkout) header[data-scrolled="true"] {
-  background: rgb(255 255 255 / 0.96) !important;
-  box-shadow: 0 4px 20px -8px rgb(23 35 56 / 0.1) !important;
-}
+/* Scrolled chrome: see nav-layout.css (global). */
 
 /* ── Fix GeoInput dark backgrounds ──────────────────────────────────────── */
 /* GeoInput uses bg-charcoal/50 (Tailwind) which = dark charcoal.

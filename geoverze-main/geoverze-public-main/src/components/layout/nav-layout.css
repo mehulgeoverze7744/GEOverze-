@@ -20,6 +20,20 @@
   --gvrze-nav-main-ink-active: #111111;
 }
 
+.gvrze-site-layout {
+  min-height: 100dvh;
+}
+
+.gvrze-site-main {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+/* Default top rhythm for pages that render headings directly under main (no PageHeader). */
+.gvrze-content-page {
+  padding-top: clamp(1.25rem, 2.5vw, var(--space-section-sm));
+}
+
 .gvrze-site-header {
   position: sticky;
   top: 0;
@@ -32,4 +46,92 @@
 .gvrze-site-header .gvrze-home-wordmark {
   max-height: calc(var(--nav-height) - 1.75rem);
   width: auto;
+}
+
+/* In-document headings targeted by hash links clear the sticky header. */
+main.gvrze-site-main :is(h1, h2, h3, h4)[id],
+main.gvrze-site-main [data-scroll-anchor] {
+  scroll-margin-top: calc(var(--nav-height) + 0.75rem);
+}
+
+/* -------------------------------------------------------------------------
+ * Scrolled state — one treatment site-wide (all data-surface values).
+ * Top-of-page / transparent chrome is defined per-route where needed.
+ * ------------------------------------------------------------------------- */
+
+header.gvrze-site-header[data-scrolled="true"] {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+header.gvrze-site-header[data-scrolled="true"] .gvrze-home-wordmark {
+  display: block;
+  height: 1.15rem;
+  width: auto;
+  object-fit: contain;
+  object-position: left center;
+}
+
+@media (min-width: 768px) {
+  header.gvrze-site-header[data-scrolled="true"] .gvrze-home-wordmark {
+    height: 1.5rem;
+  }
+}
+
+header.gvrze-site-header[data-scrolled="true"] nav[aria-label="Main"] a {
+  color: #000000 !important;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+header.gvrze-site-header[data-scrolled="true"] nav[aria-label="Main"] a:hover,
+header.gvrze-site-header[data-scrolled="true"] nav[aria-label="Main"] a[data-status="active"] {
+  color: #000000 !important;
+}
+
+header.gvrze-site-header[data-scrolled="true"] nav[aria-label="Main"] a[data-status="active"] {
+  text-decoration: underline;
+  text-underline-offset: 7px;
+  text-decoration-thickness: 1px;
+}
+
+header.gvrze-site-header[data-scrolled="true"] button[aria-label="Open search"],
+header.gvrze-site-header[data-scrolled="true"] button[aria-label="Notifications"],
+header.gvrze-site-header[data-scrolled="true"] button[aria-label^="Notifications,"],
+header.gvrze-site-header[data-scrolled="true"] button[aria-label="Account menu"],
+header.gvrze-site-header[data-scrolled="true"] button[aria-label="Open menu"] {
+  border-color: #000000 !important;
+  background: transparent !important;
+  color: #000000 !important;
+}
+
+header.gvrze-site-header[data-scrolled="true"] button[aria-label="Open search"]:hover,
+header.gvrze-site-header[data-scrolled="true"] button[aria-label="Notifications"]:hover,
+header.gvrze-site-header[data-scrolled="true"] button[aria-label^="Notifications,"]:hover,
+header.gvrze-site-header[data-scrolled="true"] button[aria-label="Account menu"]:hover,
+header.gvrze-site-header[data-scrolled="true"] button[aria-label="Open menu"]:hover {
+  border-color: #000000 !important;
+  background: rgb(0 0 0 / 0.06) !important;
+  color: #000000 !important;
+}
+
+header.gvrze-site-header[data-scrolled="true"] a[href="/auth/signup"] {
+  border-color: #000000 !important;
+  background: #000000 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+header.gvrze-site-header[data-scrolled="true"] .gvrze-account-menu {
+  border-color: rgb(0 0 0 / 0.12) !important;
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+}
+
+header.gvrze-site-header[data-scrolled="true"] .gvrze-account-menu__label {
+  color: #000000 !important;
 }

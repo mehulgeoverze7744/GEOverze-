@@ -250,15 +250,7 @@ header[data-surface="light"] {
   border-color: transparent;
 }
 
-body:has(#gvrze-store-flow) header[data-scrolled="true"],
-header[data-surface="auth"][data-scrolled="true"],
-header[data-surface="studio"][data-scrolled="true"],
-header[data-surface="light"][data-scrolled="true"] {
-  background-color: rgb(245 246 248 / 0.94);
-  border-bottom: 1px solid rgb(226 232 240 / 0.95);
-  backdrop-filter: blur(16px) saturate(1.05);
-  box-shadow: none;
-}
+/* Scrolled chrome: see nav-layout.css (global). */
 
 body:has(#gvrze-store-flow) header .gvrze-home-wordmark,
 header[data-surface="auth"] .gvrze-home-wordmark,

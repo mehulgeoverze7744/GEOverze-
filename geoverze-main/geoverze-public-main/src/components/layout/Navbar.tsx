@@ -55,6 +55,7 @@ export function Navbar() {
   const isLibrary = pathname.startsWith("/geolibrary");
   const isAuth = pathname.startsWith("/auth");
   const isStudio = pathname.startsWith("/studio");
+  const isCredits = pathname === "/credits" || pathname.startsWith("/credits/");
   const isInfo =
     pathname === "/about" ||
     pathname === "/contact" ||
@@ -119,7 +120,7 @@ export function Navbar() {
   return (
     <header
       ref={headerRef}
-      className="gvrze-site-header group sticky top-0 z-50 h-[var(--nav-height)] shrink-0 w-full border-b border-transparent transition-all motion-base data-[scrolled=true]:glass-panel data-[scrolled=true]:rounded-none data-[scrolled=true]:shadow-[var(--shadow-float)]"
+      className="gvrze-site-header group sticky top-0 z-50 h-[var(--nav-height)] shrink-0 w-full border-b border-transparent transition-[background-color,border-color] motion-base"
       data-scrolled="false"
       data-surface={
         isHome
@@ -132,15 +133,17 @@ export function Navbar() {
                 ? "pricing"
                 : isLibrary
                   ? "library"
-                  : isInfo
-                    ? "info"
-                    : isAccount
-                      ? "account"
-                      : isAuth
-                        ? "auth"
-                        : isStudio
-                          ? "studio"
-                          : "light"
+                  : isCredits
+                    ? "light"
+                    : isInfo
+                      ? "info"
+                      : isAccount
+                        ? "account"
+                        : isAuth
+                          ? "auth"
+                          : isStudio
+                            ? "studio"
+                            : "light"
       }
     >
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 md:gap-6 px-6 md:px-10">

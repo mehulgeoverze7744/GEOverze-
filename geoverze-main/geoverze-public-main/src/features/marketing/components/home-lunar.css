@@ -228,13 +228,7 @@ header[data-surface="home"] {
   border-color: transparent;
 }
 
-header[data-surface="home"][data-scrolled="true"] {
-  background-color: rgb(232 240 246 / 0.92);
-  border-color: transparent;
-  border-bottom: 1px solid rgb(23 32 51 / 0.08);
-  backdrop-filter: blur(16px) saturate(1.05);
-  box-shadow: none;
-}
+/* Scrolled chrome: see nav-layout.css (global). */
 
 header[data-surface="home"] .gvrze-home-wordmark {
   display: block;

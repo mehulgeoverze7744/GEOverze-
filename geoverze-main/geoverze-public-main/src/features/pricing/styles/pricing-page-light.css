@@ -122,12 +122,7 @@ body:has(#gvrze-pricing-page) header {
   box-shadow: none !important;
 }
 
-body:has(#gvrze-pricing-page) header[data-scrolled="true"] {
-  background-color: rgb(255 255 255 / 0.94) !important;
-  border-bottom: 1px solid rgb(23 25 29 / 0.1) !important;
-  backdrop-filter: blur(16px) saturate(1.05);
-  box-shadow: 0 8px 24px -20px rgb(23 25 29 / 0.28) !important;
-}
+/* Scrolled chrome: see nav-layout.css (global). */
 
 body:has(#gvrze-pricing-page) header .gvrze-home-wordmark {
   display: block;

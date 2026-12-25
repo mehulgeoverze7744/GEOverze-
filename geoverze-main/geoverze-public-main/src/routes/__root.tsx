@@ -165,9 +165,9 @@ function RootComponent() {
         >
           Skip to content
         </a>
-        <div className="relative flex min-h-dvh flex-col">
+        <div className="gvrze-site-layout relative flex min-h-dvh flex-col">
           {isAuthRoute ? null : <Navbar />}
-          <main id="main" className="flex-1">
+          <main id="main" className="gvrze-site-main flex-1">
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
           </main>
