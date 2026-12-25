@@ -9,6 +9,7 @@ import { categoryLabel } from "../data/taxonomy";
 import type { ProductImage } from "../data/productImages";
 import { storefrontRewardCardTitle } from "../data/storefrontRewards";
 import type { StoreCatalogueProduct } from "../lib/mergeCatalogue";
+import { GstoreWishlistBookmark } from "./GstoreWishlistBookmark";
 import { SF_UI_FONT } from "./storefront-ui";
 import "./gstore-reward-card.css";
 
@@ -47,7 +48,7 @@ export function GstoreRewardCard({
         className="gvrze-reward-card__link text-left no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black/30"
         aria-label={`${cardTitle} — ${credits.toLocaleString("en-IN")} credits. ${comingSoon ? "Coming soon. " : ""}View reward details.`}
       >
-        <div className="gvrze-reward-card__image-wrap">
+        <div className="gvrze-reward-card__image-wrap relative">
           {image ? (
             <img
               src={image.src}
@@ -59,10 +60,11 @@ export function GstoreRewardCard({
             />
           ) : null}
           {owned ? (
-            <div className="pointer-events-none absolute left-3 top-3">
+            <div className="pointer-events-none absolute left-3 top-3 z-[5]">
               <OwnedBadge className="border-[#e5e7eb] bg-white text-[#111111] backdrop-blur-none" />
             </div>
           ) : null}
+          <GstoreWishlistBookmark slug={product.slug} productName={cardTitle} />
         </div>
 
         <div className="gvrze-reward-card__body px-4 pb-5 pt-3.5 sm:px-5 sm:pb-6 sm:pt-4">

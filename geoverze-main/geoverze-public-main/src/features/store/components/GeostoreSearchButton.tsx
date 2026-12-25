@@ -14,6 +14,8 @@ import { searchStoreProducts } from "../lib/filter";
 import { gstoreOrdersShowcaseProducts } from "../lib/gstoreOrdersShowcase";
 import { GSTORE_SEARCH_POPULAR } from "../lib/gstoreSearchPopular";
 
+import "../storefront/gstore-wishlist-bookmark.css";
+import { GstoreWishlistBookmark } from "../storefront/GstoreWishlistBookmark";
 import "./geostore-search.css";
 
 const SEARCH_DEBOUNCE_MS = 280;
@@ -154,10 +156,15 @@ export function GeostoreSearchButton({
                         onClick={close}
                         className="gvrze-gstore-search__result"
                       >
-                        <span className="gvrze-gstore-search__result-thumb">
+                        <span className="gvrze-gstore-search__result-thumb relative">
                           {image ? (
                             <img src={image.src} alt="" width={48} height={60} loading="lazy" />
                           ) : null}
+                          <GstoreWishlistBookmark
+                            slug={product.slug}
+                            productName={product.name}
+                            size="compact"
+                          />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="gvrze-gstore-search__result-name">{product.name}</span>
@@ -194,7 +201,7 @@ export function GeostoreSearchButton({
               {thumbs.length > 0 ? (
                 <ul className="gvrze-gstore-search__thumbs" aria-label="Featured Gstore products">
                   {thumbs.map((item) => (
-                    <li key={item.slug}>
+                    <li key={item.slug} className="relative">
                       <Link
                         to="/gstore/product/$slug"
                         params={{ slug: item.slug }}
@@ -210,6 +217,7 @@ export function GeostoreSearchButton({
                           decoding="async"
                         />
                       </Link>
+                      <GstoreWishlistBookmark slug={item.slug} productName={item.alt} size="compact" />
                     </li>
                   ))}
                 </ul>

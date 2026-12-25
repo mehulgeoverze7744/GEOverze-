@@ -10,6 +10,7 @@ import {
   StorefrontLaunchOfferBadge,
   StorefrontLaunchOfferPrice,
 } from "./StorefrontLaunchOfferPrice";
+import { GstoreWishlistBookmark } from "./GstoreWishlistBookmark";
 import { StorefrontCardPrice } from "./storefront-ui";
 
 /**
@@ -104,6 +105,7 @@ export function EditorialCard({ item, onAdd, className }: EditorialCardProps) {
         )}
         {item.comingSoon ? <ComingSoonImageOverlay /> : null}
         {item.specialColour ? <SpecialColourBadge className="z-[4]" /> : null}
+        <GstoreWishlistBookmark slug={item.slug} productName={item.name} />
       </div>
 
       {item.comingSoon && item.previewDisabled ? null : (

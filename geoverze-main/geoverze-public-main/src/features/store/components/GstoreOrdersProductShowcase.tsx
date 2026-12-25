@@ -5,6 +5,8 @@ import {
   gstoreOrdersShowcaseProducts,
   repeatShowcaseSequence,
 } from "../lib/gstoreOrdersShowcase";
+import { GstoreWishlistBookmark } from "../storefront/GstoreWishlistBookmark";
+import "../storefront/gstore-wishlist-bookmark.css";
 
 const MIN_SEQUENCE_LENGTH = 8;
 
@@ -39,7 +41,7 @@ function ShowcaseSequence({
   return (
     <ul className="gstore-orders-showcase-seq" aria-hidden={ariaHidden || undefined}>
       {items.map((item, index) => (
-        <li key={`${item.slug}-${index}`} className="gstore-orders-showcase-item">
+        <li key={`${item.slug}-${index}`} className="gstore-orders-showcase-item relative">
           <Link
             to="/gstore/product/$slug"
             params={{ slug: item.slug }}
@@ -56,6 +58,9 @@ function ShowcaseSequence({
               draggable={false}
             />
           </Link>
+          {ariaHidden ? null : (
+            <GstoreWishlistBookmark slug={item.slug} productName={item.alt} size="compact" />
+          )}
         </li>
       ))}
     </ul>

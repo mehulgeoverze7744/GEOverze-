@@ -23,6 +23,7 @@ import {
   storefrontTeeById,
   teeHasSpecialColourBadge,
 } from "./storefront-product-data";
+import { GstoreWishlistBookmark } from "./GstoreWishlistBookmark";
 import { SF_SHELL, SF_UI_FONT, StorefrontCardPrice, StorefrontSectionHeader } from "./storefront-ui";
 
 type BestSeller = {
@@ -175,6 +176,7 @@ function BestSellerCard({ item }: { item: BestSeller }) {
           {framedImage}
         </Link>
         {teeHasSpecialColourBadge(item.slug) ? <SpecialColourBadge /> : null}
+        <GstoreWishlistBookmark slug={item.slug} productName={item.name} />
       </div>
 
       <div className="mt-3.5 flex items-end justify-between gap-2 overflow-hidden px-0.5 sm:px-3">

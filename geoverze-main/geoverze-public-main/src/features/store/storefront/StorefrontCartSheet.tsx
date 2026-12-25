@@ -22,6 +22,7 @@ import { computeTotals } from "../lib/purchase";
 import { useStoreCredits } from "../lib/useStoreCredits";
 import { useStoreActions } from "../lib/useStoreActions";
 import { cartDrawerRecommendedTees } from "./cartDrawerRecommendations";
+import { GstoreWishlistBookmark } from "./GstoreWishlistBookmark";
 import { SF_ASSETS } from "./storefront-assets";
 import { SF_STORE_CTA_BUTTON, SF_UI_FONT } from "./storefront-ui";
 
@@ -158,16 +159,18 @@ function RecommendedProducts({
       </h2>
       <div className="sf-cart-recs mt-3">
         {recommended.map((tee) => (
-          <Link
-            key={tee.id}
-            to="/gstore/product/$slug"
-            params={{ slug: tee.id }}
-            onClick={onNavigate}
-            aria-label={tee.name}
-            className="sf-cart-recs__thumb focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25"
-          >
-            <img src={tee.image.src} alt="" />
-          </Link>
+          <div key={tee.id} className="sf-cart-recs__thumb relative">
+            <Link
+              to="/gstore/product/$slug"
+              params={{ slug: tee.id }}
+              onClick={onNavigate}
+              aria-label={tee.name}
+              className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25"
+            >
+              <img src={tee.image.src} alt="" />
+            </Link>
+            <GstoreWishlistBookmark slug={tee.id} productName={tee.name} size="compact" />
+          </div>
         ))}
       </div>
     </section>

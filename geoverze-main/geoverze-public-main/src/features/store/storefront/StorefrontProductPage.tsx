@@ -28,6 +28,7 @@ import { defaultOptions } from "../lib/cart";
 import { resolveStoreProduct } from "../lib/resolveStoreProduct";
 import { useStoreActions } from "../lib/useStoreActions";
 import { ComingSoonImageOverlay } from "./ComingSoonImageOverlay";
+import { GstoreWishlistBookmark } from "./GstoreWishlistBookmark";
 import { SpecialColourBadge } from "./SpecialColourBadge";
 import { SizeGuideDialog } from "./SizeGuideDialog";
 import { StorefrontNav } from "./StorefrontNav";
@@ -331,6 +332,7 @@ function RelatedCard({ product }: { product: SFRelatedProduct }) {
           {product.comingSoon ? <ComingSoonImageOverlay /> : null}
         </Link>
         {teeHasSpecialColourBadge(product.slug) ? <SpecialColourBadge /> : null}
+        <GstoreWishlistBookmark slug={product.slug} productName={product.name} />
       </div>
       <div className="mt-3 flex items-end justify-between gap-2 px-0.5">
         <div className="min-w-0">

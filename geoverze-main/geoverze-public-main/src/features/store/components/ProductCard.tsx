@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Coins, Eye, Heart, Lock, ShoppingBag } from "lucide-react";
+import { Coins, Eye, Lock, ShoppingBag } from "lucide-react";
 import { useMemo } from "react";
 
 import { GeoButton } from "@/components/shared";
@@ -25,6 +25,7 @@ import { GSTORE_SIGNATURE_TEE_SLUGS } from "../lib/gstoreProductPrices";
 import { cartLineIdForProduct } from "../lib/cart";
 import { useStoreActions } from "../lib/useStoreActions";
 import { categoryIcon, categoryLabel } from "../data/taxonomy";
+import { GstoreWishlistBookmark } from "../storefront/GstoreWishlistBookmark";
 
 /**
  * Primary catalogue tile. Works in the grid and, with `variant="list"`, in the
@@ -180,71 +181,52 @@ export function ProductCard({
                 />
                 {purchaseLocked ? <ComingSoonImageOverlay /> : null}
                 {teeHasSpecialColourBadge(product.slug) ? (
-                  <SpecialColourBadge className="right-3 top-3" />
+                  <SpecialColourBadge className="left-3 top-3" />
                 ) : null}
               </div>
             )}
           </>
         );
 
-        if (previewDisabled) {
-          return <div className="relative block">{media}</div>;
-        }
-
         return (
-          <Link
-            to="/gstore/product/$slug"
-            params={{ slug: product.slug }}
-            className={cn(
-              "relative block focus-visible:outline-none focus-visible:ring-2",
-              light ? "focus-visible:ring-[#111111]/25" : "focus-visible:ring-bronze/50",
+          <div className="relative">
+            {previewDisabled ? (
+              <div className="relative block">{media}</div>
+            ) : (
+              <Link
+                to="/gstore/product/$slug"
+                params={{ slug: product.slug }}
+                className={cn(
+                  "relative block focus-visible:outline-none focus-visible:ring-2",
+                  light ? "focus-visible:ring-[#111111]/25" : "focus-visible:ring-bronze/50",
+                )}
+                aria-label={product.name}
+              >
+                {media}
+              </Link>
             )}
-            aria-label={product.name}
-          >
-            {media}
-          </Link>
+            <GstoreWishlistBookmark slug={product.slug} productName={product.name} />
+            {onQuickView && !purchaseLocked ? (
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onQuickView(product);
+                }}
+                aria-label={`Quick view ${product.name}`}
+                className={cn(
+                  "absolute bottom-3 right-3 z-[6] inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors motion-fast focus-visible:outline-none focus-visible:ring-2",
+                  light
+                    ? "border-[#E5E7EB] bg-[#FFFFFF] text-[#111111] hover:bg-[#EAEAEA] focus-visible:ring-[#111111]/25"
+                    : "border-bronze/20 bg-charcoal/70 text-foreground/55 backdrop-blur hover:text-bronze-glow focus-visible:ring-bronze/50",
+                )}
+              >
+                <Eye className="h-4 w-4" strokeWidth={1.6} />
+              </button>
+            ) : null}
+          </div>
         );
       })()}
-
-      <div className="absolute right-3 top-3 flex gap-2">
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            onToggleWishlist(product.slug);
-          }}
-          aria-pressed={saved}
-          aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name}`}
-          className={cn(
-            "inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors motion-fast focus-visible:outline-none focus-visible:ring-2",
-            light
-              ? "border-[#E5E7EB] bg-[#FFFFFF] text-[#111111] hover:bg-[#EAEAEA] focus-visible:ring-[#111111]/25"
-              : saved
-                ? "border-bronze/60 bg-bronze/20 text-bronze-glow backdrop-blur focus-visible:ring-bronze/50"
-                : "border-bronze/20 bg-charcoal/70 text-foreground/55 backdrop-blur hover:text-bronze-glow focus-visible:ring-bronze/50",
-          )}
-        >
-          <Heart className={cn("h-4 w-4", saved && "fill-current")} strokeWidth={1.6} />
-        </button>
-        {onQuickView && !purchaseLocked ? (
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onQuickView(product);
-            }}
-            aria-label={`Quick view ${product.name}`}
-            className={cn(
-              "inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors motion-fast focus-visible:outline-none focus-visible:ring-2",
-              light
-                ? "border-[#E5E7EB] bg-[#FFFFFF] text-[#111111] hover:bg-[#EAEAEA] focus-visible:ring-[#111111]/25"
-                : "border-bronze/20 bg-charcoal/70 text-foreground/55 backdrop-blur hover:text-bronze-glow focus-visible:ring-bronze/50",
-            )}
-          >
-            <Eye className="h-4 w-4" strokeWidth={1.6} />
-          </button>
-        ) : null}
-      </div>
 
       <div className="absolute left-3 top-3 flex flex-wrap gap-2">
         {purchaseLocked ? (
