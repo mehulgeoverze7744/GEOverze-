@@ -28,7 +28,12 @@ function clamp01(v: number) {
 
 /** ScrollTrigger progress where “Your expedition starts here” is fully in. */
 const EXPEDITION_PROGRESS = 0.82;
+/** Globe hand-off complete — GGAMING CTA becomes clickable (matches expedition panel band). */
+const GGAMING_READY_PROGRESS = 0.74;
 const JOURNEY_MS = 5600;
+
+/** Set false to restore homepage Watch Demo CTAs without removing demo helpers below. */
+const SHOW_HOME_DEMO_CTA = false;
 
 function cinematicEase(t: number) {
   const easeIn = 0.2;
@@ -240,10 +245,28 @@ export function HomeHero() {
     }
 
     applyRewardsGlobeScroll(p, rewardsRef.current, globeRef.current);
+
+    const hero = sectionRef.current;
+    if (hero) {
+      const phone = window.matchMedia("(max-width: 767px)").matches;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const ggamingReady = phone || reduced || p >= GGAMING_READY_PROGRESS;
+      hero.classList.toggle("home-hero--ggaming-ready", ggamingReady);
+      hero.dataset["ggamingReady"] = ggamingReady ? "true" : "false";
+    }
   });
 
   useEffect(() => {
     applyRewardsGlobeScroll(progress.current, rewardsRef.current, globeRef.current);
+    const hero = sectionRef.current;
+    if (hero) {
+      const phone = window.matchMedia("(max-width: 767px)").matches;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const ggamingReady =
+        phone || reduced || progress.current >= GGAMING_READY_PROGRESS;
+      hero.classList.toggle("home-hero--ggaming-ready", ggamingReady);
+      hero.dataset["ggamingReady"] = ggamingReady ? "true" : "false";
+    }
   });
 
   useEffect(() => () => stopGlobeJourney(), []);
@@ -302,15 +325,17 @@ export function HomeHero() {
       >
         <span>GSTORE</span>
       </Link>
-      <GeoButton
-        type="button"
-        variant="solid"
-        size="lg"
-        onClick={handleWatchDemo}
-        className="home-hero-cta home-hero-after-globe__secondary relative z-20 font-bold uppercase tracking-[0.2em]"
-      >
-        <span className="font-cta">WATCH DEMO</span>
-      </GeoButton>
+      {SHOW_HOME_DEMO_CTA ? (
+        <GeoButton
+          type="button"
+          variant="solid"
+          size="lg"
+          onClick={handleWatchDemo}
+          className="home-hero-cta home-hero-after-globe__secondary relative z-20 font-bold uppercase tracking-[0.2em]"
+        >
+          <span className="font-cta">WATCH DEMO</span>
+        </GeoButton>
+      ) : null}
     </div>
   );
 
@@ -354,7 +379,7 @@ export function HomeHero() {
         </p>
         <div
           data-hero-cta-row
-          className="home-hero-intro-ctas pointer-events-auto relative z-20 mt-6 hidden w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap md:mt-7 md:flex"
+          className="home-hero-intro-ctas home-hero-ggaming-cta-row relative z-30 mt-6 hidden w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap md:mt-7 md:flex"
         >
           <Link
             to={HOME_LETS_PLAY_TO}
@@ -404,12 +429,11 @@ export function HomeHero() {
         <h2 className="mt-4 font-light leading-[1.05] tracking-tight text-foreground text-[clamp(1.7rem,3.4vw,2.7rem)]">
           Your expedition starts here
         </h2>
-        {/* Desktop/tablet only — phones already have GGAMING / GSTORE / WATCH DEMO
-            in afterGlobeCtas. Rendering these again overlays the globe as duplicates. */}
+        {/* Desktop/tablet — GGAMING enables when scroll reaches GGAMING_READY_PROGRESS. */}
         {!isPhone ? (
           <div
             data-hero-cta-row
-            className="relative z-20 mt-7 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap"
+            className="home-hero-ggaming-cta-row relative z-30 mt-7 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap"
           >
             <Link
               to={HOME_LETS_PLAY_TO}
@@ -420,35 +444,39 @@ export function HomeHero() {
             >
               <span>GGAMING</span>
             </Link>
-            <GeoButton
-              type="button"
-              variant="solid"
-              size="lg"
-              onClick={handleWatchDemo}
-              className="home-hero-cta relative z-20 w-full px-8 font-bold uppercase tracking-[0.2em] sm:w-auto sm:min-w-36 sm:px-10"
-            >
-              <span className="font-cta text-[0.7rem]">Watch Demo</span>
-            </GeoButton>
+            {SHOW_HOME_DEMO_CTA ? (
+              <GeoButton
+                type="button"
+                variant="solid"
+                size="lg"
+                onClick={handleWatchDemo}
+                className="home-hero-cta relative z-20 w-full px-8 font-bold uppercase tracking-[0.2em] sm:w-auto sm:min-w-36 sm:px-10"
+              >
+                <span className="font-cta text-[0.7rem]">Watch Demo</span>
+              </GeoButton>
+            ) : null}
           </div>
         ) : null}
       </div>
 
-      <Modal
-        open={demoOpen}
-        onOpenChange={setDemoOpen}
-        title="Demo coming soon"
-        description="A guided tour of the GVRZE experience is being produced."
-      >
-        <div className="mt-2 flex aspect-video items-center justify-center rounded-xl border border-neutral-400/30 bg-neutral-900/5">
-          <p className="text-[0.62rem] uppercase tracking-[0.32em] text-neutral-800">
-            Preview in production
-          </p>
-        </div>
-      </Modal>
+      {SHOW_HOME_DEMO_CTA ? (
+        <Modal
+          open={demoOpen}
+          onOpenChange={setDemoOpen}
+          title="Demo coming soon"
+          description="A guided tour of the GVRZE experience is being produced."
+        >
+          <div className="mt-2 flex aspect-video items-center justify-center rounded-xl border border-neutral-400/30 bg-neutral-900/5">
+            <p className="text-[0.62rem] uppercase tracking-[0.32em] text-neutral-800">
+              Preview in production
+            </p>
+          </div>
+        </Modal>
+      ) : null}
 
     </section>
       {/* Phone CTAs sit after the pinned hero so the globe hand-off plays
-          for ~2–3 scrolls before GGAMING / GSTORE / WATCH DEMO. */}
+          for ~2–3 scrolls before GGAMING / GSTORE. */}
       {afterGlobeCtas}
     </>
   );

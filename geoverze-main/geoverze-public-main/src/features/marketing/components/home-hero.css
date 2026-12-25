@@ -192,16 +192,20 @@
   }
 }
 
-#home-hero .home-hero-intro-ctas,
-#home-hero .home-hero-intro-ctas a {
-  pointer-events: auto;
+/* GGAMING / Gstore links stay inert until scroll reaches the expedition phase. */
+#home-hero:not(.home-hero--ggaming-ready) .home-hero-ggaming-cta-row,
+#home-hero:not(.home-hero--ggaming-ready) .home-hero-ggaming-cta-row a {
+  pointer-events: none !important;
 }
 
-/* Hidden until the globe hand-off; JS enables this row when the panel is on. */
-#home-hero .home-hero-expedition [data-hero-cta-row],
-#home-hero .home-hero-expedition [data-hero-cta-row] a,
-#home-hero .home-hero-expedition [data-hero-cta-row] button {
-  pointer-events: none;
+#home-hero.home-hero--ggaming-ready .home-hero-ggaming-cta-row,
+#home-hero.home-hero--ggaming-ready .home-hero-ggaming-cta-row a {
+  pointer-events: auto !important;
+}
+
+#home-hero.home-hero--ggaming-ready .home-hero-expedition {
+  pointer-events: auto;
+  z-index: 25;
 }
 
 #gvrze-home #home-hero .home-hero-globe,
@@ -279,8 +283,7 @@
     pointer-events: none !important;
   }
 
-  /* Expedition overlay (Begin the journey + duplicate CTAs) is desktop-only.
-     On phones the after-globe row already has GGAMING / GSTORE / WATCH DEMO. */
+  /* Expedition overlay is desktop-only. Phones use .home-hero-after-globe below. */
   #home-hero .home-hero-expedition {
     display: none;
   }
