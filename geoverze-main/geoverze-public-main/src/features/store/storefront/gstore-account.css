@@ -403,18 +403,7 @@
   margin-top: 6px;
 }
 
-#gvrze-storefront.gvrze-gstore-account .gstore-account-wordmark-accent {
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  width: 28px;
-  height: 3px;
-  border-radius: 999px;
-  background: #ff4f9a;
-  transform: translateX(-50%);
-}
-
-/* Wishlist — Figma 131:188. Scoped so other account pages stay unchanged. */
+/* Wishlist — aligned with account typography tokens (gstore-account-title, submit). */
 
 #gvrze-storefront.gvrze-gstore-wishlist .gstore-account-main {
   padding-top: 56px;
@@ -427,9 +416,9 @@
 
 #gvrze-storefront.gvrze-gstore-wishlist .gstore-wishlist-title {
   margin: 0 0 24px;
-  font-family: var(--sf-font-ui);
-  font-size: 24px;
-  font-weight: 600;
+  font-family: var(--sf-font-body);
+  font-size: 22px;
+  font-weight: 700;
   line-height: 1.2;
   color: #111111;
 }
@@ -437,9 +426,9 @@
 #gvrze-storefront.gvrze-gstore-wishlist .gstore-wishlist-empty {
   margin: 0 0 36px;
   font-family: var(--sf-font-body);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
   color: #8b8b8b;
 }
 
@@ -498,9 +487,9 @@
   margin: 0;
   font-family: var(--sf-font-body);
   overflow-wrap: anywhere;
-  font-size: 22px;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.35;
   color: #111111;
   text-decoration: none;
 }
@@ -511,12 +500,12 @@
 }
 
 #gvrze-storefront.gvrze-gstore-wishlist .gstore-wishlist-card-price {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   font-family: var(--sf-font-body);
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.2;
-  color: #8b8b8b;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #555555;
 }
 
 #gvrze-storefront.gvrze-gstore-wishlist .gstore-wishlist-card-actions {
@@ -530,16 +519,16 @@
 #gvrze-storefront.gvrze-gstore-wishlist .gstore-wishlist-remove,
 #gvrze-storefront.gvrze-gstore-wishlist .gstore-wishlist-checkout {
   display: inline-flex;
-  height: 28px;
-  min-width: 108px;
+  height: 36px;
+  min-width: 112px;
   align-items: center;
   justify-content: center;
-  padding: 0 12px;
-  border-radius: 26px;
+  padding: 0 14px;
+  border-radius: 999px;
   font-family: var(--sf-font-body);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   line-height: 1;
   cursor: pointer;
 }
@@ -579,17 +568,18 @@
 #gvrze-storefront.gvrze-gstore-wishlist .gstore-wishlist-continue {
   display: inline-flex;
   width: 100%;
-  height: 53px;
+  height: 42px;
   align-items: center;
   justify-content: center;
-  border-radius: 26px;
+  border-radius: 999px;
   background: #111111;
   font-family: var(--sf-font-body);
-  font-size: 20px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   color: #ffffff;
   text-decoration: none;
+  text-transform: uppercase;
 }
 
 #gvrze-storefront.gvrze-gstore-wishlist .gstore-wishlist-continue:hover {
@@ -602,7 +592,7 @@
   }
 
   #gvrze-storefront.gvrze-gstore-wishlist .gstore-wishlist-title {
-    font-size: 22px;
+    font-size: 20px;
   }
 
   #gvrze-storefront.gvrze-gstore-wishlist .gstore-wishlist-card {
@@ -617,14 +607,10 @@
   }
 
   #gvrze-storefront.gvrze-gstore-wishlist .gstore-wishlist-card-title {
-    font-size: 16px;
+    font-size: 13px;
   }
 
   #gvrze-storefront.gvrze-gstore-wishlist .gstore-wishlist-card-price {
-    font-size: 15px;
-  }
-
-  #gvrze-storefront.gvrze-gstore-wishlist .gstore-wishlist-continue {
-    font-size: 16px;
+    font-size: 12px;
   }
 }

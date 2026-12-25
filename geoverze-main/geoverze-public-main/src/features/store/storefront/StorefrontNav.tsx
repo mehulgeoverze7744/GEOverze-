@@ -54,7 +54,7 @@ type StorefrontNavProps = {
   showTryOn?: boolean;
   /** @deprecated GMake / Customization chrome is archived. Ignored. */
   linkSet?: "default" | "gmake";
-  /** Account page header from Figma frame 131:19. Other pages keep the default chrome. */
+  /** Marks account-area storefront pages (`data-gstore-nav-chrome="account"`). */
   chrome?: "default" | "account";
 };
 
@@ -65,7 +65,7 @@ type StorefrontNavProps = {
  */
 export function StorefrontNav({ variant = "overlay", chrome = "default" }: StorefrontNavProps) {
   const solid = variant === "solid";
-  const accountChrome = chrome === "account";
+  const accountSection = chrome === "account";
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -99,6 +99,7 @@ export function StorefrontNav({ variant = "overlay", chrome = "default" }: Store
 
   return (
     <header
+      data-gstore-nav-chrome={accountSection ? "account" : "default"}
       className={cn(
         "z-40 border-b",
         solid
@@ -122,11 +123,6 @@ export function StorefrontNav({ variant = "overlay", chrome = "default" }: Store
           aria-label="Gstore"
           className="hidden min-w-0 items-center gap-[clamp(16px,2.2vw,28px)] md:flex"
         >
-          {accountChrome ? (
-            <Link to="/gstore" className={navLink}>
-              New In
-            </Link>
-          ) : null}
           <Link
             to="/gstore/browse"
             className={cn(navLink, collectionActive && "font-semibold")}
@@ -149,10 +145,7 @@ export function StorefrontNav({ variant = "overlay", chrome = "default" }: Store
         <Link
           to="/gstore"
           aria-label="Gstore home"
-          className={cn(
-            "relative shrink-0 justify-self-start rounded-sm md:justify-self-center",
-            accountChrome && "md:justify-self-center",
-          )}
+          className="relative shrink-0 justify-self-start rounded-sm md:justify-self-center"
         >
           <img
             src={SF_ASSETS.logo.src}
@@ -164,9 +157,6 @@ export function StorefrontNav({ variant = "overlay", chrome = "default" }: Store
               solid ? "w-[clamp(96px,14vw,168px)]" : "w-[clamp(112px,17.6vw,253px)]",
             )}
           />
-          {accountChrome ? (
-            <span className="gstore-account-wordmark-accent" aria-hidden="true" />
-          ) : null}
         </Link>
 
         <div className="flex min-w-0 flex-1 items-center md:flex-none md:justify-end">
