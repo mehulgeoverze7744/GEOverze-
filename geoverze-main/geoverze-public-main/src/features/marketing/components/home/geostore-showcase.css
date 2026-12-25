@@ -196,6 +196,12 @@
     line-height: 1.15;
   }
 
+  #gvrze-home .geostore-showcase .sf-category-card__label--title-case {
+    text-transform: none;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+  }
+
   #gvrze-home .geostore-showcase .sf-category-card__label--soon {
     font-size: clamp(0.75rem, 3.2vw, 0.875rem);
     letter-spacing: 0.22em;

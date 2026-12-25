@@ -9,6 +9,9 @@ import { SF_ASSETS } from "./storefront-assets";
 const LABEL =
   "sf-category-card__label text-[clamp(1.25rem,2vw,1.75rem)] font-bold leading-tight text-white";
 
+/** Title-case shop-by-category headlines (not all-caps). */
+const TITLE_CASE_LABEL = cn(LABEL, "sf-category-card__label--title-case normal-case tracking-tight");
+
 function CategoryCard({
   id,
   name,
@@ -72,7 +75,7 @@ export function StorefrontCategoryCards({ className }: { className?: string }) {
         )}
       </CategoryCard>
 
-      <CategoryCard id="hoodies" name="Hoodies & Sweatshirts">
+      <CategoryCard id="hoodies" name="Hoodies and sweatshirt">
         {() => (
           <>
             <img
@@ -85,10 +88,8 @@ export function StorefrontCategoryCards({ className }: { className?: string }) {
               className="absolute inset-0 h-full w-full -translate-y-[3.6%] scale-[1.098] object-cover transition-transform duration-500 ease-out group-hover/cat:scale-[1.13] motion-reduce:transition-none"
             />
             <span className="sf-category-card__label-wrap pointer-events-none absolute inset-0 z-[1]">
-              <span className={cn(LABEL, "absolute bottom-[8.9%] left-[9%]")}>
-                HOODIES &amp;
-                <br />
-                SWEATSHIRTS
+              <span className={cn(TITLE_CASE_LABEL, "absolute bottom-[8.9%] left-[9%] max-w-[88%]")}>
+                Hoodies and sweatshirt
               </span>
             </span>
           </>
@@ -106,12 +107,20 @@ export function StorefrontCategoryCards({ className }: { className?: string }) {
               src={SF_ASSETS.categoryAccessories.src}
               width={SF_ASSETS.categoryAccessories.width}
               height={SF_ASSETS.categoryAccessories.height}
-              alt="GVRZE sticker collections arranged around ACCESSORIES"
+              alt="GVRZE sticker collections arranged on the Accessories category card"
               loading="lazy"
               decoding="async"
               className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover/cat:scale-[1.03] motion-reduce:transition-none"
             />
-            <span className="sr-only">ACCESSORIES</span>
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-black/55 via-black/20 to-transparent"
+            />
+            <span className="sf-category-card__label-wrap pointer-events-none absolute inset-0 z-[1]">
+              <span className={cn(TITLE_CASE_LABEL, "absolute bottom-[9.8%] left-[8%]")}>
+                Accessories
+              </span>
+            </span>
           </>
         )}
       </CategoryCard>
