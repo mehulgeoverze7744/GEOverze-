@@ -195,7 +195,7 @@ export function DashboardHero({ className }: { className?: string }) {
 
               <div className="dashboard-hero-cta-actions">
                 <GeoButton asChild variant="primary" className="dashboard-cta-expedition">
-                  <Link to="/play">
+                  <Link to="/ggaming">
                     <Compass className="mr-2 h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     Start expedition
                   </Link>

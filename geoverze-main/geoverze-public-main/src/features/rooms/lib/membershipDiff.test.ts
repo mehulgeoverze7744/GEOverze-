@@ -31,6 +31,20 @@ describe("diffRoomMembership", () => {
     ]);
   });
 
+  it("announces an in-match quit when left_at is stamped", () => {
+    const previous = [
+      { user_id: "a", display_name: "Ada" },
+      { user_id: "b", display_name: "Mehul" },
+    ];
+    const next = [
+      { user_id: "a", display_name: "Ada" },
+      { user_id: "b", display_name: "Mehul", left_at: "2026-12-22T10:00:00.000Z" },
+    ];
+    assert.deepEqual(diffRoomMembership(previous, next, "a"), [
+      { kind: "left", userId: "b", name: "Mehul" },
+    ]);
+  });
+
   it("does not duplicate when the same roster is applied twice", () => {
     const roster = [
       { user_id: "a", display_name: "Ada" },

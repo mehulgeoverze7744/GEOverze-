@@ -61,9 +61,9 @@ export const BOOKMARK_SECTIONS: readonly BookmarkSectionConfig[] = [
     label: "Quizzes",
     icon: Zap,
     emptyTitle: "No saved quizzes",
-    emptyBody: "Save a quiz from Let's Play and it will wait for you here.",
+    emptyBody: "Save a quiz from Ggaming and it will wait for you here.",
     exploreLabel: "Explore quizzes",
-    exploreTo: "/play",
+    exploreTo: "/ggaming",
   },
   {
     id: "maps",
@@ -72,7 +72,7 @@ export const BOOKMARK_SECTIONS: readonly BookmarkSectionConfig[] = [
     emptyTitle: "No saved maps",
     emptyBody: "Maps you bookmark will appear here.",
     exploreLabel: "Explore maps",
-    exploreTo: "/play/search",
+    exploreTo: "/ggaming/search",
     exploreSearch: { category: "maps" },
   },
   {

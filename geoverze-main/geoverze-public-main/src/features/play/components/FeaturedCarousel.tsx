@@ -9,7 +9,7 @@ import type { FeaturedHeroSlide } from "../data/featuredHero";
 import { DifficultyBadge } from "./Badges";
 import { CoverArt } from "./CoverArt";
 
-/** Catalog quiz slides that keep title and badges only in the Let's Play hero. */
+/** Catalog quiz slides that keep title and badges only in the Ggaming hero. */
 const HERO_SLIDES_WITHOUT_META = new Set(["q-flag-blitz", "q-pin-the-place"]);
 
 const FILTERS = [
@@ -36,19 +36,19 @@ const HeroSlideLink = forwardRef<
     ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
   };
 
-  if (dest.to === "/play/quiz") {
-    return <Link to="/play/quiz" search={dest.search} {...shared} />;
+  if (dest.to === "/ggaming/quiz") {
+    return <Link to="/ggaming/quiz" search={dest.search} {...shared} />;
   }
-  if (dest.to === "/play/draw-guess") {
-    return <Link to="/play/draw-guess" {...shared} />;
+  if (dest.to === "/ggaming/draw-guess") {
+    return <Link to="/ggaming/draw-guess" {...shared} />;
   }
-  if (dest.to === "/play/geosus") {
-    return <Link to="/play/geosus" {...shared} />;
+  if (dest.to === "/ggaming/geosus") {
+    return <Link to="/ggaming/geosus" {...shared} />;
   }
-  if (dest.to === "/play/catalogue") {
-    return <Link to="/play/catalogue" {...shared} />;
+  if (dest.to === "/ggaming/catalogue") {
+    return <Link to="/ggaming/catalogue" {...shared} />;
   }
-  return <Link to="/play/search" search={dest.search} {...shared} />;
+  return <Link to="/ggaming/search" search={dest.search} {...shared} />;
 });
 
 /**

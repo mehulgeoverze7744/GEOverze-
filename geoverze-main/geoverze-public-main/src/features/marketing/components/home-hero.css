@@ -280,7 +280,7 @@
   }
 
   /* Expedition overlay (Begin the journey + duplicate CTAs) is desktop-only.
-     On phones the after-globe row already has LET'S PLAY / GSTORE / WATCH DEMO. */
+     On phones the after-globe row already has GGAMING / GSTORE / WATCH DEMO. */
   #home-hero .home-hero-expedition {
     display: none;
   }

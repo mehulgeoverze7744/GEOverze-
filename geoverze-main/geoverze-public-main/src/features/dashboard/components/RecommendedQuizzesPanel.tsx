@@ -28,7 +28,7 @@ export function RecommendedQuizzesPanel({ className }: { className?: string }) {
           return (
             <li key={item.id}>
               <Link
-                to="/play"
+                to="/ggaming"
                 className="dashboard-rec-card group flex h-full flex-col overflow-hidden rounded-2xl border border-bronze/16 bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze/45"
               >
                 <div className="relative aspect-[16/10] overflow-hidden bg-[oklch(0.12_0.006_62)]">

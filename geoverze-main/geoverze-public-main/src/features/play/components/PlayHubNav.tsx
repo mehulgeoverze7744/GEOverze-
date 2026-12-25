@@ -12,7 +12,7 @@ function PlayHubNavItems({ duplicate = false }: { duplicate?: boolean }) {
     <ul className="play-hub-nav-list" aria-hidden={duplicate || undefined}>
       {PROGRESSION_LINKS.map((item) => {
         const locked = isProgressionNavLocked(item.to);
-        const Icon = locked ? Lock : item.to === "/play/leaderboard" ? Trophy : item.icon;
+        const Icon = locked ? Lock : item.to === "/ggaming/leaderboard" ? Trophy : item.icon;
         return (
           <li key={`${duplicate ? "dup-" : ""}${item.to}`}>
             {locked ? (
@@ -41,7 +41,7 @@ function PlayHubNavItems({ duplicate = false }: { duplicate?: boolean }) {
   );
 }
 
-/** Let's Play hub strip — same routes as ProgressionNav, play-page styling only. */
+/** Ggaming hub strip — same routes as ProgressionNav, play-page styling only. */
 export function PlayHubNav() {
   return (
     <nav className="play-hub-nav" aria-label="Progression sections">

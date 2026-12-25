@@ -1,7 +1,7 @@
 import { EMOJI_FUN_QUIZ_THUMBNAILS } from "./emojiFunQuizThumbnails.generated";
 import { LIBRARY_QUIZ_THUMBNAILS } from "./libraryQuizThumbnails.generated";
 
-/** Frontend-only quiz cover photography for Let's Play cards. Keyed by quiz id — not slug or DB art key. */
+/** Frontend-only quiz cover photography for Ggaming cards. Keyed by quiz id — not slug or DB art key. */
 export type QuizThumbnail = {
   src: string;
   alt: string;

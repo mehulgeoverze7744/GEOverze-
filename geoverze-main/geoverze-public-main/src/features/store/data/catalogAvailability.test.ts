@@ -28,7 +28,9 @@ describe("Gstore catalog availability", () => {
     assert.equal(isRetiredProductSlug("the-cartographers-collection"), true);
     assert.equal(isRetiredProductSlug("theme-deep-space"), true);
     assert.equal(isRetiredProductSlug("avatar-navigator"), true);
-    assert.equal(RETIRED_PRODUCT_SLUGS.size, 12);
+    assert.ok(RETIRED_PRODUCT_SLUGS.size >= 12);
+    assert.equal(isRetiredProductSlug("flags-of-the-world-pack"), true);
+    assert.equal(isRetiredProductSlug("frame-bronze-meridian"), true);
     assert.equal(isPurchaseLockedProduct({ slug: "flag-sticker-pack", category: "stickers" }), true);
     assert.equal(isSlugAvailableForSale("flag-sticker-pack", "accessories"), false);
     assert.equal(isSlugAvailableForSale("vintage-expedition-sticker-collection", "accessories"), false);
@@ -109,15 +111,16 @@ describe("Gstore catalog availability", () => {
   });
 
   it("locks hoodies and accessory merch as Coming Soon lookbook", () => {
-    assert.equal(isLookbookProduct({ slug: "hoodie-every-point-has-a-story", category: "hoodies" }), true);
+    assert.equal(isRetiredProductSlug("hoodie-every-point-has-a-story"), true);
+    assert.equal(isLookbookProduct({ slug: "future-lookbook-hoodie", category: "hoodies" }), true);
     assert.equal(isLookbookProduct({ slug: "crystal-earth-globe", category: "accessories" }), true);
     assert.equal(isLookbookProduct({ slug: "orbital-horizon-mug", category: "mugs" }), true);
     assert.equal(isLookbookProduct({ slug: "cartographer-cap", category: "caps" }), true);
     assert.equal(isLookbookProduct({ slug: "field-notebook", category: "accessories" }), true);
-    assert.equal(isPurchaseLockedProduct({ slug: "hoodie-every-point-has-a-story", category: "hoodies" }), true);
+    assert.equal(isPurchaseLockedProduct({ slug: "future-lookbook-hoodie", category: "hoodies" }), true);
     assert.equal(isPurchaseLockedProduct({ slug: "crystal-earth-globe", category: "accessories" }), true);
     assert.equal(isPurchaseLockedProduct({ slug: "orbital-horizon-mug", category: "mugs" }), true);
-    assert.equal(isSlugAvailableForSale("hoodie-every-point-has-a-story", "hoodies"), false);
+    assert.equal(isSlugAvailableForSale("future-lookbook-hoodie", "hoodies"), false);
     assert.equal(isSlugAvailableForSale("crystal-earth-globe", "accessories"), false);
     assert.equal(isSlugAvailableForSale("orbital-horizon-mug", "accessories"), false);
     assert.equal(isSlugAvailableForSale("cartographer-cap", "caps"), false);

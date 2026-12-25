@@ -16,12 +16,12 @@ export function GameTypeCard({ type }: { type: GameType }) {
 
   const play = () => {
     if (!type.to) return;
-    if (type.to === "/play/draw-guess") {
-      navigate({ to: "/play/draw-guess" });
-    } else if (type.to === "/play/geosus") {
-      navigate({ to: "/play/geosus" });
-    } else if (type.to === "/play/catalogue") {
-      navigate({ to: "/play/catalogue" });
+    if (type.to === "/ggaming/draw-guess") {
+      navigate({ to: "/ggaming/draw-guess" });
+    } else if (type.to === "/ggaming/geosus") {
+      navigate({ to: "/ggaming/geosus" });
+    } else if (type.to === "/ggaming/catalogue") {
+      navigate({ to: "/ggaming/catalogue" });
     } else {
       navigate({
         to: type.to,
@@ -93,18 +93,18 @@ export function GameTypeCard({ type }: { type: GameType }) {
           }
         >
           {playable && type.to ? (
-            type.to === "/play/draw-guess" ? (
-              <Link to="/play/draw-guess" onClick={(event) => event.stopPropagation()}>
+            type.to === "/ggaming/draw-guess" ? (
+              <Link to="/ggaming/draw-guess" onClick={(event) => event.stopPropagation()}>
                 <Play className="h-4 w-4" strokeWidth={2.4} aria-hidden />
                 Play now
               </Link>
-            ) : type.to === "/play/geosus" ? (
-              <Link to="/play/geosus" onClick={(event) => event.stopPropagation()}>
+            ) : type.to === "/ggaming/geosus" ? (
+              <Link to="/ggaming/geosus" onClick={(event) => event.stopPropagation()}>
                 <Play className="h-4 w-4" strokeWidth={2.4} aria-hidden />
                 Play now
               </Link>
-            ) : type.to === "/play/catalogue" ? (
-              <Link to="/play/catalogue" onClick={(event) => event.stopPropagation()}>
+            ) : type.to === "/ggaming/catalogue" ? (
+              <Link to="/ggaming/catalogue" onClick={(event) => event.stopPropagation()}>
                 <Play className="h-4 w-4" strokeWidth={2.4} aria-hidden />
                 Play now
               </Link>

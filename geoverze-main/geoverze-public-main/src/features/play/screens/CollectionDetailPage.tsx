@@ -20,7 +20,7 @@ import { usePublishedQuizzes } from "../hooks/usePublishedQuizzes";
 
 /** /play/collections/$slug — a single curated route through several quizzes. */
 export function CollectionDetailPage() {
-  const { slug } = useParams({ from: "/play/collections/$slug" });
+  const { slug } = useParams({ from: "/ggaming/collections/$slug" });
   const navigate = useNavigate();
   const { quizzes: catalog, loading, error, refetch } = usePublishedQuizzes();
   const bookmarkIds = useBookmarksStore((s) => s.ids);
@@ -33,7 +33,7 @@ export function CollectionDetailPage() {
   }, [collection, catalog]);
 
   const playQuiz = (quiz: Quiz) =>
-    navigate({ to: "/play/quiz", search: { quiz: quiz.id, category: quiz.categoryId } });
+    navigate({ to: "/ggaming/quiz", search: { quiz: quiz.id, category: quiz.categoryId } });
 
   if (!collection) {
     return (
@@ -44,7 +44,7 @@ export function CollectionDetailPage() {
             description="That curated route has moved or was never published."
             action={
               <GeoButton asChild variant="solid" size="md">
-                <Link to="/play/collections">All collections</Link>
+                <Link to="/ggaming/collections">All collections</Link>
               </GeoButton>
             }
           />
@@ -81,7 +81,7 @@ export function CollectionDetailPage() {
       >
         <AnimatedSection>
           <Link
-            to="/play/collections"
+            to="/ggaming/collections"
             className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-bronze hover:text-bronze-glow"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden />

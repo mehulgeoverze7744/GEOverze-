@@ -9,7 +9,7 @@ import { TOURNAMENT_STATUS_LABEL, tournamentBySlug } from "../data/tournaments";
 
 /** /play/tournaments/$slug — bracket overview, roster and prize breakdown. */
 export function TournamentDetailPage() {
-  const { slug } = useParams({ from: "/play/tournaments/$slug" });
+  const { slug } = useParams({ from: "/ggaming/tournaments/$slug" });
   const tournament = tournamentBySlug(slug);
 
   if (!tournament) {
@@ -23,7 +23,7 @@ export function TournamentDetailPage() {
             This bracket may have been retired.
           </p>
           <GeoButton asChild variant="solid" size="md" className="mt-6">
-            <Link to="/play/tournaments">Back to tournaments</Link>
+            <Link to="/ggaming/tournaments">Back to tournaments</Link>
           </GeoButton>
         </SectionContainer>
       </PageShell>
@@ -49,7 +49,7 @@ export function TournamentDetailPage() {
       >
         <AnimatedSection>
           <Link
-            to="/play/tournaments"
+            to="/ggaming/tournaments"
             className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-bronze hover:text-bronze-glow"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden />
@@ -133,7 +133,7 @@ export function TournamentDetailPage() {
                 size="lg"
                 className="mt-6 w-full"
               >
-                <Link to="/play/matchmaking" search={{ mode: "pvp", quiz: undefined }}>
+                <Link to="/ggaming/matchmaking" search={{ mode: "pvp", quiz: undefined }}>
                   {tournament.status === "completed" ? "Play the format" : "Warm up in PvP"}
                 </Link>
               </GeoButton>

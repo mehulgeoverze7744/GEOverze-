@@ -3,7 +3,7 @@ import { quizThumbnailForId, type QuizThumbnail } from "./quizThumbnails";
 
 export type SessionThumbnail = QuizThumbnail;
 
-/** Cover props shared by Let's Play cards and session screens. */
+/** Cover props shared by Ggaming cards and session screens. */
 export function coverFromThumbnail(thumbnail: SessionThumbnail | undefined) {
   if (!thumbnail) return {};
   return {

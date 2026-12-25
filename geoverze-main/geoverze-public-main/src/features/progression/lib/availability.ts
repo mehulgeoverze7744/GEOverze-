@@ -15,11 +15,11 @@ export function isWeeklyChallengesAvailable() {
 }
 
 export function isDailyChallengesPath(to: string | undefined | null) {
-  return to === "/play/daily-challenges";
+  return to === "/ggaming/daily-challenges";
 }
 
 export function isWeeklyChallengesPath(to: string | undefined | null) {
-  return to === "/play/weekly-challenges";
+  return to === "/ggaming/weekly-challenges";
 }
 
 /** Shared lock for Daily, Weekly, and Leaderboard progression nav items. */

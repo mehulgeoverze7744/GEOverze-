@@ -143,7 +143,7 @@ export function HistoryPage() {
                         {match.accuracy}% accuracy
                       </p>
                       <Link
-                        to="/play/history/$matchId"
+                        to="/ggaming/history/$matchId"
                         params={{ matchId: match.id }}
                         className="mt-3 inline-flex items-center gap-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-bronze transition-colors motion-snap hover:text-bronze-glow"
                       >

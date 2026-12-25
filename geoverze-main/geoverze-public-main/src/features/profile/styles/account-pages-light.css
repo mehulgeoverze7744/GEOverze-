@@ -92,7 +92,7 @@ header[data-surface="account"] .gvrze-home-wordmark {
   }
 }
 
-/* Main nav — match Let's Play (bold 800, 0.18em tracking, same active underline). */
+/* Main nav — match Ggaming (bold 800, 0.18em tracking, same active underline). */
 body:has(#gvrze-account) header[data-surface="account"] nav[aria-label="Main"] a {
   display: inline-flex;
   align-items: center;

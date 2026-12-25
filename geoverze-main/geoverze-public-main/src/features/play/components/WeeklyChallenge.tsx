@@ -98,7 +98,7 @@ export function WeeklyChallenge({ onPlay }: { onPlay: () => void }) {
               Reward: +600 XP, +12 credits
             </span>
             <Link
-              to="/play/weekly-challenges"
+              to="/ggaming/weekly-challenges"
               className="font-semibold uppercase tracking-[0.16em] text-bronze hover:text-bronze-glow"
             >
               Challenge details

@@ -291,7 +291,7 @@ export function HomeHero() {
           "flex flex-col items-center leading-none font-cta text-[1.37rem]",
         )}
       >
-        <span>LET'S PLAY</span>
+        <span>GGAMING</span>
       </Link>
       <Link
         to="/gstore"
@@ -363,7 +363,7 @@ export function HomeHero() {
               "flex flex-col items-center leading-none font-cta text-[1.37rem]",
             )}
           >
-            <span>LET'S PLAY</span>
+            <span>GGAMING</span>
           </Link>
           <Link
             to="/gstore"
@@ -404,7 +404,7 @@ export function HomeHero() {
         <h2 className="mt-4 font-light leading-[1.05] tracking-tight text-foreground text-[clamp(1.7rem,3.4vw,2.7rem)]">
           Your expedition starts here
         </h2>
-        {/* Desktop/tablet only — phones already have LET'S PLAY / GSTORE / WATCH DEMO
+        {/* Desktop/tablet only — phones already have GGAMING / GSTORE / WATCH DEMO
             in afterGlobeCtas. Rendering these again overlays the globe as duplicates. */}
         {!isPhone ? (
           <div
@@ -418,7 +418,7 @@ export function HomeHero() {
                 "flex flex-col items-center leading-none font-cta text-[1.37rem]",
               )}
             >
-              <span>LET'S PLAY</span>
+              <span>GGAMING</span>
             </Link>
             <GeoButton
               type="button"
@@ -448,7 +448,7 @@ export function HomeHero() {
 
     </section>
       {/* Phone CTAs sit after the pinned hero so the globe hand-off plays
-          for ~2–3 scrolls before LET'S PLAY / GSTORE / WATCH DEMO. */}
+          for ~2–3 scrolls before GGAMING / GSTORE / WATCH DEMO. */}
       {afterGlobeCtas}
     </>
   );

@@ -31,7 +31,7 @@ function ReviewBackBar({ quizId }: { quizId: string }) {
           asChild
           className="relative z-10 inline-flex h-11 items-center justify-start gap-2 px-0 leading-none"
         >
-          <Link to="/play/quiz/result" search={{ quiz: quizId, attempt: undefined }}>
+          <Link to="/ggaming/quiz/result" search={{ quiz: quizId, attempt: undefined }}>
             <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
             Back to result
           </Link>
@@ -43,7 +43,7 @@ function ReviewBackBar({ quizId }: { quizId: string }) {
 
 /** Route screen for /play/quiz/review — question-by-question breakdown. */
 export function QuizReviewScreen() {
-  const { quiz } = useSearch({ from: "/play/quiz/review" });
+  const { quiz } = useSearch({ from: "/ggaming/quiz/review" });
   const answers = useQuizStore((s) => s.answers);
   const quizId = useQuizStore((s) => s.quizId);
   const hydrate = useQuizStore((s) => s.hydrate);
@@ -106,7 +106,7 @@ export function QuizReviewScreen() {
             {error ?? "Could not load quiz. Please try again."}
           </p>
           <GeoButton variant="dark" size="md" asChild className="mt-4">
-            <Link to="/play">Back to hub</Link>
+            <Link to="/ggaming">Back to hub</Link>
           </GeoButton>
         </div>
       </QuizLayout>
@@ -164,12 +164,12 @@ export function QuizReviewScreen() {
       ) : (
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <GeoButton variant="solid" size="md" asChild>
-            <Link to="/play/quiz" search={{ quiz: set.id }}>
+            <Link to="/ggaming/quiz" search={{ quiz: set.id }}>
               Open lobby
             </Link>
           </GeoButton>
           <GeoButton variant="dark" size="md" asChild>
-            <Link to="/play">Back to hub</Link>
+            <Link to="/ggaming">Back to hub</Link>
           </GeoButton>
         </div>
       )}

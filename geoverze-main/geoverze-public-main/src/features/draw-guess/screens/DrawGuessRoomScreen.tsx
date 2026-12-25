@@ -9,7 +9,7 @@ import type { DrawRoomState } from "../types";
 
 /** /play/draw-guess/room — lobby while waiting/ready, match UI once playing. */
 export function DrawGuessRoomScreen() {
-  const { room: roomId, code } = useSearch({ from: "/play/draw-guess/room" });
+  const { room: roomId, code } = useSearch({ from: "/ggaming/draw-guess/room" });
   const { syncStatus, ...roomState } = useDrawRoom(roomId);
   const status = roomState.state?.room.status;
 

@@ -2,5 +2,5 @@ import { Navigate } from "@tanstack/react-router";
 
 /** Legacy /play/level-system route — levels are not active yet. */
 export function LevelSystemPage() {
-  return <Navigate to="/play/credit-history" replace />;
+  return <Navigate to="/ggaming/credit-history" replace />;
 }

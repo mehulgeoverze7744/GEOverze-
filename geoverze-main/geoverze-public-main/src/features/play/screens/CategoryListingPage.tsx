@@ -51,7 +51,7 @@ function assignmentMessage(
 
 /** Category listing: browse the catalogue, then PLAY QUIZ assigns one at random. */
 export function CategoryListingPage() {
-  const { category, difficulty: difficultySearch } = useSearch({ from: "/play/search" });
+  const { category, difficulty: difficultySearch } = useSearch({ from: "/ggaming/search" });
   const navigate = useNavigate();
   const categoryId = category ?? "";
   const difficulty = parseDifficulty(difficultySearch);
@@ -80,7 +80,7 @@ export function CategoryListingPage() {
   const setDifficulty = (next: AssignmentDifficulty) => {
     setAssignError(null);
     void navigate({
-      to: "/play/search",
+      to: "/ggaming/search",
       search: { q: undefined, category: categoryId, difficulty: next },
       replace: true,
     });
@@ -103,7 +103,7 @@ export function CategoryListingPage() {
       }
       rememberPlayExitOrigin({ categoryId, mode: "solo" });
       void navigate({
-        to: "/play/quiz/solo",
+        to: "/ggaming/quiz/solo",
         search: { quiz: result.quizId, category: categoryId },
       });
     } catch {
@@ -146,7 +146,7 @@ export function CategoryListingPage() {
       >
         <AnimatedSection>
           <GeoButton asChild variant="dark" size="sm" className="gap-2">
-            <Link to="/play/catalogue">
+            <Link to="/ggaming/catalogue">
               <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
               Back to Categories
             </Link>
@@ -214,7 +214,7 @@ export function CategoryListingPage() {
               description="Check back soon — new sets appear here as soon as they are published."
               action={
                 <GeoButton asChild variant="solid" size="md">
-                  <Link to="/play/catalogue">Back to Categories</Link>
+                  <Link to="/ggaming/catalogue">Back to Categories</Link>
                 </GeoButton>
               }
             />

@@ -74,6 +74,22 @@ function makeSupabaseClient(accessToken: string): SupabaseClient {
   });
 }
 
+/** Verified session for customer Gstore APIs — never trust client-supplied user ids. */
+async function requireGstoreSessionUser(accessToken: string): Promise<{
+  client: SupabaseClient;
+  userId: string;
+}> {
+  const client = makeSupabaseClient(accessToken);
+  const {
+    data: { user },
+    error,
+  } = await client.auth.getUser(accessToken);
+  if (error || !user?.id) {
+    throw new Error("Not authenticated.");
+  }
+  return { client, userId: user.id };
+}
+
 function isMockEnabled(): boolean {
   if (isMockPaymentsExplicit()) return true;
   if (process.env["NODE_ENV"] === "development" && !readRazorpayKeyId()) return true;
@@ -556,11 +572,12 @@ export const verifyGstorePaymentFn = createServerFn({ method: "POST" })
   .validator((raw: unknown) => VerifyPaymentSchema.parse(raw))
   .handler(async ({ data }): Promise<VerifyGstorePaymentResult> => {
     assertRateLimit(`gstore-verify:${data.access_token.slice(-24)}`, 20, 60_000);
-    const sb = makeSupabaseClient(data.access_token);
+    const { client: sb, userId } = await requireGstoreSessionUser(data.access_token);
     const { data: orderRow, error: orderError } = await sb
       .from("gstore_orders")
       .select("order_number, total_minor, currency, payment_status")
       .eq("id", data.order_id)
+      .eq("user_id", userId)
       .single();
     if (orderError || !orderRow) throw new Error("Order not found.");
     const order = orderRow as {
@@ -649,7 +666,15 @@ export const confirmMockGstorePaymentFn = createServerFn({ method: "POST" })
       throw new Error("Mock payments are not enabled.");
     }
 
-    const sb = makeSupabaseClient(data.access_token);
+    const { client: sb, userId } = await requireGstoreSessionUser(data.access_token);
+    const { data: owned, error: ownError } = await sb
+      .from("gstore_orders")
+      .select("id")
+      .eq("id", data.order_id)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (ownError || !owned) throw new Error("Order not found.");
+
     const { error } = await sb.rpc("confirm_gstore_payment", {
       p_order_id:            data.order_id,
       p_payment_id:          data.payment_id,
@@ -665,6 +690,7 @@ export const confirmMockGstorePaymentFn = createServerFn({ method: "POST" })
       .from("gstore_orders")
       .select("order_number")
       .eq("id", data.order_id)
+      .eq("user_id", userId)
       .single();
 
     if (data.outcome === "success") {
@@ -717,7 +743,7 @@ export type GstoreOrderRow = {
 export const getMyGstoreOrdersFn = createServerFn({ method: "GET" })
   .validator((raw: unknown) => GetOrdersSchema.parse(raw))
   .handler(async ({ data }): Promise<GstoreOrderRow[]> => {
-    const sb = makeSupabaseClient(data.access_token);
+    const { client: sb, userId } = await requireGstoreSessionUser(data.access_token);
 
     const { data: orders, error } = await sb
       .from("gstore_orders")
@@ -730,6 +756,7 @@ export const getMyGstoreOrdersFn = createServerFn({ method: "GET" })
           quantity, unit_price_minor, line_total_minor
         )
       `)
+      .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .range(data.offset, data.offset + data.limit - 1);
 
@@ -826,7 +853,8 @@ export const getGstoreOrderDetailFn = createServerFn({ method: "GET" })
     let paymentQueryClient: SupabaseClient;
 
     if (data.access_token) {
-      paymentQueryClient = makeSupabaseClient(data.access_token);
+      const session = await requireGstoreSessionUser(data.access_token);
+      paymentQueryClient = session.client;
       const { data: row, error } = await paymentQueryClient
         .from("gstore_orders")
         .select(`
@@ -843,6 +871,7 @@ export const getGstoreOrderDetailFn = createServerFn({ method: "GET" })
           )
         `)
         .eq("id", data.order_id)
+        .eq("user_id", session.userId)
         .single();
       if (error || !row) throw new Error("Order not found or access denied.");
       order = row as OrderSelect;
@@ -1420,11 +1449,12 @@ export const retryGstorePaymentFn = createServerFn({ method: "POST" })
   .validator((raw: unknown) => RetryPaymentSchema.parse(raw))
   .handler(async ({ data }) => {
     assertRateLimit(`gstore-retry:${data.access_token.slice(-24)}`, 8, 60_000);
-    const sb = makeSupabaseClient(data.access_token);
+    const { client: sb, userId } = await requireGstoreSessionUser(data.access_token);
     const { data: order, error } = await sb
       .from("gstore_orders")
       .select("id, order_number, total_minor, payment_status, customer_email")
       .eq("id", data.order_id)
+      .eq("user_id", userId)
       .single();
     if (error || !order) throw new Error("Order not found.");
     const row = order as {

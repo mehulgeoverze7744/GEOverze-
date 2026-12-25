@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, Users } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -17,6 +17,7 @@ import { selectUser, useAuthStore } from "@/stores/authStore";
 import { refreshProgression } from "@/lib/supabase/auth-sync";
 import { useQuizStore } from "@/stores/quizStore";
 import { clearQuizRun, loadQuizRun, saveQuizRun } from "@/features/quiz/lib/quizRunPersist";
+import { LiveMatchStandings } from "@/features/rooms/components/LiveMatchStandings";
 import { MultiplayerMatchComplete } from "../components/MultiplayerMatchComplete";
 import { MultiplayerOpponentPanel } from "../components/MultiplayerOpponentPanel";
 import { submitMultiplayerAttempt } from "../data/multiplayerRoomApi";
@@ -64,11 +65,11 @@ export function MultiplayerMatchScreen({
 
   const you = state?.participants.find((p) => p.user_id === user?.id) ?? null;
   const roomCompleted = state?.room.status === "completed";
+  const roomCancelled = state?.room.status === "cancelled";
   const rewardsSettled = Boolean(state?.room.rewards_settled_at);
   const youSubmitted = Boolean(you?.submitted_at);
-  const activeCount = state?.room.active_player_count ?? state?.participants.length ?? 0;
-  const submittedCount = state?.participants.filter((p) => Boolean(p.submitted_at)).length ?? 0;
-  const othersStillPlaying = youSubmitted && !roomCompleted && submittedCount < activeCount;
+  const youLeft = Boolean(you?.left_at);
+  const othersStillPlaying = youSubmitted && !roomCompleted && !roomCancelled;
 
   const quitMatch = useCallback(async () => {
     const target = await quitPlaySession({
@@ -110,7 +111,7 @@ export function MultiplayerMatchScreen({
   }, [roomId]);
 
   useEffect(() => {
-    if (!roomId || !set || !state || state.room.status !== "playing" || youSubmitted) return;
+    if (!roomId || !set || !state || state.room.status !== "playing" || youSubmitted || youLeft) return;
     if (initializedRoomIdRef.current === roomId) return;
 
     const saved = loadQuizRun(`multiplayer:${roomId}`);
@@ -121,10 +122,10 @@ export function MultiplayerMatchScreen({
     }
     initializedRoomIdRef.current = roomId;
     hasFiredRef.current = false;
-  }, [hydrate, roomId, set, start, state, youSubmitted]);
+  }, [hydrate, roomId, set, start, state, youLeft, youSubmitted]);
 
   useEffect(() => {
-    if (!roomId || !set || !attemptId || quizStatus !== "active" || youSubmitted) return;
+    if (!roomId || !set || !attemptId || quizStatus !== "active" || youSubmitted || youLeft) return;
     saveQuizRun(`multiplayer:${roomId}`, {
       quizId: set.id,
       mode: "multiplayer",
@@ -135,7 +136,7 @@ export function MultiplayerMatchScreen({
       attemptId,
       status: quizStatus,
     });
-  }, [answers, attemptId, index, quizStatus, roomId, set, startedAt, youSubmitted]);
+  }, [answers, attemptId, index, quizStatus, roomId, set, startedAt, youLeft, youSubmitted]);
 
   const submitAttempt = useCallback(async () => {
     if (
@@ -145,6 +146,7 @@ export function MultiplayerMatchScreen({
       initializedRoomIdRef.current !== roomId ||
       state?.room.status !== "playing" ||
       youSubmitted ||
+      youLeft ||
       quizStatus !== "complete" ||
       hasFiredRef.current
     ) {
@@ -181,6 +183,7 @@ export function MultiplayerMatchScreen({
     set,
     startedAt,
     state?.room.status,
+    youLeft,
     youSubmitted,
   ]);
 
@@ -212,7 +215,7 @@ export function MultiplayerMatchScreen({
               {error ?? "This match could not be loaded."}
             </p>
             <GeoButton variant="solid" size="md" className="mt-6" asChild>
-              <Link to="/play/multiplayer">Back to multiplayer</Link>
+              <Link to="/ggaming/multiplayer">Back to multiplayer</Link>
             </GeoButton>
           </div>
         </SectionContainer>
@@ -230,6 +233,34 @@ export function MultiplayerMatchScreen({
         roomCode={code}
         rewardsSettled={rewardsSettled}
       />
+    );
+  }
+
+  if (roomCancelled || youLeft) {
+    return (
+      <PageShell>
+        <SectionContainer className="pt-[var(--space-section-sm)]">
+          <LiveMatchStandings
+            mode="multiplayer"
+            variant="page"
+            title={set.title}
+            roomCode={code ?? state.room.room_code}
+            room={{ ...state.room, server_time: state.server_time }}
+            participants={state.participants}
+            youUserId={user?.id}
+            waitingMessage={
+              youLeft
+                ? "You left this match. Remaining players will finish without you."
+                : "This match ended because every remaining player left."
+            }
+          />
+          <div className="mx-auto mt-6 max-w-lg">
+            <GeoButton variant="solid" size="md" className="w-full" asChild>
+              <Link to="/ggaming/multiplayer">Back to multiplayer</Link>
+            </GeoButton>
+          </div>
+        </SectionContainer>
+      </PageShell>
     );
   }
 
@@ -254,33 +285,18 @@ export function MultiplayerMatchScreen({
     return (
       <PageShell>
         <SectionContainer className="pt-[var(--space-section-sm)]">
-          <div className="game-surface mx-auto max-w-lg rounded-2xl p-8 text-center">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-bronze/30 bg-bronze/10 text-bronze-glow">
-              <Users className="h-6 w-6" strokeWidth={1.8} aria-hidden />
-            </span>
-            <h1 className="mt-5 text-xl font-semibold text-foreground">
-              Waiting for other players
-            </h1>
-            <p className="mt-2 text-[0.9rem] leading-relaxed text-foreground/60">
-              Your answers were submitted and graded by the server.{" "}
-              {submittedCount >= activeCount
-                ? "Finalising the match…"
-                : `${submittedCount} of ${activeCount} players have submitted.`}
-            </p>
-            {you?.score != null ? (
-              <p className="mt-4 text-[0.85rem] text-foreground/55">
-                Your score: <span className="font-semibold text-foreground">{you.score}</span> (
-                {you.correct ?? 0}/{you.total ?? 0} correct)
-              </p>
-            ) : null}
-            <div className="mt-6">
-              <MultiplayerOpponentPanel
-                participants={state.participants}
-                youUserId={user?.id}
-                roomStatus={state.room.status}
-              />
-            </div>
-          </div>
+          <LiveMatchStandings
+            mode="multiplayer"
+            variant="page"
+            title={set.title}
+            roomCode={code ?? state.room.room_code}
+            room={{ ...state.room, server_time: state.server_time }}
+            participants={state.participants}
+            youUserId={user?.id}
+            youScore={you?.score}
+            youCorrect={you?.correct}
+            youTotal={you?.total}
+          />
         </SectionContainer>
       </PageShell>
     );
@@ -316,9 +332,10 @@ export function MultiplayerMatchScreen({
       mode="multiplayer"
       sidebar={
         <MultiplayerOpponentPanel
+          room={state.room}
+          serverTime={state.server_time}
           participants={state.participants}
           youUserId={user?.id}
-          roomStatus={state.room.status}
         />
       }
       onFinish={() => {

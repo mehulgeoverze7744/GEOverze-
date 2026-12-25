@@ -37,7 +37,7 @@ export function CollectionCard({
           {collection.tagline}
         </p>
         <GeoButton asChild variant="solid" size="md" className="mt-5 w-full">
-          <Link to="/play/collections/$slug" params={{ slug: collection.slug }}>
+          <Link to="/ggaming/collections/$slug" params={{ slug: collection.slug }}>
             <Play className="h-4 w-4" strokeWidth={2.4} aria-hidden />
             Open collection
           </Link>

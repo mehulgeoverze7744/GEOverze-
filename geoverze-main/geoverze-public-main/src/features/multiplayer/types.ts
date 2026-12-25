@@ -1,3 +1,5 @@
+import type { LiveMatchPhase, LiveParticipantStatus } from "@/features/rooms/lib/liveMatchStatus";
+
 /** Server-controlled room lifecycle (shared with PvP). */
 export type MultiplayerRoomStatus = "waiting" | "ready" | "playing" | "completed" | "cancelled";
 
@@ -7,10 +9,12 @@ export type MultiplayerRoom = {
   host_user_id: string;
   quiz_id: string;
   status: MultiplayerRoomStatus;
+  match_phase?: LiveMatchPhase;
   room_mode: "multiplayer";
   min_players: number;
   max_players: number;
   active_player_count: number | null;
+  finished_count?: number | null;
   created_at: string;
   started_at: string | null;
   completed_at: string | null;
@@ -31,16 +35,21 @@ export type MultiplayerParticipant = {
   avatar_url?: string | null;
   level: number;
   submitted_at: string | null;
+  left_at?: string | null;
+  last_seen_at?: string | null;
+  live_status?: LiveParticipantStatus | null;
   correct: number | null;
   total: number | null;
   score: number | null;
   best_streak: number | null;
+  duration_ms?: number | null;
   finish_rank: number | null;
   xp_earned: number | null;
   credits_earned: number | null;
 };
 
 export type MultiplayerRoomState = {
+  server_time?: string;
   room: MultiplayerRoom;
   participants: MultiplayerParticipant[];
 };

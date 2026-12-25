@@ -55,7 +55,7 @@ function authoritativeSummary(base: RunSummary, result: AttemptResult): RunSumma
 
 /** Route screen for /play/quiz/result. */
 export function QuizResultScreen() {
-  const { quiz, attempt } = useSearch({ from: "/play/quiz/result" });
+  const { quiz, attempt } = useSearch({ from: "/ggaming/quiz/result" });
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -280,12 +280,12 @@ export function QuizResultScreen() {
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <GeoButton variant="solid" size="md" asChild>
-              <Link to="/play/quiz" search={{ quiz: quiz ?? "" }}>
+              <Link to="/ggaming/quiz" search={{ quiz: quiz ?? "" }}>
                 Open lobby
               </Link>
             </GeoButton>
             <GeoButton variant="dark" size="md" asChild>
-              <Link to="/play">Back to hub</Link>
+              <Link to="/ggaming">Back to hub</Link>
             </GeoButton>
           </div>
         </div>
@@ -299,7 +299,7 @@ export function QuizResultScreen() {
         <div className="game-surface rounded-2xl p-7 text-center">
           <p className="text-[0.9rem] text-foreground/60">Could not load quiz details.</p>
           <GeoButton variant="dark" size="md" asChild className="mt-4">
-            <Link to="/play">Back to hub</Link>
+            <Link to="/ggaming">Back to hub</Link>
           </GeoButton>
         </div>
       </QuizLayout>
@@ -319,7 +319,7 @@ export function QuizResultScreen() {
       onPlayAgain={() => {
         start(set.id, mode ?? "solo");
         navigate({
-          to: "/play/quiz/solo",
+          to: "/ggaming/quiz/solo",
           search: { quiz: set.id, category: set.categoryId },
         });
       }}

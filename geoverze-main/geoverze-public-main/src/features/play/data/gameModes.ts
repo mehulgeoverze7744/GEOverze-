@@ -1,4 +1,4 @@
-/** Game mode selection cards for the Let's Play lobby. */
+/** Game mode selection cards for the Ggaming lobby. */
 import { CalendarDays, CalendarRange, Dumbbell, Swords, Trophy, User, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 

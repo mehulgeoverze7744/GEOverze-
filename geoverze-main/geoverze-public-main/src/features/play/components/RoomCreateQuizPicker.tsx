@@ -23,8 +23,8 @@ import {
 } from "../lib/roomCreateCategories";
 
 type RoomCreateQuizPickerProps = {
-  hubTo: "/play/pvp" | "/play/multiplayer";
-  createTo: "/play/pvp/create" | "/play/multiplayer/create";
+  hubTo: "/ggaming/pvp" | "/ggaming/multiplayer";
+  createTo: "/ggaming/pvp/create" | "/ggaming/multiplayer/create";
   category: string | undefined;
   metaChip: string;
   headline: string;

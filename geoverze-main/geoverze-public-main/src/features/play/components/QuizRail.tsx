@@ -23,7 +23,7 @@ export function QuizRail({
   onToggleBookmark: (id: string) => void;
   onPlay: (quiz: Quiz) => void;
   /** Optional destination for a "View all" link beside the rail arrows. */
-  viewAllTo?: "/play/search" | "/play/collections" | "/play/modes" | "/play/history";
+  viewAllTo?: "/ggaming/search" | "/ggaming/collections" | "/ggaming/modes" | "/ggaming/history";
   viewAllLabel?: string;
 }) {
   const railRef = useRef<HTMLDivElement>(null);

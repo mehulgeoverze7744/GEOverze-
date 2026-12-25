@@ -9,7 +9,7 @@ import { createPvpRoom } from "../data/pvpRoomApi";
 /** /play/pvp/create — browse categories, pick a quiz, create a private room. */
 export function PvpCreateScreen() {
   const navigate = useNavigate();
-  const { category } = useSearch({ from: "/play/pvp/create" });
+  const { category } = useSearch({ from: "/ggaming/pvp/create" });
   const [creatingId, setCreatingId] = useState<string | null>(null);
 
   const createRoom = async (quizId: string) => {
@@ -18,7 +18,7 @@ export function PvpCreateScreen() {
       const state = await createPvpRoom(quizId);
       if (category) rememberPlayExitOrigin({ categoryId: category, mode: "pvp" });
       navigate({
-        to: "/play/pvp/room",
+        to: "/ggaming/pvp/room",
         search: { room: state.room.id, code: state.room.room_code, category },
       });
     } catch (err) {
@@ -30,12 +30,12 @@ export function PvpCreateScreen() {
 
   return (
     <RoomCreateQuizPicker
-      hubTo="/play/pvp"
-      createTo="/play/pvp/create"
+      hubTo="/ggaming/pvp"
+      createTo="/ggaming/pvp/create"
       category={category}
       metaChip="Create PvP room"
       headline="Choose a quiz category"
-      subtitle="Open Draw & Guess or GeoSus for their own rooms, or browse quiz categories like Let's Play — then select the set both players will run. You will receive a room code to share after creation."
+      subtitle="Open Draw & Guess or GeoSus for their own rooms, or browse quiz categories like Ggaming — then select the set both players will run. You will receive a room code to share after creation."
       creatingId={creatingId}
       onSelectQuiz={(quizId) => void createRoom(quizId)}
     />

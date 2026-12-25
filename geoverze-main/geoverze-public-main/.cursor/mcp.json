@@ -4,6 +4,22 @@
     "supabase": {
       "type": "http",
       "url": "https://mcp.supabase.com/mcp?project_ref=hcxifkgzugxqijttmpzc&read_only=true"
+    },
+    "shiprocket": {
+      "type": "stdio",
+      "command": "C:\\MCP-Servers\\node-v22.24.0-win-x64\\node.exe",
+      "args": [
+        "-r",
+        "tsconfig-paths/register",
+        "dist/main.js"
+      ],
+      "cwd": "C:\\MCP-Servers\\shiprocket-mcp",
+      "env": {
+        "SHIPROCKET_EMAIL": "${env:SHIPROCKET_EMAIL}",
+        "SHIPROCKET_PASSWORD": "${env:SHIPROCKET_PASSWORD}",
+        "SELLER_EMAIL": "${env:SHIPROCKET_EMAIL}",
+        "SELLER_PASSWORD": "${env:SHIPROCKET_PASSWORD}"
+      }
     }
   }
 }

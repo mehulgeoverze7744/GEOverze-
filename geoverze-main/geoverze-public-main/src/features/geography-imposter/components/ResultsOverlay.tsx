@@ -256,7 +256,7 @@ export function ResultsOverlay({
               "flex-1 border-[#E5E7EB] bg-white text-[#171717] hover:bg-[#F5F6F7]",
               !isHost && "w-full",
             )}
-            onClick={() => void navigate({ to: "/play" })}
+            onClick={() => void navigate({ to: "/ggaming" })}
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.9} aria-hidden />
             Let&apos;s Play

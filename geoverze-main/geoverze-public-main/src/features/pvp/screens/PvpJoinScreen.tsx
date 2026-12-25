@@ -25,7 +25,7 @@ export function PvpJoinScreen() {
     try {
       const state = await joinPvpRoom(normalized);
       navigate({
-        to: "/play/pvp/room",
+        to: "/ggaming/pvp/room",
         search: { room: state.room.id, code: state.room.room_code },
       });
     } catch (err) {
@@ -40,7 +40,7 @@ export function PvpJoinScreen() {
       <SectionContainer className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]">
         <AnimatedSection className="mx-auto max-w-xl">
           <Link
-            to="/play/pvp"
+            to="/ggaming/pvp"
             className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-bronze hover:text-bronze-glow"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden />

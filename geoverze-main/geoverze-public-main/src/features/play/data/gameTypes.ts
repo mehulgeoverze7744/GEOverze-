@@ -13,7 +13,7 @@ export type GameType = {
   imageSrc?: string;
   imageAlt?: string;
   objectPosition?: string;
-  to?: "/play/search" | "/play/catalogue" | "/play/draw-guess" | "/play/geosus";
+  to?: "/ggaming/search" | "/ggaming/catalogue" | "/ggaming/draw-guess" | "/ggaming/geosus";
   search?: GameTypeSearch;
 };
 
@@ -30,7 +30,7 @@ export const GAME_TYPES: readonly GameType[] = [
     imageSrc: "/assets/play/draw-and-guess.jpg",
     imageAlt: "Vintage world map covered in colourful push-pins on an explorer's desk",
     objectPosition: "center center",
-    to: "/play/draw-guess",
+    to: "/ggaming/draw-guess",
   },
   {
     id: "geography-imposter",
@@ -43,7 +43,7 @@ export const GAME_TYPES: readonly GameType[] = [
     imageSrc: "/assets/play/geography-imposter-thumbnail.jpg",
     imageAlt: "Antique globe on a wooden desk with warm ambient lighting",
     objectPosition: "center 42%",
-    to: "/play/geosus",
+    to: "/ggaming/geosus",
   },
   {
     id: "emoji-fun",
@@ -56,7 +56,7 @@ export const GAME_TYPES: readonly GameType[] = [
     imageSrc: "/assets/play/emoji-and-fun-quizzes.jpg",
     imageAlt: "Large colourful 3D emojis including laughing, star-struck, sunglasses, party, thinking, heart-eyes, mind-blown, target and Earth",
     objectPosition: "center center",
-    to: "/play/search",
+    to: "/ggaming/search",
     search: { q: undefined, category: "emoji-fun" },
   },
   {
@@ -71,6 +71,6 @@ export const GAME_TYPES: readonly GameType[] = [
     imageSrc: "/assets/play/educational-quizzes.jpg",
     imageAlt: "Open atlas and handwritten notebook on a desk with a bookshelf in the background",
     objectPosition: "center 55%",
-    to: "/play/catalogue",
+    to: "/ggaming/catalogue",
   },
 ];

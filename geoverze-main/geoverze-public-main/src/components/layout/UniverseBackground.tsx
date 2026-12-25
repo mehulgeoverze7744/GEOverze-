@@ -8,7 +8,7 @@ import { skyLayer } from "./skyLayer";
  *
  * The old starfield photograph is retired. This node is a light plate by
  * default so the first paint matches the GVRZE theme. Individual routes may
- * still paint a legitimate section image onto the inner layer (Let's Play,
+ * still paint a legitimate section image onto the inner layer (Ggaming,
  * Library) without flashing galaxy art first.
  */
 

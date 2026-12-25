@@ -68,7 +68,7 @@ export function TournamentCard({ tournament }: { tournament: Tournament }) {
         </dl>
 
         <GeoButton asChild variant={full ? "dark" : "solid"} size="md" className="mt-5 w-full">
-          <Link to="/play/tournaments/$slug" params={{ slug: tournament.slug }}>
+          <Link to="/ggaming/tournaments/$slug" params={{ slug: tournament.slug }}>
             View bracket
           </Link>
         </GeoButton>

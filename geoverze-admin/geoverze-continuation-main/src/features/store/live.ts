@@ -6,6 +6,7 @@ import {
   fetchGstorePrices,
   fetchStoreProducts,
 } from "@/features/commerce/api";
+import { filterLegitimateStoreProductRows } from "@/features/catalog/catalogAvailability";
 import { groupGstoreOrderLinesByOrderId } from "@/features/store/mapGstoreOrderLines";
 import {
   fetchGstoreShippingLogisticsCatalog,
@@ -62,7 +63,7 @@ export async function fetchMappedStoreProducts(): Promise<StoreProduct[]> {
         created_at: item.created_at,
       })),
   );
-  return rows.map((row) => {
+  return filterLegitimateStoreProductRows(rows).map((row) => {
     const priceMinor = priceMinorBySlug.get(row.slug) ?? 0;
     const metadata = (row.metadata ?? {}) as {
       category?: string;
@@ -135,7 +136,7 @@ export async function fetchMappedRedemptions(): Promise<RedemptionItem[]> {
       claimsByKey.set(key, current);
     }
   }
-  return products
+  return filterLegitimateStoreProductRows(products)
     .filter((row) => row.credit_price > 0)
     .map((row) => {
       const claims = claimsByKey.get(row.slug) ?? claimsByKey.get(row.id);

@@ -7,6 +7,7 @@
  * public surface (browse, search, related, PDPs, checkout).
  */
 import type { StoreCategoryId } from "./taxonomy";
+import { OBSOLETE_CATALOG_SLUGS } from "./obsoleteCatalogSlugs.ts";
 import { BASICS_MULTI_COLOR_PARENT_SLUGS } from "../storefront/storefront-basics-color-variants.ts";
 
 const BASICS_PARENT_SLUG_SET = new Set<string>(BASICS_MULTI_COLOR_PARENT_SLUGS);
@@ -43,7 +44,7 @@ export function comingSoonRewardPurchaseMessage(slug?: string): string | null {
 }
 
 /** Permanently removed from the live Gstore — no listings, search, or PDPs. */
-export const RETIRED_PRODUCT_SLUGS = new Set([
+const CORE_RETIRED_PRODUCT_SLUGS = [
   "flag-sticker-pack",
   "continent-sticker-set",
   "midnight-black-tshirt",
@@ -56,6 +57,11 @@ export const RETIRED_PRODUCT_SLUGS = new Set([
   "theme-sandstone",
   "avatar-navigator",
   "avatar-astronomer",
+] as const;
+
+export const RETIRED_PRODUCT_SLUGS = new Set<string>([
+  ...CORE_RETIRED_PRODUCT_SLUGS,
+  ...OBSOLETE_CATALOG_SLUGS,
 ]);
 
 /**

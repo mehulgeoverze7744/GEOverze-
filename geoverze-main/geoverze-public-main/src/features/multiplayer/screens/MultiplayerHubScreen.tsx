@@ -43,7 +43,7 @@ export function MultiplayerHubScreen() {
                 <Link to="/auth/login">Sign in</Link>
               </GeoButton>
               <GeoButton variant="dark" size="lg" asChild>
-                <Link to="/play/modes">Back to modes</Link>
+                <Link to="/ggaming/modes">Back to modes</Link>
               </GeoButton>
             </div>
           </AnimatedSection>
@@ -81,13 +81,13 @@ export function MultiplayerHubScreen() {
 
         <AnimatedSection className="mx-auto mt-10 grid max-w-2xl gap-4 sm:grid-cols-2">
           <GeoButton variant="solid" size="lg" className="h-auto flex-col gap-3 py-8" asChild>
-            <Link to="/play/multiplayer/create">
+            <Link to="/ggaming/multiplayer/create">
               <Plus className="h-5 w-5" strokeWidth={2.2} aria-hidden />
               Create room
             </Link>
           </GeoButton>
           <GeoButton variant="dark" size="lg" className="h-auto flex-col gap-3 py-8" asChild>
-            <Link to="/play/multiplayer/join">
+            <Link to="/ggaming/multiplayer/join">
               <DoorOpen className="h-5 w-5" strokeWidth={2.2} aria-hidden />
               Join with code
             </Link>

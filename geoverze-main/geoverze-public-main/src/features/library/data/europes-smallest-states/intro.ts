@@ -15,7 +15,7 @@ export const EUROPE_MICROSTATES_INTRO: readonly ArticleBlock[] = [
   },
   {
     kind: "paragraph",
-    text: "Read on for country profiles, comparative geography, timelines and the factors that helped these microstates endure — then test what you remember in Let's Play, where many of the same places appear in Countries questions.",
+    text: "Read on for country profiles, comparative geography, timelines and the factors that helped these microstates endure — then test what you remember in Ggaming, where many of the same places appear in Countries questions.",
   },
   {
     kind: "heading",

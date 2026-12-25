@@ -11,7 +11,7 @@ const VIEW_ALL_COVER = "/assets/play/categories/countries.jpg";
 export function ViewAllQuizzesCard() {
   return (
     <Link
-      to="/play/search"
+      to="/ggaming/search"
       search={{ q: undefined, category: undefined }}
       className={cn(
         "game-surface game-lift group/view-all flex h-full min-w-0 flex-col overflow-hidden rounded-2xl",

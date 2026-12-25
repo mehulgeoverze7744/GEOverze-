@@ -38,7 +38,7 @@ export function MultiplayerMatchPlaceholder({ state, roomCode }: MultiplayerMatc
             Waiting for MP2 gameplay…
           </div>
           <GeoButton variant="solid" size="md" className="mt-8" asChild>
-            <Link to="/play/multiplayer">Back to multiplayer hub</Link>
+            <Link to="/ggaming/multiplayer">Back to multiplayer hub</Link>
           </GeoButton>
         </div>
       </SectionContainer>

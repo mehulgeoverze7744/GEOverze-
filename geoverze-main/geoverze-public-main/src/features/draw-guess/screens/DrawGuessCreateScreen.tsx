@@ -154,7 +154,7 @@ export function DrawGuessCreateScreen() {
         turnSeconds,
       });
       void navigate({
-        to: "/play/draw-guess/room",
+        to: "/ggaming/draw-guess/room",
         search: { room: state.room.id, code: state.room.room_code },
       });
     } catch (err) {
@@ -195,7 +195,7 @@ export function DrawGuessCreateScreen() {
       >
         <AnimatedSection>
           <Link
-            to="/play/draw-guess"
+            to="/ggaming/draw-guess"
             className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-bronze hover:text-bronze-glow"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden />

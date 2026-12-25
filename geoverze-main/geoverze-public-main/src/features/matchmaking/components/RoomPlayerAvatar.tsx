@@ -19,7 +19,7 @@ type RoomPlayerAvatarProps = {
   size?: number;
 };
 
-/** Shared profile avatar for Let's Play room cards and player lists. */
+/** Shared profile avatar for Ggaming room cards and player lists. */
 export function RoomPlayerAvatar({
   avatarId,
   avatarUrl,

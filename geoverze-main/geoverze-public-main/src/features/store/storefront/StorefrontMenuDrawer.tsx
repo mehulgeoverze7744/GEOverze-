@@ -1,6 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import {
   Sheet,
@@ -9,12 +11,14 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { invalidateAccountQueries } from "@/lib/account/invalidateAccountQueries";
+import { signOut } from "@/lib/supabase/auth-sync";
 import { selectIsSignedIn, useAuthStore } from "@/stores/authStore";
 
 import {
   GSTORE_MENU_ACCOUNT,
   GSTORE_MENU_ACCOUNT_LINKS,
-  GSTORE_MENU_HOME,
+  GSTORE_MENU_GGAMING,
   GSTORE_MENU_LOGIN,
   GSTORE_MENU_LOGIN_REDIRECT,
   GSTORE_MENU_SHOP_LINKS,
@@ -29,7 +33,11 @@ type StorefrontMenuDrawerProps = {
 
 export function StorefrontMenuDrawer({ open, onOpenChange }: StorefrontMenuDrawerProps) {
   const signedIn = useAuthStore(selectIsSignedIn);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [accountOpen, setAccountOpen] = useState(true);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const logoutLock = useRef(false);
   const submenuId = useId();
 
   useEffect(() => {
@@ -44,6 +52,23 @@ export function StorefrontMenuDrawer({ open, onOpenChange }: StorefrontMenuDrawe
 
   const close = () => onOpenChange(false);
 
+  const onSignOut = async () => {
+    if (logoutLock.current || loggingOut) return;
+    logoutLock.current = true;
+    setLoggingOut(true);
+    try {
+      await signOut();
+      invalidateAccountQueries(queryClient);
+      close();
+      await navigate({ to: "/gstore", replace: true });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Sign out failed");
+    } finally {
+      logoutLock.current = false;
+      setLoggingOut(false);
+    }
+  };
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -57,13 +82,13 @@ export function StorefrontMenuDrawer({ open, onOpenChange }: StorefrontMenuDrawe
             Gstore account and shopping navigation
           </SheetDescription>
           <Link
-            to={GSTORE_MENU_HOME}
+            to={GSTORE_MENU_GGAMING}
             onClick={close}
-            className="gstore-menu-drawer__back"
-            aria-label="Back to GVRZE homepage"
+            className="gstore-menu-drawer__top-cta"
+            aria-label="Go to Ggaming"
           >
-            <ArrowLeft className="h-3 w-3 shrink-0" strokeWidth={2.4} aria-hidden="true" />
-            BACK TO GVRZE
+            <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+            Go to Ggaming
           </Link>
         </SheetHeader>
 
@@ -124,13 +149,23 @@ export function StorefrontMenuDrawer({ open, onOpenChange }: StorefrontMenuDrawe
 
         <div className="gstore-menu-drawer__footer">
           {signedIn ? (
-            <Link
-              to={GSTORE_MENU_ACCOUNT}
-              onClick={close}
-              className="gstore-menu-drawer__btn gstore-menu-drawer__btn--solid"
-            >
-              My Account
-            </Link>
+            <>
+              <Link
+                to={GSTORE_MENU_ACCOUNT}
+                onClick={close}
+                className="gstore-menu-drawer__btn gstore-menu-drawer__btn--solid"
+              >
+                My Account
+              </Link>
+              <button
+                type="button"
+                onClick={() => void onSignOut()}
+                disabled={loggingOut}
+                className="gstore-menu-drawer__btn gstore-menu-drawer__btn--outline"
+              >
+                {loggingOut ? "Signing out…" : "Sign Out"}
+              </button>
+            </>
           ) : (
             <>
               <Link

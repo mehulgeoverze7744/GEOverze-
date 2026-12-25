@@ -12,6 +12,7 @@ import {
   matchResultsTokens,
 } from "@/features/rooms/components/MatchResultsLightShell";
 import { selectUser, useAuthStore } from "@/stores/authStore";
+import { formatMatchDuration } from "@/features/rooms/lib/liveMatchStatus";
 import type { QuizSet } from "@/features/quiz/data/types";
 import { resetQuizRun } from "@/stores/quizStore";
 import type { PvpParticipant, PvpRoom } from "../types";
@@ -37,7 +38,7 @@ export function PvpMatchResult({
   const you = participants.find((p) => p.user_id === youUserId) ?? null;
   const opponent = participants.find((p) => p.user_id !== youUserId) ?? null;
 
-  const exitTo = (to: "/play/pvp" | "/play") => {
+  const exitTo = (to: "/ggaming/pvp" | "/ggaming") => {
     resetQuizRun();
     void navigate({ to, replace: true });
   };
@@ -121,6 +122,12 @@ export function PvpMatchResult({
                   </dd>
                 </div>
                 <div>
+                  <dt className={matchResultsTokens.muted}>Time</dt>
+                  <dd className="mt-0.5 font-semibold tabular-nums text-[#111827]">
+                    {formatMatchDuration(participant.duration_ms)}
+                  </dd>
+                </div>
+                <div>
                   <dt className={matchResultsTokens.muted}>Best streak</dt>
                   <dd className="mt-0.5 font-semibold tabular-nums text-[#111827]">
                     {participant.best_streak ?? 0}
@@ -143,7 +150,7 @@ export function PvpMatchResult({
           variant="solid"
           size="lg"
           className="min-h-11 w-full border border-[#111827] bg-[#111827] text-white sm:w-auto"
-          onClick={() => exitTo("/play/pvp")}
+          onClick={() => exitTo("/ggaming/pvp")}
         >
           Play again
         </GeoButton>
@@ -151,7 +158,7 @@ export function PvpMatchResult({
           variant="dark"
           size="lg"
           className="min-h-11 w-full bg-white text-[#111827] ring-1 ring-[#E5E7EB] sm:w-auto"
-          onClick={() => exitTo("/play")}
+          onClick={() => exitTo("/ggaming")}
         >
           Back to play
         </GeoButton>

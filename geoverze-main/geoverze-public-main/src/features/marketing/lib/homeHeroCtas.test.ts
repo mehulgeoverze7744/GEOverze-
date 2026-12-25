@@ -10,8 +10,8 @@ import {
   resolveHomeDemoVideoUrl,
 } from "./homeHeroCtas.ts";
 
-test("LET'S PLAY targets the registered Let's Play hub route", () => {
-  assert.equal(HOME_LETS_PLAY_TO, "/play");
+test("GGAMING targets the registered Ggaming hub route", () => {
+  assert.equal(HOME_LETS_PLAY_TO, "/ggaming");
 });
 
 test("site demo URL is empty until an official video is published", () => {

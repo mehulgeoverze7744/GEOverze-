@@ -29,7 +29,7 @@ const SEEDS: readonly Seed[] = [
   {
     kind: "info",
     title: "New quiz available: Flags of Oceania",
-    body: "Fourteen flags, sudden-death scoring. Added to Let's Play this morning.",
+    body: "Fourteen flags, sudden-death scoring. Added to Ggaming this morning.",
     age: 3 * HOUR,
   },
   {

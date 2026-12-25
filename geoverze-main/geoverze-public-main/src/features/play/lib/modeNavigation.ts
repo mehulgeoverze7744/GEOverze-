@@ -10,7 +10,7 @@ export type ModeNavTarget = {
 /** Resolves the existing play route for a game mode (matches PlayPage.playMode). */
 export function modeNavTarget(mode: Pick<GameMode, "id" | "comingSoon">): ModeNavTarget | null {
   if (mode.comingSoon) return null;
-  if (mode.id === "pvp") return { to: "/play/pvp" };
-  if (mode.id === "multiplayer") return { to: "/play/multiplayer" };
-  return { to: "/play/lobby", search: { mode: mode.id, quiz: undefined } };
+  if (mode.id === "pvp") return { to: "/ggaming/pvp" };
+  if (mode.id === "multiplayer") return { to: "/ggaming/multiplayer" };
+  return { to: "/ggaming/lobby", search: { mode: mode.id, quiz: undefined } };
 }

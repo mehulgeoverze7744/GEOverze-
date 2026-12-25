@@ -135,7 +135,7 @@ export function QuizHistoryPage() {
 
         <div className="mt-8 flex flex-wrap gap-3">
           <GeoButton asChild variant="primary">
-            <Link to="/play">Play another</Link>
+            <Link to="/ggaming">Play another</Link>
           </GeoButton>
           <GeoButton asChild variant="secondary">
             <Link to="/profile">View progress</Link>

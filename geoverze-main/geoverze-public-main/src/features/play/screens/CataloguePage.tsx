@@ -35,7 +35,7 @@ export function CataloguePage() {
   }, [query, difficulty]);
 
   const playCategory = (category: QuizCategory) =>
-    navigate({ to: "/play/search", search: { q: undefined, category: category.id } });
+    navigate({ to: "/ggaming/search", search: { q: undefined, category: category.id } });
 
   const resetFilters = () => {
     setQuery("");
@@ -50,7 +50,7 @@ export function CataloguePage() {
       >
         <AnimatedSection>
           <GeoButton asChild variant="dark" size="sm" className="gap-2">
-            <Link to="/play" activeOptions={{ exact: true }}>
+            <Link to="/ggaming" activeOptions={{ exact: true }}>
               <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
               Back to Play
             </Link>

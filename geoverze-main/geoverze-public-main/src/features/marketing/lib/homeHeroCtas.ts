@@ -1,5 +1,8 @@
-/** Registered Let's Play hub — keep in sync with `src/routes/play.index.tsx`. */
-export const HOME_LETS_PLAY_TO = "/play" as const;
+/** Registered Ggaming hub — keep in sync with `src/routes/ggaming.index.tsx`. */
+export const HOME_GGAMING_TO = "/ggaming" as const;
+
+/** @deprecated Use HOME_GGAMING_TO */
+export const HOME_LETS_PLAY_TO = HOME_GGAMING_TO;
 
 function envDemoVideoUrl(): string {
   if (typeof import.meta === "undefined" || !import.meta.env) return "";

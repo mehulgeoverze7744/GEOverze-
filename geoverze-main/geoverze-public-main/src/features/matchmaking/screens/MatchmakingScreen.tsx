@@ -15,7 +15,7 @@ const ROOM_SIZE: Record<string, number> = { pvp: 1, multiplayer: 3 };
 
 /** /play/matchmaking — cosmetic searching state that hands off to the lobby. */
 export function MatchmakingScreen() {
-  const { mode, quiz } = useSearch({ from: "/play/matchmaking" });
+  const { mode, quiz } = useSearch({ from: "/ggaming/matchmaking" });
   const navigate = useNavigate();
   const beginSearch = useMatchStore((s) => s.beginSearch);
   const resolveMatch = useMatchStore((s) => s.resolveMatch);
@@ -35,7 +35,7 @@ export function MatchmakingScreen() {
     );
     const found = window.setTimeout(() => {
       resolveMatch(ROOM_SIZE[resolvedMode] ?? 1);
-      navigate({ to: "/play/lobby", search: { mode: resolvedMode, quiz } });
+      navigate({ to: "/ggaming/lobby", search: { mode: resolvedMode, quiz } });
     }, 5200);
     return () => {
       window.clearInterval(tick);
@@ -46,7 +46,7 @@ export function MatchmakingScreen() {
 
   const cancel = () => {
     reset();
-    navigate({ to: "/play/modes" });
+    navigate({ to: "/ggaming/modes" });
   };
 
   return (

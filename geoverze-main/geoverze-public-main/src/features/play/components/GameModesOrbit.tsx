@@ -75,7 +75,7 @@ export function GameModesOrbit({ onSelect }: GameModesOrbitProps) {
 
   return (
     <div className="play-orbit" aria-label="See every mode">
-      <Link to="/play/modes" className="play-orbit__panel">
+      <Link to="/ggaming/modes" className="play-orbit__panel">
         <h2>
           See Every
           <br />

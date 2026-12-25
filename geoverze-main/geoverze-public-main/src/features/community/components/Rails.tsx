@@ -259,7 +259,7 @@ export function LeaderboardSnapshotPanel() {
         </GeoButton>
       ) : (
         <GeoButton variant="dark" size="sm" className="mt-4 w-full" asChild>
-          <Link to="/play/leaderboard">Full leaderboard</Link>
+          <Link to="/ggaming/leaderboard">Full leaderboard</Link>
         </GeoButton>
       )}
     </Panel>

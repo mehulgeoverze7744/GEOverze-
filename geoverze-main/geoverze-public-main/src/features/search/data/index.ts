@@ -45,7 +45,7 @@ export const SEARCH_INDEX: readonly SearchRecord[] = [
     title: "Daily challenge",
     meta: "Play · Coming soon",
     keywords: ["daily", "challenge", "streak"],
-    to: "/play",
+    to: "/ggaming",
     comingSoon: true,
   },
 
@@ -199,8 +199,8 @@ export const SEARCH_SUGGESTIONS: readonly {
   search?: LinkProps["search"];
   icon: LucideIcon;
 }[] = [
-  { label: "Solo mode", to: "/play/lobby", search: { mode: "solo", quiz: undefined }, icon: Zap },
-  { label: "PvP duels", to: "/play/pvp", icon: Gamepad2 },
+  { label: "Solo mode", to: "/ggaming/lobby", search: { mode: "solo", quiz: undefined }, icon: Zap },
+  { label: "PvP duels", to: "/ggaming/pvp", icon: Gamepad2 },
   { label: "Browse the GVRZE Library", to: "/geolibrary", icon: BookOpen },
   { label: "See what's new in Gstore", to: "/gstore", icon: Sparkles },
 ] as const;

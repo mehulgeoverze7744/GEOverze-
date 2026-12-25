@@ -71,7 +71,7 @@ export function LibraryFashionHome() {
         </SectionContainer>
       </header>
 
-      <div className="library-fashion-plate">
+      <div className="library-fashion-plate library-fashion-plate--ready">
         <SectionContainer className="min-w-0 pt-10 pb-4">
           <LibraryCategoryRail
             title="Explore Fashion"

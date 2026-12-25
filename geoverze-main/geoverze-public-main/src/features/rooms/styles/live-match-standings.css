@@ -1,0 +1,28 @@
+@keyframes live-match-finish-pulse {
+  0% {
+    box-shadow: 0 0 0 0 oklch(0.72 0.14 145 / 0.45);
+    background-color: oklch(0.28 0.04 145 / 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 12px oklch(0.72 0.14 145 / 0);
+    background-color: transparent;
+  }
+}
+
+.live-match-row--just-finished {
+  animation: live-match-finish-pulse 1.2s ease-out;
+}
+
+.live-match-progress {
+  height: 0.4rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: oklch(0.28 0.02 80 / 0.55);
+}
+
+.live-match-progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, oklch(0.72 0.12 72), oklch(0.78 0.14 145));
+  transition: width 420ms ease;
+}

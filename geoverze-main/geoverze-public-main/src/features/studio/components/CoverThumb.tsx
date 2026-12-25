@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { coverArt, patternLayer, patternSize } from "@/features/play/lib/coverArt";
 
 /**
- * Procedural cover thumbnail. Same art engine as Let's Play, so studio drafts
+ * Procedural cover thumbnail. Same art engine as Ggaming, so studio drafts
  * preview exactly as they will appear to players.
  */
 export function CoverThumb({

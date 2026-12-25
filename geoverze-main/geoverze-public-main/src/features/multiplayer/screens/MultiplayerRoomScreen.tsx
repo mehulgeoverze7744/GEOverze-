@@ -15,7 +15,7 @@ import { MultiplayerMatchScreen } from "./MultiplayerMatchScreen";
 
 /** /play/multiplayer/room — lobby while waiting/ready; match shell once playing. */
 export function MultiplayerRoomScreen() {
-  const { room, code, category } = useSearch({ from: "/play/multiplayer/room" });
+  const { room, code, category } = useSearch({ from: "/ggaming/multiplayer/room" });
   const navigate = useNavigate();
   const { syncStatus, ...roomState } = useMultiplayerRoom(room);
   const roomStatus = roomState.state?.room.status;
@@ -28,7 +28,7 @@ export function MultiplayerRoomScreen() {
     rememberPlayExitOrigin({ categoryId: resolvedCategory, mode: "multiplayer" });
     if (resolvedCategory === category) return;
     void navigate({
-      to: "/play/multiplayer/room",
+      to: "/ggaming/multiplayer/room",
       search: { room, code, category: resolvedCategory },
       replace: true,
     });
@@ -54,8 +54,13 @@ export function MultiplayerRoomScreen() {
     handlesNavigation: true,
   });
 
+  const inMatch =
+    roomStatus === "playing" ||
+    roomStatus === "completed" ||
+    (roomStatus === "cancelled" && Boolean(roomState.state?.room.started_at));
+
   const body =
-    roomState.state?.room.status === "playing" || roomState.state?.room.status === "completed" ? (
+    inMatch ? (
       <MultiplayerMatchScreen
         roomId={room}
         code={code}

@@ -114,7 +114,7 @@ export function ImposterHubScreen() {
     <PageShell>
       <SectionContainer size="wide" className="pt-6 pb-[var(--space-section-sm)]">
         <AnimatedSection>
-          <Link to="/play" className={geosus.link}>
+          <Link to="/ggaming" className={geosus.link}>
             ← Let&apos;s Play
           </Link>
 

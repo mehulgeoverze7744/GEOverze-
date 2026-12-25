@@ -217,7 +217,7 @@ function NotificationsPanel() {
       />
       <SettingsRow
         title="New quiz packs"
-        subtitle="A note when fresh expeditions land in Let's Play."
+        subtitle="A note when fresh expeditions land in Ggaming."
         control={<PrefSwitch toggle="notifyQuizzes" label="New quiz packs" />}
         static
       />

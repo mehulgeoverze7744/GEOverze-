@@ -10,7 +10,7 @@ import { shouldStartOrHydratePlayRun } from "../lib/playSessionGuard";
 import { persistFinishedRun } from "../lib/quizResultPersist";
 import { loadQuizRun } from "../lib/quizRunPersist";
 
-type PlayRoute = "/play/quiz/solo" | "/play/quiz/pvp" | "/play/quiz/multiplayer";
+type PlayRoute = "/ggaming/quiz/solo" | "/ggaming/quiz/pvp" | "/ggaming/quiz/multiplayer";
 
 /**
  * Shared route screen for every play mode.
@@ -79,7 +79,7 @@ export function QuizPlayScreen({ mode, from }: { mode: QuizMode; from: PlayRoute
           {error ?? "Could not load quiz. Please try again."}
         </p>
         <Link
-          to="/play"
+          to="/ggaming"
           className="text-[0.85rem] font-medium text-bronze underline-offset-2 hover:text-bronze-glow hover:underline"
         >
           Back to hub
@@ -104,7 +104,7 @@ export function QuizPlayScreen({ mode, from }: { mode: QuizMode; from: PlayRoute
           mode: run.mode,
         });
         navigate({
-          to: "/play/quiz/result",
+          to: "/ggaming/quiz/result",
           search: {
             quiz: set.id,
             attempt: run.attemptId ?? undefined,

@@ -9,7 +9,7 @@ import { useQuizSet } from "../hooks/useQuizSet";
 
 /** Route screen for /play/quiz — the pre-run lobby. */
 export function QuizLobbyScreen() {
-  const { quiz, category } = useSearch({ from: "/play/quiz/" });
+  const { quiz, category } = useSearch({ from: "/ggaming/quiz/" });
   const navigate = useNavigate();
   const start = useQuizStore((s) => s.start);
   const { set, loading, error } = useQuizSet(quiz);
@@ -41,7 +41,7 @@ export function QuizLobbyScreen() {
             {error ?? "Could not load quiz. Please try again."}
           </p>
           <Link
-            to="/play"
+            to="/ggaming"
             className="text-[0.85rem] font-medium text-bronze underline-offset-2 hover:text-bronze-glow hover:underline"
           >
             Back to hub
@@ -61,7 +61,7 @@ export function QuizLobbyScreen() {
             if (originCategory) rememberPlayExitOrigin({ categoryId: originCategory, mode: "solo" });
             start(set.id, "solo");
             navigate({
-              to: "/play/quiz/solo",
+              to: "/ggaming/quiz/solo",
               search: { quiz: set.id, category: originCategory },
             });
           }}

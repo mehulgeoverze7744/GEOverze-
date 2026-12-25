@@ -49,7 +49,7 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isHome = pathname === "/";
-  const isPlayHub = pathname === "/play" || pathname.startsWith("/play/");
+  const isPlayHub = pathname === "/ggaming" || pathname.startsWith("/ggaming/");
   const isCommunity = pathname.startsWith("/community");
   const isPricing = pathname === "/pricing" || pathname.startsWith("/pricing/");
   const isLibrary = pathname.startsWith("/geolibrary");

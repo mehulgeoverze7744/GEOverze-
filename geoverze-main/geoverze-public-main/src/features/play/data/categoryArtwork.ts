@@ -1,4 +1,4 @@
-/** Category cover artwork for Let's Play category cards. */
+/** Category cover artwork for Ggaming category cards. */
 export const CATEGORY_ARTWORK: Record<
   string,
   { src: string; alt: string; objectPosition: string }

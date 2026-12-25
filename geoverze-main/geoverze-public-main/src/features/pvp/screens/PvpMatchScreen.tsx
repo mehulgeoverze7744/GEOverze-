@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, Swords } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -16,6 +16,7 @@ import { refreshProgression } from "@/lib/supabase/auth-sync";
 import { useQuizStore } from "@/stores/quizStore";
 import { clearQuizRun, loadQuizRun, saveQuizRun } from "@/features/quiz/lib/quizRunPersist";
 import { quitPlaySession, rememberPlayExitOrigin, resolvePlayExitCategory, useGameExitGuard } from "@/features/play/exit";
+import { LiveMatchStandings } from "@/features/rooms/components/LiveMatchStandings";
 import { PvpMatchResult } from "../components/PvpMatchResult";
 import { PvpOpponentPanel } from "../components/PvpOpponentPanel";
 import { submitPvpAttempt } from "../data/pvpRoomApi";
@@ -63,10 +64,10 @@ export function PvpMatchScreen({
   const hasFiredRef = useRef(false);
 
   const you = state?.participants.find((p) => p.user_id === user?.id) ?? null;
-  const opponent = state?.participants.find((p) => p.user_id !== user?.id) ?? null;
   const roomCompleted = state?.room.status === "completed";
+  const roomCancelled = state?.room.status === "cancelled";
   const youSubmitted = Boolean(you?.submitted_at);
-  const opponentSubmitted = Boolean(opponent?.submitted_at);
+  const youLeft = Boolean(you?.left_at);
   const rewardsSettled = Boolean(state?.room.rewards_settled_at);
 
   const quitMatch = useCallback(async () => {
@@ -111,7 +112,7 @@ export function PvpMatchScreen({
 
   // Start exactly one fresh quiz run per room while playing and not yet submitted.
   useEffect(() => {
-    if (!roomId || !set || !state || state.room.status !== "playing" || youSubmitted) return;
+    if (!roomId || !set || !state || state.room.status !== "playing" || youSubmitted || youLeft) return;
     if (initializedRoomIdRef.current === roomId) return;
 
     const saved = loadQuizRun(`pvp:${roomId}`);
@@ -122,10 +123,10 @@ export function PvpMatchScreen({
     }
     initializedRoomIdRef.current = roomId;
     hasFiredRef.current = false;
-  }, [hydrate, roomId, set, start, state, youSubmitted]);
+  }, [hydrate, roomId, set, start, state, youLeft, youSubmitted]);
 
   useEffect(() => {
-    if (!roomId || !set || !attemptId || quizStatus !== "active" || youSubmitted) return;
+    if (!roomId || !set || !attemptId || quizStatus !== "active" || youSubmitted || youLeft) return;
     saveQuizRun(`pvp:${roomId}`, {
       quizId: set.id,
       mode: "pvp",
@@ -136,7 +137,7 @@ export function PvpMatchScreen({
       attemptId,
       status: quizStatus,
     });
-  }, [answers, attemptId, index, quizStatus, roomId, set, startedAt, youSubmitted]);
+  }, [answers, attemptId, index, quizStatus, roomId, set, startedAt, youLeft, youSubmitted]);
 
   // Submit answers once when the local run for this room finishes.
   const submitAttempt = useCallback(async () => {
@@ -147,6 +148,7 @@ export function PvpMatchScreen({
       initializedRoomIdRef.current !== roomId ||
       state?.room.status !== "playing" ||
       youSubmitted ||
+      youLeft ||
       quizStatus !== "complete" ||
       hasFiredRef.current
     ) {
@@ -183,6 +185,7 @@ export function PvpMatchScreen({
     set,
     startedAt,
     state?.room.status,
+    youLeft,
     youSubmitted,
   ]);
 
@@ -214,7 +217,7 @@ export function PvpMatchScreen({
               {error ?? "This match could not be loaded."}
             </p>
             <GeoButton variant="solid" size="md" className="mt-6" asChild>
-              <Link to="/play/pvp">Back to PvP</Link>
+              <Link to="/ggaming/pvp">Back to PvP</Link>
             </GeoButton>
           </div>
         </SectionContainer>
@@ -231,6 +234,30 @@ export function PvpMatchScreen({
         youUserId={user?.id}
         roomCode={code}
       />
+    );
+  }
+
+  if (roomCancelled || youLeft) {
+    return (
+      <PageShell>
+        <SectionContainer className="pt-[var(--space-section-sm)]">
+          <LiveMatchStandings
+            mode="pvp"
+            variant="page"
+            title={set.title}
+            roomCode={code ?? state.room.room_code}
+            room={{ ...state.room, server_time: state.server_time }}
+            participants={state.participants}
+            youUserId={user?.id}
+            waitingMessage="This duel ended because a player left. No winner is declared."
+          />
+          <div className="mx-auto mt-6 max-w-lg">
+            <GeoButton variant="solid" size="md" className="w-full" asChild>
+              <Link to="/ggaming/pvp">Back to PvP</Link>
+            </GeoButton>
+          </div>
+        </SectionContainer>
+      </PageShell>
     );
   }
 
@@ -255,31 +282,18 @@ export function PvpMatchScreen({
     return (
       <PageShell>
         <SectionContainer className="pt-[var(--space-section-sm)]">
-          <div className="game-surface mx-auto max-w-lg rounded-2xl p-8 text-center">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-bronze/30 bg-bronze/10 text-bronze-glow">
-              <Swords className="h-6 w-6" strokeWidth={1.8} aria-hidden />
-            </span>
-            <h1 className="mt-5 text-xl font-semibold text-foreground">Waiting for opponent</h1>
-            <p className="mt-2 text-[0.9rem] leading-relaxed text-foreground/60">
-              Your answers were submitted and graded by the server.
-              {opponentSubmitted
-                ? " Finalising the match…"
-                : ` Waiting for ${opponent?.username ?? "your opponent"} to finish.`}
-            </p>
-            {you?.score != null ? (
-              <p className="mt-4 text-[0.85rem] text-foreground/55">
-                Your score: <span className="font-semibold text-foreground">{you.score}</span> (
-                {you.correct ?? 0}/{you.total ?? 0} correct)
-              </p>
-            ) : null}
-            <div className="mt-6">
-              <PvpOpponentPanel
-                participants={state.participants}
-                youUserId={user?.id}
-                roomStatus={state.room.status}
-              />
-            </div>
-          </div>
+          <LiveMatchStandings
+            mode="pvp"
+            variant="page"
+            title={set.title}
+            roomCode={code ?? state.room.room_code}
+            room={{ ...state.room, server_time: state.server_time }}
+            participants={state.participants}
+            youUserId={user?.id}
+            youScore={you?.score}
+            youCorrect={you?.correct}
+            youTotal={you?.total}
+          />
         </SectionContainer>
       </PageShell>
     );
@@ -315,9 +329,10 @@ export function PvpMatchScreen({
       mode="pvp"
       sidebar={
         <PvpOpponentPanel
+          room={state.room}
+          serverTime={state.server_time}
           participants={state.participants}
           youUserId={user?.id}
-          roomStatus={state.room.status}
         />
       }
       onFinish={() => {

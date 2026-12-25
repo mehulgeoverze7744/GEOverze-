@@ -2,6 +2,7 @@ export type RoomMemberLike = {
   user_id: string;
   display_name?: string | null;
   username?: string | null;
+  left_at?: string | null;
 };
 
 export type MembershipChange = {
@@ -41,6 +42,11 @@ export function diffRoomMembership(
     if (member.user_id === selfId) continue;
     if (!nextById.has(member.user_id)) {
       changes.push({ kind: "left", userId: member.user_id, name: memberDisplayName(member) });
+      continue;
+    }
+    const nextMember = nextById.get(member.user_id);
+    if (!member.left_at && nextMember?.left_at) {
+      changes.push({ kind: "left", userId: member.user_id, name: memberDisplayName(nextMember) });
     }
   }
 

@@ -1,4 +1,4 @@
-/** Filter + sort option sets for the Let's Play browse controls. */
+/** Filter + sort option sets for the Ggaming browse controls. */
 export const DIFFICULTY_OPTIONS = ["Easy", "Medium", "Hard", "Expert"] as const;
 
 export const TIME_OPTIONS = [

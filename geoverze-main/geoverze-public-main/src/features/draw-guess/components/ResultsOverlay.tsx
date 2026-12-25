@@ -116,7 +116,7 @@ export function ResultsOverlay({
             className="min-h-11 w-full bg-white text-[#111827] ring-1 ring-[#E5E7EB]"
             asChild
           >
-            <Link to="/play">Back to play</Link>
+            <Link to="/ggaming">Back to play</Link>
           </GeoButton>
         </div>
       </div>

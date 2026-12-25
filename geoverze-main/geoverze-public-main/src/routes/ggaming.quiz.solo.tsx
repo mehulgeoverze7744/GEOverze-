@@ -1,0 +1,27 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+import { parseQuizPlaySearch } from "@/features/play/exit";
+import { QuizPlayScreen } from "@/features/quiz";
+
+export const Route = createFileRoute("/ggaming/quiz/solo")({
+  validateSearch: parseQuizPlaySearch,
+  head: () => ({
+    meta: [
+      { title: "Solo Quiz — GVRZE" },
+      {
+        name: "description",
+        content:
+          "Play a timed solo geography round in GVRZE with instant feedback, explanations and keyboard shortcuts.",
+      },
+      { property: "og:title", content: "Solo Quiz — GVRZE" },
+      {
+        property: "og:description",
+        content: "Play a timed solo geography round with instant feedback and explanations.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: () => <QuizPlayScreen mode="solo" from="/ggaming/quiz/solo" />,
+});

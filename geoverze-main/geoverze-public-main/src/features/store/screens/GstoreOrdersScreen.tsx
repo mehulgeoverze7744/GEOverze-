@@ -113,7 +113,7 @@ export function GstoreOrdersScreen() {
   }, []);
 
   const { data: orders, isLoading, error } = useQuery({
-    queryKey: ["myGstoreOrders"],
+    queryKey: ["myGstoreOrders", user?.id],
     queryFn: () =>
       getMyGstoreOrdersFn({
         data: { access_token: accessToken!, limit: 20, offset: 0 },

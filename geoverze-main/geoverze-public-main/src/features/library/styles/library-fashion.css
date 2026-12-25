@@ -114,6 +114,12 @@
   background: color-mix(in oklch, var(--background) 94%, white);
 }
 
+/* Trending + category rails must be visible on first paint, not only after scroll. */
+.library-fashion-plate--ready [data-shown="false"] {
+  opacity: 1;
+  transform: none;
+}
+
 @media (max-width: 639px) {
   .library-fashion-hero {
     min-height: 28rem;

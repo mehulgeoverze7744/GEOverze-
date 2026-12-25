@@ -57,12 +57,12 @@ test("mapAuthError covers login, unverified, and logout-safe copy", () => {
 test("postAuthDestinationFromProfile skips age verification and sends new users to onboarding", () => {
   assert.equal(postAuthDestinationFromProfile(null, null, null), "/auth/onboarding");
   assert.equal(
-    postAuthDestinationFromProfile({ avatar_id: null }, { skill_level: null }, "/play"),
+    postAuthDestinationFromProfile({ avatar_id: null }, { skill_level: null }, "/ggaming"),
     "/auth/onboarding",
   );
   assert.equal(
-    postAuthDestinationFromProfile({ avatar_id: "atlas" }, null, "/play"),
-    "/play",
+    postAuthDestinationFromProfile({ avatar_id: "atlas" }, null, "/ggaming"),
+    "/ggaming",
   );
   assert.equal(
     postAuthDestinationFromProfile(null, { skill_level: "beginner" }, "/community"),

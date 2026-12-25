@@ -61,7 +61,7 @@ export function RewardsCard() {
             <span>View All Rewards</span>
             <ArrowRight className="rewards-card__btn-icon" strokeWidth={2.25} aria-hidden />
           </Link>
-          <Link to="/play" className="rewards-card__btn rewards-card__btn--solid">
+          <Link to="/ggaming" className="rewards-card__btn rewards-card__btn--solid">
             <Play className="rewards-card__btn-icon" strokeWidth={2.25} aria-hidden />
             <span>Let&apos;s Play</span>
           </Link>

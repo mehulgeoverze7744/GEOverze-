@@ -1,4 +1,5 @@
 import { fetchEntitlements, fetchStoreProducts, upsertStoreProduct } from "@/features/commerce/api";
+import { filterLegitimateStoreProductRows } from "@/features/catalog/catalogAvailability";
 import type { Reward, RewardClaim } from "@/features/rewards/types";
 
 function rewardType(fulfillment: string): Reward["type"] {
@@ -13,7 +14,8 @@ export async function fetchMappedRewards(): Promise<{ rewards: Reward[]; claims:
     claimCounts.set(key, (claimCounts.get(key) ?? 0) + 1);
   }
 
-  const rewards: Reward[] = products.map((row) => {
+  const catalogueProducts = filterLegitimateStoreProductRows(products);
+  const rewards: Reward[] = catalogueProducts.map((row) => {
     const metadata = (row.metadata ?? {}) as {
       eligibility?: Reward["eligibility"];
       expires_at?: string;
@@ -41,7 +43,7 @@ export async function fetchMappedRewards(): Promise<{ rewards: Reward[]; claims:
     };
   });
 
-  const productNames = new Map(products.map((row) => [row.id, row.name]));
+  const productNames = new Map(catalogueProducts.map((row) => [row.id, row.name]));
   const claims: RewardClaim[] = entitlements.map((row) => ({
     id: row.id,
     rewardId: row.product_id ?? row.product_slug,

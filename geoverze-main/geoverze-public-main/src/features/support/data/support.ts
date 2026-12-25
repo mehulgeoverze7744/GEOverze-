@@ -23,10 +23,10 @@ export const supportCategories: readonly SupportCategory[] = [
   },
   {
     id: "play",
-    title: "Let's Play",
+    title: "Ggaming",
     description: "Quizzes, scoring, sessions and progress",
     icon: "🎮",
-    to: "/play",
+    to: "/ggaming",
   },
   {
     id: "geolibrary",

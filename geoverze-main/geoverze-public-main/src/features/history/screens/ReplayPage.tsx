@@ -10,7 +10,7 @@ import { MATCHES, MATCH_MODE_LABEL, MATCH_OUTCOME_LABEL } from "../data/matches"
 
 /** /play/history/$matchId — question-by-question replay of a stored match. */
 export function ReplayPage() {
-  const { matchId } = useParams({ from: "/play/history/$matchId" });
+  const { matchId } = useParams({ from: "/ggaming/history/$matchId" });
   // Locale timestamps only render after hydration to keep SSR output stable.
   const [playedLabel, setPlayedLabel] = useState("");
   const match = MATCHES.find((m) => m.id === matchId);
@@ -34,7 +34,7 @@ export function ReplayPage() {
             This match is no longer in your history.
           </p>
           <GeoButton asChild variant="solid" size="md" className="mt-6">
-            <Link to="/play/history">Back to history</Link>
+            <Link to="/ggaming/history">Back to history</Link>
           </GeoButton>
         </SectionContainer>
       </PageShell>
@@ -64,7 +64,7 @@ export function ReplayPage() {
       >
         <AnimatedSection>
           <Link
-            to="/play/history"
+            to="/ggaming/history"
             className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-bronze hover:text-bronze-glow"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden />
@@ -143,7 +143,7 @@ export function ReplayPage() {
             Replays reconstruct the board from placeholder data until match recording ships.
           </p>
           <GeoButton asChild variant="solid" size="lg" className="mt-6">
-            <Link to="/play/quiz" search={{ quiz: set.id }}>
+            <Link to="/ggaming/quiz" search={{ quiz: set.id }}>
               Play this set again
             </Link>
           </GeoButton>

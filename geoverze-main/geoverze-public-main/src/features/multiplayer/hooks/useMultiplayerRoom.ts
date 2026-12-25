@@ -3,11 +3,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRoomMembershipNotices } from "@/features/rooms/hooks/useRoomMembershipNotices";
 import { useRoomReconcileWhenOffline } from "@/features/rooms/hooks/useRoomReconcileWhenOffline";
 import { selectUser, useAuthStore } from "@/stores/authStore";
+import { useRoomPresence } from "@/features/rooms/hooks/useRoomPresence";
 import {
   fetchMultiplayerRoomState,
   leaveMultiplayerRoom,
   setMultiplayerReady,
   startMultiplayerMatch,
+  touchMultiplayerPresence,
 } from "../data/multiplayerRoomApi";
 import type { MultiplayerRoomState } from "../types";
 import { useMultiplayerRoomRealtime } from "./useMultiplayerRoomRealtime";
@@ -69,6 +71,11 @@ export function useMultiplayerRoom(roomId: string | undefined) {
   const syncStatus = useMultiplayerRoomRealtime(roomId, refresh);
   useRoomReconcileWhenOffline(roomId, syncStatus, refresh);
   useRoomMembershipNotices(state?.participants, user?.id);
+  useRoomPresence(
+    roomId,
+    touchMultiplayerPresence,
+    Boolean(roomId) && state?.room.status !== "completed" && state?.room.status !== "cancelled",
+  );
 
   const roomStatusRef = useRef(state?.room.status);
   roomStatusRef.current = state?.room.status;

@@ -52,7 +52,7 @@ export function QuizHistoryList({ runs, onResetFilters }: QuizHistoryListProps) 
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <GeoButton asChild variant="primary" size="sm">
-            <Link to="/play">Start an expedition</Link>
+            <Link to="/ggaming">Start an expedition</Link>
           </GeoButton>
           {onResetFilters ? (
             <GeoButton variant="secondary" size="sm" onClick={onResetFilters}>

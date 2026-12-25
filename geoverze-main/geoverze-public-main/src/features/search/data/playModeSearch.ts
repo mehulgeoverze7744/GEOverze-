@@ -21,7 +21,7 @@ const PLAY_FORMAT_ALIASES: readonly PlayModeSearchRecord[] = [
     title: "Leaderboard",
     meta: "Play · Coming soon",
     keywords: ["leaderboard", "standings", "rank", "season"],
-    to: "/play",
+    to: "/ggaming",
     comingSoon: true,
   },
   {
@@ -29,7 +29,7 @@ const PLAY_FORMAT_ALIASES: readonly PlayModeSearchRecord[] = [
     title: "Emoji Quiz",
     meta: "Play · Emoji & Fun",
     keywords: ["emoji", "rebus", "fun", "glyph", "quiz"],
-    to: "/play/search",
+    to: "/ggaming/search",
     search: { category: "emoji-fun" },
   },
   {
@@ -37,7 +37,7 @@ const PLAY_FORMAT_ALIASES: readonly PlayModeSearchRecord[] = [
     title: "Country Shape Quiz",
     meta: "Play · Countries",
     keywords: ["shape", "outline", "silhouette", "country", "border"],
-    to: "/play/search",
+    to: "/ggaming/search",
     search: { category: "countries" },
   },
   {
@@ -45,7 +45,7 @@ const PLAY_FORMAT_ALIASES: readonly PlayModeSearchRecord[] = [
     title: "Guess the Country",
     meta: "Play · Countries",
     keywords: ["guess", "country", "countries", "identify", "nation"],
-    to: "/play/search",
+    to: "/ggaming/search",
     search: { category: "countries" },
   },
 ];
@@ -64,7 +64,7 @@ function fromGameMode(mode: (typeof GAME_MODES)[number]): PlayModeSearchRecord {
         .split(/\W+/)
         .filter((w) => w.length > 3),
     ],
-    to: nav?.to ?? "/play",
+    to: nav?.to ?? "/ggaming",
     ...(nav?.search !== undefined ? { search: nav.search } : {}),
     comingSoon: Boolean(mode.comingSoon),
   };

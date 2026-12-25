@@ -12,6 +12,7 @@ import {
   matchResultsTokens,
 } from "@/features/rooms/components/MatchResultsLightShell";
 import { selectUser, useAuthStore } from "@/stores/authStore";
+import { formatMatchDuration } from "@/features/rooms/lib/liveMatchStatus";
 import type { QuizSet } from "@/features/quiz/data/types";
 import { resetQuizRun } from "@/stores/quizStore";
 import type { MultiplayerParticipant, MultiplayerRoom } from "../types";
@@ -65,14 +66,17 @@ export function MultiplayerMatchComplete({
 
   const exitToHub = () => {
     resetQuizRun();
-    void navigate({ to: "/play/multiplayer", replace: true });
+    void navigate({ to: "/ggaming/multiplayer", replace: true });
   };
 
   const youRank = you?.finish_rank ?? null;
   const isFirstPlace = youRank === 1;
   const headline = youRank != null ? `${formatRankLabel(youRank)} place` : "Match complete";
   const youCreditLabel = rewardsSettled ? creditLabel(you?.credits_earned) : null;
-  const winner = participants.find((p) => p.finish_rank === 1) ?? participants[0];
+  const winners = participants.filter((participant) => participant.finish_rank === 1);
+  const winnerNames = winners
+    .map((participant) => participant.display_name || participant.username)
+    .filter(Boolean);
 
   return (
     <MatchResultsLightPage>
@@ -92,14 +96,16 @@ export function MultiplayerMatchComplete({
           <Trophy className="h-7 w-7" strokeWidth={1.8} aria-hidden />
         </span>
         <h2 className="mt-5 text-2xl font-bold tracking-tight text-[#111827]">{headline}</h2>
-        {winner ? (
+        {winnerNames.length > 0 ? (
           <p className={`mt-2 text-[0.9rem] ${matchResultsTokens.muted}`}>
-            Winner:{" "}
-            <span className="font-semibold text-[#111827]">
-              {winner.display_name || winner.username}
-            </span>
+            {winnerNames.length > 1 ? "Tied for first: " : "Winner: "}
+            <span className="font-semibold text-[#111827]">{winnerNames.join(", ")}</span>
           </p>
-        ) : null}
+        ) : (
+          <p className={`mt-2 text-[0.9rem] ${matchResultsTokens.muted}`}>
+            Waiting for the server to publish final rankings.
+          </p>
+        )}
         {!rewardsSettled ? (
           <p className={`mt-3 text-[0.82rem] ${matchResultsTokens.muted}`}>Settling rewards…</p>
         ) : null}
@@ -116,12 +122,13 @@ export function MultiplayerMatchComplete({
           const isYou = participant.user_id === youUserId;
           const rankLabel = formatRankLabel(participant.finish_rank);
           const isFirst = participant.finish_rank === 1;
+          const isPodium = participant.finish_rank != null && participant.finish_rank <= 3;
           const participantCreditLabel = rewardsSettled
             ? creditLabel(participant.credits_earned)
             : null;
 
           return (
-            <MatchResultsLeaderboardCard key={participant.id} highlight={isYou} winner={isFirst}>
+            <MatchResultsLeaderboardCard key={participant.id} highlight={isYou || isPodium} winner={isFirst}>
               <div className="flex min-w-0 flex-1 items-center gap-4">
                 <span
                   className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-sm font-bold tabular-nums ${
@@ -156,7 +163,7 @@ export function MultiplayerMatchComplete({
                 </div>
               </div>
 
-              <dl className="grid shrink-0 grid-cols-3 gap-4 text-[0.82rem] sm:gap-6">
+              <dl className="grid shrink-0 grid-cols-2 gap-4 text-[0.82rem] sm:grid-cols-4 sm:gap-6">
                 <div>
                   <dt className={matchResultsTokens.muted}>Score</dt>
                   <dd className="mt-0.5 font-semibold tabular-nums text-[#111827]">
@@ -167,6 +174,12 @@ export function MultiplayerMatchComplete({
                   <dt className={matchResultsTokens.muted}>Correct</dt>
                   <dd className="mt-0.5 font-semibold tabular-nums text-[#111827]">
                     {participant.correct ?? 0}/{participant.total ?? 0}
+                  </dd>
+                </div>
+                <div>
+                  <dt className={matchResultsTokens.muted}>Time</dt>
+                  <dd className="mt-0.5 font-semibold tabular-nums text-[#111827]">
+                    {formatMatchDuration(participant.duration_ms)}
                   </dd>
                 </div>
                 <div>
@@ -196,7 +209,7 @@ export function MultiplayerMatchComplete({
           className="min-h-11 w-full bg-white text-[#111827] ring-1 ring-[#E5E7EB] sm:w-auto"
           onClick={() => {
             resetQuizRun();
-            void navigate({ to: "/play", replace: true });
+            void navigate({ to: "/ggaming", replace: true });
           }}
         >
           Back to play

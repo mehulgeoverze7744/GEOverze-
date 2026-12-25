@@ -66,7 +66,7 @@ export function GeoCreditsModule({ className }: { className?: string }) {
           </Link>
         </GeoButton>
         <GeoButton asChild variant="ghost" size="sm">
-          <Link to="/play/credit-history">Credit history</Link>
+          <Link to="/ggaming/credit-history">Credit history</Link>
         </GeoButton>
         <GeoButton asChild variant="ghost" size="sm">
           <Link to="/gstore/rewards">Redeem</Link>

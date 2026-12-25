@@ -102,10 +102,22 @@ export async function fetchPublishedArticleBySlug(slug: string): Promise<Article
   if (error) throw new Error(`Failed to load article "${slug}": ${error.message}`);
   if (!row) {
     const fixture = fashionFixtureBySlug(slug);
-    if (fixture && !fixture.minAccessTier) {
+    if (!fixture) return null;
+    if (!fixture.minAccessTier) {
       return applyPublishedArticleBlockFixtures(fixture);
     }
-    return null;
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData.session) return null;
+
+    try {
+      const snapshot = await fetchLibrarySubscriptionTier();
+      const access = getResourceAccessState(fixture.minAccessTier, snapshot.tier, true);
+      if (access.kind !== "open") return null;
+      return applyPublishedArticleBlockFixtures(fixture);
+    } catch {
+      return null;
+    }
   }
 
   const { data: blockRows, error: blocksError } = await supabase

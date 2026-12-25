@@ -14,10 +14,27 @@ const FASHION_FIXTURES = ARTICLES.filter((article) => isFashionCategory(article.
  * Keep Fashion articles visible before the additive SQL migration is applied.
  * Live catalogue rows win on slug so engagement counts stay authoritative.
  */
+function shouldUseFashionFixture(remote: Article | undefined, fixture: Article): boolean {
+  if (!remote) return true;
+  if (!isFashionCategory(remote.category)) return true;
+  if ((remote.blocks?.length ?? 0) === 0) return true;
+  return false;
+}
+
 export function mergeFashionCatalogueFixtures(remote: readonly Article[]): Article[] {
   const bySlug = new Map(remote.map((article) => [article.slug, article]));
   for (const fixture of FASHION_FIXTURES) {
-    if (!bySlug.has(fixture.slug)) bySlug.set(fixture.slug, fixture);
+    const existing = bySlug.get(fixture.slug);
+    if (shouldUseFashionFixture(existing, fixture)) {
+      bySlug.set(fixture.slug, {
+        ...fixture,
+        resourceId: existing?.resourceId ?? fixture.resourceId,
+        views: existing?.views ?? fixture.views,
+        likes: existing?.likes ?? fixture.likes,
+        bookmarks: existing?.bookmarks ?? fixture.bookmarks,
+        minAccessTier: existing?.minAccessTier ?? fixture.minAccessTier,
+      });
+    }
   }
   return [...bySlug.values()];
 }

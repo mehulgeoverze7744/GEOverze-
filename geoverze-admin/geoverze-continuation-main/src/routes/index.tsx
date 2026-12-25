@@ -213,10 +213,14 @@ function DashboardPage() {
       </section>
 
       <section aria-label="Catalogue" className="grid gap-4 lg:grid-cols-3">
-        <Widget title="Catalogue" description="Live inventory counts." state={state}>
+        <Widget
+          title="Catalogue"
+          description="Counts match the live Gstore credit-store catalogue (retired SKUs excluded)."
+          state={state}
+        >
           <ul className="divide-y divide-border text-sm">
             <li className="flex justify-between py-2">
-              <span>Credit-store products</span>
+              <span>Credit-store products (active catalogue)</span>
               <span className="font-mono">{num(metrics?.store_products ?? 0)}</span>
             </li>
             <li className="flex justify-between py-2">

@@ -16,7 +16,7 @@ import {
 /** /play/multiplayer/create — categories, quiz, capacity, then create a private room. */
 export function MultiplayerCreateScreen() {
   const navigate = useNavigate();
-  const { category } = useSearch({ from: "/play/multiplayer/create" });
+  const { category } = useSearch({ from: "/ggaming/multiplayer/create" });
   const [creatingId, setCreatingId] = useState<string | null>(null);
   const [maxPlayers, setMaxPlayers] = useState<MultiplayerCapacity>(DEFAULT_MULTIPLAYER_CAPACITY);
 
@@ -26,7 +26,7 @@ export function MultiplayerCreateScreen() {
       const state = await createMultiplayerRoom(quizId, maxPlayers);
       if (category) rememberPlayExitOrigin({ categoryId: category, mode: "multiplayer" });
       navigate({
-        to: "/play/multiplayer/room",
+        to: "/ggaming/multiplayer/room",
         search: { room: state.room.id, code: state.room.room_code, category },
       });
     } catch (err) {
@@ -63,12 +63,12 @@ export function MultiplayerCreateScreen() {
 
   return (
     <RoomCreateQuizPicker
-      hubTo="/play/multiplayer"
-      createTo="/play/multiplayer/create"
+      hubTo="/ggaming/multiplayer"
+      createTo="/ggaming/multiplayer/create"
       category={category}
       metaChip="Create multiplayer room"
       headline="Choose a quiz category"
-      subtitle="Open Draw & Guess or GeoSus for their own rooms, or browse quiz categories like Let's Play — choose a quiz, set capacity, and share your room code."
+      subtitle="Open Draw & Guess or GeoSus for their own rooms, or browse quiz categories like Ggaming — choose a quiz, set capacity, and share your room code."
       creatingId={creatingId}
       onSelectQuiz={(quizId) => void createRoom(quizId)}
       beforeQuizGrid={category ? capacityPicker : undefined}

@@ -2,8 +2,6 @@
 export const PRODUCTION_REWARD_SLUGS = [
   "badge-continental-sweep",
   "badge-streak-keeper",
-  "frame-bronze-meridian",
-  "frame-obsidian-edge",
   "boost-double-xp",
 ] as const;
 

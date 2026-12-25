@@ -86,7 +86,7 @@ function gameTypeHeroSlide(typeId: string, title: string): FeaturedHeroSlide {
   };
 }
 
-/** Let's Play hero — fixed five covers, independent of discovery rails. */
+/** Ggaming hero — fixed five covers, independent of discovery rails. */
 export function buildFeaturedHeroSlides(catalog: readonly Quiz[]): FeaturedHeroSlide[] {
   return [
     catalogHeroSlide("q-flag-blitz", "Flag Blitz", catalog),

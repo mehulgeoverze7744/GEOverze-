@@ -17,7 +17,7 @@ const MODES: readonly {
   badge: string;
   icon: LucideIcon;
   ctaText: string;
-  to: "/play/lobby" | "/play/pvp" | "/play/multiplayer";
+  to: "/ggaming/lobby" | "/ggaming/pvp" | "/ggaming/multiplayer";
 }[] = [
   {
     id: "solo",
@@ -26,7 +26,7 @@ const MODES: readonly {
     badge: "Free play",
     icon: User,
     ctaText: "Play solo",
-    to: "/play/lobby",
+    to: "/ggaming/lobby",
   },
   {
     id: "pvp",
@@ -35,7 +35,7 @@ const MODES: readonly {
     badge: "1 v 1",
     icon: Swords,
     ctaText: "Find new players to win more credits",
-    to: "/play/pvp",
+    to: "/ggaming/pvp",
   },
   {
     id: "multiplayer",
@@ -44,7 +44,7 @@ const MODES: readonly {
     badge: "Up to 16 players",
     icon: Users,
     ctaText: "Gets most credits",
-    to: "/play/multiplayer",
+    to: "/ggaming/multiplayer",
   },
 ];
 
@@ -118,7 +118,7 @@ export function ContinuePlayingCard({ className }: { className?: string }) {
               <li key={mode.id} className="relative aspect-square w-full">
                 {playable && mode.id === "solo" ? (
                   <Link
-                    to="/play/lobby"
+                    to="/ggaming/lobby"
                     search={{ mode: "solo", quiz: undefined }}
                     className="dashboard-gamecard absolute inset-0"
                     data-mode={mode.id}

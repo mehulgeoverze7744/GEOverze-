@@ -18,7 +18,7 @@ import { INITIAL_FILTERS, applyFilters, isFiltering, type PlayFilterState } from
 
 /** /play/search — full-catalog search with the shared filter model. */
 export function SearchPage() {
-  const { q, category } = useSearch({ from: "/play/search" });
+  const { q, category } = useSearch({ from: "/ggaming/search" });
   const navigate = useNavigate();
   const { quizzes, loading, error, refetch } = usePublishedQuizzes();
   const [filters, setFilters] = useState<PlayFilterState>({
@@ -36,7 +36,7 @@ export function SearchPage() {
       const merged = { ...f, ...next };
       if (typeof next.query === "string") {
         navigate({
-          to: "/play/search",
+          to: "/ggaming/search",
           search: {
             q: next.query.trim() === "" ? undefined : next.query,
             category: merged.category === "any" ? undefined : merged.category,
@@ -49,7 +49,7 @@ export function SearchPage() {
   };
 
   const playQuiz = (quiz: Quiz) =>
-    navigate({ to: "/play/quiz", search: { quiz: quiz.id, category: quiz.categoryId } });
+    navigate({ to: "/ggaming/quiz", search: { quiz: quiz.id, category: quiz.categoryId } });
   const emojiFun = filters.category === "emoji-fun";
 
   if (error) {
@@ -139,7 +139,7 @@ export function SearchPage() {
                   onClick={() => {
                     setFilters(INITIAL_FILTERS);
                     navigate({
-                      to: "/play/search",
+                      to: "/ggaming/search",
                       search: { q: undefined, category: undefined },
                       replace: true,
                     });

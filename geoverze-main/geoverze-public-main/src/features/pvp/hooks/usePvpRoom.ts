@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRoomMembershipNotices } from "@/features/rooms/hooks/useRoomMembershipNotices";
 import { useRoomReconcileWhenOffline } from "@/features/rooms/hooks/useRoomReconcileWhenOffline";
 import { selectUser, useAuthStore } from "@/stores/authStore";
-import { fetchPvpRoomState, leavePvpRoom, setPvpReady, startPvpMatch } from "../data/pvpRoomApi";
+import { useRoomPresence } from "@/features/rooms/hooks/useRoomPresence";
+import { fetchPvpRoomState, leavePvpRoom, setPvpReady, startPvpMatch, touchPvpPresence } from "../data/pvpRoomApi";
 import type { PvpRoomState } from "../types";
 import { usePvpRoomRealtime } from "./usePvpRoomRealtime";
 
@@ -64,6 +65,11 @@ export function usePvpRoom(roomId: string | undefined) {
   const syncStatus = usePvpRoomRealtime(roomId, refresh);
   useRoomReconcileWhenOffline(roomId, syncStatus, refresh);
   useRoomMembershipNotices(state?.participants, user?.id);
+  useRoomPresence(
+    roomId,
+    touchPvpPresence,
+    Boolean(roomId) && state?.room.status !== "completed" && state?.room.status !== "cancelled",
+  );
 
   const roomStatusRef = useRef(state?.room.status);
   roomStatusRef.current = state?.room.status;

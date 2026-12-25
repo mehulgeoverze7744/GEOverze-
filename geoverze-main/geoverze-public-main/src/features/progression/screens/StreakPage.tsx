@@ -87,7 +87,7 @@ export function StreakPage() {
                 </div>
 
                 <GeoButton asChild variant="solid" className="self-start">
-                  <Link to="/play">Play today's quiz</Link>
+                  <Link to="/ggaming">Play today's quiz</Link>
                 </GeoButton>
               </div>
             </GameCard>

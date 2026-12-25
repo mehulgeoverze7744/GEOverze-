@@ -69,6 +69,13 @@ export async function leaveMultiplayerRoom(roomId: string): Promise<MultiplayerL
   return data as MultiplayerLeaveResult;
 }
 
+export async function touchMultiplayerPresence(roomId: string): Promise<void> {
+  const { error } = await rpc("touch_pvp_presence", { _room_id: roomId });
+  if (!error) return;
+  if (/could not find|does not exist|schema cache/i.test(error.message)) return;
+  throw new Error(error.message);
+}
+
 export async function submitMultiplayerAttempt(
   roomId: string,
   attemptId: string,

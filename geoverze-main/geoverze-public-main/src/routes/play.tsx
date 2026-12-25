@@ -1,27 +1,18 @@
-import { Outlet, createFileRoute, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { GameBackButton } from "@/features/play/components/GameBackButton";
-import { PlayPageBackground } from "@/features/play/components/PlayPageBackground";
-import { ActiveGameExitProvider } from "@/features/play/exit";
-import { isPlayHubPath } from "@/features/play/lib/playBackNavigation";
-import "@/features/play/components/play-page-light.css";
+import { rewriteLegacyPlayLocation } from "@/features/play/lib/ggamingPaths";
 
-function PlayLayout() {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-
-  return (
-    <ActiveGameExitProvider>
-      <div id="lets-play-page">
-        <PlayPageBackground preset="geo" />
-        {isPlayHubPath(pathname) || pathname.startsWith("/play/quiz/review") ? null : (
-          <GameBackButton />
-        )}
-        <Outlet />
-      </div>
-    </ActiveGameExitProvider>
-  );
-}
-
+/** Legacy /play index — 308 to /ggaming, query string preserved. */
 export const Route = createFileRoute("/play")({
-  component: PlayLayout,
+  beforeLoad: ({ location }) => {
+    throw redirect({
+      href: rewriteLegacyPlayLocation({
+        pathname: location.pathname,
+        search: location.searchStr,
+        hash: location.hash,
+      }),
+      replace: true,
+      statusCode: 308,
+    });
+  },
 });

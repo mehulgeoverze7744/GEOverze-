@@ -35,7 +35,7 @@ export function DrawGuessHubScreen() {
                 <Link to="/auth/login">Sign in</Link>
               </GeoButton>
               <GeoButton variant="dark" size="lg" asChild>
-                <Link to="/play">Back to Play</Link>
+                <Link to="/ggaming">Back to Play</Link>
               </GeoButton>
             </div>
           </AnimatedSection>
@@ -68,13 +68,13 @@ export function DrawGuessHubScreen() {
 
         <AnimatedSection className="mx-auto mt-10 grid max-w-2xl gap-4 sm:grid-cols-2">
           <GeoButton variant="solid" size="lg" className="h-auto flex-col gap-3 py-8" asChild>
-            <Link to="/play/draw-guess/create">
+            <Link to="/ggaming/draw-guess/create">
               <Plus className="h-5 w-5" strokeWidth={2.2} aria-hidden />
               Create room
             </Link>
           </GeoButton>
           <GeoButton variant="dark" size="lg" className="h-auto flex-col gap-3 py-8" asChild>
-            <Link to="/play/draw-guess/join">
+            <Link to="/ggaming/draw-guess/join">
               <DoorOpen className="h-5 w-5" strokeWidth={2.2} aria-hidden />
               Join with code
             </Link>

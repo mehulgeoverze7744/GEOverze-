@@ -76,3 +76,10 @@ export async function leavePvpRoom(roomId: string): Promise<PvpLeaveResult> {
   if (error) throw new Error(error.message);
   return data as PvpLeaveResult;
 }
+
+export async function touchPvpPresence(roomId: string): Promise<void> {
+  const { error } = await rpc("touch_pvp_presence", { _room_id: roomId });
+  if (!error) return;
+  if (/could not find|does not exist|schema cache/i.test(error.message)) return;
+  throw new Error(error.message);
+}

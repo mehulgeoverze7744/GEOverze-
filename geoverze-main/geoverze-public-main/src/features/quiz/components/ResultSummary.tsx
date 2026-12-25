@@ -157,7 +157,7 @@ export function ResultSummary({
             </GeoButton>
             {reviewSearch ? (
               <GeoButton variant="dark" size="lg" className="w-full min-w-0 max-w-full px-4 sm:px-8" asChild>
-                <Link to="/play/quiz/review" search={reviewSearch}>
+                <Link to="/ggaming/quiz/review" search={reviewSearch}>
                   <ListChecks className="h-4 w-4 shrink-0" strokeWidth={1.9} aria-hidden />
                   Review answers
                 </Link>
@@ -173,7 +173,7 @@ export function ResultSummary({
               {shared ? "Copied" : "Share result"}
             </GeoButton>
             <GeoButton variant="ghost" size="lg" className="w-full min-w-0 max-w-full px-4 sm:px-8" asChild>
-              <Link to="/play">
+              <Link to="/ggaming">
                 <Home className="h-4 w-4 shrink-0" strokeWidth={1.9} aria-hidden />
                 Back to hub
               </Link>

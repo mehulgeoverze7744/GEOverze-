@@ -64,7 +64,7 @@ export function EventsPage() {
                   </p>
                 ) : (
                   <GeoButton asChild variant="solid" size="md" className="mt-5 w-full">
-                    <Link to="/play/daily-challenges">Join event</Link>
+                    <Link to="/ggaming/daily-challenges">Join event</Link>
                   </GeoButton>
                 )}
               </div>

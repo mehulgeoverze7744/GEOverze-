@@ -45,7 +45,7 @@ export function QuizListScreen() {
       <StudioHeader
         eyebrow="Create"
         title="Quizzes"
-        description="Build, review and manage every quiz set you publish into Let's Play."
+        description="Build, review and manage every quiz set you publish into Ggaming."
         actions={
           <GeoButton asChild size="sm" variant="primary" className="gap-2">
             <Link to="/studio/quizzes/new">

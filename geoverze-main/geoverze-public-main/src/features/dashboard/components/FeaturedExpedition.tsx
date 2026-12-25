@@ -59,7 +59,7 @@ export function FeaturedExpedition({ className }: { className?: string }) {
         </div>
 
         <GeoButton asChild variant="primary" className="mt-6 w-fit">
-          <Link to="/play">
+          <Link to="/ggaming">
             Continue expedition
             <ArrowRight className="ml-2 h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </Link>

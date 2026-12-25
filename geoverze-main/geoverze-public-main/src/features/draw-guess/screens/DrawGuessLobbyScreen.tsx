@@ -67,7 +67,7 @@ export function DrawGuessLobbyScreen({
     if (!roomId) return;
     try {
       await leaveDrawRoom(roomId);
-      void navigate({ to: "/play/draw-guess" });
+      void navigate({ to: "/ggaming/draw-guess" });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not leave room");
     }
@@ -96,7 +96,7 @@ export function DrawGuessLobbyScreen({
               {error ?? "This room could not be loaded."}
             </p>
             <GeoButton variant="solid" size="md" className="mt-6" asChild>
-              <Link to="/play/draw-guess">Back to Draw &amp; Guess</Link>
+              <Link to="/ggaming/draw-guess">Back to Draw &amp; Guess</Link>
             </GeoButton>
           </div>
         </SectionContainer>
@@ -123,7 +123,7 @@ export function DrawGuessLobbyScreen({
       >
         <AnimatedSection>
           <Link
-            to="/play/draw-guess"
+            to="/ggaming/draw-guess"
             className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-bronze hover:text-bronze-glow"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden />
@@ -261,7 +261,7 @@ export function DrawGuessLobbyScreen({
               size="md"
               onClick={() =>
                 requestExit(() => {
-                  void navigate({ to: "/play/draw-guess", replace: true });
+                  void navigate({ to: "/ggaming/draw-guess", replace: true });
                 })
               }
             >

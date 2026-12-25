@@ -26,6 +26,7 @@ export const GSTORE_MENU_SHOP_LINKS: readonly GstoreMenuLink[] = [
 ];
 
 export const GSTORE_MENU_HOME = "/" as const;
+export const GSTORE_MENU_GGAMING = "/ggaming" as const;
 export const GSTORE_MENU_ACCOUNT = "/gstore/account" as const;
 export const GSTORE_MENU_LOGIN = "/auth/login" as const;
 export const GSTORE_MENU_LOGIN_REDIRECT = "/gstore/account" as const;
@@ -36,11 +37,11 @@ export const GSTORE_MENU_EXCLUDED_PATHS = [
   "/quiz-history-and-rewards",
   "/bookmarks",
   "/settings",
-  "/play",
+  "/ggaming",
   "/community",
   "/geolibrary",
   "/pricing",
-  "/play/credit-history",
+  "/ggaming/credit-history",
   "/gstore/cart",
   "/auth/signup",
 ] as const;

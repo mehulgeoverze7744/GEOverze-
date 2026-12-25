@@ -59,7 +59,7 @@ export const RECENT_ACTIVITY: readonly ActivityEntry[] = [
     detail: "Duel victory · balance 63 this month",
     when: "4h ago",
     tone: "credits",
-    to: "/play/credit-history",
+    to: "/ggaming/credit-history",
   },
   {
     id: "a5",
@@ -77,7 +77,7 @@ export const RECENT_ACTIVITY: readonly ActivityEntry[] = [
     detail: "4 of 5 · streak extended to 12 days",
     when: "Yesterday",
     tone: "quiz",
-    to: "/play/daily-challenges",
+    to: "/ggaming/daily-challenges",
   },
   {
     id: "a7",
