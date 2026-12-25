@@ -1,32 +1,29 @@
 @import "./library-geo-page-bg.css";
 
 /*
- * Light cartographic theme for /geolibrary home only.
- * Page-level icy map is shared with Collections via library-geo-page-bg.css.
- * Browse, articles, creators, and the rest of the site stay dark.
+ * Light theme for /glibrary geography home.
+ * Plain white page canvas via library-geo-page-bg.css.
  */
 
 #gvrze-library-home {
   overflow-x: clip;
 }
 
-/* Content plate is transparent so the shared 4K map shows through
-   without stretching a second copy down the page. */
 #gvrze-library-home .gvrze-library-home__content {
   position: relative;
   isolation: isolate;
   overflow-x: clip;
   min-width: 0;
-  background: transparent;
+  background: #ffffff;
 }
 
-/* Soft join from the desk photograph into the icy plate — fade only. */
+/* Soft join from the desk photograph into the white page — fade only. */
 #gvrze-library-home .geolibrary-hero__fade {
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    rgb(243 246 251 / 0.35) 48%,
-    rgb(243 246 251 / 0.92) 100%
+    rgb(255 255 255 / 0.35) 48%,
+    rgb(255 255 255 / 0.98) 100%
   );
 }
 

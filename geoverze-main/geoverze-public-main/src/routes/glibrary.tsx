@@ -1,6 +1,5 @@
 import { Outlet, createFileRoute } from "@tanstack/react-router";
 
-import { LibraryGeoPageBackground } from "@/features/library/components/LibraryGeoPageBackground";
 import "@/features/library/styles/library-chrome.css";
 import "@/features/library/styles/library-geo-page-bg.css";
 
@@ -12,7 +11,6 @@ import "@/features/library/styles/library-geo-page-bg.css";
 function LibraryLayout() {
   return (
     <div id="gvrze-library-page">
-      <LibraryGeoPageBackground />
       <Outlet />
     </div>
   );

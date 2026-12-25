@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { EmptyState, PageHeader, SectionContainer } from "@/components/shared";
 
 import { CollectionCardCover } from "./CollectionCardCover";
-import { LibraryGeoPageBackground } from "./LibraryGeoPageBackground";
 import { usePublishedCollections } from "../hooks/usePublishedCollections";
 import "../styles/library-geo-page-bg.css";
 
@@ -14,7 +13,6 @@ export function CollectionsScreen() {
   if (error) {
     return (
       <div id="gvrze-library-collections">
-        <LibraryGeoPageBackground />
         <SectionContainer>
           <EmptyState title="Could not load collections" description={error} />
         </SectionContainer>
@@ -24,7 +22,6 @@ export function CollectionsScreen() {
 
   return (
     <div id="gvrze-library-collections">
-      <LibraryGeoPageBackground />
       <SectionContainer>
         <PageHeader
           eyebrow="Glibrary"

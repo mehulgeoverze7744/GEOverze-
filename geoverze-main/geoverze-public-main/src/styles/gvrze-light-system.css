@@ -93,7 +93,6 @@ body:has(#gvrze-store-flow) {
 #gvrze-auth,
 #gvrze-studio,
 #gvrze-store-flow,
-#gvrze-library-page,
 #ggaming-page {
   --background: #f5f6f8;
   --foreground: #111827;
@@ -104,6 +103,20 @@ body:has(#gvrze-store-flow) {
   --gvrze-muted: #64748b;
   --gvrze-line: #e2e8f0;
   --gvrze-card: #ffffff;
+  color: var(--gvrze-ink);
+}
+
+#gvrze-library-page {
+  --background: #ffffff;
+  --foreground: #111827;
+  --charcoal: #ffffff;
+  --card: #ffffff;
+  --muted-foreground: #64748b;
+  --gvrze-ink: #111827;
+  --gvrze-muted: #64748b;
+  --gvrze-line: #e2e8f0;
+  --gvrze-card: #ffffff;
+  background-color: #ffffff;
   color: var(--gvrze-ink);
 }
 

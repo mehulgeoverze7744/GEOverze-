@@ -1,68 +1,37 @@
 /*
- * Shared icy cartographic plate for every /geolibrary* route.
- * Replaces the starfield with the 4K library map.
+ * Glibrary (/glibrary*) — plain white canvas. No cartographic plate or universe art.
  */
 
 body:has(#gvrze-library-home),
 body:has(#gvrze-library-collections),
 body:has(#gvrze-library-page) {
-  background: #f3f6fb;
+  background: #ffffff;
   overflow-x: hidden;
 }
 
 body:has(#gvrze-library-home) #geoverze-universe-background,
 body:has(#gvrze-library-collections) #geoverze-universe-background,
 body:has(#gvrze-library-page) #geoverze-universe-background {
-  background: #f3f6fb;
+  background: #ffffff;
 }
 
-body:has(#gvrze-library-home) #geoverze-universe-background > div:not(:first-child),
-body:has(#gvrze-library-collections) #geoverze-universe-background > div:not(:first-child),
-body:has(#gvrze-library-page) #geoverze-universe-background > div:not(:first-child) {
+body:has(#gvrze-library-home) #geoverze-universe-background > div,
+body:has(#gvrze-library-collections) #geoverze-universe-background > div,
+body:has(#gvrze-library-page) #geoverze-universe-background > div {
   display: none !important;
 }
 
-body:has(#gvrze-library-home) #geoverze-universe-background > div:first-child,
-body:has(#gvrze-library-collections) #geoverze-universe-background > div:first-child,
-body:has(#gvrze-library-page) #geoverze-universe-background > div:first-child {
-  opacity: 1;
-  filter: none !important;
-  transform: none !important;
-  scale: 1 !important;
-  background-color: #f3f6fb;
-  background-image: url("/assets/gvrze-library-page-bg.jpg") !important;
-  background-image: -webkit-image-set(
-    url("/assets/gvrze-library-page-bg.webp") type("image/webp"),
-    url("/assets/gvrze-library-page-bg.jpg") type("image/jpeg")
-  ) !important;
-  background-image: image-set(
-    url("/assets/gvrze-library-page-bg.webp") type("image/webp"),
-    url("/assets/gvrze-library-page-bg.jpg") type("image/jpeg")
-  ) !important;
-  background-size: cover !important;
-  background-position: center center !important;
-  background-repeat: no-repeat !important;
-  background-attachment: scroll !important;
-  image-rendering: auto;
+#gvrze-library-page {
+  background-color: #ffffff;
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
-  body:has(#gvrze-library-home) #geoverze-universe-background > div:first-child,
-  body:has(#gvrze-library-collections) #geoverze-universe-background > div:first-child,
-  body:has(#gvrze-library-page) #geoverze-universe-background > div:first-child {
-    background-position: 38% center !important;
-  }
+#gvrze-library-home,
+#gvrze-library-collections,
+#gvrze-library-fashion {
+  background-color: #ffffff;
 }
 
-@media (max-width: 767px) {
-  body:has(#gvrze-library-home) #geoverze-universe-background > div:first-child,
-  body:has(#gvrze-library-collections) #geoverze-universe-background > div:first-child,
-  body:has(#gvrze-library-page) #geoverze-universe-background > div:first-child {
-    background-position: 32% 28% !important;
-  }
-}
-
-/* Collections header sits on the icy plate — keep type readable without restyling cards. */
+/* Collections header type — unchanged readability on white. */
 #gvrze-library-collections header h1 {
   color: #17191d;
 }
