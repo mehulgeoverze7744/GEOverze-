@@ -27,6 +27,16 @@
   );
 }
 
+/* Geography hero copy — solid black; beats #gvrze-library-page global h1/p ink. */
+#gvrze-library-page .geolibrary-hero .geolibrary-hero__eyebrow,
+#gvrze-library-page .geolibrary-hero .geolibrary-hero__title,
+#gvrze-library-page .geolibrary-hero .geolibrary-hero__dek,
+#gvrze-library-home .geolibrary-hero .geolibrary-hero__eyebrow,
+#gvrze-library-home .geolibrary-hero .geolibrary-hero__title,
+#gvrze-library-home .geolibrary-hero .geolibrary-hero__dek {
+  color: #000000;
+}
+
 /* Type — black primary, charcoal secondary, icy-blue accent. */
 #gvrze-library-home .gvrze-library-home__content h2,
 #gvrze-library-home .gvrze-library-home__content h3,
