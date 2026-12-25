@@ -1,0 +1,235 @@
+/*
+ * GVRZE Credits information — light, iOS-inspired marketing surface.
+ */
+
+#gvrze-credits-info {
+  --credits-bg: #f5f6f8;
+  --credits-card: rgba(255, 255, 255, 0.72);
+  --credits-border: rgba(0, 0, 0, 0.06);
+  --credits-pink: #ff4f9a;
+  background: var(--credits-bg);
+  overflow-x: clip;
+}
+
+#gvrze-credits-info .credits-info-shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 720px;
+  padding: 32px 20px 80px;
+}
+
+@media (min-width: 768px) {
+  #gvrze-credits-info .credits-info-shell {
+    padding: 48px 24px 96px;
+  }
+}
+
+#gvrze-credits-info .credits-info-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 28px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #111111;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+#gvrze-credits-info .credits-info-back:hover {
+  opacity: 0.65;
+}
+
+#gvrze-credits-info .credits-info-eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+}
+
+#gvrze-credits-info .credits-info-title {
+  margin: 10px 0 0;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #111111;
+}
+
+#gvrze-credits-info .credits-info-subtitle {
+  margin: 10px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #555555;
+}
+
+#gvrze-credits-info .credits-info-hero {
+  margin-top: 36px;
+  padding: 28px 24px;
+  border-radius: 24px;
+  border: 1px solid var(--credits-border);
+  background: var(--credits-card);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 24px 48px -36px rgb(17 17 17 / 0.35);
+}
+
+#gvrze-credits-info .credits-info-hero h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #111111;
+}
+
+#gvrze-credits-info .credits-info-hero p {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #555555;
+}
+
+#gvrze-credits-info .credits-info-balance-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #ffffff 0%, #f0f0f2 100%);
+  border: 1px solid var(--credits-border);
+}
+
+#gvrze-credits-info .credits-info-balance-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+}
+
+#gvrze-credits-info .credits-info-balance-value {
+  margin: 6px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #111111;
+  font-variant-numeric: tabular-nums;
+}
+
+#gvrze-credits-info .credits-info-token {
+  display: flex;
+  height: 56px;
+  width: 56px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #111111;
+  color: #ffffff;
+  box-shadow: 0 12px 24px -12px rgb(255 79 154 / 0.45);
+}
+
+#gvrze-credits-info .credits-info-section {
+  margin-top: 40px;
+}
+
+#gvrze-credits-info .credits-info-section h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #111111;
+}
+
+#gvrze-credits-info .credits-info-card {
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 1px solid var(--credits-border);
+  background: #ffffff;
+}
+
+#gvrze-credits-info .credits-info-card + .credits-info-card {
+  margin-top: 12px;
+}
+
+#gvrze-credits-info .credits-info-card h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111111;
+}
+
+#gvrze-credits-info .credits-info-card p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #555555;
+}
+
+#gvrze-credits-info .credits-info-card--muted {
+  opacity: 0.72;
+}
+
+#gvrze-credits-info .credits-info-badge {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: #f0f0f0;
+  color: #666666;
+}
+
+#gvrze-credits-info .credits-info-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #444444;
+}
+
+#gvrze-credits-info .credits-info-list li + li {
+  margin-top: 10px;
+}
+
+#gvrze-credits-info .credits-info-faq {
+  border-radius: 18px;
+  border: 1px solid var(--credits-border);
+  background: #ffffff;
+  padding: 4px 20px;
+}
+
+#gvrze-credits-info .credits-info-faq [data-state="open"] {
+  border-color: transparent;
+}
+
+#gvrze-credits-info .credits-info-cta {
+  display: inline-flex;
+  margin-top: 20px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #111111;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+#gvrze-credits-info .credits-info-cta:hover {
+  background: #000000;
+}
+
+#gvrze-credits-info .credits-info-accent {
+  color: var(--credits-pink);
+}

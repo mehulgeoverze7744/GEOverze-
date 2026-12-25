@@ -16,6 +16,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CreditsRouteImport } from './routes/credits'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GeolibraryRouteImport } from './routes/geolibrary'
@@ -203,6 +204,11 @@ const CommunityRoute = CommunityRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreditsRoute = CreditsRouteImport.update({
+  id: '/credits',
+  path: '/credits',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DisclaimerRoute = DisclaimerRouteImport.update({
@@ -988,6 +994,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/community': typeof CommunityRouteWithChildren
   '/contact': typeof ContactRoute
+  '/credits': typeof CreditsRoute
   '/disclaimer': typeof DisclaimerRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/geolibrary': typeof GeolibraryRouteWithChildren
@@ -1148,6 +1155,7 @@ export interface FileRoutesByTo {
   '/404': typeof R404Route
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
+  '/credits': typeof CreditsRoute
   '/disclaimer': typeof DisclaimerRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/geostore': typeof GeostoreRouteWithChildren
@@ -1300,6 +1308,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/community': typeof CommunityRouteWithChildren
   '/contact': typeof ContactRoute
+  '/credits': typeof CreditsRoute
   '/disclaimer': typeof DisclaimerRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/geolibrary': typeof GeolibraryRouteWithChildren
@@ -1464,6 +1473,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/community'
     | '/contact'
+    | '/credits'
     | '/disclaimer'
     | '/forgot-password'
     | '/geolibrary'
@@ -1624,6 +1634,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/about'
     | '/contact'
+    | '/credits'
     | '/disclaimer'
     | '/forgot-password'
     | '/geostore'
@@ -1775,6 +1786,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/community'
     | '/contact'
+    | '/credits'
     | '/disclaimer'
     | '/forgot-password'
     | '/geolibrary'
@@ -1939,6 +1951,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   CommunityRoute: typeof CommunityRouteWithChildren
   ContactRoute: typeof ContactRoute
+  CreditsRoute: typeof CreditsRoute
   DisclaimerRoute: typeof DisclaimerRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   GeolibraryRoute: typeof GeolibraryRouteWithChildren
@@ -2019,6 +2032,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/credits': {
+      id: '/credits'
+      path: '/credits'
+      fullPath: '/credits'
+      preLoaderRoute: typeof CreditsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/disclaimer': {
@@ -3528,6 +3548,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   CommunityRoute: CommunityRouteWithChildren,
   ContactRoute: ContactRoute,
+  CreditsRoute: CreditsRoute,
   DisclaimerRoute: DisclaimerRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   GeolibraryRoute: GeolibraryRouteWithChildren,

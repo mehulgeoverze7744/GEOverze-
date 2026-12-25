@@ -1,0 +1,1 @@
+export { CreditsInformationPage } from "./screens/CreditsInformationPage";
