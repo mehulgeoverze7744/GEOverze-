@@ -32,7 +32,7 @@ export const termsSections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "GVRZE includes geography quizzes (solo and multiplayer modes where available), the GVRZE Library, profiles, achievements, credits, community features where enabled, membership plans, and Gstore.",
+        text: "GVRZE includes geography quizzes (solo and multiplayer modes where available), the Glibrary, profiles, achievements, credits, community features where enabled, membership plans, and Gstore.",
       },
       {
         kind: "p",

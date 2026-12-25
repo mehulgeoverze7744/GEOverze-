@@ -19,9 +19,9 @@ export function CreatorsScreen() {
   return (
     <SectionContainer>
       <PageHeader
-        eyebrow="GVRZE Library"
+        eyebrow="Glibrary"
         title="Creators"
-        description="The official editorial team behind GVRZE Library."
+        description="The official editorial team behind Glibrary."
       />
       <div className="mb-8 mt-10 flex justify-center">
         {loading ? (
@@ -30,7 +30,7 @@ export function CreatorsScreen() {
           creators.map((creator) => (
             <Link
               key={creator.handle}
-              to="/geolibrary/creators/$handle"
+              to="/glibrary/creators/$handle"
               params={{ handle: creator.handle }}
               className="glass-panel surface-gradient w-full max-w-xl rounded-2xl p-8 text-center transition-all motion-base hover:border-bronze/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze/50 sm:p-10"
             >

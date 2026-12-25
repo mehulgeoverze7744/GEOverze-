@@ -23,8 +23,8 @@ export const membershipBenefits: MembershipBenefit[] = [
   },
   {
     icon: BookOpen,
-    title: "Full GVRZE Library access",
-    description: "Every article, atlas and collection in the GVRZE Library, unlocked.",
+    title: "Full Glibrary access",
+    description: "Every article, atlas and collection in the Glibrary, unlocked.",
   },
   {
     icon: Swords,

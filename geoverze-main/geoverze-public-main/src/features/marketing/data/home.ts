@@ -26,11 +26,11 @@ export const whyCarouselCards: HomeFeature[] = [
     to: "/ggaming",
   },
   {
-    title: "GVRZE Library",
+    title: "Glibrary",
     description: "Discover countries, capitals, flags, cultures and geographical knowledge.",
     imageSrc: "/assets/home/pages/library.jpg",
     imageAlt: "Open atlas, globe and maps on a sunlit table",
-    to: "/geolibrary",
+    to: "/glibrary",
   },
   {
     title: "GStore",
@@ -92,12 +92,12 @@ export const ecosystem: HomeFeature[] = [
     to: "/ggaming",
   },
   {
-    title: "GVRZE Library",
+    title: "Glibrary",
     description: "Explore countries, capitals, flags, cultures and geographical knowledge.",
     imageSrc: "/assets/home/ecosystem/visual-library.jpg",
     imageAlt: "Globe, open atlas and geography books on a marble desk",
     imagePosition: "center 52%",
-    to: "/geolibrary",
+    to: "/glibrary",
   },
   {
     title: "GStore",

@@ -43,12 +43,12 @@ export type RenderedMembershipEmail = {
 const PLAN_BENEFITS: Record<string, string[]> = {
   basic: [
     "Monthly quiz access with a steady credit grant",
-    "Limited GVRZE Library access",
+    "Limited Glibrary access",
     "3% off Gstore purchases",
     "Global leaderboard and daily streaks",
   ],
   pro: [
-    "Full GVRZE Library access",
+    "Full Glibrary access",
     "PvP duels and multiplayer rooms",
     "All atlases and question packs",
     "10% off Gstore purchases",

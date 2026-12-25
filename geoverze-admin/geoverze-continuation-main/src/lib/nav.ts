@@ -70,7 +70,7 @@ export const navigation: NavGroup[] = [
     items: [
       { title: "Quizzes", url: "/quizzes", icon: ListChecks, keywords: "games rounds" },
       { title: "Question Bank", url: "/questions", icon: Database, keywords: "items" },
-      { title: "GVRZE Library", url: "/library", icon: BookOpen, keywords: "articles posts" },
+      { title: "Glibrary", url: "/library", icon: BookOpen, keywords: "articles posts" },
       {
         title: "Collections",
         url: "/library/collections",
@@ -81,7 +81,7 @@ export const navigation: NavGroup[] = [
         title: "Library Creators",
         url: "/library/creators",
         icon: UserCog,
-        keywords: "personas authors geolibrary",
+        keywords: "personas authors glibrary",
       },
       { title: "Achievements", url: "/achievements", icon: Trophy, keywords: "badges" },
     ],

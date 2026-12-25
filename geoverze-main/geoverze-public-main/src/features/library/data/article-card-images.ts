@@ -1,4 +1,4 @@
-/** Static cover art for GVRZE Library article cards, keyed by article slug. */
+/** Static cover art for Glibrary article cards, keyed by article slug. */
 const ARTICLE_BASE = "/assets/geolibrary/articles";
 
 export const ARTICLE_CARD_IMAGES: Readonly<Record<string, string>> = {

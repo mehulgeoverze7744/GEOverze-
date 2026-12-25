@@ -44,10 +44,10 @@ export const QUICK_ACTIONS: readonly QuickAction[] = [
   },
   {
     id: "library",
-    label: "Browse GVRZE Library",
+    label: "Browse Glibrary",
     description: "Long-form geography, maps and atlas plates.",
     icon: BookOpen,
-    to: "/geolibrary",
+    to: "/glibrary",
   },
   {
     id: "store",
@@ -132,7 +132,7 @@ export type LinkedItem = {
   title: string;
   meta: string;
   to: NonNullable<LinkProps["to"]>;
-  /** GVRZE Library article slug — thumbnail resolved via articleCardImageSrc. */
+  /** Glibrary article slug — thumbnail resolved via articleCardImageSrc. */
   articleSlug?: string;
 };
 
@@ -140,8 +140,8 @@ export const RECENTLY_VIEWED: readonly LinkedItem[] = [
   {
     id: "r1",
     title: "The Sahel, explained",
-    meta: "GVRZE Library · 8 min",
-    to: "/geolibrary",
+    meta: "Glibrary · 8 min",
+    to: "/glibrary",
     articleSlug: "the-sahel-explained",
   },
   { id: "r2", title: "Bronze relief atlas", meta: "Gstore · Plate", to: "/gstore" },

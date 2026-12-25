@@ -93,7 +93,7 @@ export function StudioSidebar() {
       <div className="border-t border-bronze/12 p-2">
         {!collapsed ? (
           <Link
-            to="/geolibrary"
+            to="/glibrary"
             className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2 text-[0.78rem] text-foreground/50 transition-colors hover:text-bronze"
           >
             <ExternalLink className="h-4 w-4" strokeWidth={1.8} />

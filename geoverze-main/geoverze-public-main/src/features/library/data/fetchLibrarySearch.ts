@@ -25,8 +25,8 @@ function mergeFashionSearchHits(
       id,
       group: "articles",
       title: article.title,
-      meta: `GVRZE Library · ${article.minutes} min read`,
-      to: `/geolibrary/article/${article.slug}` as NonNullable<LinkProps["to"]>,
+      meta: `Glibrary · ${article.minutes} min read`,
+      to: `/glibrary/article/${article.slug}` as NonNullable<LinkProps["to"]>,
       score: 80,
     });
   }
@@ -62,8 +62,8 @@ export async function fetchLibrarySearchHits(
     id: `lib-${row.slug}`,
     group: "articles" as const,
     title: row.title ?? "",
-    meta: `GVRZE Library · ${row.read_time_minutes} min read`,
-    to: `/geolibrary/article/${row.slug}` as NonNullable<LinkProps["to"]>,
+    meta: `Glibrary · ${row.read_time_minutes} min read`,
+    to: `/glibrary/article/${row.slug}` as NonNullable<LinkProps["to"]>,
     score: 100 - index,
   }));
   return mergeFashionSearchHits(q, hits, limit);

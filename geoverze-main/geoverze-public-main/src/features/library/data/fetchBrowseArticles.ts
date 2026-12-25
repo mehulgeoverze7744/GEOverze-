@@ -60,7 +60,7 @@ export async function fetchBrowseArticles(query: LibraryQuery): Promise<Article[
   }
 
   const { data: rows, error } = await request;
-  if (error) throw new Error(`Failed to browse GVRZE Library: ${error.message}`);
+  if (error) throw new Error(`Failed to browse Glibrary: ${error.message}`);
 
   let articles = mergeFashionCatalogueFixtures(
     (rows ?? []).map((row) => mapResourceRowToArticle(row)),

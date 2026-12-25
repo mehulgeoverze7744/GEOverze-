@@ -42,7 +42,7 @@ function CollectionsDirectoryPage() {
   if (error) {
     return (
       <>
-        <PageHeader title="GVRZE Library Collections" />
+        <PageHeader title="Glibrary Collections" />
         <PageBody>
           <EmptyState
             title="Could not load collections"
@@ -61,7 +61,7 @@ function CollectionsDirectoryPage() {
   return (
     <>
       <PageHeader
-        title="GVRZE Library Collections"
+        title="Glibrary Collections"
         description="Curated shelves and their reading order."
         actions={
           <Button size="sm" asChild>
@@ -140,7 +140,7 @@ function CollectionsDirectoryPage() {
           open
           onOpenChange={(next) => !next && setDeleteId(null)}
           title="Delete this collection?"
-          description="Membership rows are removed. GVRZE Library resources are not deleted."
+          description="Membership rows are removed. Glibrary resources are not deleted."
           confirmLabel="Delete"
           destructive
           onConfirm={() => {

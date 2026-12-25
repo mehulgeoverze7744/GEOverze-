@@ -14,7 +14,7 @@ export const Route = createFileRoute("/studio/articles/new")({
       { property: "og:title", content: "New Article — GVRZE Creator Studio" },
       {
         property: "og:description",
-        content: "Draft a new long-form geography article for the GVRZE Library.",
+        content: "Draft a new long-form geography article for the Glibrary.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

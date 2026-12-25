@@ -27,7 +27,7 @@ export function CollectionsScreen() {
       <LibraryGeoPageBackground />
       <SectionContainer>
         <PageHeader
-          eyebrow="GVRZE Library"
+          eyebrow="Glibrary"
           title="Collections"
           description="Curated shelves that take you through a topic in a deliberate order."
         />
@@ -38,7 +38,7 @@ export function CollectionsScreen() {
             collections.map((collection) => (
               <Link
                 key={collection.slug}
-                to="/geolibrary/collections/$slug"
+                to="/glibrary/collections/$slug"
                 params={{ slug: collection.slug }}
                 className="glass-panel surface-gradient group/card overflow-hidden rounded-2xl transition-all motion-base hover:border-bronze/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze/50"
               >

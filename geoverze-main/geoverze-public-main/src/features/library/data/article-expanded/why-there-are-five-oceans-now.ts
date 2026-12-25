@@ -377,18 +377,18 @@ export const BLOCKS: readonly ArticleBlock[] = [
     links: [
       {
         label: "The Nile and the Amazon: which is longest?",
-        href: "/geolibrary/article/the-nile-and-the-amazon",
+        href: "/glibrary/article/the-nile-and-the-amazon",
         description: "River systems that ultimately flow into the Southern and other oceans.",
       },
       {
         label: "How the Himalayas keep growing",
-        href: "/geolibrary/article/how-the-himalayas-keep-growing",
+        href: "/glibrary/article/how-the-himalayas-keep-growing",
         description:
           "Tectonic processes that also shaped the Southern Ocean's formation via continental separation.",
       },
       {
         label: "Megacities and the limits of growth",
-        href: "/geolibrary/article/megacities-and-the-limits-of-growth",
+        href: "/glibrary/article/megacities-and-the-limits-of-growth",
         description:
           "Sea-level rise from Southern Ocean ice melt processes directly threatens coastal megacities.",
       },

@@ -20,7 +20,7 @@ import "./global-search.css";
 /**
  * Global search overlay.
  *
- * GVRZE Library articles come from Supabase FTS; other groups remain placeholder
+ * Glibrary articles come from Supabase FTS; other groups remain placeholder
  * until their backends exist. Opens with ⌘K / Ctrl+K.
  */
 export function GlobalSearch() {

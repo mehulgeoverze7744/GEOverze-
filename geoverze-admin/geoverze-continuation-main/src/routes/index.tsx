@@ -114,7 +114,7 @@ function DashboardPage() {
           />
           <StatCard label="Question bank" value={num(metrics?.question_bank ?? 0)} hint="quiz_questions" icon={ListChecks} state={state} />
           <StatCard
-            label="GEOlibrary"
+            label="glibrary"
             value={num(metrics?.published_library_resources ?? 0)}
             hint={`${num(metrics?.library_resources ?? 0)} including drafts`}
             icon={Flag}

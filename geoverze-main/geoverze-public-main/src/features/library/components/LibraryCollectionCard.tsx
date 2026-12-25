@@ -12,12 +12,12 @@ type LibraryCollectionCardProps = {
   className?: string;
 };
 
-/** Featured collection tile for GVRZE Library home rails. */
+/** Featured collection tile for Glibrary home rails. */
 export function LibraryCollectionCard({ collection, className }: LibraryCollectionCardProps) {
   return (
     <Link
       data-rail-item
-      to="/geolibrary/collections/$slug"
+      to="/glibrary/collections/$slug"
       params={{ slug: collection.slug }}
       aria-label={collection.title}
       className={cn(

@@ -45,7 +45,7 @@ export const creatorPerks: CreatorPerk[] = [
   },
   {
     title: "Publishing",
-    description: "Ship straight into Ggaming and the GVRZE Library, where explorers already are.",
+    description: "Ship straight into Ggaming and the Glibrary, where explorers already are.",
   },
   {
     title: "Future monetization",

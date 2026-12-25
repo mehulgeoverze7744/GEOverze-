@@ -62,11 +62,11 @@ test("preserves query, hash, and tracking parameters", () => {
 test("does not rewrite unrelated paths or create loops", () => {
   assert.equal(rewriteLegacyGeostorePathname("/gstore"), "/gstore");
   assert.equal(rewriteLegacyGeostorePathname("/gstore/product/ignite"), "/gstore/product/ignite");
-  assert.equal(rewriteLegacyGeostorePathname("/geolibrary"), "/geolibrary");
+  assert.equal(rewriteLegacyGeostorePathname("/glibrary"), "/glibrary");
   assert.equal(rewriteLegacyGeostorePathname("/assets/geostore/hero.jpg"), "/assets/geostore/hero.jpg");
   assert.equal(isLegacyGeostorePathname("/geostore/cart"), true);
   assert.equal(isLegacyGeostorePathname("/gstore/cart"), false);
-  assert.equal(isLegacyGeostorePathname("/geolibrary"), false);
+  assert.equal(isLegacyGeostorePathname("/glibrary"), false);
   assert.equal(rewriteLegacyGeostorePathname("/gstore"), rewriteLegacyGeostorePathname("/gstore"));
 });
 

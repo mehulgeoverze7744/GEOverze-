@@ -14,18 +14,18 @@ export function LibrarySegmentNav({
 }) {
   return (
     <nav
-      aria-label="Library segments"
+      aria-label="Glibrary segments"
       className={cn("library-segment-nav", tone === "on-dark" && "library-segment-nav--on-dark")}
     >
       <Link
-        to="/geolibrary"
+        to="/glibrary"
         className={cn("library-segment-nav__link", active === "geography" && "is-active")}
         aria-current={active === "geography" ? "page" : undefined}
       >
         Geography
       </Link>
       <Link
-        to="/geolibrary/fashion"
+        to="/glibrary/fashion"
         className={cn("library-segment-nav__link", active === "fashion" && "is-active")}
         aria-current={active === "fashion" ? "page" : undefined}
       >

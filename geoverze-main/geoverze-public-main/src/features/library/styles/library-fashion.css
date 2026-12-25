@@ -1,7 +1,11 @@
 .library-segment-nav {
   display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  flex: 0 0 auto;
+  align-self: flex-start;
   gap: 0.35rem;
-  padding: 0.2rem;
+  padding: 0.25rem;
   border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent);
   border-radius: 999px;
   background: color-mix(in oklch, var(--background) 72%, transparent);
@@ -11,8 +15,9 @@
 .library-segment-nav__link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 2.25rem;
-  padding: 0 1rem;
+  padding: 0 1.15rem;
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 600;
@@ -27,8 +32,8 @@
 }
 
 .library-segment-nav--on-dark {
-  border-color: rgb(255 255 255 / 0.18);
-  background: rgb(8 8 8 / 0.42);
+  border-color: rgb(255 255 255 / 0.22);
+  background: rgb(8 8 8 / 0.55);
 }
 
 .library-segment-nav--on-dark .library-segment-nav__link {
@@ -58,26 +63,33 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgb(8 8 8 / 0.72) 0%, rgb(8 8 8 / 0.28) 48%, rgb(8 8 8 / 0.08) 100%),
-    linear-gradient(180deg, rgb(8 8 8 / 0.2) 0%, rgb(8 8 8 / 0.55) 100%);
+    linear-gradient(90deg, rgb(6 6 8 / 0.88) 0%, rgb(8 8 10 / 0.52) 42%, rgb(8 8 10 / 0.12) 72%, transparent 100%),
+    linear-gradient(180deg, rgb(8 8 10 / 0.35) 0%, rgb(8 8 10 / 0.08) 38%, rgb(8 8 10 / 0.55) 100%);
+}
+
+.library-fashion-hero__content {
+  position: relative;
+  z-index: 10;
 }
 
 .library-fashion-hero__eyebrow {
   font-size: 0.68rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.72);
+  color: rgb(255 255 255 / 0.92);
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.45);
 }
 
 .library-fashion-hero__title {
   margin-top: 1rem;
   max-width: 14ch;
   font-size: clamp(2.4rem, 6vw, 4.6rem);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 0.95;
   letter-spacing: -0.04em;
-  color: #fff;
+  color: #ffffff;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.55);
 }
 
 .library-fashion-hero__dek {
@@ -85,7 +97,8 @@
   max-width: 38rem;
   font-size: 1.05rem;
   line-height: 1.6;
-  color: rgb(255 255 255 / 0.78);
+  color: rgb(255 255 255 / 0.92);
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.5);
 }
 
 .library-fashion-hero__cta {

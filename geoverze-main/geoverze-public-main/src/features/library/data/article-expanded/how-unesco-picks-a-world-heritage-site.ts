@@ -389,19 +389,19 @@ export const BLOCKS: readonly ArticleBlock[] = [
     links: [
       {
         label: "The landmarks everyone misplaces",
-        href: "/geolibrary/article/the-landmarks-everyone-misplaces",
+        href: "/glibrary/article/the-landmarks-everyone-misplaces",
         description:
           "Many mislocated landmarks are World Heritage Sites — knowing their actual geography sharpens quiz accuracy.",
       },
       {
         label: "The Nile and the Amazon: which is longest?",
-        href: "/geolibrary/article/the-nile-and-the-amazon",
+        href: "/glibrary/article/the-nile-and-the-amazon",
         description:
           "Both river basins contain multiple World Heritage Sites — and both face threats.",
       },
       {
         label: "How the Himalayas keep growing",
-        href: "/geolibrary/article/how-the-himalayas-keep-growing",
+        href: "/glibrary/article/how-the-himalayas-keep-growing",
         description:
           "The Himalayan parks include several World Heritage natural sites tied to active tectonic processes.",
       },

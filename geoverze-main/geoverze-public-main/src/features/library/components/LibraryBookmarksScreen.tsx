@@ -23,7 +23,7 @@ export function LibraryBookmarksScreen() {
   return (
     <SectionContainer>
       <PageHeader
-        eyebrow="GVRZE Library"
+        eyebrow="Glibrary"
         title="Saved reading"
         description="Everything you bookmarked, ready to pick up again."
       />
@@ -34,7 +34,7 @@ export function LibraryBookmarksScreen() {
             description="Bookmark an entry while reading and it will wait for you here."
           />
           <Link
-            to="/geolibrary/browse"
+            to="/glibrary/browse"
             search={{
               q: "",
               continent: "all",

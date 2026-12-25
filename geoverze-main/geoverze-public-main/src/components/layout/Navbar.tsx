@@ -52,7 +52,7 @@ export function Navbar() {
   const isPlayHub = pathname === "/ggaming" || pathname.startsWith("/ggaming/");
   const isCommunity = pathname.startsWith("/community");
   const isPricing = pathname === "/pricing" || pathname.startsWith("/pricing/");
-  const isLibrary = pathname.startsWith("/geolibrary");
+  const isLibrary = pathname.startsWith("/glibrary") || pathname.startsWith("/glibrary");
   const isAuth = pathname.startsWith("/auth");
   const isStudio = pathname.startsWith("/studio");
   const isCredits = pathname === "/credits" || pathname.startsWith("/credits/");

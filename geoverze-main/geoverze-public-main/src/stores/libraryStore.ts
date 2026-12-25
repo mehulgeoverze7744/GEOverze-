@@ -1,5 +1,5 @@
 /**
- * GVRZE Library reading state.
+ * Glibrary reading state.
  *
  * Anonymous users: persisted under gvrze.library.v1.anon (legacy geoverze.library.v1.anon is dual-read).
  * Authenticated users: persisted under gvrze.library.v1.{userId} and synced with Supabase.
@@ -52,7 +52,7 @@ type LibraryState = {
 
 function maybeSync(userId: string | undefined, fn: () => Promise<unknown>) {
   if (!userId) return;
-  void fn().catch((error) => console.error("GVRZE Library sync failed", error));
+  void fn().catch((error) => console.error("Glibrary sync failed", error));
 }
 
 function snapshotFromState(state: LibraryState) {
@@ -97,7 +97,7 @@ export const useLibraryStore = create<LibraryState>()(
         const delta = wasSaved ? -1 : 1;
         adjustCachedArticleMetrics(slug, { bookmarks: delta });
         void syncBookmarkToggle(userId, slug, !wasSaved).catch((error) => {
-          console.error("GVRZE Library sync failed", error);
+          console.error("Glibrary sync failed", error);
           set((s) => ({
             bookmarks: wasSaved
               ? s.bookmarks.includes(slug)
@@ -120,7 +120,7 @@ export const useLibraryStore = create<LibraryState>()(
         const delta = wasLiked ? -1 : 1;
         adjustCachedArticleMetrics(slug, { likes: delta });
         void syncLikeToggle(userId, slug, !wasLiked).catch((error) => {
-          console.error("GVRZE Library sync failed", error);
+          console.error("Glibrary sync failed", error);
           set((s) => ({
             likes: wasLiked
               ? s.likes.includes(slug)

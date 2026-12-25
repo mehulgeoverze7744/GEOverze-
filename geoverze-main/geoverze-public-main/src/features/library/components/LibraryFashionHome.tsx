@@ -64,7 +64,7 @@ export function LibraryFashionHome() {
             From streetwear movements to digital culture, discover the trends, identities and
             creative forces shaping what comes next.
           </p>
-          <Link to="/geolibrary/browse" search={fashionTrendingSearch} className="library-fashion-hero__cta">
+          <Link to="/glibrary/browse" search={fashionTrendingSearch} className="library-fashion-hero__cta">
             Browse the catalogue
             <ArrowRight className="ml-2 h-4 w-4" strokeWidth={1.8} aria-hidden />
           </Link>
@@ -85,7 +85,7 @@ export function LibraryFashionHome() {
           <LibraryHorizontalRail
             title="Trending in Fashion"
             description="What's moving the culture right now."
-            viewAllTo="/geolibrary/browse"
+            viewAllTo="/glibrary/browse"
             viewAllSearch={fashionTrendingSearch}
           >
             {trending.map((article) => (
@@ -109,7 +109,7 @@ export function LibraryFashionHome() {
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-foreground/70">
               Independent editorial from GVRZE Studio — streetwear, youth culture and the clothes
-              people actually wear. Geography remains next door in GVRZE Library.
+              people actually wear. Geography remains next door in Glibrary.
             </p>
           </AnimatedSection>
         </SectionContainer>

@@ -96,7 +96,7 @@ export function buildComparisonGroups(plans: SubscriptionPlanRow[]): ComparisonG
       title: "Learning",
       rows: [
         {
-          feature: "GVRZE Library benefits",
+          feature: "Glibrary benefits",
           detail: "Reading, bookmarking and deep-dive collections.",
           values: {
             explorer: "Browse and read",

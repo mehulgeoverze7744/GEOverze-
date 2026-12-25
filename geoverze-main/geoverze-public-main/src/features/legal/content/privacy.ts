@@ -8,7 +8,7 @@ export const privacySections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: `GVRZE (“we”, “us”) operates gvrze.com, a geography learning platform with quizzes, the GVRZE Library, community features, membership plans, credits and rewards, and Gstore merchandise. This Privacy Policy explains how we collect, use, store, and share personal information when you visit the site, create an account, play, purchase, or contact us.`,
+        text: `GVRZE (“we”, “us”) operates gvrze.com, a geography learning platform with quizzes, the Glibrary, community features, membership plans, credits and rewards, and Gstore merchandise. This Privacy Policy explains how we collect, use, store, and share personal information when you visit the site, create an account, play, purchase, or contact us.`,
       },
       {
         kind: "p",

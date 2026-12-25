@@ -36,16 +36,16 @@ import { num } from "@/lib/format";
 export const Route = createFileRoute("/library/")({
   head: () => ({
     meta: [
-      { title: "GVRZE Library Directory — GVRZE Admin" },
+      { title: "Glibrary Directory — GVRZE Admin" },
       {
         name: "description",
         content:
-          "Browse, filter and publish GVRZE Library articles, country profiles, maps, infographics and PDFs.",
+          "Browse, filter and publish Glibrary articles, country profiles, maps, infographics and PDFs.",
       },
-      { property: "og:title", content: "GVRZE Library Directory — GVRZE Admin" },
+      { property: "og:title", content: "Glibrary Directory — GVRZE Admin" },
       {
         property: "og:description",
-        content: "Editorial directory for every GVRZE Library resource.",
+        content: "Editorial directory for every Glibrary resource.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -83,10 +83,10 @@ function LibraryDirectoryPage() {
   if (error) {
     return (
       <>
-        <PageHeader title="GVRZE Library Management" />
+        <PageHeader title="Glibrary Management" />
         <PageBody>
           <EmptyState
-            title="Could not load GVRZE Library"
+            title="Could not load Glibrary"
             description={error}
             action={
               <Button size="sm" onClick={refetch}>
@@ -102,7 +102,7 @@ function LibraryDirectoryPage() {
   return (
     <>
       <PageHeader
-        title="GVRZE Library Management"
+        title="Glibrary Management"
         description="Articles, country profiles, continent collections, maps, infographics and PDFs."
         actions={
           <>
@@ -349,7 +349,7 @@ function LibraryDirectoryPage() {
           title={
             deleteIds.length === 1 ? "Delete this resource?" : `Delete ${deleteIds.length} resources?`
           }
-          description="The resource is removed from GVRZE Library. This cannot be undone."
+          description="The resource is removed from Glibrary. This cannot be undone."
           confirmLabel="Delete"
           destructive
           onConfirm={() => {

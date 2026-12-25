@@ -29,11 +29,11 @@ export const supportCategories: readonly SupportCategory[] = [
     to: "/ggaming",
   },
   {
-    id: "geolibrary",
-    title: "GVRZE Library",
+    id: "Glibrary",
+    title: "Glibrary",
     description: "Articles, collections and topics",
     icon: "📚",
-    to: "/geolibrary",
+    to: "/glibrary",
   },
   {
     id: "geostore",
@@ -61,7 +61,7 @@ export const supportCategories: readonly SupportCategory[] = [
 export const supportGroups: readonly SupportGroup[] = [
   {
     label: "Explore GVRZE",
-    categoryIds: ["getting-started", "play", "geolibrary"],
+    categoryIds: ["getting-started", "play", "Glibrary"],
   },
   {
     label: "Account & membership",
@@ -85,7 +85,7 @@ export const supportFaqs: { question: string; answer: string }[] = [
   {
     question: "Do I need an account to explore?",
     answer:
-      "Browsing the universe, the GVRZE Library overview and pricing needs nothing at all. Accounts exist to carry your progress, collections and rankings, and activate with the authentication phase.",
+      "Browsing the universe, the Glibrary overview and pricing needs nothing at all. Accounts exist to carry your progress, collections and rankings, and activate with the authentication phase.",
   },
   {
     question: "How is GVRZE different from a quiz app?",

@@ -234,21 +234,21 @@ export const EUROPE_MICROSTATES_ANALYSIS: readonly ArticleBlock[] = [
   },
   {
     kind: "crossLinks",
-    title: "Continue in GVRZE Library",
+    title: "Continue in Glibrary",
     links: [
       {
         label: "Want to explore borders?",
-        href: "/geolibrary/article/the-straightest-borders-on-earth",
+        href: "/glibrary/article/the-straightest-borders-on-earth",
         description: "Read how straight lines on maps encode politics and geography.",
       },
       {
         label: "Explore UNESCO heritage",
-        href: "/geolibrary/article/how-unesco-picks-a-world-heritage-site",
+        href: "/glibrary/article/how-unesco-picks-a-world-heritage-site",
         description: "See how outstanding universal value is debated on a global stage.",
       },
       {
         label: "Learn about capitals",
-        href: "/geolibrary/article/why-some-countries-have-two-capitals",
+        href: "/glibrary/article/why-some-countries-have-two-capitals",
         description: "Discover why some states split their capital functions across cities.",
       },
       {

@@ -33,7 +33,7 @@ export function ArticleUnavailableScreen({
           description="This library entry does not exist or is no longer published. Browse the library for available reading."
         />
         <GeoButton asChild variant="ghost" className="mt-6">
-          <Link to="/geolibrary/browse">Browse the library</Link>
+          <Link to="/glibrary/browse">Browse the library</Link>
         </GeoButton>
       </SectionContainer>
     );
@@ -48,7 +48,7 @@ export function ArticleUnavailableScreen({
   const description =
     kind === "sign_in_required"
       ? `This entry is reserved for ${requiredTier ? libraryTierLabel(requiredTier) : "members"}. Sign in to check your access, or explore free reading in the library.`
-      : `Your current plan does not include this entry${requiredTier ? ` (${libraryTierRequiresLabel(requiredTier)})` : ""}. Upgrade to unlock it and the rest of the GVRZE Library catalogue.`;
+      : `Your current plan does not include this entry${requiredTier ? ` (${libraryTierRequiresLabel(requiredTier)})` : ""}. Upgrade to unlock it and the rest of the Glibrary catalogue.`;
 
   return (
     <SectionContainer className="pt-5 pb-12">
@@ -75,7 +75,7 @@ export function ArticleUnavailableScreen({
             </GeoButton>
           )}
           <GeoButton asChild variant="ghost">
-            <Link to="/geolibrary/browse">Browse free entries</Link>
+            <Link to="/glibrary/browse">Browse free entries</Link>
           </GeoButton>
         </div>
       </div>

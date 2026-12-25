@@ -39,7 +39,7 @@ export const GSTORE_MENU_EXCLUDED_PATHS = [
   "/settings",
   "/ggaming",
   "/community",
-  "/geolibrary",
+  "/glibrary",
   "/pricing",
   "/ggaming/credit-history",
   "/gstore/cart",

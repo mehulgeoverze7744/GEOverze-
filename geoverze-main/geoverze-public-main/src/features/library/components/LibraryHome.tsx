@@ -34,7 +34,7 @@ const trendingBrowseSearch = {
   view: "grid" as const,
 };
 
-/** GVRZE Library home: hero, categories, continue reading, trending, featured collections. */
+/** Glibrary home: hero, categories, continue reading, trending, featured collections. */
 export function LibraryHome() {
   const bookmarks = useLibraryStore((s) => s.bookmarks);
   const toggleBookmark = useLibraryStore((s) => s.toggleBookmark);
@@ -56,7 +56,7 @@ export function LibraryHome() {
         <LibraryGeoPageBackground />
         <div className="gvrze-library-home__content">
           <SectionContainer>
-            <EmptyState title="GVRZE Library is unavailable" description={articlesError} />
+            <EmptyState title="Glibrary is unavailable" description={articlesError} />
           </SectionContainer>
         </div>
       </div>
@@ -81,7 +81,7 @@ export function LibraryHome() {
           {/* Trending Now */}
           <LibraryHorizontalRail
             title="Trending now"
-            viewAllTo="/geolibrary/browse"
+            viewAllTo="/glibrary/browse"
             viewAllSearch={trendingBrowseSearch}
           >
             {trending.map((article) => (
@@ -97,7 +97,7 @@ export function LibraryHome() {
           </LibraryHorizontalRail>
 
           {/* Featured Collections */}
-          <LibraryHorizontalRail title="Featured collections" viewAllTo="/geolibrary/collections">
+          <LibraryHorizontalRail title="Featured collections" viewAllTo="/glibrary/collections">
             {featured.map((collection) => (
               <LibraryCollectionCard key={collection.slug} collection={collection} />
             ))}
@@ -115,7 +115,7 @@ export function LibraryHome() {
                     GVRZE Studio
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed">
-                    The official editorial team behind GVRZE Library, creating and curating geography
+                    The official editorial team behind Glibrary, creating and curating geography
                     articles, maps, cultural insights, and educational resources.
                   </p>
                 </div>

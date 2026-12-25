@@ -17,7 +17,7 @@ function NewCollectionPage() {
 
   return (
     <>
-      <PageHeader title="New collection" description="Create a curated GVRZE Library shelf." />
+      <PageHeader title="New collection" description="Create a curated Glibrary shelf." />
       <PageBody>
         <CollectionEditor
           collection={createDraftCollection("atlas-studio")}

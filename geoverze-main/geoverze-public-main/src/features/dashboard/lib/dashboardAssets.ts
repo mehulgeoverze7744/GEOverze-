@@ -24,8 +24,8 @@ export const RECOMMENDED_IMAGES: Record<string, string> = {
   rec3: flagStickers,
 };
 
-/** Non-GVRZE Library dashboard thumbnails (Gstore, Ggaming, etc.). */
-const DASHBOARD_NON_GEOLIBRARY_THUMBNAILS: Readonly<Record<string, string>> = {
+/** Non-Glibrary dashboard thumbnails (Gstore, Ggaming, etc.). */
+const DASHBOARD_NON_Glibrary_THUMBNAILS: Readonly<Record<string, string>> = {
   r2: explorersCompass,
   r3: continentStickers,
 };
@@ -35,5 +35,5 @@ export function dashboardLinkedItemThumbnail(item: LinkedItem): string | undefin
   if (item.articleSlug) {
     return articleCardImageSrc(item.articleSlug);
   }
-  return DASHBOARD_NON_GEOLIBRARY_THUMBNAILS[item.id];
+  return DASHBOARD_NON_Glibrary_THUMBNAILS[item.id];
 }

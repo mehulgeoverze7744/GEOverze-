@@ -376,19 +376,19 @@ export const BLOCKS: readonly ArticleBlock[] = [
     links: [
       {
         label: "The straightest borders on Earth",
-        href: "/geolibrary/article/the-straightest-borders-on-earth",
+        href: "/glibrary/article/the-straightest-borders-on-earth",
         description:
           "How geometric colonial borders divided language communities now spread across several countries.",
       },
       {
         label: "Reading a flag in thirty seconds",
-        href: "/geolibrary/article/reading-a-flag-in-thirty-seconds",
+        href: "/glibrary/article/reading-a-flag-in-thirty-seconds",
         description:
           "Flags and languages are parallel systems of national identity that rarely perfectly align.",
       },
       {
         label: "What a currency tells you about a country",
-        href: "/geolibrary/article/what-a-currency-tells-you-about-a-country",
+        href: "/glibrary/article/what-a-currency-tells-you-about-a-country",
         description:
           "Currency unions, like language spheres, reveal the geography of shared political trust.",
       },

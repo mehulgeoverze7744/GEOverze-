@@ -147,7 +147,7 @@ export const GROWTH_NOTES: { id: string; label: string; detail: string; delta: n
   },
   {
     id: "g2",
-    label: "Coastline article featured in GVRZE Library",
+    label: "Coastline article featured in Glibrary",
     detail: "Editorial shelf placement for 9 days",
     delta: 21.8,
   },
@@ -168,7 +168,7 @@ export const GROWTH_NOTES: { id: string; label: string; detail: string; delta: n
 /** Channel split for the donut chart. */
 export const TRAFFIC_SOURCES: SeriesPoint[] = [
   { label: "Ggaming", value: 42 },
-  { label: "GVRZE Library", value: 27 },
+  { label: "Glibrary", value: 27 },
   { label: "Community", value: 19 },
   { label: "Direct", value: 12 },
 ];

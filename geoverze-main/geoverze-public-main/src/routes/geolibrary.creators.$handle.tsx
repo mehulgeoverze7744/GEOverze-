@@ -1,50 +1,7 @@
-import { Navigate, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
-import { CreatorScreen } from "@/features/library";
-import {
-  GVRZE_STUDIO_HANDLE,
-  creatorByHandle,
-  isLegacyLibraryCreatorHandle,
-} from "@/features/library/data/creators";
+import { redirectGeolibraryToGlibrary } from "./geolibrary-legacy-redirect";
 
 export const Route = createFileRoute("/geolibrary/creators/$handle")({
-  head: ({ params }) => {
-    const creator = isLegacyLibraryCreatorHandle(params.handle)
-      ? creatorByHandle(GVRZE_STUDIO_HANDLE)
-      : creatorByHandle(params.handle);
-    if (!creator) {
-      return {
-        meta: [{ title: "Creator not found — GVRZE Library" }, { name: "robots", content: "noindex" }],
-      };
-    }
-    const title = `${creator.name} — GVRZE Library creator`;
-    return {
-      meta: [
-        { title },
-        { name: "description", content: creator.bio },
-        { property: "og:title", content: title },
-        { property: "og:description", content: creator.bio },
-        { property: "og:type", content: "profile" },
-        { name: "twitter:card", content: "summary_large_image" },
-        {
-          property: "og:url",
-          content: `https://gvrze.com/geolibrary/creators/${creator.handle}`,
-        },
-      ],
-      links: [
-        { rel: "canonical", href: `https://gvrze.com/geolibrary/creators/${creator.handle}` },
-      ],
-    };
-  },
-  component: CreatorRoute,
+  beforeLoad: ({ location }) => redirectGeolibraryToGlibrary(location),
 });
-
-function CreatorRoute() {
-  const { handle } = Route.useParams();
-  if (isLegacyLibraryCreatorHandle(handle)) {
-    return (
-      <Navigate to="/geolibrary/creators/$handle" params={{ handle: GVRZE_STUDIO_HANDLE }} replace />
-    );
-  }
-  return <CreatorScreen />;
-}

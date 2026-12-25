@@ -294,7 +294,7 @@ export const BLOCKS: readonly ArticleBlock[] = [
   {
     kind: "quote",
     text: "The best open-world cities in games do not copy maps — they borrow atmospheres. Vice City is Miami remembered through neon, distance, and play.",
-    attribution: "GVRZE Library editorial",
+    attribution: "Glibrary editorial",
   },
   {
     kind: "callout",
@@ -303,7 +303,7 @@ export const BLOCKS: readonly ArticleBlock[] = [
   },
   {
     kind: "didYouKnow",
-    text: "Figures and place names in this feature align with GVRZE Library datasets used in Ggaming Americas questions — reading here sharpens map and quiz accuracy.",
+    text: "Figures and place names in this feature align with Glibrary datasets used in Ggaming Americas questions — reading here sharpens map and quiz accuracy.",
   },
 
   {

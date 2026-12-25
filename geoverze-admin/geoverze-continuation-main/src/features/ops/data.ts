@@ -149,7 +149,7 @@ export const featureFlags = [
   },
   {
     id: "f6",
-    name: "GVRZE Library comments",
+    name: "Glibrary comments",
     description: "Reader discussion threads",
     on: false,
     rollout: "Beta cohort",

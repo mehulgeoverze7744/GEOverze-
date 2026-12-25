@@ -58,7 +58,7 @@ export const TIER_PRESENTATION: Record<TierId, TierPresentation> = {
     cta: "Start free",
     featured: false,
     extraFeatures: [
-      "GVRZE Library browsing",
+      "Glibrary browsing",
       "Global leaderboard entry",
       "Daily streak tracking",
       "Standard credit earning",
@@ -71,7 +71,7 @@ export const TIER_PRESENTATION: Record<TierId, TierPresentation> = {
     featured: false,
     storePerk: "3% OFF on any Gstore purchase",
     extraFeatures: [
-      "Limited GVRZE Library access",
+      "Limited Glibrary access",
       "Global leaderboard entry",
       "Daily streak tracking",
       "Standard credit earning",
@@ -85,7 +85,7 @@ export const TIER_PRESENTATION: Record<TierId, TierPresentation> = {
     badge: "Most chosen",
     storePerk: "10% OFF on any Gstore purchase",
     extraFeatures: [
-      "Full GVRZE Library access",
+      "Full Glibrary access",
       "PvP duels and multiplayer rooms",
       "All atlases and question packs",
       "Advanced progress analytics",

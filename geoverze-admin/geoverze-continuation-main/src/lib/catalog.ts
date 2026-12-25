@@ -122,7 +122,7 @@ export const catalogMonths = [
   "Aug",
 ];
 
-/** GVRZE Library taxonomy — shared by the library directory, editor and filters. */
+/** Glibrary taxonomy — shared by the library directory, editor and filters. */
 export const libraryCategories = [
   "Article",
   "Country Profile",

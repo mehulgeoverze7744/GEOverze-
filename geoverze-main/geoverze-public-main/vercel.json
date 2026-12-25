@@ -11,6 +11,16 @@
       "permanent": true
     },
     {
+      "source": "/geolibrary",
+      "destination": "/glibrary",
+      "permanent": true
+    },
+    {
+      "source": "/geolibrary/:path*",
+      "destination": "/glibrary/:path*",
+      "permanent": true
+    },
+    {
       "source": "/((?!api/).*)",
       "has": [{ "type": "host", "value": "geoverze.com" }],
       "destination": "https://gvrze.com/$1",

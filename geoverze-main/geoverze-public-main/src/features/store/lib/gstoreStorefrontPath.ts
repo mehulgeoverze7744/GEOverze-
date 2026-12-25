@@ -8,7 +8,7 @@ export const GSTORE_PUBLIC_ORIGIN = "https://gvrze.com";
 
 /**
  * Rewrite a pathname that starts with /geostore to /gstore.
- * Does not touch /geolibrary, /assets/geostore, or other substrings.
+ * Does not touch /glibrary, /assets/geostore, or other substrings.
  */
 export function rewriteLegacyGeostorePathname(pathname: string): string {
   if (pathname === "/geostore" || pathname === "/geostore/") {

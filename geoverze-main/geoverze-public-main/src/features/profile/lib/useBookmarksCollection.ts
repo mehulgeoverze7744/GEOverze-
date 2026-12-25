@@ -33,7 +33,7 @@ function articleBookmarks(
       description: article.dek,
       meta: `${article.minutes} min read`,
       actionLabel: "Read article",
-      to: "/geolibrary/article/$slug" as const,
+      to: "/glibrary/article/$slug" as const,
       params: { slug: article.slug },
       ...(articleCardImageSrc(article.slug) !== undefined && { imageSrc: articleCardImageSrc(article.slug) }),
       imageAlt: "",

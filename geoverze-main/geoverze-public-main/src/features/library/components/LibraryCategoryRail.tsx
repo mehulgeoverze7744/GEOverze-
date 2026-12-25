@@ -41,7 +41,7 @@ function categoryBrowseSearch(
   };
 }
 
-/** Horizontally scrollable GVRZE Library category tiles with arrow controls. */
+/** Horizontally scrollable Glibrary category tiles with arrow controls. */
 export function LibraryCategoryRail({
   className,
   title = "Explore by Subject",
@@ -130,7 +130,7 @@ export function LibraryCategoryRail({
           <Link
             key={category.id}
             data-category-tile
-            to="/geolibrary/browse"
+            to="/glibrary/browse"
             search={categoryBrowseSearch(category.id, browseSearchExtras)}
             activeOptions={{ includeSearch: true }}
             className={cn(libraryCategoryFilterClass, libraryCategoryTileClass)}

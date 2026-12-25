@@ -1,5 +1,5 @@
 /**
- * Official GVRZE Library creator.
+ * Official Glibrary creator.
  *
  * The public Library credits one editorial team. Older placeholder handles
  * remain only so existing links can resolve to this profile. They are not
@@ -36,8 +36,8 @@ export const LEGACY_LIBRARY_CREATOR_HANDLES = [
 export const GVRZE_STUDIO: Creator = {
   handle: GVRZE_STUDIO_HANDLE,
   name: "GVRZE Studio",
-  role: "Official GVRZE Library Creator",
-  bio: "The official editorial team behind GVRZE Library — geography, maps, cultural insights, and the Fashion desk.",
+  role: "Official Glibrary Creator",
+  bio: "The official editorial team behind Glibrary — geography, maps, cultural insights, and the Fashion desk.",
   art: "gvrze-emblem",
   verified: true,
   followers: 0,

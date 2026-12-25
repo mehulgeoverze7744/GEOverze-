@@ -39,7 +39,7 @@ export type Entitlements = {
   pvpAccess: boolean;
   /** Multiplayer rooms (Pro+). */
   multiplayerAccess: boolean;
-  /** Full GVRZE Library browsing (Pro+). */
+  /** Full Glibrary browsing (Pro+). */
   fullLibraryAccess: boolean;
   /** Limited library access (Basic+). */
   limitedLibraryAccess: boolean;

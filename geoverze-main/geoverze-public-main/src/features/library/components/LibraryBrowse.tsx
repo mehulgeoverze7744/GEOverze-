@@ -26,7 +26,7 @@ import { useLibrarySubscriptionTier } from "../hooks/useLibrarySubscriptionTier"
 import { sortArticles, type LibraryQuery } from "../lib/filter";
 import { getResourceAccessState } from "../lib/access-tier";
 
-const routeApi = getRouteApi("/geolibrary/browse");
+const routeApi = getRouteApi("/glibrary/browse");
 
 function ChipRow<T extends string>({
   label,
@@ -66,7 +66,7 @@ function ChipRow<T extends string>({
 /** Faceted browse surface. All filter state lives in the URL. */
 export function LibraryBrowse() {
   const search = routeApi.useSearch();
-  const navigate = useNavigate({ from: "/geolibrary/browse" });
+  const navigate = useNavigate({ from: "/glibrary/browse" });
   const bookmarks = useLibraryStore((s) => s.bookmarks);
   const progress = useLibraryStore((s) => s.progress);
   const toggleBookmark = useLibraryStore((s) => s.toggleBookmark);
@@ -121,7 +121,7 @@ export function LibraryBrowse() {
   return (
     <SectionContainer>
       <PageHeader
-        eyebrow="GVRZE Library"
+        eyebrow="Glibrary"
         title={segment === "fashion" ? "Browse Fashion" : "Browse the library"}
         description={
           segment === "fashion"
@@ -234,7 +234,7 @@ export function LibraryBrowse() {
             description="Try widening the continent or reading-time filter, or clear the search."
           />
           <Link
-            to="/geolibrary/browse"
+            to="/glibrary/browse"
             search={{
               q: "",
               continent: "all",

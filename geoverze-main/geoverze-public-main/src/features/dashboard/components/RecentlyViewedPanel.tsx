@@ -8,7 +8,7 @@ import { CONTINUE_READING_MIN_PERCENT } from "@/features/library/lib/article-rea
 import { useLibraryStore } from "@/stores/libraryStore";
 import { cn } from "@/lib/utils";
 
-/** Recently accessed GVRZE Library articles from real reading progress. */
+/** Recently accessed Glibrary articles from real reading progress. */
 export function RecentlyViewedPanel({ className }: { className?: string }) {
   const progress = useLibraryStore((s) => s.progress);
   const progressReadAt = useLibraryStore((s) => s.progressReadAt);
@@ -41,7 +41,7 @@ export function RecentlyViewedPanel({ className }: { className?: string }) {
           Recently viewed
         </h2>
         <Link
-          to="/geolibrary"
+          to="/glibrary"
           className="dashboard-shelf-all shrink-0 text-[0.62rem] uppercase tracking-[0.2em] text-bronze/90 transition-colors hover:text-bronze"
         >
           All
@@ -52,14 +52,14 @@ export function RecentlyViewedPanel({ className }: { className?: string }) {
         <p className="mt-6 text-sm text-foreground/50">Loading reading history…</p>
       ) : recent.length === 0 ? (
         <p className="mt-6 text-sm leading-relaxed text-foreground/50">
-          Articles you open in GVRZE Library will collect here.
+          Articles you open in Glibrary will collect here.
         </p>
       ) : (
         <ul className="mt-6 space-y-3">
           {recent.map(({ article, percent }) => (
             <li key={article.slug}>
               <Link
-                to="/geolibrary/article/$slug"
+                to="/glibrary/article/$slug"
                 params={{ slug: article.slug }}
                 className="dashboard-editorial-card group flex gap-4 rounded-xl border border-transparent p-2 transition-colors motion-fast hover:border-bronze/18 hover:bg-bronze/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze/45"
               >

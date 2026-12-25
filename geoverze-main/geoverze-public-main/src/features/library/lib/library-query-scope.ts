@@ -12,7 +12,7 @@ import { LIBRARY_CATALOGUE_CACHE_VERSION } from "./library-catalogue";
 import type { LibraryAccessTier } from "./access-tier";
 import type { LibraryQuery } from "./filter";
 
-/** React Query scope segment — isolates GVRZE Library cache per auth identity. */
+/** React Query scope segment — isolates Glibrary cache per auth identity. */
 export function libraryAuthScope(userId: string | null | undefined): string {
   return userId ?? "anon";
 }
@@ -77,7 +77,7 @@ export function patchCachedArticleMetrics(slug: string, patch: ArticleMetricPatc
   writeCachedArticleMetrics((data) => mapCachedArticleMetrics(data, slug, patch));
 }
 
-/** Drop GVRZE Library caches when auth identity changes. */
+/** Drop Glibrary caches when auth identity changes. */
 export function invalidateLibraryQueries() {
   if (!libraryQueryClient) return;
 

@@ -10,12 +10,12 @@ const SITE_ORIGIN = site.url;
 export function buildArticleRouteHead(meta: ArticleCatalogueMeta | null | undefined) {
   if (!meta) {
     return {
-      meta: [{ title: "Entry not found — GVRZE Library" }, { name: "robots", content: "noindex" }],
+      meta: [{ title: "Entry not found — Glibrary" }, { name: "robots", content: "noindex" }],
     };
   }
 
-  const pageTitle = `${meta.title} — GVRZE Library`;
-  const canonical = `${SITE_ORIGIN}/geolibrary/article/${meta.slug}`;
+  const pageTitle = `${meta.title} — Glibrary`;
+  const canonical = `${SITE_ORIGIN}/glibrary/article/${meta.slug}`;
   const ogImage = articleCardImageSrc(meta.slug);
   const ogImageAbsolute = ogImage ? `${SITE_ORIGIN}${ogImage}` : undefined;
 

@@ -14,7 +14,7 @@ import { usePublishedArticles } from "../hooks/usePublishedArticles";
 import { getResourceAccessState } from "../lib/access-tier";
 import { ArticleAtlasParchmentScreen } from "./ArticleAtlasParchmentScreen";
 
-const routeApi = getRouteApi("/geolibrary/article/$slug");
+const routeApi = getRouteApi("/glibrary/article/$slug");
 
 /** Reading surface for a single library entry. */
 export function ArticleScreen() {

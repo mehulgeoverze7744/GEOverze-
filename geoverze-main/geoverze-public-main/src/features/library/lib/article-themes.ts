@@ -29,7 +29,7 @@ function formatTag(tag: string): string {
     .join(" ");
 }
 
-/** All GVRZE Library articles use the atlas parchment reading experience. */
+/** All Glibrary articles use the atlas parchment reading experience. */
 export function getArticleTheme(_slug: string): ArticleThemeId {
   return "atlas-parchment";
 }

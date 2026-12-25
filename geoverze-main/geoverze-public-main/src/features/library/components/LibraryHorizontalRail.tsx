@@ -9,14 +9,14 @@ type LibraryHorizontalRailProps = {
   title: string;
   description?: string;
   className?: string;
-  viewAllTo?: "/geolibrary/browse" | "/geolibrary/collections";
+  viewAllTo?: "/glibrary/browse" | "/glibrary/collections";
   viewAllSearch?: Record<string, unknown>;
   viewAllLabel?: string;
   scrollStepSelector?: string;
   children: ReactNode;
 };
 
-/** Horizontally scrollable GVRZE Library section with bronze arrow controls. */
+/** Horizontally scrollable Glibrary section with bronze arrow controls. */
 export function LibraryHorizontalRail({
   title,
   description,

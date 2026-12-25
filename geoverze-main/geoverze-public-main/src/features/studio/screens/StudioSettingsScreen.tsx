@@ -83,7 +83,7 @@ export function StudioSettingsScreen() {
             <StudioPanel>
               <StudioPanelHeader
                 title="Creator profile"
-                hint="Shown on your public GVRZE Library and Community pages"
+                hint="Shown on your public Glibrary and Community pages"
               />
               <div className="grid gap-4 [&>*]:min-w-0 md:grid-cols-2">
                 <GeoInput
@@ -134,7 +134,7 @@ export function StudioSettingsScreen() {
             <StudioPanel>
               <StudioPanelHeader
                 title="Verification"
-                hint="Verified creators can publish directly into GVRZE Library shelves"
+                hint="Verified creators can publish directly into Glibrary shelves"
               />
               <div className="flex items-start gap-3 rounded-lg border border-[oklch(0.72_0.13_150/0.35)] bg-[oklch(0.72_0.13_150/0.08)] p-4">
                 <ShieldCheck

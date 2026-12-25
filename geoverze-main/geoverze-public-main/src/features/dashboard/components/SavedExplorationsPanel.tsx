@@ -4,7 +4,7 @@ import { BookMarked } from "lucide-react";
 import { useBookmarksCollection } from "@/features/profile/lib/useBookmarksCollection";
 import { cn } from "@/lib/utils";
 
-/** Saved GVRZE Library articles from the live bookmarks collection. */
+/** Saved Glibrary articles from the live bookmarks collection. */
 export function SavedExplorationsPanel({ className }: { className?: string }) {
   const { byKind, loading } = useBookmarksCollection();
   const saved = byKind.articles.slice(0, 3);
@@ -37,14 +37,14 @@ export function SavedExplorationsPanel({ className }: { className?: string }) {
         <p className="mt-6 text-sm text-foreground/50">Loading saved articles…</p>
       ) : saved.length === 0 ? (
         <p className="mt-6 text-sm leading-relaxed text-foreground/50">
-          Bookmark a GVRZE Library article and it will appear on this shelf.
+          Bookmark a Glibrary article and it will appear on this shelf.
         </p>
       ) : (
         <ul className="mt-6 space-y-3">
           {saved.map((item) => (
             <li key={item.id}>
               <Link
-                to="/geolibrary/article/$slug"
+                to="/glibrary/article/$slug"
                 params={{ slug: item.id.replace(/^article:/, "") }}
                 className="dashboard-editorial-card group flex gap-4 rounded-xl border border-transparent p-2 transition-colors motion-fast hover:border-bronze/18 hover:bg-bronze/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze/45"
               >

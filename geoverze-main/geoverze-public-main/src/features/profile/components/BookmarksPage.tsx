@@ -160,8 +160,8 @@ export function BookmarksPage() {
                     <p className="bookmarks-empty-body">
                       Bookmark articles, quizzes and more across GVRZE to build your library.
                     </p>
-                    <Link to="/geolibrary/browse" className="bookmarks-empty-link">
-                      Explore GVRZE Library
+                    <Link to="/glibrary/browse" className="bookmarks-empty-link">
+                      Explore Glibrary
                       <ArrowRight className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                     </Link>
                   </>

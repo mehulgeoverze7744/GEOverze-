@@ -9,7 +9,7 @@ import { useCreatorByHandle } from "../hooks/usePublishedCreators";
 import { useLibrarySubscriptionTier } from "../hooks/useLibrarySubscriptionTier";
 import { getResourceAccessState } from "../lib/access-tier";
 
-const routeApi = getRouteApi("/geolibrary/creators/$handle");
+const routeApi = getRouteApi("/glibrary/creators/$handle");
 
 /** Official creator profile and the Library entries they publish. */
 export function CreatorScreen() {

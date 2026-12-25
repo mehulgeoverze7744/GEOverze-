@@ -8,7 +8,7 @@ import { useCollectionBySlug } from "../hooks/usePublishedCollections";
 import { useLibrarySubscriptionTier } from "../hooks/useLibrarySubscriptionTier";
 import { getResourceAccessState } from "../lib/access-tier";
 
-const routeApi = getRouteApi("/geolibrary/collections/$slug");
+const routeApi = getRouteApi("/glibrary/collections/$slug");
 
 /** A single curated shelf. */
 export function CollectionScreen() {

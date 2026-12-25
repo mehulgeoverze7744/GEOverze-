@@ -22,6 +22,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GeolibraryRouteImport } from './routes/geolibrary'
 import { Route as GeostoreRouteImport } from './routes/geostore'
 import { Route as GgamingRouteImport } from './routes/ggaming'
+import { Route as GlibraryRouteImport } from './routes/glibrary'
 import { Route as GstoreRouteImport } from './routes/gstore'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as LibraryRouteImport } from './routes/library'
@@ -93,6 +94,11 @@ import { Route as GgamingRewardsRouteImport } from './routes/ggaming.rewards'
 import { Route as GgamingSearchRouteImport } from './routes/ggaming.search'
 import { Route as GgamingStreakRouteImport } from './routes/ggaming.streak'
 import { Route as GgamingWeeklyChallengesRouteImport } from './routes/ggaming.weekly-challenges'
+import { Route as GlibraryIndexRouteImport } from './routes/glibrary.index'
+import { Route as GlibraryBookmarksRouteImport } from './routes/glibrary.bookmarks'
+import { Route as GlibraryBrowseRouteImport } from './routes/glibrary.browse'
+import { Route as GlibraryFashionRouteImport } from './routes/glibrary.fashion'
+import { Route as GlibraryGeographyRouteImport } from './routes/glibrary.geography'
 import { Route as GstoreIndexRouteImport } from './routes/gstore.index'
 import { Route as GstoreAccountRouteImport } from './routes/gstore.account'
 import { Route as GstoreAdminRouteImport } from './routes/gstore.admin'
@@ -159,6 +165,11 @@ import { Route as GgamingQuizReviewRouteImport } from './routes/ggaming.quiz.rev
 import { Route as GgamingQuizSoloRouteImport } from './routes/ggaming.quiz.solo'
 import { Route as GgamingTournamentsIndexRouteImport } from './routes/ggaming.tournaments.index'
 import { Route as GgamingTournamentsSlugRouteImport } from './routes/ggaming.tournaments.$slug'
+import { Route as GlibraryArticleSlugRouteImport } from './routes/glibrary.article.$slug'
+import { Route as GlibraryCollectionsIndexRouteImport } from './routes/glibrary.collections.index'
+import { Route as GlibraryCollectionsSlugRouteImport } from './routes/glibrary.collections.$slug'
+import { Route as GlibraryCreatorsIndexRouteImport } from './routes/glibrary.creators.index'
+import { Route as GlibraryCreatorsHandleRouteImport } from './routes/glibrary.creators.$handle'
 import { Route as GstoreAccountAddressesRouteImport } from './routes/gstore.account_.addresses'
 import { Route as GstoreAccountProfileRouteImport } from './routes/gstore.account_.profile'
 import { Route as GstoreAdminPaymentsRouteImport } from './routes/gstore.admin.payments'
@@ -234,6 +245,11 @@ const GeostoreRoute = GeostoreRouteImport.update({
 const GgamingRoute = GgamingRouteImport.update({
   id: '/ggaming',
   path: '/ggaming',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GlibraryRoute = GlibraryRouteImport.update({
+  id: '/glibrary',
+  path: '/glibrary',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GstoreRoute = GstoreRouteImport.update({
@@ -592,6 +608,31 @@ const GgamingWeeklyChallengesRoute = GgamingWeeklyChallengesRouteImport.update({
   path: '/weekly-challenges',
   getParentRoute: () => GgamingRoute,
 } as any)
+const GlibraryIndexRoute = GlibraryIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GlibraryRoute,
+} as any)
+const GlibraryBookmarksRoute = GlibraryBookmarksRouteImport.update({
+  id: '/bookmarks',
+  path: '/bookmarks',
+  getParentRoute: () => GlibraryRoute,
+} as any)
+const GlibraryBrowseRoute = GlibraryBrowseRouteImport.update({
+  id: '/browse',
+  path: '/browse',
+  getParentRoute: () => GlibraryRoute,
+} as any)
+const GlibraryFashionRoute = GlibraryFashionRouteImport.update({
+  id: '/fashion',
+  path: '/fashion',
+  getParentRoute: () => GlibraryRoute,
+} as any)
+const GlibraryGeographyRoute = GlibraryGeographyRouteImport.update({
+  id: '/geography',
+  path: '/geography',
+  getParentRoute: () => GlibraryRoute,
+} as any)
 const GstoreIndexRoute = GstoreIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -926,6 +967,32 @@ const GgamingTournamentsSlugRoute = GgamingTournamentsSlugRouteImport.update({
   path: '/tournaments/$slug',
   getParentRoute: () => GgamingRoute,
 } as any)
+const GlibraryArticleSlugRoute = GlibraryArticleSlugRouteImport.update({
+  id: '/article/$slug',
+  path: '/article/$slug',
+  getParentRoute: () => GlibraryRoute,
+} as any)
+const GlibraryCollectionsIndexRoute =
+  GlibraryCollectionsIndexRouteImport.update({
+    id: '/collections/',
+    path: '/collections/',
+    getParentRoute: () => GlibraryRoute,
+  } as any)
+const GlibraryCollectionsSlugRoute = GlibraryCollectionsSlugRouteImport.update({
+  id: '/collections/$slug',
+  path: '/collections/$slug',
+  getParentRoute: () => GlibraryRoute,
+} as any)
+const GlibraryCreatorsIndexRoute = GlibraryCreatorsIndexRouteImport.update({
+  id: '/creators/',
+  path: '/creators/',
+  getParentRoute: () => GlibraryRoute,
+} as any)
+const GlibraryCreatorsHandleRoute = GlibraryCreatorsHandleRouteImport.update({
+  id: '/creators/$handle',
+  path: '/creators/$handle',
+  getParentRoute: () => GlibraryRoute,
+} as any)
 const GstoreAccountAddressesRoute = GstoreAccountAddressesRouteImport.update({
   id: '/account_/addresses',
   path: '/account/addresses',
@@ -1000,6 +1067,7 @@ export interface FileRoutesByFullPath {
   '/geolibrary': typeof GeolibraryRouteWithChildren
   '/geostore': typeof GeostoreRouteWithChildren
   '/ggaming': typeof GgamingRouteWithChildren
+  '/glibrary': typeof GlibraryRouteWithChildren
   '/gstore': typeof GstoreRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
   '/library': typeof LibraryRoute
@@ -1067,6 +1135,10 @@ export interface FileRoutesByFullPath {
   '/ggaming/search': typeof GgamingSearchRoute
   '/ggaming/streak': typeof GgamingStreakRoute
   '/ggaming/weekly-challenges': typeof GgamingWeeklyChallengesRoute
+  '/glibrary/bookmarks': typeof GlibraryBookmarksRoute
+  '/glibrary/browse': typeof GlibraryBrowseRoute
+  '/glibrary/fashion': typeof GlibraryFashionRoute
+  '/glibrary/geography': typeof GlibraryGeographyRoute
   '/gstore/account': typeof GstoreAccountRoute
   '/gstore/admin': typeof GstoreAdminRouteWithChildren
   '/gstore/browse': typeof GstoreBrowseRoute
@@ -1092,6 +1164,7 @@ export interface FileRoutesByFullPath {
   '/community/': typeof CommunityIndexRoute
   '/geolibrary/': typeof GeolibraryIndexRoute
   '/ggaming/': typeof GgamingIndexRoute
+  '/glibrary/': typeof GlibraryIndexRoute
   '/gstore/': typeof GstoreIndexRoute
   '/pricing/': typeof PricingIndexRoute
   '/studio/': typeof StudioIndexRoute
@@ -1125,6 +1198,9 @@ export interface FileRoutesByFullPath {
   '/ggaming/quiz/review': typeof GgamingQuizReviewRoute
   '/ggaming/quiz/solo': typeof GgamingQuizSoloRoute
   '/ggaming/tournaments/$slug': typeof GgamingTournamentsSlugRoute
+  '/glibrary/article/$slug': typeof GlibraryArticleSlugRoute
+  '/glibrary/collections/$slug': typeof GlibraryCollectionsSlugRoute
+  '/glibrary/creators/$handle': typeof GlibraryCreatorsHandleRoute
   '/gstore/account/addresses': typeof GstoreAccountAddressesRoute
   '/gstore/account/profile': typeof GstoreAccountProfileRoute
   '/gstore/admin/payments': typeof GstoreAdminPaymentsRoute
@@ -1147,6 +1223,8 @@ export interface FileRoutesByFullPath {
   '/ggaming/pvp/': typeof GgamingPvpIndexRoute
   '/ggaming/quiz/': typeof GgamingQuizIndexRoute
   '/ggaming/tournaments/': typeof GgamingTournamentsIndexRoute
+  '/glibrary/collections/': typeof GlibraryCollectionsIndexRoute
+  '/glibrary/creators/': typeof GlibraryCreatorsIndexRoute
   '/studio/articles/': typeof StudioArticlesIndexRoute
   '/studio/quizzes/': typeof StudioQuizzesIndexRoute
 }
@@ -1216,6 +1294,10 @@ export interface FileRoutesByTo {
   '/ggaming/search': typeof GgamingSearchRoute
   '/ggaming/streak': typeof GgamingStreakRoute
   '/ggaming/weekly-challenges': typeof GgamingWeeklyChallengesRoute
+  '/glibrary/bookmarks': typeof GlibraryBookmarksRoute
+  '/glibrary/browse': typeof GlibraryBrowseRoute
+  '/glibrary/fashion': typeof GlibraryFashionRoute
+  '/glibrary/geography': typeof GlibraryGeographyRoute
   '/gstore/account': typeof GstoreAccountRoute
   '/gstore/admin': typeof GstoreAdminRouteWithChildren
   '/gstore/browse': typeof GstoreBrowseRoute
@@ -1241,6 +1323,7 @@ export interface FileRoutesByTo {
   '/community': typeof CommunityIndexRoute
   '/geolibrary': typeof GeolibraryIndexRoute
   '/ggaming': typeof GgamingIndexRoute
+  '/glibrary': typeof GlibraryIndexRoute
   '/gstore': typeof GstoreIndexRoute
   '/pricing': typeof PricingIndexRoute
   '/studio': typeof StudioIndexRoute
@@ -1274,6 +1357,9 @@ export interface FileRoutesByTo {
   '/ggaming/quiz/review': typeof GgamingQuizReviewRoute
   '/ggaming/quiz/solo': typeof GgamingQuizSoloRoute
   '/ggaming/tournaments/$slug': typeof GgamingTournamentsSlugRoute
+  '/glibrary/article/$slug': typeof GlibraryArticleSlugRoute
+  '/glibrary/collections/$slug': typeof GlibraryCollectionsSlugRoute
+  '/glibrary/creators/$handle': typeof GlibraryCreatorsHandleRoute
   '/gstore/account/addresses': typeof GstoreAccountAddressesRoute
   '/gstore/account/profile': typeof GstoreAccountProfileRoute
   '/gstore/admin/payments': typeof GstoreAdminPaymentsRoute
@@ -1296,6 +1382,8 @@ export interface FileRoutesByTo {
   '/ggaming/pvp': typeof GgamingPvpIndexRoute
   '/ggaming/quiz': typeof GgamingQuizIndexRoute
   '/ggaming/tournaments': typeof GgamingTournamentsIndexRoute
+  '/glibrary/collections': typeof GlibraryCollectionsIndexRoute
+  '/glibrary/creators': typeof GlibraryCreatorsIndexRoute
   '/studio/articles': typeof StudioArticlesIndexRoute
   '/studio/quizzes': typeof StudioQuizzesIndexRoute
 }
@@ -1314,6 +1402,7 @@ export interface FileRoutesById {
   '/geolibrary': typeof GeolibraryRouteWithChildren
   '/geostore': typeof GeostoreRouteWithChildren
   '/ggaming': typeof GgamingRouteWithChildren
+  '/glibrary': typeof GlibraryRouteWithChildren
   '/gstore': typeof GstoreRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
   '/library': typeof LibraryRoute
@@ -1381,6 +1470,10 @@ export interface FileRoutesById {
   '/ggaming/search': typeof GgamingSearchRoute
   '/ggaming/streak': typeof GgamingStreakRoute
   '/ggaming/weekly-challenges': typeof GgamingWeeklyChallengesRoute
+  '/glibrary/bookmarks': typeof GlibraryBookmarksRoute
+  '/glibrary/browse': typeof GlibraryBrowseRoute
+  '/glibrary/fashion': typeof GlibraryFashionRoute
+  '/glibrary/geography': typeof GlibraryGeographyRoute
   '/gstore/account': typeof GstoreAccountRoute
   '/gstore/admin': typeof GstoreAdminRouteWithChildren
   '/gstore/browse': typeof GstoreBrowseRoute
@@ -1406,6 +1499,7 @@ export interface FileRoutesById {
   '/community/': typeof CommunityIndexRoute
   '/geolibrary/': typeof GeolibraryIndexRoute
   '/ggaming/': typeof GgamingIndexRoute
+  '/glibrary/': typeof GlibraryIndexRoute
   '/gstore/': typeof GstoreIndexRoute
   '/pricing/': typeof PricingIndexRoute
   '/studio/': typeof StudioIndexRoute
@@ -1439,6 +1533,9 @@ export interface FileRoutesById {
   '/ggaming/quiz/review': typeof GgamingQuizReviewRoute
   '/ggaming/quiz/solo': typeof GgamingQuizSoloRoute
   '/ggaming/tournaments/$slug': typeof GgamingTournamentsSlugRoute
+  '/glibrary/article/$slug': typeof GlibraryArticleSlugRoute
+  '/glibrary/collections/$slug': typeof GlibraryCollectionsSlugRoute
+  '/glibrary/creators/$handle': typeof GlibraryCreatorsHandleRoute
   '/gstore/account_/addresses': typeof GstoreAccountAddressesRoute
   '/gstore/account_/profile': typeof GstoreAccountProfileRoute
   '/gstore/admin/payments': typeof GstoreAdminPaymentsRoute
@@ -1461,6 +1558,8 @@ export interface FileRoutesById {
   '/ggaming/pvp/': typeof GgamingPvpIndexRoute
   '/ggaming/quiz/': typeof GgamingQuizIndexRoute
   '/ggaming/tournaments/': typeof GgamingTournamentsIndexRoute
+  '/glibrary/collections/': typeof GlibraryCollectionsIndexRoute
+  '/glibrary/creators/': typeof GlibraryCreatorsIndexRoute
   '/studio/articles/': typeof StudioArticlesIndexRoute
   '/studio/quizzes/': typeof StudioQuizzesIndexRoute
 }
@@ -1479,6 +1578,7 @@ export interface FileRouteTypes {
     | '/geolibrary'
     | '/geostore'
     | '/ggaming'
+    | '/glibrary'
     | '/gstore'
     | '/leaderboard'
     | '/library'
@@ -1546,6 +1646,10 @@ export interface FileRouteTypes {
     | '/ggaming/search'
     | '/ggaming/streak'
     | '/ggaming/weekly-challenges'
+    | '/glibrary/bookmarks'
+    | '/glibrary/browse'
+    | '/glibrary/fashion'
+    | '/glibrary/geography'
     | '/gstore/account'
     | '/gstore/admin'
     | '/gstore/browse'
@@ -1571,6 +1675,7 @@ export interface FileRouteTypes {
     | '/community/'
     | '/geolibrary/'
     | '/ggaming/'
+    | '/glibrary/'
     | '/gstore/'
     | '/pricing/'
     | '/studio/'
@@ -1604,6 +1709,9 @@ export interface FileRouteTypes {
     | '/ggaming/quiz/review'
     | '/ggaming/quiz/solo'
     | '/ggaming/tournaments/$slug'
+    | '/glibrary/article/$slug'
+    | '/glibrary/collections/$slug'
+    | '/glibrary/creators/$handle'
     | '/gstore/account/addresses'
     | '/gstore/account/profile'
     | '/gstore/admin/payments'
@@ -1626,6 +1734,8 @@ export interface FileRouteTypes {
     | '/ggaming/pvp/'
     | '/ggaming/quiz/'
     | '/ggaming/tournaments/'
+    | '/glibrary/collections/'
+    | '/glibrary/creators/'
     | '/studio/articles/'
     | '/studio/quizzes/'
   fileRoutesByTo: FileRoutesByTo
@@ -1695,6 +1805,10 @@ export interface FileRouteTypes {
     | '/ggaming/search'
     | '/ggaming/streak'
     | '/ggaming/weekly-challenges'
+    | '/glibrary/bookmarks'
+    | '/glibrary/browse'
+    | '/glibrary/fashion'
+    | '/glibrary/geography'
     | '/gstore/account'
     | '/gstore/admin'
     | '/gstore/browse'
@@ -1720,6 +1834,7 @@ export interface FileRouteTypes {
     | '/community'
     | '/geolibrary'
     | '/ggaming'
+    | '/glibrary'
     | '/gstore'
     | '/pricing'
     | '/studio'
@@ -1753,6 +1868,9 @@ export interface FileRouteTypes {
     | '/ggaming/quiz/review'
     | '/ggaming/quiz/solo'
     | '/ggaming/tournaments/$slug'
+    | '/glibrary/article/$slug'
+    | '/glibrary/collections/$slug'
+    | '/glibrary/creators/$handle'
     | '/gstore/account/addresses'
     | '/gstore/account/profile'
     | '/gstore/admin/payments'
@@ -1775,6 +1893,8 @@ export interface FileRouteTypes {
     | '/ggaming/pvp'
     | '/ggaming/quiz'
     | '/ggaming/tournaments'
+    | '/glibrary/collections'
+    | '/glibrary/creators'
     | '/studio/articles'
     | '/studio/quizzes'
   id:
@@ -1792,6 +1912,7 @@ export interface FileRouteTypes {
     | '/geolibrary'
     | '/geostore'
     | '/ggaming'
+    | '/glibrary'
     | '/gstore'
     | '/leaderboard'
     | '/library'
@@ -1859,6 +1980,10 @@ export interface FileRouteTypes {
     | '/ggaming/search'
     | '/ggaming/streak'
     | '/ggaming/weekly-challenges'
+    | '/glibrary/bookmarks'
+    | '/glibrary/browse'
+    | '/glibrary/fashion'
+    | '/glibrary/geography'
     | '/gstore/account'
     | '/gstore/admin'
     | '/gstore/browse'
@@ -1884,6 +2009,7 @@ export interface FileRouteTypes {
     | '/community/'
     | '/geolibrary/'
     | '/ggaming/'
+    | '/glibrary/'
     | '/gstore/'
     | '/pricing/'
     | '/studio/'
@@ -1917,6 +2043,9 @@ export interface FileRouteTypes {
     | '/ggaming/quiz/review'
     | '/ggaming/quiz/solo'
     | '/ggaming/tournaments/$slug'
+    | '/glibrary/article/$slug'
+    | '/glibrary/collections/$slug'
+    | '/glibrary/creators/$handle'
     | '/gstore/account_/addresses'
     | '/gstore/account_/profile'
     | '/gstore/admin/payments'
@@ -1939,6 +2068,8 @@ export interface FileRouteTypes {
     | '/ggaming/pvp/'
     | '/ggaming/quiz/'
     | '/ggaming/tournaments/'
+    | '/glibrary/collections/'
+    | '/glibrary/creators/'
     | '/studio/articles/'
     | '/studio/quizzes/'
   fileRoutesById: FileRoutesById
@@ -1957,6 +2088,7 @@ export interface RootRouteChildren {
   GeolibraryRoute: typeof GeolibraryRouteWithChildren
   GeostoreRoute: typeof GeostoreRouteWithChildren
   GgamingRoute: typeof GgamingRouteWithChildren
+  GlibraryRoute: typeof GlibraryRouteWithChildren
   GstoreRoute: typeof GstoreRouteWithChildren
   LeaderboardRoute: typeof LeaderboardRoute
   LibraryRoute: typeof LibraryRoute
@@ -2074,6 +2206,13 @@ declare module '@tanstack/react-router' {
       path: '/ggaming'
       fullPath: '/ggaming'
       preLoaderRoute: typeof GgamingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/glibrary': {
+      id: '/glibrary'
+      path: '/glibrary'
+      fullPath: '/glibrary'
+      preLoaderRoute: typeof GlibraryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gstore': {
@@ -2573,6 +2712,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GgamingWeeklyChallengesRouteImport
       parentRoute: typeof GgamingRoute
     }
+    '/glibrary/': {
+      id: '/glibrary/'
+      path: '/'
+      fullPath: '/glibrary/'
+      preLoaderRoute: typeof GlibraryIndexRouteImport
+      parentRoute: typeof GlibraryRoute
+    }
+    '/glibrary/bookmarks': {
+      id: '/glibrary/bookmarks'
+      path: '/bookmarks'
+      fullPath: '/glibrary/bookmarks'
+      preLoaderRoute: typeof GlibraryBookmarksRouteImport
+      parentRoute: typeof GlibraryRoute
+    }
+    '/glibrary/browse': {
+      id: '/glibrary/browse'
+      path: '/browse'
+      fullPath: '/glibrary/browse'
+      preLoaderRoute: typeof GlibraryBrowseRouteImport
+      parentRoute: typeof GlibraryRoute
+    }
+    '/glibrary/fashion': {
+      id: '/glibrary/fashion'
+      path: '/fashion'
+      fullPath: '/glibrary/fashion'
+      preLoaderRoute: typeof GlibraryFashionRouteImport
+      parentRoute: typeof GlibraryRoute
+    }
+    '/glibrary/geography': {
+      id: '/glibrary/geography'
+      path: '/geography'
+      fullPath: '/glibrary/geography'
+      preLoaderRoute: typeof GlibraryGeographyRouteImport
+      parentRoute: typeof GlibraryRoute
+    }
     '/gstore/': {
       id: '/gstore/'
       path: '/'
@@ -3035,6 +3209,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GgamingTournamentsSlugRouteImport
       parentRoute: typeof GgamingRoute
     }
+    '/glibrary/article/$slug': {
+      id: '/glibrary/article/$slug'
+      path: '/article/$slug'
+      fullPath: '/glibrary/article/$slug'
+      preLoaderRoute: typeof GlibraryArticleSlugRouteImport
+      parentRoute: typeof GlibraryRoute
+    }
+    '/glibrary/collections/': {
+      id: '/glibrary/collections/'
+      path: '/collections'
+      fullPath: '/glibrary/collections/'
+      preLoaderRoute: typeof GlibraryCollectionsIndexRouteImport
+      parentRoute: typeof GlibraryRoute
+    }
+    '/glibrary/collections/$slug': {
+      id: '/glibrary/collections/$slug'
+      path: '/collections/$slug'
+      fullPath: '/glibrary/collections/$slug'
+      preLoaderRoute: typeof GlibraryCollectionsSlugRouteImport
+      parentRoute: typeof GlibraryRoute
+    }
+    '/glibrary/creators/': {
+      id: '/glibrary/creators/'
+      path: '/creators'
+      fullPath: '/glibrary/creators/'
+      preLoaderRoute: typeof GlibraryCreatorsIndexRouteImport
+      parentRoute: typeof GlibraryRoute
+    }
+    '/glibrary/creators/$handle': {
+      id: '/glibrary/creators/$handle'
+      path: '/creators/$handle'
+      fullPath: '/glibrary/creators/$handle'
+      preLoaderRoute: typeof GlibraryCreatorsHandleRouteImport
+      parentRoute: typeof GlibraryRoute
+    }
     '/gstore/account_/addresses': {
       id: '/gstore/account_/addresses'
       path: '/account/addresses'
@@ -3423,6 +3632,36 @@ const GgamingRouteChildren: GgamingRouteChildren = {
 const GgamingRouteWithChildren =
   GgamingRoute._addFileChildren(GgamingRouteChildren)
 
+interface GlibraryRouteChildren {
+  GlibraryBookmarksRoute: typeof GlibraryBookmarksRoute
+  GlibraryBrowseRoute: typeof GlibraryBrowseRoute
+  GlibraryFashionRoute: typeof GlibraryFashionRoute
+  GlibraryGeographyRoute: typeof GlibraryGeographyRoute
+  GlibraryIndexRoute: typeof GlibraryIndexRoute
+  GlibraryArticleSlugRoute: typeof GlibraryArticleSlugRoute
+  GlibraryCollectionsSlugRoute: typeof GlibraryCollectionsSlugRoute
+  GlibraryCreatorsHandleRoute: typeof GlibraryCreatorsHandleRoute
+  GlibraryCollectionsIndexRoute: typeof GlibraryCollectionsIndexRoute
+  GlibraryCreatorsIndexRoute: typeof GlibraryCreatorsIndexRoute
+}
+
+const GlibraryRouteChildren: GlibraryRouteChildren = {
+  GlibraryBookmarksRoute: GlibraryBookmarksRoute,
+  GlibraryBrowseRoute: GlibraryBrowseRoute,
+  GlibraryFashionRoute: GlibraryFashionRoute,
+  GlibraryGeographyRoute: GlibraryGeographyRoute,
+  GlibraryIndexRoute: GlibraryIndexRoute,
+  GlibraryArticleSlugRoute: GlibraryArticleSlugRoute,
+  GlibraryCollectionsSlugRoute: GlibraryCollectionsSlugRoute,
+  GlibraryCreatorsHandleRoute: GlibraryCreatorsHandleRoute,
+  GlibraryCollectionsIndexRoute: GlibraryCollectionsIndexRoute,
+  GlibraryCreatorsIndexRoute: GlibraryCreatorsIndexRoute,
+}
+
+const GlibraryRouteWithChildren = GlibraryRoute._addFileChildren(
+  GlibraryRouteChildren,
+)
+
 interface GstoreAdminRouteChildren {
   GstoreAdminPaymentsRoute: typeof GstoreAdminPaymentsRoute
 }
@@ -3554,6 +3793,7 @@ const rootRouteChildren: RootRouteChildren = {
   GeolibraryRoute: GeolibraryRouteWithChildren,
   GeostoreRoute: GeostoreRouteWithChildren,
   GgamingRoute: GgamingRouteWithChildren,
+  GlibraryRoute: GlibraryRouteWithChildren,
   GstoreRoute: GstoreRouteWithChildren,
   LeaderboardRoute: LeaderboardRoute,
   LibraryRoute: LibraryRoute,

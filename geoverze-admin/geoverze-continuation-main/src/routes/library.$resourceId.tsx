@@ -36,7 +36,7 @@ export const Route = createFileRoute("/library/$resourceId")({
       { property: "og:title", content: "Library Resource — GVRZE Admin" },
       {
         property: "og:description",
-        content: "Full editorial record for a GVRZE Library resource.",
+        content: "Full editorial record for a Glibrary resource.",
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
@@ -78,7 +78,7 @@ function ResourceDetailPage() {
             description={error ?? "It may have been deleted or the link is out of date."}
             action={
               <Button size="sm" asChild>
-                <Link to="/library">Back to GVRZE Library</Link>
+                <Link to="/library">Back to Glibrary</Link>
               </Button>
             }
           />
@@ -237,7 +237,7 @@ function ResourceDetailPage() {
           <TabsContent value="versions" className="mt-4">
             <EmptyState
               title="No version history yet"
-              description="Version history arrives in a later GVRZE Library phase."
+              description="Version history arrives in a later Glibrary phase."
             />
           </TabsContent>
 
@@ -252,7 +252,7 @@ function ResourceDetailPage() {
           open
           onOpenChange={(next) => !next && setConfirmDelete(false)}
           title="Delete this resource?"
-          description="The resource is removed from GVRZE Library. This cannot be undone."
+          description="The resource is removed from Glibrary. This cannot be undone."
           confirmLabel="Delete"
           destructive
           onConfirm={() => {

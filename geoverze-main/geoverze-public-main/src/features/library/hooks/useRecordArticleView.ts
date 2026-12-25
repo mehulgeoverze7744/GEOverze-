@@ -32,7 +32,7 @@ export function useRecordArticleView(
       .catch((error) => {
         recordedResourceIds.delete(resourceId);
         attemptedRef.current = false;
-        console.error("Failed to record GVRZE Library article view", error);
+        console.error("Failed to record Glibrary article view", error);
       });
   }, [enabled, resourceId, slug]);
 }

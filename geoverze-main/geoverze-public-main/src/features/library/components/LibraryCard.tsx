@@ -108,7 +108,7 @@ export function LibraryCard({
     </div>
   );
 
-  const articleTo = "/geolibrary/article/$slug" as const;
+  const articleTo = "/glibrary/article/$slug" as const;
   const articleParams = { slug: article.slug };
 
   const bookmarkButton = onToggleBookmark ? (
@@ -338,7 +338,7 @@ export function LibraryCard({
                   </span>
                 ) : (
                   <Link
-                    to="/geolibrary/creators/$handle"
+                    to="/glibrary/creators/$handle"
                     params={{ handle: author.handle }}
                     onClick={(event) => event.stopPropagation()}
                     className="library-article-card__author pointer-events-auto relative z-[2] block truncate text-xs font-semibold text-foreground/60 transition-colors motion-fast hover:text-bronze focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze/50"

@@ -25,7 +25,7 @@ function payload(partial: Partial<MembershipEmailPayload>): MembershipEmailPaylo
     billingPeriod: "1 Dec 2026 – 1 Jan 2027",
     nextBillingDate: "1 Jan 2027",
     subscriptionStatus: "active",
-    benefits: ["Limited GVRZE Library access"],
+    benefits: ["Limited Glibrary access"],
     dashboardUrl: "https://gvrze.com/dashboard",
     billingUrl: "https://gvrze.com/billing",
     ...partial,
