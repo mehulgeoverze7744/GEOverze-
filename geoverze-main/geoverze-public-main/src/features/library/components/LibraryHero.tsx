@@ -56,9 +56,6 @@ export function LibraryHero({ bookmarkCount }: LibraryHeroProps) {
           </Link>
         </div>
       </SectionContainer>
-
-      {/* Soft join into the existing Library page below. */}
-      <div className="geolibrary-hero__fade" aria-hidden />
     </header>
   );
 }

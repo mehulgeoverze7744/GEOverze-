@@ -59,7 +59,8 @@
   isolation: isolate;
   min-height: clamp(460px, 62vh, 720px);
   overflow: hidden;
-  background-color: #ffffff;
+  border-radius: 0 0 1.5rem 1.5rem;
+  background-color: #111;
   background-image: url("/assets/geolibrary/fashion/fashion-hero.jpg");
   background-size: cover;
   background-position: center 20%;
@@ -73,25 +74,7 @@
   pointer-events: none;
   background:
     linear-gradient(90deg, rgb(6 6 8 / 0.88) 0%, rgb(8 8 10 / 0.52) 42%, rgb(8 8 10 / 0.12) 72%, transparent 100%),
-  /* Top/side readability only — bottom stays open so the hero fade can blend to white. */
-    linear-gradient(180deg, rgb(8 8 10 / 0.35) 0%, rgb(8 8 10 / 0.06) 36%, transparent 62%);
-}
-
-/* Soft join into the white page below — same treatment as .geolibrary-hero__fade on Geography home. */
-.library-fashion-hero__fade {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 4.5rem;
-  z-index: 3;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgb(255 255 255 / 0.35) 48%,
-    rgb(255 255 255 / 0.98) 100%
-  );
+    linear-gradient(180deg, rgb(8 8 10 / 0.35) 0%, rgb(8 8 10 / 0.08) 38%, rgb(8 8 10 / 0.55) 100%);
 }
 
 .library-fashion-hero__content {
@@ -159,8 +142,9 @@
 .library-fashion-plate {
   position: relative;
   z-index: 1;
-  margin-top: 0;
+  margin-top: -2.5rem;
   padding-bottom: 4rem;
+  border-radius: 1.5rem 1.5rem 0 0;
   background: #ffffff;
 }
 
