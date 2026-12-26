@@ -34,16 +34,16 @@ export const QUIZZES = [
     description:
       "Learn the colours, crosses, and emblems that make national flags easy to tell apart.",
     questions: [
-      img("Which country flies this flag?", "Canada's flag is a red maple leaf between two red bars on white.", "🇨🇦", "A red maple leaf on white with red bars", ["Switzerland", "Canada", "Peru", "Austria"], "b", ["🇨🇭", "🇨🇦", "🇵🇪", "🇦🇹"]),
+      s("Which country flies this flag?", "Canada's flag is a red maple leaf between two red bars on white.", ["Switzerland", "Canada", "Peru", "Austria"], "b", { kind: "flag", glyph: "🇨🇦", caption: "A red maple leaf on white with red bars" }),
       s("A white cross on a red square field is the flag of which country?", "Switzerland's square civil flag is a bold white cross on red.", ["Denmark", "Switzerland", "Georgia", "Tonga"], "b"),
       b("Jamaica's national flag contains no red, white, or blue.", "Jamaica uses gold, green, and black — a rare palette among national flags.", true),
-      img("Select the flag of Ghana.", "Ghana's flag is red, gold, and green with a black star.", "🇬🇭", "Horizontal tricolour with a black star", ["Senegal", "Ghana", "Cameroon", "Guinea"], "b", ["🇸🇳", "🇬🇭", "🇨🇲", "🇬🇳"]),
+      img("Which flag belongs to Ghana?", "Ghana's flag is red, gold, and green with a black star.", null, null, ["Senegal", "Ghana", "Cameroon", "Guinea"], "b", ["🇸🇳", "🇬🇭", "🇨🇲", "🇬🇳"]),
       m("Which flags include a Nordic cross?", "Sweden and Norway use the offset Nordic cross. Italy and Japan do not.", ["Sweden", "Italy", "Norway", "Japan"], ["a", "c"]),
       s("A green field with a red maple is not a national flag. Which country actually uses a cedar tree?", "Lebanon's flag places a green cedar between red stripes.", ["Canada", "Lebanon", "Cyprus", "Norfolk Island"], "b"),
       t("Name the country whose current flag is a plain red circle on white.", "Japan's Nisshōki is a crimson disc centred on a white field.", ["japan"]),
       b("The flag of Botswana features a black stripe edged in white on a light-blue field.", "Botswana's design represents rain, racial cooperation, and the black stripe of its people.", true),
       s("Which South American flag is a sun-face on a white-blue triband?", "Argentina's Sol de Mayo sits on the white stripe between two light-blue bands.", ["Uruguay", "Argentina", "Paraguay", "Chile"], "b"),
-      img("Which of these is the flag of India?", "India's flag is saffron, white, and green with a navy Ashoka Chakra.", "🇮🇳", "Saffron-white-green tricolour", ["Ireland", "India", "Niger", "Côte d'Ivoire"], "b", ["🇮🇪", "🇮🇳", "🇳🇪", "🇨🇮"]),
+      img("Which flag belongs to India?", "India's flag is saffron, white, and green with a navy Ashoka Chakra.", null, null, ["Ireland", "India", "Niger", "Côte d'Ivoire"], "b", ["🇮🇪", "🇮🇳", "🇳🇪", "🇨🇮"]),
     ],
   },
   {
@@ -101,7 +101,7 @@ export const QUIZZES = [
       "A mixed starter tour: one continent hop after another through countries, capitals, flags, and locations.",
     questions: [
       s("Which country is both in Europe and famous for fjords along its west coast?", "Norway's west coast is cut by deep glacial fjords.", ["Sweden", "Finland", "Norway", "Poland"], "c"),
-      img("This flag belongs to which country?", "South Korea's Taegeukgi shows a red-blue taegeuk and four trigrams.", "🇰🇷", "White field with a red-blue circle", ["North Korea", "South Korea", "Japan", "China"], "b"),
+      s("This flag belongs to which country?", "South Korea's Taegeukgi shows a red-blue taegeuk and four trigrams.", ["North Korea", "South Korea", "Japan", "China"], "b", { kind: "flag", glyph: "🇰🇷", caption: "White field with a red-blue circle" }),
       t("Name a country whose capital is Accra.", "Accra is the capital of Ghana on the Gulf of Guinea.", ["ghana"]),
       s("Which country is the largest in South America by area?", "Brazil is the fifth-largest country on Earth and the largest in South America.", ["Argentina", "Brazil", "Peru", "Colombia"], "b"),
       b("New Zealand is in Oceania.", "New Zealand is an island country in the southwestern Pacific, part of Oceania.", true),
@@ -321,7 +321,7 @@ export const QUIZZES = [
       "A mixed easy set to lock in countries, capitals, flags, continents, and simple borders.",
     questions: [
       s("Which country has the capital city of Addis Ababa?", "Addis Ababa is the capital of Ethiopia.", ["Eritrea", "Ethiopia", "Somalia", "Djibouti"], "b"),
-      img("Which country flies this flag?", "Mexico's flag is a vertical green-white-red tricolour with the national coat of arms.", "🇲🇽", "Green, white, and red vertical bands", ["Italy", "Mexico", "Iran", "Hungary"], "b", ["🇮🇹", "🇲🇽", "🇮🇷", "🇭🇺"]),
+      s("Which country flies this flag?", "Mexico's flag is a vertical green-white-red tricolour with the national coat of arms.", ["Italy", "Mexico", "Iran", "Hungary"], "b", { kind: "flag", glyph: "🇲🇽", caption: "Green, white, and red vertical bands" }),
       t("Name the continent that contains Nigeria.", "Nigeria is in West Africa.", ["africa"]),
       b("The equator crosses Kenya.", "Kenya is crossed by the equator in the highlands near Mount Kenya.", true),
       s("Which country borders both France and Portugal?", "Spain sits between France and Portugal.", ["Italy", "Spain", "Belgium", "Andorra"], "b"),
@@ -387,7 +387,7 @@ export const QUIZZES = [
       "Separate lookalike banners and read the small emblems that tell similar flags apart.",
     questions: [
       s("Romania and Chad use nearly the same vertical blue-yellow-red tricolour. Which statement is correct?", "Chad's blue is darker indigo; Romania's is a brighter cobalt. They remain famously similar.", ["They are identical in every official specification", "Chad's blue stripe is officially a darker indigo", "Romania added a green star in 2010", "Chad uses horizontal stripes"], "b"),
-      img("Which flag is Ireland's, not Italy's?", "Ireland is green-white-orange vertical; Italy is green-white-red.", "🇮🇪", "Vertical green, white, and orange", ["Italy", "Ireland", "Mexico", "Ivory Coast"], "b", ["🇮🇹", "🇮🇪", "🇲🇽", "🇨🇮"]),
+      img("Which flag belongs to Ireland?", "Ireland is green-white-orange vertical; Italy is green-white-red.", null, null, ["Italy", "Ireland", "Mexico", "Ivory Coast"], "b", ["🇮🇹", "🇮🇪", "🇲🇽", "🇨🇮"]),
       t("Name the country whose flag is a red field with a large yellow sun and eight broad rays.", "North Macedonia's flag shows a yellow sun with eight widening rays.", ["north macedonia", "macedonia", "republic of north macedonia"]),
       b("Indonesia and Poland use the same two colours, but Poland places white above red.", "Indonesia is red over white; Poland is white over red.", true),
       s("Which country's flag shows a green cedar tree?", "Lebanon's cedar sits on the white band between red stripes.", ["Cyprus", "Lebanon", "Equatorial Guinea", "Fiji"], "b"),
@@ -532,11 +532,12 @@ export const QUIZZES = [
   },
 ];
 
-function s(prompt, explanation, labels, answer_id) {
+function s(prompt, explanation, labels, answer_id, media = null) {
   return {
     type: "single",
     prompt,
     explanation,
+    ...(media ? { media } : {}),
     options: labels.map((label, i) => ({ id: "abcd"[i], label })),
     answer_id,
   };
@@ -561,7 +562,7 @@ function img(prompt, explanation, glyph, caption, labels, answer_id, glyphs) {
     type: "image",
     prompt,
     explanation,
-    media: { kind: "flag", glyph, caption },
+    ...(glyph ? { media: { kind: "flag", glyph, caption } } : {}),
     options: labels.map((label, i) => ({
       id: "abcd"[i],
       label,

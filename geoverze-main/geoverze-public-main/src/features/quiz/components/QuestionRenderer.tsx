@@ -192,7 +192,7 @@ export function QuestionRenderer({
 
       {question.media ? (
         <div className="mt-6">
-          <QuestionMediaView media={question.media} quizId={quizId} />
+          <QuestionMediaView media={question.media} quizId={quizId} hideAnswerClues={!locked} />
         </div>
       ) : null}
 

@@ -10,6 +10,7 @@
  */
 import { supabase } from "@/lib/supabase/client";
 import type { Tables } from "@/lib/supabase/database.types";
+import { sanitizeQuestionForPlay } from "../lib/quizAnswerLeakage";
 import {
   type Choice,
   type MapRegion,
@@ -120,7 +121,7 @@ function mapQuizSet(quiz: QuizRow, questions: QuestionRow[]): QuizSet {
     // later phase.
     highScore: 0,
     bestStreak: 0,
-    questions: questions.map(mapQuestion),
+    questions: questions.map((row) => sanitizeQuestionForPlay(mapQuestion(row))),
   };
 }
 

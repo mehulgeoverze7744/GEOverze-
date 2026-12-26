@@ -17,9 +17,12 @@ import type { QuestionMedia } from "../data/types";
 export function QuestionMediaView({
   media,
   quizId,
+  hideAnswerClues = false,
 }: {
   media: QuestionMedia;
   quizId?: string;
+  /** When true, avoid captions or alt text that name the answer. */
+  hideAnswerClues?: boolean;
 }) {
   if (isEmojiFunQuizId(quizId) && (media.kind === "image" || media.kind === "illustration")) {
     return null;
@@ -30,11 +33,12 @@ export function QuestionMediaView({
   }
 
   if (media.kind === "flag") {
+    const caption = hideAnswerClues ? undefined : media.caption;
     return (
       <QuizImage
         src={"art" in media ? media.art : undefined}
-        alt={media.caption ?? "National flag"}
-        caption={media.caption}
+        alt={hideAnswerClues ? "Flag shown for this question" : (media.caption ?? "National flag")}
+        caption={caption}
         flagHint={{ glyph: media.glyph, art: "art" in media ? media.art : undefined }}
         className="mx-auto max-w-lg"
         imgClassName="max-h-[18rem] object-contain p-4 sm:max-h-[22rem]"

@@ -1,3 +1,4 @@
+import { leakageIssuesForQuestionRecord } from "@/features/questions/answerLeakage";
 import type { QuestionRecord } from "@/features/questions/types";
 import { questionDifficulties } from "@/features/questions/types";
 
@@ -7,7 +8,8 @@ export type QuestionIssueCode =
   | "duplicate-options"
   | "missing-media"
   | "incomplete-explanation"
-  | "invalid-difficulty";
+  | "invalid-difficulty"
+  | "answer-leakage";
 
 export interface QuestionIssue {
   code: QuestionIssueCode;
@@ -95,6 +97,14 @@ export function validateQuestion(question: Partial<QuestionRecord>): QuestionIss
       code: "invalid-difficulty",
       field: "difficulty",
       message: "Select a valid difficulty.",
+    });
+  }
+
+  for (const message of leakageIssuesForQuestionRecord(question)) {
+    issues.push({
+      code: "answer-leakage",
+      field: "prompt",
+      message,
     });
   }
 
