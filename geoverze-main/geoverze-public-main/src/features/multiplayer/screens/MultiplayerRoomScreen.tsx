@@ -41,6 +41,7 @@ export function MultiplayerRoomScreen() {
       roomId: room,
       searchCategory: resolvedCategory,
       quizCategoryId: set?.categoryId,
+      destination: "hub",
     });
     await navigate({ ...target, replace: true });
   }, [navigate, resolvedCategory, room, set?.categoryId]);

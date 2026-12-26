@@ -10,6 +10,7 @@ import multiplayerArtWebp from "@/assets/profile/upgrade-multiplayer.webp";
 import tournamentsArt from "@/assets/profile/upgrade-tournaments.jpg";
 import tournamentsArtWebp from "@/assets/profile/upgrade-tournaments.webp";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { cn } from "@/lib/utils";
 
 const LOCKED_FEATURES: {
   id: string;
@@ -101,7 +102,7 @@ function UpgradeCard({
 }
 
 /** Locked upgrade cards — horizontal scroll strip with drag / swipe / trackpad. */
-export function ProfileLockedUpgradeCards() {
+export function ProfileLockedUpgradeCards({ className }: { className?: string }) {
   const reducedMotion = useReducedMotion();
   const viewportRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef({
@@ -161,18 +162,24 @@ export function ProfileLockedUpgradeCards() {
     return false;
   }, []);
 
+  const gridLayout = className?.includes("profile-upgrade-viewport--grid");
+
   return (
     <div
       ref={viewportRef}
-      className="profile-upgrade-viewport"
+      className={cn("profile-upgrade-viewport", className)}
       aria-label="Premium features"
-      onPointerDown={reducedMotion ? undefined : onPointerDown}
-      onPointerMove={reducedMotion ? undefined : onPointerMove}
-      onPointerUp={reducedMotion ? undefined : endDrag}
-      onPointerCancel={reducedMotion ? undefined : endDrag}
+      onPointerDown={gridLayout || reducedMotion ? undefined : onPointerDown}
+      onPointerMove={gridLayout || reducedMotion ? undefined : onPointerMove}
+      onPointerUp={gridLayout || reducedMotion ? undefined : endDrag}
+      onPointerCancel={gridLayout || reducedMotion ? undefined : endDrag}
     >
       <div
-        className={reducedMotion ? "profile-upgrade-track profile-upgrade-track--static" : "profile-upgrade-track"}
+        className={cn(
+          "profile-upgrade-track",
+          (reducedMotion || gridLayout) && "profile-upgrade-track--static",
+          gridLayout && "profile-upgrade-track--grid",
+        )}
         role="list"
       >
         {LOCKED_FEATURES.map((feature, index) => (

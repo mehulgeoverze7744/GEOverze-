@@ -129,13 +129,16 @@ function GameModeBars({
 }
 
 /** Premium explorer analytics for the profile page. */
-export function ExplorerAnalytics() {
+export function ExplorerAnalytics({ className }: { className?: string }) {
   const data = useExplorerAnalytics();
 
   return (
-    <section className="explorer-analytics" aria-labelledby="explorer-analytics-heading">
+    <section
+      className={cn("explorer-analytics", className)}
+      aria-labelledby="explorer-analytics-heading"
+    >
       <AnimatedSection>
-        <div className="mb-8">
+        <div className="explorer-analytics-intro mb-8">
           <p className="explorer-analytics-label">Explorer analytics</p>
           <h2
             id="explorer-analytics-heading"

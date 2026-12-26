@@ -1,0 +1,263 @@
+/*
+ * Desktop profile dashboard (md+). Mobile uses ProfileMobileDashboard + profile-mobile.css.
+ * Scoped to #gvrze-profile-page .profile-desktop — does not affect Geography or mobile.
+ */
+
+@media (min-width: 768px) {
+  #gvrze-profile-page .profile-desktop {
+    --profile-desk-radius: 1.25rem;
+    --profile-desk-line: #e5e7eb;
+    --profile-desk-surface: rgb(255 255 255 / 0.96);
+    --profile-desk-shadow:
+      0 1px 2px rgb(15 23 42 / 0.04),
+      0 14px 36px -26px rgb(15 23 42 / 0.2);
+  }
+
+  #gvrze-profile-page .profile-desktop-canvas {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-bottom: var(--space-section-sm, 2.5rem);
+  }
+
+  #gvrze-profile-page .profile-desktop-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+    border-radius: var(--profile-desk-radius);
+    border: 1px solid var(--profile-desk-line);
+    background: var(--profile-desk-surface);
+    box-shadow: var(--profile-desk-shadow);
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-hero {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-hero-layout {
+    align-items: flex-start;
+    gap: 1.25rem 1.75rem;
+    padding: 3.15rem 1.5rem 1.35rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-hero-toolbar {
+    top: 0.85rem;
+    right: 1.15rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-hero-identity {
+    max-width: none;
+    flex: 1 1 55%;
+    align-items: center;
+    gap: 1.15rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-hero-avatar-frame {
+    --profile-hero-avatar: 5.75rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-display-name {
+    font-size: clamp(1.35rem, 2.1vw, 1.65rem);
+    font-weight: 600;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-handle {
+    font-size: 0.8125rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-bio-block {
+    margin-top: 0.45rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-hero-bio--clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-bio-expand {
+    margin-top: 0.35rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #4a86b8;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-bio-expand:hover {
+    color: #1e3a5f;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-bio-expand:focus-visible {
+    outline: 2px solid #4a86b8;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-meta {
+    margin-top: 0.45rem;
+    gap: 0.3rem 0.85rem;
+    font-size: 0.75rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-hero-meta span:last-child {
+    flex-basis: 100%;
+    font-size: 0.6875rem;
+    opacity: 0.85;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-hero-interests {
+    margin-top: 0.5rem;
+    gap: 0.35rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-upgrade-aside {
+    flex: 0 1 22.5rem;
+    min-width: min(100%, 17.5rem);
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-upgrade-viewport--grid {
+    overflow: visible;
+    cursor: default;
+    max-width: none;
+    width: 100%;
+    padding-bottom: 0;
+    flex: 1 1 auto;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-upgrade-track--grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    min-width: 0;
+    gap: 0.55rem;
+    padding: 0;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-upgrade-track--grid .profile-upgrade-card {
+    width: 100%;
+    min-height: 7.25rem;
+    padding: 0.65rem 0.65rem 0.7rem;
+    border-radius: 0.875rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-upgrade-card-picture::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      165deg,
+      rgb(8 10 14 / 0.15) 0%,
+      rgb(8 10 14 / 0.42) 58%,
+      rgb(8 10 14 / 0.55) 100%
+    );
+    pointer-events: none;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-upgrade-card-copy {
+    margin-top: auto;
+    padding: 0.3rem 0.35rem;
+    background: rgb(255 255 255 / 0.9);
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-upgrade-card-title {
+    font-size: 0.75rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-upgrade-card-sub {
+    font-size: 0.625rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-upgrade-card-cta {
+    padding: 0.22rem 0.5rem;
+    font-size: 0.5625rem;
+  }
+
+  #gvrze-profile-page .profile-desktop-divider {
+    margin: 0 1.5rem;
+    border: 0;
+    border-top: 1px solid var(--profile-desk-line);
+    opacity: 1;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-desktop-analytics {
+    padding: 1.35rem 1.5rem 1.5rem;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-desktop-analytics .explorer-analytics-intro {
+    margin-bottom: 1rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-desktop-analytics .explorer-analytics-heading {
+    font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+    font-weight: 500;
+  }
+
+  #gvrze-profile-page .profile-desktop .explorer-analytics-hero-grid {
+    gap: 0.75rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .explorer-analytics {
+    --ea-hero-min-height: 8.75rem;
+    --ea-hero-pad-x: 1.1rem;
+    --ea-hero-pad-y: 1.15rem;
+    --ea-radius: 1rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .explorer-analytics-hero-value,
+  #gvrze-profile-page .profile-desktop .explorer-analytics-hero-value .text-gradient-bronze {
+    font-size: clamp(1.45rem, 2.2vw, 1.75rem);
+  }
+
+  #gvrze-profile-page .profile-desktop .explorer-analytics-card {
+    border-radius: 1rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  #gvrze-profile-page .profile-desktop .profile-hero-layout {
+    flex-wrap: wrap;
+    padding-top: 3.35rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-hero-identity {
+    flex-basis: 100%;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-upgrade-aside {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-upgrade-track--grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  #gvrze-profile-page .profile-desktop .profile-hero-layout {
+    flex-wrap: nowrap;
+    padding: 3rem 1.65rem 1.4rem;
+  }
+
+  #gvrze-profile-page .profile-desktop .profile-hero-identity {
+    flex: 1 1 58%;
+  }
+}

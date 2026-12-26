@@ -8,13 +8,17 @@ import {
   clearPlayExitOrigin,
   rememberPlayExitOrigin,
   resolvePlayExitCategory,
-  resolvePlayExitTarget,
   type PlayExitMode,
   type PlayExitTarget,
 } from "./playExitOrigin";
+import { resolveRoomQuitTarget } from "./resolveRoomQuitTarget";
 
 function isBenignLeaveError(message: string): boolean {
-  return /not a participant/i.test(message) || /already.?left/i.test(message) || /room not found/i.test(message);
+  return (
+    /not a participant/i.test(message) ||
+    /already.?left/i.test(message) ||
+    /room not found/i.test(message)
+  );
 }
 
 async function leaveRoom(mode: PlayExitMode, roomId: string | undefined): Promise<void> {
@@ -36,6 +40,9 @@ export async function quitPlaySession(input: {
   roomId?: string;
   searchCategory?: string | null;
   quizCategoryId?: string | null;
+  /** Skip leave RPC when the match is already completed on the server. */
+  skipRoomLeave?: boolean;
+  destination?: "hub" | "category";
 }): Promise<PlayExitTarget> {
   const categoryId = resolvePlayExitCategory({
     searchCategory: input.searchCategory,
@@ -48,13 +55,19 @@ export async function quitPlaySession(input: {
   clearQuizRun(input.persistScope);
 
   try {
-    await leaveRoom(input.mode, input.roomId);
+    if (!input.skipRoomLeave) {
+      await leaveRoom(input.mode, input.roomId);
+    }
   } catch (err) {
     const message = err instanceof Error ? err.message : "Could not close the remote session";
     toast.error(`${message}. Leaving this device anyway.`);
   }
 
-  const target = resolvePlayExitTarget({ mode: input.mode, categoryId });
+  const target = resolveRoomQuitTarget({
+    mode: input.mode,
+    categoryId,
+    destination: input.destination ?? "hub",
+  });
   if (categoryId) rememberPlayExitOrigin({ categoryId, mode: input.mode });
   else clearPlayExitOrigin();
   return target;

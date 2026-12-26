@@ -77,9 +77,11 @@ export function PvpMatchScreen({
       roomId,
       searchCategory: category,
       quizCategoryId: set?.categoryId,
+      skipRoomLeave: roomCompleted,
+      destination: "hub",
     });
     await navigate({ ...target, replace: true });
-  }, [category, navigate, roomId, set?.categoryId, set?.id]);
+  }, [category, navigate, roomCompleted, roomId, set?.categoryId, set?.id]);
 
   useEffect(() => {
     const categoryId = resolvePlayExitCategory({
@@ -90,9 +92,14 @@ export function PvpMatchScreen({
     if (categoryId) rememberPlayExitOrigin({ categoryId, mode: "pvp" });
   }, [category, set?.categoryId]);
 
+  const exitGuardActive =
+    Boolean(state && roomId && !youLeft) &&
+    ((state.room.status === "playing" && quizStatus !== "active") ||
+      state.room.status === "completed");
+
   useGameExitGuard({
-    when: state?.room.status === "playing" && quizStatus !== "active",
-    onQuit: () => void quitMatch(),
+    when: exitGuardActive,
+    onQuit: quitMatch,
     handlesNavigation: true,
   });
 

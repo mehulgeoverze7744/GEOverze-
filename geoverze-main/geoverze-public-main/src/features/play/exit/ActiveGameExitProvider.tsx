@@ -1,4 +1,4 @@
-import { useBlocker } from "@tanstack/react-router";
+import { useBlocker, useRouterState } from "@tanstack/react-router";
 import {
   createContext,
   useCallback,
@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { GameExitConfirmDialog } from "./GameExitConfirmDialog";
+import { isPlayExitDestination } from "./playExitOrigin";
 import { isAllowedPlayFlowNavigation } from "./playExitNavigation";
 
 export type GameExitGuard = {
@@ -72,14 +73,17 @@ export function ActiveGameExitProvider({ children }: { children: ReactNode }) {
   const guardRef = useRef<GameExitGuard | null>(null);
   const afterQuitRef = useRef<(() => void | Promise<void>) | null>(null);
   const quittingRef = useRef(false);
+  const exitingSessionRef = useRef(false);
   const blockerProceedRef = useRef<(() => void) | null>(null);
   const blockerResetRef = useRef<(() => void) | null>(null);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [quitting, setQuitting] = useState(false);
+  const [sessionExiting, setSessionExiting] = useState(false);
   const [guardVersion, setGuardVersion] = useState(0);
 
   const isGuarded = useCallback(() => {
+    if (exitingSessionRef.current || quittingRef.current) return false;
     const guard = guardRef.current;
     return Boolean(guard?.isActive());
   }, []);
@@ -101,44 +105,70 @@ export function ActiveGameExitProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const handleStay = useCallback(() => {
-    if (quittingRef.current) return;
+    if (quittingRef.current || exitingSessionRef.current) return;
     blockerResetRef.current?.();
     closeDialog();
   }, [closeDialog]);
 
+  const clearGuard = useCallback(() => {
+    guardRef.current = null;
+    setGuardVersion((v) => v + 1);
+  }, []);
+
+  const beginSessionExit = useCallback(() => {
+    exitingSessionRef.current = true;
+    setSessionExiting(true);
+    setDialogOpen(false);
+    clearGuard();
+  }, [clearGuard]);
+
   const runQuit = useCallback(async () => {
-    if (quittingRef.current) return;
+    if (quittingRef.current || exitingSessionRef.current) return;
     quittingRef.current = true;
     setQuitting(true);
+    setDialogOpen(false);
+
     const proceed = blockerProceedRef.current;
     const resetBlocker = blockerResetRef.current;
     const after = afterQuitRef.current;
-    const handlesNavigation = Boolean(guardRef.current?.handlesNavigation);
+    const guard = guardRef.current;
+    const handlesNavigation = Boolean(guard?.handlesNavigation);
     afterQuitRef.current = null;
     blockerProceedRef.current = null;
     blockerResetRef.current = null;
+
+    beginSessionExit();
+
     try {
-      const guard = guardRef.current;
       if (guard?.isActive()) {
         await guard.onQuit();
+      } else {
+        await after?.();
       }
+
       if (handlesNavigation) {
-        // Cancel the blocked history change so onQuit's category navigation wins.
         resetBlocker?.();
       } else if (proceed) {
         proceed();
-      } else {
-        await after?.();
       }
     } finally {
       quittingRef.current = false;
       setQuitting(false);
+      exitingSessionRef.current = false;
+      setSessionExiting(false);
     }
-    closeDialog();
-  }, [closeDialog]);
+  }, [beginSessionExit]);
+
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useEffect(() => {
+    if (!isPlayExitDestination(pathname)) return;
+    exitingSessionRef.current = false;
+    setSessionExiting(false);
+  }, [pathname]);
 
   const requestExit = useCallback(
     (afterQuit?: () => void | Promise<void>) => {
+      if (exitingSessionRef.current || quittingRef.current) return;
       if (!isGuarded()) {
         void (async () => {
           await afterQuit?.();
@@ -154,23 +184,25 @@ export function ActiveGameExitProvider({ children }: { children: ReactNode }) {
   const guardActive = isGuarded();
 
   const blocker = useBlocker({
-    disabled: !guardActive,
+    disabled: !guardActive || sessionExiting,
     withResolver: true,
-    enableBeforeUnload: guardActive,
+    enableBeforeUnload: guardActive && !sessionExiting,
     shouldBlockFn: ({ current, next }) => {
-      if (quittingRef.current) return false;
+      if (quittingRef.current || exitingSessionRef.current) return false;
       if (!guardRef.current?.isActive()) return false;
+      if (isPlayExitDestination(next.pathname)) return false;
       if (isAllowedPlayFlowNavigation(current.pathname, next.pathname)) return false;
       return current.pathname !== next.pathname;
     },
   });
 
   useEffect(() => {
+    if (quittingRef.current || exitingSessionRef.current) return;
     if (blocker.status !== "blocked") return;
     blockerProceedRef.current = blocker.proceed;
     blockerResetRef.current = blocker.reset;
     setDialogOpen(true);
-  }, [blocker.status, blocker.proceed, blocker.reset]);
+  }, [blocker.status, blocker.proceed, blocker.reset, sessionExiting]);
 
   const value = useMemo(
     () => ({

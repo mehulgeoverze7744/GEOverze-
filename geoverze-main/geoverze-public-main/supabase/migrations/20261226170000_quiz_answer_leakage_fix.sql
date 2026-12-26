@@ -19,17 +19,16 @@ where type = 'image'
 -- B: named flag in prompt while clue flag matches the correct option glyph.
 update public.quiz_questions qq
 set media = null
-from lateral (
-  select opt->>'glyph' as glyph
-  from jsonb_array_elements(qq.options) opt
-  where opt->>'id' = qq.answer_id
-  limit 1
-) correct
 where qq.type = 'image'
   and qq.media is not null
   and (qq.media->>'kind') = 'flag'
-  and correct.glyph is not null
-  and correct.glyph = qq.media->>'glyph';
+  and exists (
+    select 1
+    from jsonb_array_elements(qq.options) opt
+    where opt->>'id' = qq.answer_id
+      and coalesce(opt->>'glyph', '') <> ''
+      and opt->>'glyph' = qq.media->>'glyph'
+  );
 
 -- A: country identification with flag tiles → single choice (text labels only).
 update public.quiz_questions

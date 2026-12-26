@@ -70,6 +70,7 @@ export function LibraryFashionHome() {
             <ArrowRight className="ml-2 h-4 w-4" strokeWidth={1.8} aria-hidden />
           </Link>
         </SectionContainer>
+        <div className="library-fashion-hero__fade" aria-hidden />
       </header>
 
       <div className="library-fashion-plate library-fashion-plate--ready">

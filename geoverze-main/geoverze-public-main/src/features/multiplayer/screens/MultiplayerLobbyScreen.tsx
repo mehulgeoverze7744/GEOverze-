@@ -289,7 +289,7 @@ export function MultiplayerLobbyScreen({
                   variant="ghost"
                   size="md"
                   className="mt-3 w-full"
-                  onClick={() => requestExit(() => void onConfirmLeave())}
+                  onClick={() => requestExit()}
                 >
                   Leave room
                 </GeoButton>
