@@ -53,18 +53,31 @@ export function PlanCardStack({
   }, [featuredIndex]);
 
   const measure = useCallback(() => {
+    const stack = stackRef.current;
+    if (!stack || cardRefs.current.length === 0) return;
+
+    const itemWidthPx = Math.min(
+      Math.max(0, stack.clientWidth - 56),
+      Math.round(20.5 * 16),
+    );
+
     const next = Math.round(
       Math.max(
         0,
         ...cardRefs.current.map((node) => {
+          const action = node?.querySelector<HTMLElement>(".pricing-plan-card-action");
           const card = node?.querySelector<HTMLElement>(".pricing-plan-card");
           if (!node || !card) return 0;
 
           const previousItemHeight = node.style.height;
+          const previousItemWidth = node.style.width;
+          const previousActionHeight = action?.style.height ?? "";
           const previousCardHeight = card.style.height;
           const previousCardMinHeight = card.style.minHeight;
 
+          if (itemWidthPx > 0) node.style.width = `${itemWidthPx}px`;
           node.style.height = "auto";
+          if (action) action.style.height = "auto";
           card.style.setProperty("height", "auto", "important");
           card.style.setProperty("min-height", "0", "important");
           card.style.setProperty("max-height", "none", "important");
@@ -84,6 +97,14 @@ export function PlanCardStack({
           });
 
           node.style.height = previousItemHeight;
+          if (itemWidthPx > 0) {
+            if (previousItemWidth) node.style.width = previousItemWidth;
+            else node.style.removeProperty("width");
+          }
+          if (action) {
+            if (previousActionHeight) action.style.height = previousActionHeight;
+            else action.style.removeProperty("height");
+          }
           if (previousCardHeight) card.style.height = previousCardHeight;
           else card.style.removeProperty("height");
           if (previousCardMinHeight) card.style.minHeight = previousCardMinHeight;

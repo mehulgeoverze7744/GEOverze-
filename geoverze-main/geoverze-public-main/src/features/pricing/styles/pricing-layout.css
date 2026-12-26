@@ -320,6 +320,7 @@
     left: 50%;
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     width: min(calc(100% - 3.5rem), 20.5rem);
     height: auto;
     max-height: none;
@@ -345,14 +346,24 @@
     pointer-events: none;
   }
 
+  .pricing-card-stack__item .pricing-plan-card-action {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    min-height: 100%;
+    height: 100%;
+  }
+
   .pricing-card-stack .pricing-plan-card {
     box-sizing: border-box;
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
     width: 100%;
-    height: auto;
-    min-height: 0;
+    height: 100%;
+    min-height: 100%;
     max-height: none;
     padding: 1.6rem 1.45rem 1.4rem !important;
     border-radius: 1.15rem;
@@ -392,10 +403,11 @@
 
   .pricing-card-stack .pricing-plan-card__features {
     display: flex;
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     flex-direction: column;
     gap: 0.72rem;
     margin-top: 1.2rem !important;
+    min-height: 0;
   }
 
   .pricing-card-stack .pricing-plan-card__features > :not([hidden]) ~ :not([hidden]) {
@@ -409,16 +421,18 @@
   }
 
   .pricing-card-stack .pricing-plan-card__spacer {
-    flex: 0 0 auto;
+    flex: 1 1 auto;
     min-height: 0;
     margin-top: 1.15rem !important;
   }
 
   .pricing-card-stack .pricing-plan-card__cta {
+    display: flex;
     flex-shrink: 0;
-    justify-content: flex-start;
+    flex-direction: column;
+    justify-content: flex-end;
     gap: 0.4rem;
-    margin-top: auto;
+    margin-top: 0;
     min-height: 3.9rem;
   }
 
