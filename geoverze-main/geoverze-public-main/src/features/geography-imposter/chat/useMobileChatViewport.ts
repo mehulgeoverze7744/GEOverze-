@@ -42,6 +42,9 @@ export function useMobileChatViewport(enabled: boolean) {
   const onInputFocus = () => {
     inputFocused.current = true;
     lockedScrollY.current = window.scrollY;
+    const y = lockedScrollY.current;
+    requestAnimationFrame(() => restoreWindowScrollY(y));
+    requestAnimationFrame(() => requestAnimationFrame(() => restoreWindowScrollY(y)));
   };
 
   const onInputBlur = () => {

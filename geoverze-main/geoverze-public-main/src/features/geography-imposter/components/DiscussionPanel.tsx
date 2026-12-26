@@ -16,7 +16,7 @@ export function DiscussionPanel({ room, participants, chat, myUserId }: Discussi
   const countdown = useCountdown(room.phase_deadline);
 
   return (
-    <div className="flex min-h-0 max-h-[min(58dvh,32rem)] flex-col gap-3 overflow-hidden sm:max-h-[min(68vh,40rem)] lg:max-h-none">
+    <div className="flex min-h-0 max-h-[min(58dvh,32rem)] flex-col gap-3 overflow-hidden overscroll-y-contain sm:max-h-[min(68vh,40rem)] lg:max-h-none">
       {/* Timer bar */}
       <div className={geosusCard("flex shrink-0 items-center justify-between px-4 py-2.5")}>
         <div className={`flex items-center gap-2 text-[0.82rem] font-semibold ${geosus.text}`}>

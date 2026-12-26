@@ -43,9 +43,11 @@ export function lockWindowScrollY(): number {
 }
 
 export function restoreWindowScrollY(y: number): void {
-  requestAnimationFrame(() => {
+  const apply = () => {
     if (Math.abs(window.scrollY - y) > 1) {
-      window.scrollTo({ top: y, left: 0, behavior: "instant" });
+      window.scrollTo({ top: y, left: 0 });
     }
-  });
+  };
+  apply();
+  requestAnimationFrame(apply);
 }

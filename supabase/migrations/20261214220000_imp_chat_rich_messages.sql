@@ -361,3 +361,5 @@ $$;
 
 revoke all on function public.build_imp_room_state(uuid) from public, anon;
 grant execute on function public.build_imp_room_state(uuid) to authenticated;
+
+notify pgrst, 'reload schema';

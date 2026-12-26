@@ -27,6 +27,7 @@ import {
   scrollListToBottom,
   scrollListToChild,
 } from "../chat/chatScrollUtils";
+import { shouldAutoScrollChatOnUpdate } from "../chat/chatScrollPolicy";
 import { useMobileChatViewport } from "../chat/useMobileChatViewport";
 import { sendImpMessage } from "../data/impRoomApi";
 import type { ImpChatMessage, ImpParticipant } from "../types";
@@ -76,7 +77,15 @@ export function ImpDiscussionChat({
     const el = listRef.current;
     if (!el) return;
     const grew = chat.length > lastChatLenRef.current;
-    if (!grew && !stickToBottomRef.current) return;
+    const lastMessage = chat.length > 0 ? chat[chat.length - 1] : undefined;
+    const shouldScroll = shouldAutoScrollChatOnUpdate({
+      messageCountGrew: grew,
+      stickToBottom: stickToBottomRef.current,
+      lastMessageUserId: lastMessage?.user_id,
+      myUserId,
+    });
+    lastChatLenRef.current = chat.length;
+    if (!shouldScroll) return;
 
     const scrollY = lockWindowScrollY();
     const run = () => {
@@ -85,8 +94,8 @@ export function ImpDiscussionChat({
     };
     run();
     requestAnimationFrame(run);
-    lastChatLenRef.current = chat.length;
-  }, [chat]);
+    requestAnimationFrame(() => restoreWindowScrollY(scrollY));
+  }, [chat, myUserId]);
 
   const getName = useCallback(
     (uid: string) => participants.find((p) => p.user_id === uid)?.display_name ?? "Unknown",
@@ -237,7 +246,7 @@ export function ImpDiscussionChat({
         role="log"
         aria-live="polite"
         aria-label="Discussion messages"
-        className="imp-chat-message-list min-h-[10rem] flex-1 space-y-2 overflow-y-auto overscroll-contain rounded-xl border border-[#E5E7EB] bg-white p-3 touch-pan-y"
+        className="imp-chat-message-list min-h-[10rem] flex-1 space-y-2 overflow-y-auto overscroll-y-contain [overflow-anchor:none] rounded-xl border border-[#E5E7EB] bg-white p-3 touch-pan-y"
         onScroll={(event) => {
           const el = event.currentTarget;
           stickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 56;
