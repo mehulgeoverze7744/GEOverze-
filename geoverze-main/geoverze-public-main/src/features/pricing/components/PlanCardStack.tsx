@@ -10,7 +10,8 @@ const SCALE_STEP = 0.04;
 const SWIPE_THRESHOLD = 40;
 const AXIS_LOCK = 10;
 const MIN_STACK_CARD_HEIGHT = 80;
-const MAX_STACK_CARD_HEIGHT = 920;
+/** Stack cards use natural content height — no viewport-based cap (long phones). */
+const STACK_HEIGHT_PAD = 24;
 
 function signedOffset(index: number, active: number, count: number) {
   let delta = index - active;
@@ -93,7 +94,7 @@ export function PlanCardStack({
         }),
       ),
     );
-    if (next < MIN_STACK_CARD_HEIGHT || next > MAX_STACK_CARD_HEIGHT) return;
+    if (next < MIN_STACK_CARD_HEIGHT) return;
     setCardHeight((current) => (current === next ? current : next));
   }, []);
 
@@ -102,9 +103,16 @@ export function PlanCardStack({
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     for (const node of cardRefs.current) {
-      if (node) observer.observe(node);
+      if (!node) continue;
+      observer.observe(node);
+      const card = node.querySelector(".pricing-plan-card");
+      if (card) observer.observe(card);
     }
-    return () => observer.disconnect();
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, [measure, cycle, plans]);
 
   const goTo = useCallback(
@@ -166,7 +174,7 @@ export function PlanCardStack({
     else if (dx >= SWIPE_THRESHOLD) goTo(active - 1);
   };
 
-  const stackHeight = cardHeight > 0 ? cardHeight + 20 : undefined;
+  const stackHeight = cardHeight > 0 ? cardHeight + STACK_HEIGHT_PAD : undefined;
 
   return (
     <div
