@@ -18,7 +18,7 @@ import { selectIsSignedIn, useAuthStore } from "@/stores/authStore";
 import {
   GSTORE_MENU_ACCOUNT,
   GSTORE_MENU_ACCOUNT_LINKS,
-  GSTORE_MENU_GGAMING,
+  GSTORE_MENU_GAMING,
   GSTORE_MENU_LOGIN,
   GSTORE_MENU_LOGIN_REDIRECT,
   GSTORE_MENU_SHOP_LINKS,
@@ -82,13 +82,13 @@ export function StorefrontMenuDrawer({ open, onOpenChange }: StorefrontMenuDrawe
             Gstore account and shopping navigation
           </SheetDescription>
           <Link
-            to={GSTORE_MENU_GGAMING}
+            to={GSTORE_MENU_GAMING}
             onClick={close}
             className="gstore-menu-drawer__top-cta"
-            aria-label="Go to Ggaming"
+            aria-label="Go to Gaming"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
-            Go to Ggaming
+            Go to Gaming
           </Link>
         </SheetHeader>
 

@@ -27,7 +27,7 @@ const RUN_MODE: Record<string, QuizMode> = {
 
 /** /play/lobby — the pre-game room: roster, rules, ready state and countdown. */
 export function LobbyScreen() {
-  const { mode, quiz } = useSearch({ from: "/ggaming/lobby" });
+  const { mode, quiz } = useSearch({ from: "/gaming/lobby" });
   const navigate = useNavigate();
   const resolvedMode = mode ?? "solo";
   const { quizzes, loading: catalogLoading, error: catalogError } = usePublishedQuizzes();
@@ -56,7 +56,7 @@ export function LobbyScreen() {
 
   useEffect(() => {
     if (modeMeta?.comingSoon) {
-      void navigate({ to: "/ggaming" });
+      void navigate({ to: "/gaming" });
     }
   }, [modeMeta?.comingSoon, navigate]);
 
@@ -65,10 +65,10 @@ export function LobbyScreen() {
     startRun(set.id, RUN_MODE[resolvedMode] ?? "solo");
     const target =
       resolvedMode === "pvp"
-        ? "/ggaming/quiz/pvp"
+        ? "/gaming/quiz/pvp"
         : resolvedMode === "multiplayer"
-          ? "/ggaming/quiz/multiplayer"
-          : "/ggaming/quiz/solo";
+          ? "/gaming/quiz/multiplayer"
+          : "/gaming/quiz/solo";
     navigate({ to: target, search: { quiz: set.id } });
   };
 
@@ -119,7 +119,7 @@ export function LobbyScreen() {
               "No published quizzes are available for this mode yet. Pick a quiz from the catalog."}
           </p>
           <GeoButton asChild variant="solid" size="md">
-            <Link to="/ggaming/search" search={{ q: undefined, category: undefined }}>
+            <Link to="/gaming/search" search={{ q: undefined, category: undefined }}>
               Browse quizzes
             </Link>
           </GeoButton>
@@ -136,7 +136,7 @@ export function LobbyScreen() {
       >
         <AnimatedSection className="min-w-0">
           <Link
-            to="/ggaming/modes"
+            to="/gaming/modes"
             className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-bronze hover:text-bronze-glow"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden />
@@ -245,7 +245,7 @@ export function LobbyScreen() {
                   Start now
                 </GeoButton>
                 <GeoButton asChild variant="ghost" size="md" className="mt-3 w-full">
-                  <Link to="/ggaming/quiz" search={{ quiz: set.id }}>
+                  <Link to="/gaming/quiz" search={{ quiz: set.id }}>
                     Change quiz
                   </Link>
                 </GeoButton>

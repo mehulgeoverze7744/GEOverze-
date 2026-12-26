@@ -1,5 +1,15 @@
 {
-  "redirects": [
+  "redirects": [,
+    {
+      "source": "/ggaming",
+      "destination": "/gaming",
+      "permanent": true
+    },
+    {
+      "source": "/ggaming/:path*",
+      "destination": "/gaming/:path*",
+      "permanent": true
+    }
     {
       "source": "/geostore",
       "destination": "/gstore",

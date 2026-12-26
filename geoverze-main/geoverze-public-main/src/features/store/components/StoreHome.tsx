@@ -67,7 +67,7 @@ export function StoreHome() {
             creditHistoryLink={
               signedIn ? (
                 <Link
-                  to="/ggaming/credit-history"
+                  to="/gaming/credit-history"
                   className="inline-block text-[0.55rem] uppercase tracking-[0.16em] text-bronze transition-colors motion-fast hover:text-bronze-glow"
                 >
                   Credit history

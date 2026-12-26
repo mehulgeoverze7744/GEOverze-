@@ -6,5 +6,5 @@ export function isLeaderboardAvailable() {
 }
 
 export function isLeaderboardPath(to: string | undefined | null) {
-  return to === "/leaderboard" || to === "/ggaming/leaderboard";
+  return to === "/leaderboard" || to === "/gaming/leaderboard";
 }

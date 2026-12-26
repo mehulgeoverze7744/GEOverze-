@@ -86,7 +86,7 @@ function gameTypeHeroSlide(typeId: string, title: string): FeaturedHeroSlide {
   };
 }
 
-/** Ggaming hero — fixed five covers, independent of discovery rails. */
+/** Gaming hero — fixed five covers, independent of discovery rails. */
 export function buildFeaturedHeroSlides(catalog: readonly Quiz[]): FeaturedHeroSlide[] {
   return [
     catalogHeroSlide("q-flag-blitz", "Flag Blitz", catalog),

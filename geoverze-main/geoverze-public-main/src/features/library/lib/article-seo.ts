@@ -1,8 +1,10 @@
-import { site } from "@/config/site";
-
 import { articleCardImageSrc } from "@/features/library/data/article-card-images";
 
+import { blogPostingJsonLd, buildPageHead } from "@/lib/seo";
+
 import type { ArticleCatalogueMeta } from "../data/fetchPublishedArticles";
+
+import { site } from "@/config/site";
 
 const SITE_ORIGIN = site.url;
 
@@ -10,47 +12,32 @@ const SITE_ORIGIN = site.url;
 export function buildArticleRouteHead(meta: ArticleCatalogueMeta | null | undefined) {
   if (!meta) {
     return {
-      meta: [{ title: "Entry not found — Glibrary" }, { name: "robots", content: "noindex" }],
+      meta: [{ title: "Entry not found — Glibrary | GVRZE" }, { name: "robots", content: "noindex" }],
     };
   }
 
-  const pageTitle = `${meta.title} — Glibrary`;
-  const canonical = `${SITE_ORIGIN}/glibrary/article/${meta.slug}`;
+  const pageTitle = `${meta.title} — Glibrary | GVRZE`;
+  const pathname = `/glibrary/article/${meta.slug}`;
+  const canonical = `${SITE_ORIGIN}${pathname}`;
   const ogImage = articleCardImageSrc(meta.slug);
   const ogImageAbsolute = ogImage ? `${SITE_ORIGIN}${ogImage}` : undefined;
 
-  return {
-    meta: [
-      { title: pageTitle },
-      { name: "description", content: meta.dek },
-      { property: "og:title", content: pageTitle },
-      { property: "og:description", content: meta.dek },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: canonical },
-      ...(ogImageAbsolute
-        ? [
-            { property: "og:image", content: ogImageAbsolute },
-            { name: "twitter:image", content: ogImageAbsolute },
-          ]
-        : []),
-    ],
-    links: [{ rel: "canonical", href: canonical }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Article",
-          headline: meta.title,
-          description: meta.dek,
-          url: canonical,
-          image: ogImageAbsolute ? [ogImageAbsolute] : undefined,
-          author: { "@type": "Organization", name: "GVRZE Studio" },
-          publisher: { "@type": "Organization", name: "GVRZE" },
-          mainEntityOfPage: canonical,
-        }),
-      },
-    ],
-  };
+  const head = buildPageHead({
+    title: pageTitle,
+    description: meta.dek,
+    pathname,
+    ogType: "article",
+    ogImage: ogImageAbsolute,
+    twitterImage: ogImageAbsolute,
+    jsonLd: blogPostingJsonLd({
+      headline: meta.title,
+      description: meta.dek,
+      url: canonical,
+      image: ogImageAbsolute,
+      datePublished: meta.publishedAt ?? undefined,
+      dateModified: meta.updatedAt ?? meta.publishedAt ?? undefined,
+    }),
+  });
+
+  return head;
 }

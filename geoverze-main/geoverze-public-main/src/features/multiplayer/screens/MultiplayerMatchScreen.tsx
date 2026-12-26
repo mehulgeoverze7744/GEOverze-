@@ -222,7 +222,7 @@ export function MultiplayerMatchScreen({
               {error ?? "This match could not be loaded."}
             </p>
             <GeoButton variant="solid" size="md" className="mt-6" asChild>
-              <Link to="/ggaming/multiplayer">Back to multiplayer</Link>
+              <Link to="/gaming/multiplayer">Back to multiplayer</Link>
             </GeoButton>
           </div>
         </SectionContainer>
@@ -263,7 +263,7 @@ export function MultiplayerMatchScreen({
           />
           <div className="mx-auto mt-6 max-w-lg">
             <GeoButton variant="solid" size="md" className="w-full" asChild>
-              <Link to="/ggaming/multiplayer">Back to multiplayer</Link>
+              <Link to="/gaming/multiplayer">Back to multiplayer</Link>
             </GeoButton>
           </div>
         </SectionContainer>

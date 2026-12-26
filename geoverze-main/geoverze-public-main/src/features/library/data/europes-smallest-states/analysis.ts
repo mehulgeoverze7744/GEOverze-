@@ -253,8 +253,8 @@ export const EUROPE_MICROSTATES_ANALYSIS: readonly ArticleBlock[] = [
       },
       {
         label: "Test your geography knowledge",
-        href: "/ggaming/quiz",
-        description: "Practice Countries and related topics in Ggaming.",
+        href: "/gaming/quiz",
+        description: "Practice Countries and related topics in Gaming.",
       },
     ],
   },

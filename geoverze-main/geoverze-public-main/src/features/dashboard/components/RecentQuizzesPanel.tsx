@@ -63,7 +63,7 @@ export function RecentQuizzesPanel({ className }: { className?: string }) {
             return (
               <li key={entry.id}>
                 <Link
-                  to="/ggaming/quiz"
+                  to="/gaming/quiz"
                   search={{ quiz: entry.quizId }}
                   className="dashboard-history-row group"
                 >

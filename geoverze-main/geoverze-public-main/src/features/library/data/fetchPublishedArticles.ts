@@ -33,6 +33,8 @@ export type ArticleCatalogueMeta = {
   slug: string;
   title: string;
   dek: string;
+  publishedAt?: string | null;
+  updatedAt?: string | null;
 };
 
 /** Catalogue metadata for article route head — uses library_catalogue_resources only. */
@@ -41,7 +43,7 @@ export async function fetchArticleCatalogueMeta(
 ): Promise<ArticleCatalogueMeta | null> {
   const { data, error } = await supabase
     .from(LIBRARY_CATALOGUE)
-    .select("slug, title, dek")
+    .select("slug, title, dek, published_at, updated_at")
     .eq("slug", slug)
     .maybeSingle();
 
@@ -51,13 +53,23 @@ export async function fetchArticleCatalogueMeta(
 
   if (!data?.slug || !data.title) {
     const fixture = fashionFixtureBySlug(slug);
-    return fixture ? { slug: fixture.slug, title: fixture.title, dek: fixture.dek } : null;
+    return fixture
+      ? {
+          slug: fixture.slug,
+          title: fixture.title,
+          dek: fixture.dek,
+          publishedAt: fixture.publishedAt ?? null,
+          updatedAt: fixture.publishedAt ?? null,
+        }
+      : null;
   }
 
   return {
     slug: data.slug,
     title: data.title,
     dek: data.dek ?? "",
+    publishedAt: data.published_at ?? null,
+    updatedAt: data.updated_at ?? data.published_at ?? null,
   };
 }
 

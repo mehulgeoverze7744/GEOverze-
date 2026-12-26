@@ -1,26 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AboutPage } from "@/features/marketing";
+import { buildPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About — GVRZE" },
-      {
-        name: "description",
-        content:
-          "GVRZE is a cinematic geography platform built to make learning the planet feel like exploring it.",
-      },
-      { property: "og:title", content: "About — GVRZE" },
-      {
-        property: "og:description",
-        content: "Why GVRZE exists and the principles behind its design.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://gvrze.com/about" },
-    ],
-    links: [{ rel: "canonical", href: "https://gvrze.com/about" }],
-  }),
+  head: () =>
+    buildPageHead({
+      title: "About GVRZE — Gaming, Streetwear & Geography Culture",
+      description:
+        "Learn about GVRZE, the independent brand behind GVRZE gaming, GVRZE streetwear and the Glibrary — built to make exploring Earth feel cinematic.",
+      pathname: "/about",
+    }),
   component: AboutPage,
 });

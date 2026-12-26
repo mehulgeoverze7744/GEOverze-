@@ -12,14 +12,14 @@ export function ModesPage() {
   const select = (mode: GameMode) => {
     if (mode.comingSoon) return;
     if (mode.id === "pvp") {
-      navigate({ to: "/ggaming/pvp" });
+      navigate({ to: "/gaming/pvp" });
       return;
     }
     if (mode.id === "multiplayer") {
-      navigate({ to: "/ggaming/multiplayer" });
+      navigate({ to: "/gaming/multiplayer" });
       return;
     }
-    navigate({ to: "/ggaming/lobby", search: { mode: mode.id, quiz: undefined } });
+    navigate({ to: "/gaming/lobby", search: { mode: mode.id, quiz: undefined } });
   };
 
   return (

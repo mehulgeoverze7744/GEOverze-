@@ -39,7 +39,7 @@ export type NavItem = {
 
 export const mainNav: NavItem[] = [
   { label: "Home", to: "/" },
-  { label: "Ggaming", to: "/ggaming" },
+  { label: "Gaming", to: "/gaming" },
   { label: "Gstore", to: "/gstore" },
   { label: "Community", to: "/community" },
   { label: "Glibrary", to: "/glibrary" },
@@ -50,7 +50,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
   {
     title: "Quicklinks",
     items: [
-      { label: "Ggaming", to: "/ggaming" },
+      { label: "Gaming", to: "/gaming" },
       { label: "Glibrary", to: "/glibrary" },
       { label: "Gstore", to: "/gstore" },
       { label: "Community", to: "/community" },

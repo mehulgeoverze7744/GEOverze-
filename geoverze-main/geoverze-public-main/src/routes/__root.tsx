@@ -23,6 +23,7 @@ import { RewardUnlockPopupHost } from "@/features/rewards/hooks/useRewardUnlockP
 
 import { NotFoundPage } from "@/features/errors";
 import { site } from "@/config/site";
+import { jsonLdScript, organizationJsonLd } from "@/lib/seo";
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   const router = useRouter();
@@ -65,16 +66,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: `${site.name} — ${site.slogan}. ${site.tagline}.` },
-      {
-        name: "description",
-        content: site.description,
-      },
       { name: "author", content: site.name },
-      { property: "og:site_name", content: site.name },
-      { property: "og:url", content: site.url },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
       { name: "color-scheme", content: "light" },
       { name: "theme-color", content: "#f5f6f8" },
       {
@@ -93,7 +85,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         as: "image",
         type: "image/png",
       },
-      { rel: "canonical", href: site.url },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", sizes: "any" },
       { rel: "icon", href: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
@@ -104,19 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
       },
     ],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          name: site.name,
-          slogan: `${site.slogan}. ${site.tagline}.`,
-          url: site.url,
-          description: site.description,
-        }),
-      },
-    ],
+    scripts: [jsonLdScript(organizationJsonLd())],
   }),
   shellComponent: RootShell,
   component: RootComponent,

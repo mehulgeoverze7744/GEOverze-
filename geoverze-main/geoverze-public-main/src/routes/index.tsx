@@ -1,27 +1,29 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { HomePage } from "@/features/marketing";
+import {
+  BRAND_OG_IMAGE,
+  HOME_DESCRIPTION,
+  HOME_OG_DESCRIPTION,
+  HOME_TITLE,
+  HOME_TWITTER_DESCRIPTION,
+  buildPageHead,
+  websiteJsonLd,
+} from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "GVRZE — Discover Earth Like Never Before" },
-      {
-        name: "description",
-        content:
-          "Explore countries, flags, capitals, maps, cultures and landmarks through beautifully designed interactive experiences, quizzes, challenges and a global community.",
-      },
-      { property: "og:title", content: "GVRZE — Discover Earth Like Never Before" },
-      {
-        property: "og:description",
-        content:
-          "An interactive 3D geography universe: explore, learn and compete your way across the planet.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://gvrze.com/" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://gvrze.com/" }],
-  }),
+  head: () =>
+    buildPageHead({
+      title: HOME_TITLE,
+      description: HOME_DESCRIPTION,
+      pathname: "/",
+      ogTitle: HOME_TITLE,
+      ogDescription: HOME_OG_DESCRIPTION,
+      twitterTitle: HOME_TITLE,
+      twitterDescription: HOME_TWITTER_DESCRIPTION,
+      ogImage: BRAND_OG_IMAGE,
+      twitterImage: BRAND_OG_IMAGE,
+      jsonLd: websiteJsonLd(),
+    }),
   component: HomePage,
 });

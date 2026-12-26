@@ -2,19 +2,19 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = path.join(process.cwd(), "src");
-const skip = new Set(["routeTree.gen.ts", "ggamingPaths.ts", "play.tsx", "play.$.tsx"]);
+const skip = new Set(["routeTree.gen.ts", "gamingPaths.ts", "play.tsx", "play.$.tsx"]);
 
 const pathFixes = [
-  [/to="\/play"/g, 'to="/ggaming"'],
-  [/to='\/play'/g, "to='/ggaming'"],
-  [/to: nav\?\.to \?\? "\/play"/g, 'to: nav?.to ?? "/ggaming"'],
-  [/to: "\/play"/g, 'to: "/ggaming"'],
-  [/\| "\/play"/g, '| "/ggaming"'],
+  [/to="\/play"/g, 'to="/gaming"'],
+  [/to='\/play'/g, "to='/gaming'"],
+  [/to: nav\?\.to \?\? "\/play"/g, 'to: nav?.to ?? "/gaming"'],
+  [/to: "\/play"/g, 'to: "/gaming"'],
+  [/\| "\/play"/g, '| "/gaming"'],
 ];
 
 const brandFixes = [
-  [/Let's Play/g, "Ggaming"],
-  [/Let’s Play/g, "Ggaming"],
+  [/Let's Play/g, "Gaming"],
+  [/Let’s Play/g, "Gaming"],
   [/LET'S PLAY/g, "GGAMING"],
 ];
 
@@ -29,7 +29,7 @@ function walk(dir) {
       const orig = c;
       for (const [re, rep] of pathFixes) c = c.replace(re, rep);
       for (const [re, rep] of brandFixes) {
-        if (p.includes(`${path.sep}features${path.sep}play${path.sep}lib${path.sep}ggamingPaths`)) continue;
+        if (p.includes(`${path.sep}features${path.sep}play${path.sep}lib${path.sep}gamingPaths`)) continue;
         c = c.replace(re, rep);
       }
       if (c !== orig) fs.writeFileSync(p, c);

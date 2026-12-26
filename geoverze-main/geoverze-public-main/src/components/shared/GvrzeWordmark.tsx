@@ -7,7 +7,7 @@ export const GVRZE_WORDMARK_HEIGHT = 85;
 
 export function GvrzeWordmark({
   className,
-  alt = "GVRZE",
+  alt = "GVRZE official logo",
   decorative = false,
   fetchPriority,
 }: {

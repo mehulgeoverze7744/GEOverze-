@@ -5,12 +5,12 @@ import { isLeaderboardAvailable } from "@/features/leaderboard";
 import { cn } from "@/lib/utils";
 
 const ACTIONS = [
-  { id: "play", label: "Play", hint: "Start a quiz", to: "/ggaming" as const, emoji: "🌐" },
+  { id: "play", label: "Play", hint: "Start a quiz", to: "/gaming" as const, emoji: "🌐" },
   {
     id: "leaderboard",
     label: "Leaderboard",
     hint: "View rankings",
-    to: "/ggaming/leaderboard" as const,
+    to: "/gaming/leaderboard" as const,
     emoji: "🏆",
     locked: true,
   },

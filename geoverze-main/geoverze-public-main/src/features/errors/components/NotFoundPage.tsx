@@ -40,9 +40,9 @@ export function NotFoundPage() {
                     </Link>
                   </GeoButton>
                   <GeoButton asChild variant="secondary" size="lg">
-                    <Link to="/ggaming">
+                    <Link to="/gaming">
                       <Compass className="h-4 w-4" strokeWidth={1.5} />
-                      Ggaming
+                      Gaming
                     </Link>
                   </GeoButton>
                 </div>

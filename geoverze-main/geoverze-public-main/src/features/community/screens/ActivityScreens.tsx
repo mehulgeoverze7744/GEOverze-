@@ -113,7 +113,7 @@ export function ChallengesScreen() {
             </dl>
 
             <GeoButton variant="solid" size="sm" className="mt-5 w-full" asChild>
-              <Link to="/ggaming">Play now</Link>
+              <Link to="/gaming">Play now</Link>
             </GeoButton>
           </GameCard>
         ))}

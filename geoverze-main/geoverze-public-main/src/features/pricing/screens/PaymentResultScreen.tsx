@@ -98,7 +98,7 @@ const POLL_TIMEOUT_MS = 120_000;
 const EXISTING_REDIRECT_MS = 4000;
 const SUCCESS_REDIRECT_MS = 5000;
 const BILLING_PATH = "/billing";
-const EXPLORE_PATH = "/ggaming";
+const EXPLORE_PATH = "/gaming";
 
 export function PaymentResultScreen() {
   const raw = useSearch({ strict: false }) as SearchParams;

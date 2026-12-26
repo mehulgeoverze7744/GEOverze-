@@ -10,7 +10,7 @@ export function resolveRoomQuitTarget(input: {
   if (input.destination === "category") {
     return resolvePlayExitTarget({ mode: input.mode, categoryId: input.categoryId });
   }
-  if (input.mode === "pvp") return { to: "/ggaming/pvp" };
-  if (input.mode === "multiplayer") return { to: "/ggaming/multiplayer" };
+  if (input.mode === "pvp") return { to: "/gaming/pvp" };
+  if (input.mode === "multiplayer") return { to: "/gaming/multiplayer" };
   return resolvePlayExitTarget({ mode: input.mode, categoryId: input.categoryId });
 }

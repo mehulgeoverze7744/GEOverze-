@@ -1,4 +1,4 @@
-/** Category cover artwork for Ggaming category cards. */
+/** Category cover artwork for Gaming category cards. */
 export const CATEGORY_ARTWORK: Record<
   string,
   { src: string; alt: string; objectPosition: string }

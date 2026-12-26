@@ -9,13 +9,13 @@ export const Route = createFileRoute("/studio/quizzes/")({
       {
         name: "description",
         content:
-          "Build, review and manage every geography quiz set you publish into GVRZE Ggaming.",
+          "Build, review and manage every geography quiz set you publish into GVRZE Gaming.",
       },
       { property: "og:title", content: "Quizzes — GVRZE Creator Studio" },
       {
         property: "og:description",
         content:
-          "Build, review and manage every geography quiz set you publish into GVRZE Ggaming.",
+          "Build, review and manage every geography quiz set you publish into GVRZE Gaming.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

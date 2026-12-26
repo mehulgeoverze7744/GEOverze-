@@ -6,12 +6,12 @@ export type PlayExitOrigin = {
 };
 
 export type PlayExitTarget =
-  | { to: "/ggaming/search"; search: { category: string; q: undefined; difficulty: undefined } }
-  | { to: "/ggaming/pvp/create"; search: { category: string } }
-  | { to: "/ggaming/multiplayer/create"; search: { category: string } }
-  | { to: "/ggaming/pvp" }
-  | { to: "/ggaming/multiplayer" }
-  | { to: "/ggaming" };
+  | { to: "/gaming/search"; search: { category: string; q: undefined; difficulty: undefined } }
+  | { to: "/gaming/pvp/create"; search: { category: string } }
+  | { to: "/gaming/multiplayer/create"; search: { category: string } }
+  | { to: "/gaming/pvp" }
+  | { to: "/gaming/multiplayer" }
+  | { to: "/gaming" };
 
 const ORIGIN_KEY = "gvrze.play.exitOrigin";
 
@@ -90,15 +90,15 @@ export function resolvePlayExitTarget(input: {
 }): PlayExitTarget {
   const categoryId = parsePlayCategoryParam(input.categoryId);
   if (categoryId) {
-    if (input.mode === "pvp") return { to: "/ggaming/pvp/create", search: { category: categoryId } };
+    if (input.mode === "pvp") return { to: "/gaming/pvp/create", search: { category: categoryId } };
     if (input.mode === "multiplayer") {
-      return { to: "/ggaming/multiplayer/create", search: { category: categoryId } };
+      return { to: "/gaming/multiplayer/create", search: { category: categoryId } };
     }
-    return { to: "/ggaming/search", search: { category: categoryId, q: undefined, difficulty: undefined } };
+    return { to: "/gaming/search", search: { category: categoryId, q: undefined, difficulty: undefined } };
   }
-  if (input.mode === "pvp") return { to: "/ggaming/pvp" };
-  if (input.mode === "multiplayer") return { to: "/ggaming/multiplayer" };
-  return { to: "/ggaming" };
+  if (input.mode === "pvp") return { to: "/gaming/pvp" };
+  if (input.mode === "multiplayer") return { to: "/gaming/multiplayer" };
+  return { to: "/gaming" };
 }
 
 export function parseQuizPlaySearch(search: Record<string, unknown>) {
@@ -118,12 +118,12 @@ export function parseRoomPlaySearch(search: Record<string, unknown>) {
 
 export function isPlayExitDestination(pathname: string): boolean {
   return (
-    pathname === "/ggaming/search" ||
-    pathname === "/ggaming/pvp/create" ||
-    pathname === "/ggaming/multiplayer/create" ||
-    pathname === "/ggaming/pvp" ||
-    pathname === "/ggaming/multiplayer" ||
-    pathname === "/ggaming" ||
-    pathname === "/ggaming/"
+    pathname === "/gaming/search" ||
+    pathname === "/gaming/pvp/create" ||
+    pathname === "/gaming/multiplayer/create" ||
+    pathname === "/gaming/pvp" ||
+    pathname === "/gaming/multiplayer" ||
+    pathname === "/gaming" ||
+    pathname === "/gaming/"
   );
 }

@@ -19,6 +19,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CreditsRouteImport } from './routes/credits'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as GamingRouteImport } from './routes/gaming'
 import { Route as GeolibraryRouteImport } from './routes/geolibrary'
 import { Route as GeostoreRouteImport } from './routes/geostore'
 import { Route as GgamingRouteImport } from './routes/ggaming'
@@ -68,32 +69,33 @@ import { Route as CommunityMembersRouteImport } from './routes/community.members
 import { Route as CommunityNotificationsRouteImport } from './routes/community.notifications'
 import { Route as CommunitySavedRouteImport } from './routes/community.saved'
 import { Route as CommunityTopicsRouteImport } from './routes/community.topics'
+import { Route as GamingIndexRouteImport } from './routes/gaming.index'
+import { Route as GamingCatalogueRouteImport } from './routes/gaming.catalogue'
+import { Route as GamingCreditHistoryRouteImport } from './routes/gaming.credit-history'
+import { Route as GamingDailyChallengesRouteImport } from './routes/gaming.daily-challenges'
+import { Route as GamingDrawGuessRouteImport } from './routes/gaming.draw-guess'
+import { Route as GamingEventsRouteImport } from './routes/gaming.events'
+import { Route as GamingGeosusRouteImport } from './routes/gaming.geosus'
+import { Route as GamingImposterRouteImport } from './routes/gaming.imposter'
+import { Route as GamingLeaderboardRouteImport } from './routes/gaming.leaderboard'
+import { Route as GamingLevelSystemRouteImport } from './routes/gaming.level-system'
+import { Route as GamingLobbyRouteImport } from './routes/gaming.lobby'
+import { Route as GamingMatchmakingRouteImport } from './routes/gaming.matchmaking'
+import { Route as GamingModesRouteImport } from './routes/gaming.modes'
+import { Route as GamingMultiplayerRouteImport } from './routes/gaming.multiplayer'
+import { Route as GamingProgressionRouteImport } from './routes/gaming.progression'
+import { Route as GamingPvpRouteImport } from './routes/gaming.pvp'
+import { Route as GamingQuizRouteImport } from './routes/gaming.quiz'
+import { Route as GamingRewardsRouteImport } from './routes/gaming.rewards'
+import { Route as GamingSearchRouteImport } from './routes/gaming.search'
+import { Route as GamingStreakRouteImport } from './routes/gaming.streak'
+import { Route as GamingWeeklyChallengesRouteImport } from './routes/gaming.weekly-challenges'
 import { Route as GeolibraryIndexRouteImport } from './routes/geolibrary.index'
 import { Route as GeolibraryBookmarksRouteImport } from './routes/geolibrary.bookmarks'
 import { Route as GeolibraryBrowseRouteImport } from './routes/geolibrary.browse'
 import { Route as GeolibraryFashionRouteImport } from './routes/geolibrary.fashion'
 import { Route as GeostoreSplatRouteImport } from './routes/geostore.$'
-import { Route as GgamingIndexRouteImport } from './routes/ggaming.index'
-import { Route as GgamingCatalogueRouteImport } from './routes/ggaming.catalogue'
-import { Route as GgamingCreditHistoryRouteImport } from './routes/ggaming.credit-history'
-import { Route as GgamingDailyChallengesRouteImport } from './routes/ggaming.daily-challenges'
-import { Route as GgamingDrawGuessRouteImport } from './routes/ggaming.draw-guess'
-import { Route as GgamingEventsRouteImport } from './routes/ggaming.events'
-import { Route as GgamingGeosusRouteImport } from './routes/ggaming.geosus'
-import { Route as GgamingImposterRouteImport } from './routes/ggaming.imposter'
-import { Route as GgamingLeaderboardRouteImport } from './routes/ggaming.leaderboard'
-import { Route as GgamingLevelSystemRouteImport } from './routes/ggaming.level-system'
-import { Route as GgamingLobbyRouteImport } from './routes/ggaming.lobby'
-import { Route as GgamingMatchmakingRouteImport } from './routes/ggaming.matchmaking'
-import { Route as GgamingModesRouteImport } from './routes/ggaming.modes'
-import { Route as GgamingMultiplayerRouteImport } from './routes/ggaming.multiplayer'
-import { Route as GgamingProgressionRouteImport } from './routes/ggaming.progression'
-import { Route as GgamingPvpRouteImport } from './routes/ggaming.pvp'
-import { Route as GgamingQuizRouteImport } from './routes/ggaming.quiz'
-import { Route as GgamingRewardsRouteImport } from './routes/ggaming.rewards'
-import { Route as GgamingSearchRouteImport } from './routes/ggaming.search'
-import { Route as GgamingStreakRouteImport } from './routes/ggaming.streak'
-import { Route as GgamingWeeklyChallengesRouteImport } from './routes/ggaming.weekly-challenges'
+import { Route as GgamingSplatRouteImport } from './routes/ggaming.$'
 import { Route as GlibraryIndexRouteImport } from './routes/glibrary.index'
 import { Route as GlibraryBookmarksRouteImport } from './routes/glibrary.bookmarks'
 import { Route as GlibraryBrowseRouteImport } from './routes/glibrary.browse'
@@ -128,43 +130,43 @@ import { Route as AppProfileEditRouteImport } from './routes/_app.profile.edit'
 import { Route as CommunityMemberHandleRouteImport } from './routes/community.member.$handle'
 import { Route as CommunityPostPostIdRouteImport } from './routes/community.post.$postId'
 import { Route as CommunityTopicSlugRouteImport } from './routes/community.topic.$slug'
+import { Route as GamingCollectionsIndexRouteImport } from './routes/gaming.collections.index'
+import { Route as GamingCollectionsSlugRouteImport } from './routes/gaming.collections.$slug'
+import { Route as GamingDrawGuessIndexRouteImport } from './routes/gaming.draw-guess.index'
+import { Route as GamingDrawGuessCreateRouteImport } from './routes/gaming.draw-guess.create'
+import { Route as GamingDrawGuessJoinRouteImport } from './routes/gaming.draw-guess.join'
+import { Route as GamingDrawGuessRoomRouteImport } from './routes/gaming.draw-guess.room'
+import { Route as GamingGeosusIndexRouteImport } from './routes/gaming.geosus.index'
+import { Route as GamingGeosusCreateRouteImport } from './routes/gaming.geosus.create'
+import { Route as GamingGeosusJoinRouteImport } from './routes/gaming.geosus.join'
+import { Route as GamingGeosusRoomRouteImport } from './routes/gaming.geosus.room'
+import { Route as GamingHistoryIndexRouteImport } from './routes/gaming.history.index'
+import { Route as GamingHistoryMatchIdRouteImport } from './routes/gaming.history.$matchId'
+import { Route as GamingImposterIndexRouteImport } from './routes/gaming.imposter.index'
+import { Route as GamingImposterCreateRouteImport } from './routes/gaming.imposter.create'
+import { Route as GamingImposterJoinRouteImport } from './routes/gaming.imposter.join'
+import { Route as GamingImposterRoomRouteImport } from './routes/gaming.imposter.room'
+import { Route as GamingMultiplayerIndexRouteImport } from './routes/gaming.multiplayer.index'
+import { Route as GamingMultiplayerCreateRouteImport } from './routes/gaming.multiplayer.create'
+import { Route as GamingMultiplayerJoinRouteImport } from './routes/gaming.multiplayer.join'
+import { Route as GamingMultiplayerRoomRouteImport } from './routes/gaming.multiplayer.room'
+import { Route as GamingPvpIndexRouteImport } from './routes/gaming.pvp.index'
+import { Route as GamingPvpCreateRouteImport } from './routes/gaming.pvp.create'
+import { Route as GamingPvpJoinRouteImport } from './routes/gaming.pvp.join'
+import { Route as GamingPvpRoomRouteImport } from './routes/gaming.pvp.room'
+import { Route as GamingQuizIndexRouteImport } from './routes/gaming.quiz.index'
+import { Route as GamingQuizMultiplayerRouteImport } from './routes/gaming.quiz.multiplayer'
+import { Route as GamingQuizPvpRouteImport } from './routes/gaming.quiz.pvp'
+import { Route as GamingQuizResultRouteImport } from './routes/gaming.quiz.result'
+import { Route as GamingQuizReviewRouteImport } from './routes/gaming.quiz.review'
+import { Route as GamingQuizSoloRouteImport } from './routes/gaming.quiz.solo'
+import { Route as GamingTournamentsIndexRouteImport } from './routes/gaming.tournaments.index'
+import { Route as GamingTournamentsSlugRouteImport } from './routes/gaming.tournaments.$slug'
 import { Route as GeolibraryArticleSlugRouteImport } from './routes/geolibrary.article.$slug'
 import { Route as GeolibraryCollectionsIndexRouteImport } from './routes/geolibrary.collections.index'
 import { Route as GeolibraryCollectionsSlugRouteImport } from './routes/geolibrary.collections.$slug'
 import { Route as GeolibraryCreatorsIndexRouteImport } from './routes/geolibrary.creators.index'
 import { Route as GeolibraryCreatorsHandleRouteImport } from './routes/geolibrary.creators.$handle'
-import { Route as GgamingCollectionsIndexRouteImport } from './routes/ggaming.collections.index'
-import { Route as GgamingCollectionsSlugRouteImport } from './routes/ggaming.collections.$slug'
-import { Route as GgamingDrawGuessIndexRouteImport } from './routes/ggaming.draw-guess.index'
-import { Route as GgamingDrawGuessCreateRouteImport } from './routes/ggaming.draw-guess.create'
-import { Route as GgamingDrawGuessJoinRouteImport } from './routes/ggaming.draw-guess.join'
-import { Route as GgamingDrawGuessRoomRouteImport } from './routes/ggaming.draw-guess.room'
-import { Route as GgamingGeosusIndexRouteImport } from './routes/ggaming.geosus.index'
-import { Route as GgamingGeosusCreateRouteImport } from './routes/ggaming.geosus.create'
-import { Route as GgamingGeosusJoinRouteImport } from './routes/ggaming.geosus.join'
-import { Route as GgamingGeosusRoomRouteImport } from './routes/ggaming.geosus.room'
-import { Route as GgamingHistoryIndexRouteImport } from './routes/ggaming.history.index'
-import { Route as GgamingHistoryMatchIdRouteImport } from './routes/ggaming.history.$matchId'
-import { Route as GgamingImposterIndexRouteImport } from './routes/ggaming.imposter.index'
-import { Route as GgamingImposterCreateRouteImport } from './routes/ggaming.imposter.create'
-import { Route as GgamingImposterJoinRouteImport } from './routes/ggaming.imposter.join'
-import { Route as GgamingImposterRoomRouteImport } from './routes/ggaming.imposter.room'
-import { Route as GgamingMultiplayerIndexRouteImport } from './routes/ggaming.multiplayer.index'
-import { Route as GgamingMultiplayerCreateRouteImport } from './routes/ggaming.multiplayer.create'
-import { Route as GgamingMultiplayerJoinRouteImport } from './routes/ggaming.multiplayer.join'
-import { Route as GgamingMultiplayerRoomRouteImport } from './routes/ggaming.multiplayer.room'
-import { Route as GgamingPvpIndexRouteImport } from './routes/ggaming.pvp.index'
-import { Route as GgamingPvpCreateRouteImport } from './routes/ggaming.pvp.create'
-import { Route as GgamingPvpJoinRouteImport } from './routes/ggaming.pvp.join'
-import { Route as GgamingPvpRoomRouteImport } from './routes/ggaming.pvp.room'
-import { Route as GgamingQuizIndexRouteImport } from './routes/ggaming.quiz.index'
-import { Route as GgamingQuizMultiplayerRouteImport } from './routes/ggaming.quiz.multiplayer'
-import { Route as GgamingQuizPvpRouteImport } from './routes/ggaming.quiz.pvp'
-import { Route as GgamingQuizResultRouteImport } from './routes/ggaming.quiz.result'
-import { Route as GgamingQuizReviewRouteImport } from './routes/ggaming.quiz.review'
-import { Route as GgamingQuizSoloRouteImport } from './routes/ggaming.quiz.solo'
-import { Route as GgamingTournamentsIndexRouteImport } from './routes/ggaming.tournaments.index'
-import { Route as GgamingTournamentsSlugRouteImport } from './routes/ggaming.tournaments.$slug'
 import { Route as GlibraryArticleSlugRouteImport } from './routes/glibrary.article.$slug'
 import { Route as GlibraryCollectionsIndexRouteImport } from './routes/glibrary.collections.index'
 import { Route as GlibraryCollectionsSlugRouteImport } from './routes/glibrary.collections.$slug'
@@ -230,6 +232,11 @@ const DisclaimerRoute = DisclaimerRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamingRoute = GamingRouteImport.update({
+  id: '/gaming',
+  path: '/gaming',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GeolibraryRoute = GeolibraryRouteImport.update({
@@ -478,6 +485,111 @@ const CommunityTopicsRoute = CommunityTopicsRouteImport.update({
   path: '/topics',
   getParentRoute: () => CommunityRoute,
 } as any)
+const GamingIndexRoute = GamingIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingCatalogueRoute = GamingCatalogueRouteImport.update({
+  id: '/catalogue',
+  path: '/catalogue',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingCreditHistoryRoute = GamingCreditHistoryRouteImport.update({
+  id: '/credit-history',
+  path: '/credit-history',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingDailyChallengesRoute = GamingDailyChallengesRouteImport.update({
+  id: '/daily-challenges',
+  path: '/daily-challenges',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingDrawGuessRoute = GamingDrawGuessRouteImport.update({
+  id: '/draw-guess',
+  path: '/draw-guess',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingEventsRoute = GamingEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingGeosusRoute = GamingGeosusRouteImport.update({
+  id: '/geosus',
+  path: '/geosus',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingImposterRoute = GamingImposterRouteImport.update({
+  id: '/imposter',
+  path: '/imposter',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingLeaderboardRoute = GamingLeaderboardRouteImport.update({
+  id: '/leaderboard',
+  path: '/leaderboard',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingLevelSystemRoute = GamingLevelSystemRouteImport.update({
+  id: '/level-system',
+  path: '/level-system',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingLobbyRoute = GamingLobbyRouteImport.update({
+  id: '/lobby',
+  path: '/lobby',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingMatchmakingRoute = GamingMatchmakingRouteImport.update({
+  id: '/matchmaking',
+  path: '/matchmaking',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingModesRoute = GamingModesRouteImport.update({
+  id: '/modes',
+  path: '/modes',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingMultiplayerRoute = GamingMultiplayerRouteImport.update({
+  id: '/multiplayer',
+  path: '/multiplayer',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingProgressionRoute = GamingProgressionRouteImport.update({
+  id: '/progression',
+  path: '/progression',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingPvpRoute = GamingPvpRouteImport.update({
+  id: '/pvp',
+  path: '/pvp',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingQuizRoute = GamingQuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingRewardsRoute = GamingRewardsRouteImport.update({
+  id: '/rewards',
+  path: '/rewards',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingSearchRoute = GamingSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingStreakRoute = GamingStreakRouteImport.update({
+  id: '/streak',
+  path: '/streak',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingWeeklyChallengesRoute = GamingWeeklyChallengesRouteImport.update({
+  id: '/weekly-challenges',
+  path: '/weekly-challenges',
+  getParentRoute: () => GamingRoute,
+} as any)
 const GeolibraryIndexRoute = GeolibraryIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -503,109 +615,9 @@ const GeostoreSplatRoute = GeostoreSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => GeostoreRoute,
 } as any)
-const GgamingIndexRoute = GgamingIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingCatalogueRoute = GgamingCatalogueRouteImport.update({
-  id: '/catalogue',
-  path: '/catalogue',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingCreditHistoryRoute = GgamingCreditHistoryRouteImport.update({
-  id: '/credit-history',
-  path: '/credit-history',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingDailyChallengesRoute = GgamingDailyChallengesRouteImport.update({
-  id: '/daily-challenges',
-  path: '/daily-challenges',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingDrawGuessRoute = GgamingDrawGuessRouteImport.update({
-  id: '/draw-guess',
-  path: '/draw-guess',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingEventsRoute = GgamingEventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingGeosusRoute = GgamingGeosusRouteImport.update({
-  id: '/geosus',
-  path: '/geosus',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingImposterRoute = GgamingImposterRouteImport.update({
-  id: '/imposter',
-  path: '/imposter',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingLeaderboardRoute = GgamingLeaderboardRouteImport.update({
-  id: '/leaderboard',
-  path: '/leaderboard',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingLevelSystemRoute = GgamingLevelSystemRouteImport.update({
-  id: '/level-system',
-  path: '/level-system',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingLobbyRoute = GgamingLobbyRouteImport.update({
-  id: '/lobby',
-  path: '/lobby',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingMatchmakingRoute = GgamingMatchmakingRouteImport.update({
-  id: '/matchmaking',
-  path: '/matchmaking',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingModesRoute = GgamingModesRouteImport.update({
-  id: '/modes',
-  path: '/modes',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingMultiplayerRoute = GgamingMultiplayerRouteImport.update({
-  id: '/multiplayer',
-  path: '/multiplayer',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingProgressionRoute = GgamingProgressionRouteImport.update({
-  id: '/progression',
-  path: '/progression',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingPvpRoute = GgamingPvpRouteImport.update({
-  id: '/pvp',
-  path: '/pvp',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingQuizRoute = GgamingQuizRouteImport.update({
-  id: '/quiz',
-  path: '/quiz',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingRewardsRoute = GgamingRewardsRouteImport.update({
-  id: '/rewards',
-  path: '/rewards',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingSearchRoute = GgamingSearchRouteImport.update({
-  id: '/search',
-  path: '/search',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingStreakRoute = GgamingStreakRouteImport.update({
-  id: '/streak',
-  path: '/streak',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingWeeklyChallengesRoute = GgamingWeeklyChallengesRouteImport.update({
-  id: '/weekly-challenges',
-  path: '/weekly-challenges',
+const GgamingSplatRoute = GgamingSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => GgamingRoute,
 } as any)
 const GlibraryIndexRoute = GlibraryIndexRouteImport.update({
@@ -778,6 +790,166 @@ const CommunityTopicSlugRoute = CommunityTopicSlugRouteImport.update({
   path: '/topic/$slug',
   getParentRoute: () => CommunityRoute,
 } as any)
+const GamingCollectionsIndexRoute = GamingCollectionsIndexRouteImport.update({
+  id: '/collections/',
+  path: '/collections/',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingCollectionsSlugRoute = GamingCollectionsSlugRouteImport.update({
+  id: '/collections/$slug',
+  path: '/collections/$slug',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingDrawGuessIndexRoute = GamingDrawGuessIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GamingDrawGuessRoute,
+} as any)
+const GamingDrawGuessCreateRoute = GamingDrawGuessCreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => GamingDrawGuessRoute,
+} as any)
+const GamingDrawGuessJoinRoute = GamingDrawGuessJoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => GamingDrawGuessRoute,
+} as any)
+const GamingDrawGuessRoomRoute = GamingDrawGuessRoomRouteImport.update({
+  id: '/room',
+  path: '/room',
+  getParentRoute: () => GamingDrawGuessRoute,
+} as any)
+const GamingGeosusIndexRoute = GamingGeosusIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GamingGeosusRoute,
+} as any)
+const GamingGeosusCreateRoute = GamingGeosusCreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => GamingGeosusRoute,
+} as any)
+const GamingGeosusJoinRoute = GamingGeosusJoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => GamingGeosusRoute,
+} as any)
+const GamingGeosusRoomRoute = GamingGeosusRoomRouteImport.update({
+  id: '/room',
+  path: '/room',
+  getParentRoute: () => GamingGeosusRoute,
+} as any)
+const GamingHistoryIndexRoute = GamingHistoryIndexRouteImport.update({
+  id: '/history/',
+  path: '/history/',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingHistoryMatchIdRoute = GamingHistoryMatchIdRouteImport.update({
+  id: '/history/$matchId',
+  path: '/history/$matchId',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingImposterIndexRoute = GamingImposterIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GamingImposterRoute,
+} as any)
+const GamingImposterCreateRoute = GamingImposterCreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => GamingImposterRoute,
+} as any)
+const GamingImposterJoinRoute = GamingImposterJoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => GamingImposterRoute,
+} as any)
+const GamingImposterRoomRoute = GamingImposterRoomRouteImport.update({
+  id: '/room',
+  path: '/room',
+  getParentRoute: () => GamingImposterRoute,
+} as any)
+const GamingMultiplayerIndexRoute = GamingMultiplayerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GamingMultiplayerRoute,
+} as any)
+const GamingMultiplayerCreateRoute = GamingMultiplayerCreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => GamingMultiplayerRoute,
+} as any)
+const GamingMultiplayerJoinRoute = GamingMultiplayerJoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => GamingMultiplayerRoute,
+} as any)
+const GamingMultiplayerRoomRoute = GamingMultiplayerRoomRouteImport.update({
+  id: '/room',
+  path: '/room',
+  getParentRoute: () => GamingMultiplayerRoute,
+} as any)
+const GamingPvpIndexRoute = GamingPvpIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GamingPvpRoute,
+} as any)
+const GamingPvpCreateRoute = GamingPvpCreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => GamingPvpRoute,
+} as any)
+const GamingPvpJoinRoute = GamingPvpJoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => GamingPvpRoute,
+} as any)
+const GamingPvpRoomRoute = GamingPvpRoomRouteImport.update({
+  id: '/room',
+  path: '/room',
+  getParentRoute: () => GamingPvpRoute,
+} as any)
+const GamingQuizIndexRoute = GamingQuizIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GamingQuizRoute,
+} as any)
+const GamingQuizMultiplayerRoute = GamingQuizMultiplayerRouteImport.update({
+  id: '/multiplayer',
+  path: '/multiplayer',
+  getParentRoute: () => GamingQuizRoute,
+} as any)
+const GamingQuizPvpRoute = GamingQuizPvpRouteImport.update({
+  id: '/pvp',
+  path: '/pvp',
+  getParentRoute: () => GamingQuizRoute,
+} as any)
+const GamingQuizResultRoute = GamingQuizResultRouteImport.update({
+  id: '/result',
+  path: '/result',
+  getParentRoute: () => GamingQuizRoute,
+} as any)
+const GamingQuizReviewRoute = GamingQuizReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => GamingQuizRoute,
+} as any)
+const GamingQuizSoloRoute = GamingQuizSoloRouteImport.update({
+  id: '/solo',
+  path: '/solo',
+  getParentRoute: () => GamingQuizRoute,
+} as any)
+const GamingTournamentsIndexRoute = GamingTournamentsIndexRouteImport.update({
+  id: '/tournaments/',
+  path: '/tournaments/',
+  getParentRoute: () => GamingRoute,
+} as any)
+const GamingTournamentsSlugRoute = GamingTournamentsSlugRouteImport.update({
+  id: '/tournaments/$slug',
+  path: '/tournaments/$slug',
+  getParentRoute: () => GamingRoute,
+} as any)
 const GeolibraryArticleSlugRoute = GeolibraryArticleSlugRouteImport.update({
   id: '/article/$slug',
   path: '/article/$slug',
@@ -806,167 +978,6 @@ const GeolibraryCreatorsHandleRoute =
     path: '/creators/$handle',
     getParentRoute: () => GeolibraryRoute,
   } as any)
-const GgamingCollectionsIndexRoute = GgamingCollectionsIndexRouteImport.update({
-  id: '/collections/',
-  path: '/collections/',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingCollectionsSlugRoute = GgamingCollectionsSlugRouteImport.update({
-  id: '/collections/$slug',
-  path: '/collections/$slug',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingDrawGuessIndexRoute = GgamingDrawGuessIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => GgamingDrawGuessRoute,
-} as any)
-const GgamingDrawGuessCreateRoute = GgamingDrawGuessCreateRouteImport.update({
-  id: '/create',
-  path: '/create',
-  getParentRoute: () => GgamingDrawGuessRoute,
-} as any)
-const GgamingDrawGuessJoinRoute = GgamingDrawGuessJoinRouteImport.update({
-  id: '/join',
-  path: '/join',
-  getParentRoute: () => GgamingDrawGuessRoute,
-} as any)
-const GgamingDrawGuessRoomRoute = GgamingDrawGuessRoomRouteImport.update({
-  id: '/room',
-  path: '/room',
-  getParentRoute: () => GgamingDrawGuessRoute,
-} as any)
-const GgamingGeosusIndexRoute = GgamingGeosusIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => GgamingGeosusRoute,
-} as any)
-const GgamingGeosusCreateRoute = GgamingGeosusCreateRouteImport.update({
-  id: '/create',
-  path: '/create',
-  getParentRoute: () => GgamingGeosusRoute,
-} as any)
-const GgamingGeosusJoinRoute = GgamingGeosusJoinRouteImport.update({
-  id: '/join',
-  path: '/join',
-  getParentRoute: () => GgamingGeosusRoute,
-} as any)
-const GgamingGeosusRoomRoute = GgamingGeosusRoomRouteImport.update({
-  id: '/room',
-  path: '/room',
-  getParentRoute: () => GgamingGeosusRoute,
-} as any)
-const GgamingHistoryIndexRoute = GgamingHistoryIndexRouteImport.update({
-  id: '/history/',
-  path: '/history/',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingHistoryMatchIdRoute = GgamingHistoryMatchIdRouteImport.update({
-  id: '/history/$matchId',
-  path: '/history/$matchId',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingImposterIndexRoute = GgamingImposterIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => GgamingImposterRoute,
-} as any)
-const GgamingImposterCreateRoute = GgamingImposterCreateRouteImport.update({
-  id: '/create',
-  path: '/create',
-  getParentRoute: () => GgamingImposterRoute,
-} as any)
-const GgamingImposterJoinRoute = GgamingImposterJoinRouteImport.update({
-  id: '/join',
-  path: '/join',
-  getParentRoute: () => GgamingImposterRoute,
-} as any)
-const GgamingImposterRoomRoute = GgamingImposterRoomRouteImport.update({
-  id: '/room',
-  path: '/room',
-  getParentRoute: () => GgamingImposterRoute,
-} as any)
-const GgamingMultiplayerIndexRoute = GgamingMultiplayerIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => GgamingMultiplayerRoute,
-} as any)
-const GgamingMultiplayerCreateRoute =
-  GgamingMultiplayerCreateRouteImport.update({
-    id: '/create',
-    path: '/create',
-    getParentRoute: () => GgamingMultiplayerRoute,
-  } as any)
-const GgamingMultiplayerJoinRoute = GgamingMultiplayerJoinRouteImport.update({
-  id: '/join',
-  path: '/join',
-  getParentRoute: () => GgamingMultiplayerRoute,
-} as any)
-const GgamingMultiplayerRoomRoute = GgamingMultiplayerRoomRouteImport.update({
-  id: '/room',
-  path: '/room',
-  getParentRoute: () => GgamingMultiplayerRoute,
-} as any)
-const GgamingPvpIndexRoute = GgamingPvpIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => GgamingPvpRoute,
-} as any)
-const GgamingPvpCreateRoute = GgamingPvpCreateRouteImport.update({
-  id: '/create',
-  path: '/create',
-  getParentRoute: () => GgamingPvpRoute,
-} as any)
-const GgamingPvpJoinRoute = GgamingPvpJoinRouteImport.update({
-  id: '/join',
-  path: '/join',
-  getParentRoute: () => GgamingPvpRoute,
-} as any)
-const GgamingPvpRoomRoute = GgamingPvpRoomRouteImport.update({
-  id: '/room',
-  path: '/room',
-  getParentRoute: () => GgamingPvpRoute,
-} as any)
-const GgamingQuizIndexRoute = GgamingQuizIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => GgamingQuizRoute,
-} as any)
-const GgamingQuizMultiplayerRoute = GgamingQuizMultiplayerRouteImport.update({
-  id: '/multiplayer',
-  path: '/multiplayer',
-  getParentRoute: () => GgamingQuizRoute,
-} as any)
-const GgamingQuizPvpRoute = GgamingQuizPvpRouteImport.update({
-  id: '/pvp',
-  path: '/pvp',
-  getParentRoute: () => GgamingQuizRoute,
-} as any)
-const GgamingQuizResultRoute = GgamingQuizResultRouteImport.update({
-  id: '/result',
-  path: '/result',
-  getParentRoute: () => GgamingQuizRoute,
-} as any)
-const GgamingQuizReviewRoute = GgamingQuizReviewRouteImport.update({
-  id: '/review',
-  path: '/review',
-  getParentRoute: () => GgamingQuizRoute,
-} as any)
-const GgamingQuizSoloRoute = GgamingQuizSoloRouteImport.update({
-  id: '/solo',
-  path: '/solo',
-  getParentRoute: () => GgamingQuizRoute,
-} as any)
-const GgamingTournamentsIndexRoute = GgamingTournamentsIndexRouteImport.update({
-  id: '/tournaments/',
-  path: '/tournaments/',
-  getParentRoute: () => GgamingRoute,
-} as any)
-const GgamingTournamentsSlugRoute = GgamingTournamentsSlugRouteImport.update({
-  id: '/tournaments/$slug',
-  path: '/tournaments/$slug',
-  getParentRoute: () => GgamingRoute,
-} as any)
 const GlibraryArticleSlugRoute = GlibraryArticleSlugRouteImport.update({
   id: '/article/$slug',
   path: '/article/$slug',
@@ -1064,6 +1075,7 @@ export interface FileRoutesByFullPath {
   '/credits': typeof CreditsRoute
   '/disclaimer': typeof DisclaimerRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/gaming': typeof GamingRouteWithChildren
   '/geolibrary': typeof GeolibraryRouteWithChildren
   '/geostore': typeof GeostoreRouteWithChildren
   '/ggaming': typeof GgamingRouteWithChildren
@@ -1111,30 +1123,31 @@ export interface FileRoutesByFullPath {
   '/community/notifications': typeof CommunityNotificationsRoute
   '/community/saved': typeof CommunitySavedRoute
   '/community/topics': typeof CommunityTopicsRoute
+  '/gaming/catalogue': typeof GamingCatalogueRoute
+  '/gaming/credit-history': typeof GamingCreditHistoryRoute
+  '/gaming/daily-challenges': typeof GamingDailyChallengesRoute
+  '/gaming/draw-guess': typeof GamingDrawGuessRouteWithChildren
+  '/gaming/events': typeof GamingEventsRoute
+  '/gaming/geosus': typeof GamingGeosusRouteWithChildren
+  '/gaming/imposter': typeof GamingImposterRouteWithChildren
+  '/gaming/leaderboard': typeof GamingLeaderboardRoute
+  '/gaming/level-system': typeof GamingLevelSystemRoute
+  '/gaming/lobby': typeof GamingLobbyRoute
+  '/gaming/matchmaking': typeof GamingMatchmakingRoute
+  '/gaming/modes': typeof GamingModesRoute
+  '/gaming/multiplayer': typeof GamingMultiplayerRouteWithChildren
+  '/gaming/progression': typeof GamingProgressionRoute
+  '/gaming/pvp': typeof GamingPvpRouteWithChildren
+  '/gaming/quiz': typeof GamingQuizRouteWithChildren
+  '/gaming/rewards': typeof GamingRewardsRoute
+  '/gaming/search': typeof GamingSearchRoute
+  '/gaming/streak': typeof GamingStreakRoute
+  '/gaming/weekly-challenges': typeof GamingWeeklyChallengesRoute
   '/geolibrary/bookmarks': typeof GeolibraryBookmarksRoute
   '/geolibrary/browse': typeof GeolibraryBrowseRoute
   '/geolibrary/fashion': typeof GeolibraryFashionRoute
   '/geostore/$': typeof GeostoreSplatRoute
-  '/ggaming/catalogue': typeof GgamingCatalogueRoute
-  '/ggaming/credit-history': typeof GgamingCreditHistoryRoute
-  '/ggaming/daily-challenges': typeof GgamingDailyChallengesRoute
-  '/ggaming/draw-guess': typeof GgamingDrawGuessRouteWithChildren
-  '/ggaming/events': typeof GgamingEventsRoute
-  '/ggaming/geosus': typeof GgamingGeosusRouteWithChildren
-  '/ggaming/imposter': typeof GgamingImposterRouteWithChildren
-  '/ggaming/leaderboard': typeof GgamingLeaderboardRoute
-  '/ggaming/level-system': typeof GgamingLevelSystemRoute
-  '/ggaming/lobby': typeof GgamingLobbyRoute
-  '/ggaming/matchmaking': typeof GgamingMatchmakingRoute
-  '/ggaming/modes': typeof GgamingModesRoute
-  '/ggaming/multiplayer': typeof GgamingMultiplayerRouteWithChildren
-  '/ggaming/progression': typeof GgamingProgressionRoute
-  '/ggaming/pvp': typeof GgamingPvpRouteWithChildren
-  '/ggaming/quiz': typeof GgamingQuizRouteWithChildren
-  '/ggaming/rewards': typeof GgamingRewardsRoute
-  '/ggaming/search': typeof GgamingSearchRoute
-  '/ggaming/streak': typeof GgamingStreakRoute
-  '/ggaming/weekly-challenges': typeof GgamingWeeklyChallengesRoute
+  '/ggaming/$': typeof GgamingSplatRoute
   '/glibrary/bookmarks': typeof GlibraryBookmarksRoute
   '/glibrary/browse': typeof GlibraryBrowseRoute
   '/glibrary/fashion': typeof GlibraryFashionRoute
@@ -1162,8 +1175,8 @@ export interface FileRoutesByFullPath {
   '/studio/settings': typeof StudioSettingsRoute
   '/admin/': typeof AdminIndexRoute
   '/community/': typeof CommunityIndexRoute
+  '/gaming/': typeof GamingIndexRoute
   '/geolibrary/': typeof GeolibraryIndexRoute
-  '/ggaming/': typeof GgamingIndexRoute
   '/glibrary/': typeof GlibraryIndexRoute
   '/gstore/': typeof GstoreIndexRoute
   '/pricing/': typeof PricingIndexRoute
@@ -1172,32 +1185,32 @@ export interface FileRoutesByFullPath {
   '/community/member/$handle': typeof CommunityMemberHandleRoute
   '/community/post/$postId': typeof CommunityPostPostIdRoute
   '/community/topic/$slug': typeof CommunityTopicSlugRoute
+  '/gaming/collections/$slug': typeof GamingCollectionsSlugRoute
+  '/gaming/draw-guess/create': typeof GamingDrawGuessCreateRoute
+  '/gaming/draw-guess/join': typeof GamingDrawGuessJoinRoute
+  '/gaming/draw-guess/room': typeof GamingDrawGuessRoomRoute
+  '/gaming/geosus/create': typeof GamingGeosusCreateRoute
+  '/gaming/geosus/join': typeof GamingGeosusJoinRoute
+  '/gaming/geosus/room': typeof GamingGeosusRoomRoute
+  '/gaming/history/$matchId': typeof GamingHistoryMatchIdRoute
+  '/gaming/imposter/create': typeof GamingImposterCreateRoute
+  '/gaming/imposter/join': typeof GamingImposterJoinRoute
+  '/gaming/imposter/room': typeof GamingImposterRoomRoute
+  '/gaming/multiplayer/create': typeof GamingMultiplayerCreateRoute
+  '/gaming/multiplayer/join': typeof GamingMultiplayerJoinRoute
+  '/gaming/multiplayer/room': typeof GamingMultiplayerRoomRoute
+  '/gaming/pvp/create': typeof GamingPvpCreateRoute
+  '/gaming/pvp/join': typeof GamingPvpJoinRoute
+  '/gaming/pvp/room': typeof GamingPvpRoomRoute
+  '/gaming/quiz/multiplayer': typeof GamingQuizMultiplayerRoute
+  '/gaming/quiz/pvp': typeof GamingQuizPvpRoute
+  '/gaming/quiz/result': typeof GamingQuizResultRoute
+  '/gaming/quiz/review': typeof GamingQuizReviewRoute
+  '/gaming/quiz/solo': typeof GamingQuizSoloRoute
+  '/gaming/tournaments/$slug': typeof GamingTournamentsSlugRoute
   '/geolibrary/article/$slug': typeof GeolibraryArticleSlugRoute
   '/geolibrary/collections/$slug': typeof GeolibraryCollectionsSlugRoute
   '/geolibrary/creators/$handle': typeof GeolibraryCreatorsHandleRoute
-  '/ggaming/collections/$slug': typeof GgamingCollectionsSlugRoute
-  '/ggaming/draw-guess/create': typeof GgamingDrawGuessCreateRoute
-  '/ggaming/draw-guess/join': typeof GgamingDrawGuessJoinRoute
-  '/ggaming/draw-guess/room': typeof GgamingDrawGuessRoomRoute
-  '/ggaming/geosus/create': typeof GgamingGeosusCreateRoute
-  '/ggaming/geosus/join': typeof GgamingGeosusJoinRoute
-  '/ggaming/geosus/room': typeof GgamingGeosusRoomRoute
-  '/ggaming/history/$matchId': typeof GgamingHistoryMatchIdRoute
-  '/ggaming/imposter/create': typeof GgamingImposterCreateRoute
-  '/ggaming/imposter/join': typeof GgamingImposterJoinRoute
-  '/ggaming/imposter/room': typeof GgamingImposterRoomRoute
-  '/ggaming/multiplayer/create': typeof GgamingMultiplayerCreateRoute
-  '/ggaming/multiplayer/join': typeof GgamingMultiplayerJoinRoute
-  '/ggaming/multiplayer/room': typeof GgamingMultiplayerRoomRoute
-  '/ggaming/pvp/create': typeof GgamingPvpCreateRoute
-  '/ggaming/pvp/join': typeof GgamingPvpJoinRoute
-  '/ggaming/pvp/room': typeof GgamingPvpRoomRoute
-  '/ggaming/quiz/multiplayer': typeof GgamingQuizMultiplayerRoute
-  '/ggaming/quiz/pvp': typeof GgamingQuizPvpRoute
-  '/ggaming/quiz/result': typeof GgamingQuizResultRoute
-  '/ggaming/quiz/review': typeof GgamingQuizReviewRoute
-  '/ggaming/quiz/solo': typeof GgamingQuizSoloRoute
-  '/ggaming/tournaments/$slug': typeof GgamingTournamentsSlugRoute
   '/glibrary/article/$slug': typeof GlibraryArticleSlugRoute
   '/glibrary/collections/$slug': typeof GlibraryCollectionsSlugRoute
   '/glibrary/creators/$handle': typeof GlibraryCreatorsHandleRoute
@@ -1212,17 +1225,17 @@ export interface FileRoutesByFullPath {
   '/studio/quizzes/$quizId': typeof StudioQuizzesQuizIdRoute
   '/studio/quizzes/new': typeof StudioQuizzesNewRoute
   '/profile/': typeof AppProfileIndexRoute
+  '/gaming/collections/': typeof GamingCollectionsIndexRoute
+  '/gaming/draw-guess/': typeof GamingDrawGuessIndexRoute
+  '/gaming/geosus/': typeof GamingGeosusIndexRoute
+  '/gaming/history/': typeof GamingHistoryIndexRoute
+  '/gaming/imposter/': typeof GamingImposterIndexRoute
+  '/gaming/multiplayer/': typeof GamingMultiplayerIndexRoute
+  '/gaming/pvp/': typeof GamingPvpIndexRoute
+  '/gaming/quiz/': typeof GamingQuizIndexRoute
+  '/gaming/tournaments/': typeof GamingTournamentsIndexRoute
   '/geolibrary/collections/': typeof GeolibraryCollectionsIndexRoute
   '/geolibrary/creators/': typeof GeolibraryCreatorsIndexRoute
-  '/ggaming/collections/': typeof GgamingCollectionsIndexRoute
-  '/ggaming/draw-guess/': typeof GgamingDrawGuessIndexRoute
-  '/ggaming/geosus/': typeof GgamingGeosusIndexRoute
-  '/ggaming/history/': typeof GgamingHistoryIndexRoute
-  '/ggaming/imposter/': typeof GgamingImposterIndexRoute
-  '/ggaming/multiplayer/': typeof GgamingMultiplayerIndexRoute
-  '/ggaming/pvp/': typeof GgamingPvpIndexRoute
-  '/ggaming/quiz/': typeof GgamingQuizIndexRoute
-  '/ggaming/tournaments/': typeof GgamingTournamentsIndexRoute
   '/glibrary/collections/': typeof GlibraryCollectionsIndexRoute
   '/glibrary/creators/': typeof GlibraryCreatorsIndexRoute
   '/studio/articles/': typeof StudioArticlesIndexRoute
@@ -1237,6 +1250,7 @@ export interface FileRoutesByTo {
   '/disclaimer': typeof DisclaimerRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/geostore': typeof GeostoreRouteWithChildren
+  '/ggaming': typeof GgamingRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
   '/library': typeof LibraryRoute
   '/login': typeof LoginRoute
@@ -1276,24 +1290,25 @@ export interface FileRoutesByTo {
   '/community/notifications': typeof CommunityNotificationsRoute
   '/community/saved': typeof CommunitySavedRoute
   '/community/topics': typeof CommunityTopicsRoute
+  '/gaming/catalogue': typeof GamingCatalogueRoute
+  '/gaming/credit-history': typeof GamingCreditHistoryRoute
+  '/gaming/daily-challenges': typeof GamingDailyChallengesRoute
+  '/gaming/events': typeof GamingEventsRoute
+  '/gaming/leaderboard': typeof GamingLeaderboardRoute
+  '/gaming/level-system': typeof GamingLevelSystemRoute
+  '/gaming/lobby': typeof GamingLobbyRoute
+  '/gaming/matchmaking': typeof GamingMatchmakingRoute
+  '/gaming/modes': typeof GamingModesRoute
+  '/gaming/progression': typeof GamingProgressionRoute
+  '/gaming/rewards': typeof GamingRewardsRoute
+  '/gaming/search': typeof GamingSearchRoute
+  '/gaming/streak': typeof GamingStreakRoute
+  '/gaming/weekly-challenges': typeof GamingWeeklyChallengesRoute
   '/geolibrary/bookmarks': typeof GeolibraryBookmarksRoute
   '/geolibrary/browse': typeof GeolibraryBrowseRoute
   '/geolibrary/fashion': typeof GeolibraryFashionRoute
   '/geostore/$': typeof GeostoreSplatRoute
-  '/ggaming/catalogue': typeof GgamingCatalogueRoute
-  '/ggaming/credit-history': typeof GgamingCreditHistoryRoute
-  '/ggaming/daily-challenges': typeof GgamingDailyChallengesRoute
-  '/ggaming/events': typeof GgamingEventsRoute
-  '/ggaming/leaderboard': typeof GgamingLeaderboardRoute
-  '/ggaming/level-system': typeof GgamingLevelSystemRoute
-  '/ggaming/lobby': typeof GgamingLobbyRoute
-  '/ggaming/matchmaking': typeof GgamingMatchmakingRoute
-  '/ggaming/modes': typeof GgamingModesRoute
-  '/ggaming/progression': typeof GgamingProgressionRoute
-  '/ggaming/rewards': typeof GgamingRewardsRoute
-  '/ggaming/search': typeof GgamingSearchRoute
-  '/ggaming/streak': typeof GgamingStreakRoute
-  '/ggaming/weekly-challenges': typeof GgamingWeeklyChallengesRoute
+  '/ggaming/$': typeof GgamingSplatRoute
   '/glibrary/bookmarks': typeof GlibraryBookmarksRoute
   '/glibrary/browse': typeof GlibraryBrowseRoute
   '/glibrary/fashion': typeof GlibraryFashionRoute
@@ -1321,8 +1336,8 @@ export interface FileRoutesByTo {
   '/studio/settings': typeof StudioSettingsRoute
   '/admin': typeof AdminIndexRoute
   '/community': typeof CommunityIndexRoute
+  '/gaming': typeof GamingIndexRoute
   '/geolibrary': typeof GeolibraryIndexRoute
-  '/ggaming': typeof GgamingIndexRoute
   '/glibrary': typeof GlibraryIndexRoute
   '/gstore': typeof GstoreIndexRoute
   '/pricing': typeof PricingIndexRoute
@@ -1331,32 +1346,32 @@ export interface FileRoutesByTo {
   '/community/member/$handle': typeof CommunityMemberHandleRoute
   '/community/post/$postId': typeof CommunityPostPostIdRoute
   '/community/topic/$slug': typeof CommunityTopicSlugRoute
+  '/gaming/collections/$slug': typeof GamingCollectionsSlugRoute
+  '/gaming/draw-guess/create': typeof GamingDrawGuessCreateRoute
+  '/gaming/draw-guess/join': typeof GamingDrawGuessJoinRoute
+  '/gaming/draw-guess/room': typeof GamingDrawGuessRoomRoute
+  '/gaming/geosus/create': typeof GamingGeosusCreateRoute
+  '/gaming/geosus/join': typeof GamingGeosusJoinRoute
+  '/gaming/geosus/room': typeof GamingGeosusRoomRoute
+  '/gaming/history/$matchId': typeof GamingHistoryMatchIdRoute
+  '/gaming/imposter/create': typeof GamingImposterCreateRoute
+  '/gaming/imposter/join': typeof GamingImposterJoinRoute
+  '/gaming/imposter/room': typeof GamingImposterRoomRoute
+  '/gaming/multiplayer/create': typeof GamingMultiplayerCreateRoute
+  '/gaming/multiplayer/join': typeof GamingMultiplayerJoinRoute
+  '/gaming/multiplayer/room': typeof GamingMultiplayerRoomRoute
+  '/gaming/pvp/create': typeof GamingPvpCreateRoute
+  '/gaming/pvp/join': typeof GamingPvpJoinRoute
+  '/gaming/pvp/room': typeof GamingPvpRoomRoute
+  '/gaming/quiz/multiplayer': typeof GamingQuizMultiplayerRoute
+  '/gaming/quiz/pvp': typeof GamingQuizPvpRoute
+  '/gaming/quiz/result': typeof GamingQuizResultRoute
+  '/gaming/quiz/review': typeof GamingQuizReviewRoute
+  '/gaming/quiz/solo': typeof GamingQuizSoloRoute
+  '/gaming/tournaments/$slug': typeof GamingTournamentsSlugRoute
   '/geolibrary/article/$slug': typeof GeolibraryArticleSlugRoute
   '/geolibrary/collections/$slug': typeof GeolibraryCollectionsSlugRoute
   '/geolibrary/creators/$handle': typeof GeolibraryCreatorsHandleRoute
-  '/ggaming/collections/$slug': typeof GgamingCollectionsSlugRoute
-  '/ggaming/draw-guess/create': typeof GgamingDrawGuessCreateRoute
-  '/ggaming/draw-guess/join': typeof GgamingDrawGuessJoinRoute
-  '/ggaming/draw-guess/room': typeof GgamingDrawGuessRoomRoute
-  '/ggaming/geosus/create': typeof GgamingGeosusCreateRoute
-  '/ggaming/geosus/join': typeof GgamingGeosusJoinRoute
-  '/ggaming/geosus/room': typeof GgamingGeosusRoomRoute
-  '/ggaming/history/$matchId': typeof GgamingHistoryMatchIdRoute
-  '/ggaming/imposter/create': typeof GgamingImposterCreateRoute
-  '/ggaming/imposter/join': typeof GgamingImposterJoinRoute
-  '/ggaming/imposter/room': typeof GgamingImposterRoomRoute
-  '/ggaming/multiplayer/create': typeof GgamingMultiplayerCreateRoute
-  '/ggaming/multiplayer/join': typeof GgamingMultiplayerJoinRoute
-  '/ggaming/multiplayer/room': typeof GgamingMultiplayerRoomRoute
-  '/ggaming/pvp/create': typeof GgamingPvpCreateRoute
-  '/ggaming/pvp/join': typeof GgamingPvpJoinRoute
-  '/ggaming/pvp/room': typeof GgamingPvpRoomRoute
-  '/ggaming/quiz/multiplayer': typeof GgamingQuizMultiplayerRoute
-  '/ggaming/quiz/pvp': typeof GgamingQuizPvpRoute
-  '/ggaming/quiz/result': typeof GgamingQuizResultRoute
-  '/ggaming/quiz/review': typeof GgamingQuizReviewRoute
-  '/ggaming/quiz/solo': typeof GgamingQuizSoloRoute
-  '/ggaming/tournaments/$slug': typeof GgamingTournamentsSlugRoute
   '/glibrary/article/$slug': typeof GlibraryArticleSlugRoute
   '/glibrary/collections/$slug': typeof GlibraryCollectionsSlugRoute
   '/glibrary/creators/$handle': typeof GlibraryCreatorsHandleRoute
@@ -1371,17 +1386,17 @@ export interface FileRoutesByTo {
   '/studio/quizzes/$quizId': typeof StudioQuizzesQuizIdRoute
   '/studio/quizzes/new': typeof StudioQuizzesNewRoute
   '/profile': typeof AppProfileIndexRoute
+  '/gaming/collections': typeof GamingCollectionsIndexRoute
+  '/gaming/draw-guess': typeof GamingDrawGuessIndexRoute
+  '/gaming/geosus': typeof GamingGeosusIndexRoute
+  '/gaming/history': typeof GamingHistoryIndexRoute
+  '/gaming/imposter': typeof GamingImposterIndexRoute
+  '/gaming/multiplayer': typeof GamingMultiplayerIndexRoute
+  '/gaming/pvp': typeof GamingPvpIndexRoute
+  '/gaming/quiz': typeof GamingQuizIndexRoute
+  '/gaming/tournaments': typeof GamingTournamentsIndexRoute
   '/geolibrary/collections': typeof GeolibraryCollectionsIndexRoute
   '/geolibrary/creators': typeof GeolibraryCreatorsIndexRoute
-  '/ggaming/collections': typeof GgamingCollectionsIndexRoute
-  '/ggaming/draw-guess': typeof GgamingDrawGuessIndexRoute
-  '/ggaming/geosus': typeof GgamingGeosusIndexRoute
-  '/ggaming/history': typeof GgamingHistoryIndexRoute
-  '/ggaming/imposter': typeof GgamingImposterIndexRoute
-  '/ggaming/multiplayer': typeof GgamingMultiplayerIndexRoute
-  '/ggaming/pvp': typeof GgamingPvpIndexRoute
-  '/ggaming/quiz': typeof GgamingQuizIndexRoute
-  '/ggaming/tournaments': typeof GgamingTournamentsIndexRoute
   '/glibrary/collections': typeof GlibraryCollectionsIndexRoute
   '/glibrary/creators': typeof GlibraryCreatorsIndexRoute
   '/studio/articles': typeof StudioArticlesIndexRoute
@@ -1399,6 +1414,7 @@ export interface FileRoutesById {
   '/credits': typeof CreditsRoute
   '/disclaimer': typeof DisclaimerRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/gaming': typeof GamingRouteWithChildren
   '/geolibrary': typeof GeolibraryRouteWithChildren
   '/geostore': typeof GeostoreRouteWithChildren
   '/ggaming': typeof GgamingRouteWithChildren
@@ -1446,30 +1462,31 @@ export interface FileRoutesById {
   '/community/notifications': typeof CommunityNotificationsRoute
   '/community/saved': typeof CommunitySavedRoute
   '/community/topics': typeof CommunityTopicsRoute
+  '/gaming/catalogue': typeof GamingCatalogueRoute
+  '/gaming/credit-history': typeof GamingCreditHistoryRoute
+  '/gaming/daily-challenges': typeof GamingDailyChallengesRoute
+  '/gaming/draw-guess': typeof GamingDrawGuessRouteWithChildren
+  '/gaming/events': typeof GamingEventsRoute
+  '/gaming/geosus': typeof GamingGeosusRouteWithChildren
+  '/gaming/imposter': typeof GamingImposterRouteWithChildren
+  '/gaming/leaderboard': typeof GamingLeaderboardRoute
+  '/gaming/level-system': typeof GamingLevelSystemRoute
+  '/gaming/lobby': typeof GamingLobbyRoute
+  '/gaming/matchmaking': typeof GamingMatchmakingRoute
+  '/gaming/modes': typeof GamingModesRoute
+  '/gaming/multiplayer': typeof GamingMultiplayerRouteWithChildren
+  '/gaming/progression': typeof GamingProgressionRoute
+  '/gaming/pvp': typeof GamingPvpRouteWithChildren
+  '/gaming/quiz': typeof GamingQuizRouteWithChildren
+  '/gaming/rewards': typeof GamingRewardsRoute
+  '/gaming/search': typeof GamingSearchRoute
+  '/gaming/streak': typeof GamingStreakRoute
+  '/gaming/weekly-challenges': typeof GamingWeeklyChallengesRoute
   '/geolibrary/bookmarks': typeof GeolibraryBookmarksRoute
   '/geolibrary/browse': typeof GeolibraryBrowseRoute
   '/geolibrary/fashion': typeof GeolibraryFashionRoute
   '/geostore/$': typeof GeostoreSplatRoute
-  '/ggaming/catalogue': typeof GgamingCatalogueRoute
-  '/ggaming/credit-history': typeof GgamingCreditHistoryRoute
-  '/ggaming/daily-challenges': typeof GgamingDailyChallengesRoute
-  '/ggaming/draw-guess': typeof GgamingDrawGuessRouteWithChildren
-  '/ggaming/events': typeof GgamingEventsRoute
-  '/ggaming/geosus': typeof GgamingGeosusRouteWithChildren
-  '/ggaming/imposter': typeof GgamingImposterRouteWithChildren
-  '/ggaming/leaderboard': typeof GgamingLeaderboardRoute
-  '/ggaming/level-system': typeof GgamingLevelSystemRoute
-  '/ggaming/lobby': typeof GgamingLobbyRoute
-  '/ggaming/matchmaking': typeof GgamingMatchmakingRoute
-  '/ggaming/modes': typeof GgamingModesRoute
-  '/ggaming/multiplayer': typeof GgamingMultiplayerRouteWithChildren
-  '/ggaming/progression': typeof GgamingProgressionRoute
-  '/ggaming/pvp': typeof GgamingPvpRouteWithChildren
-  '/ggaming/quiz': typeof GgamingQuizRouteWithChildren
-  '/ggaming/rewards': typeof GgamingRewardsRoute
-  '/ggaming/search': typeof GgamingSearchRoute
-  '/ggaming/streak': typeof GgamingStreakRoute
-  '/ggaming/weekly-challenges': typeof GgamingWeeklyChallengesRoute
+  '/ggaming/$': typeof GgamingSplatRoute
   '/glibrary/bookmarks': typeof GlibraryBookmarksRoute
   '/glibrary/browse': typeof GlibraryBrowseRoute
   '/glibrary/fashion': typeof GlibraryFashionRoute
@@ -1497,8 +1514,8 @@ export interface FileRoutesById {
   '/studio/settings': typeof StudioSettingsRoute
   '/admin/': typeof AdminIndexRoute
   '/community/': typeof CommunityIndexRoute
+  '/gaming/': typeof GamingIndexRoute
   '/geolibrary/': typeof GeolibraryIndexRoute
-  '/ggaming/': typeof GgamingIndexRoute
   '/glibrary/': typeof GlibraryIndexRoute
   '/gstore/': typeof GstoreIndexRoute
   '/pricing/': typeof PricingIndexRoute
@@ -1507,32 +1524,32 @@ export interface FileRoutesById {
   '/community/member/$handle': typeof CommunityMemberHandleRoute
   '/community/post/$postId': typeof CommunityPostPostIdRoute
   '/community/topic/$slug': typeof CommunityTopicSlugRoute
+  '/gaming/collections/$slug': typeof GamingCollectionsSlugRoute
+  '/gaming/draw-guess/create': typeof GamingDrawGuessCreateRoute
+  '/gaming/draw-guess/join': typeof GamingDrawGuessJoinRoute
+  '/gaming/draw-guess/room': typeof GamingDrawGuessRoomRoute
+  '/gaming/geosus/create': typeof GamingGeosusCreateRoute
+  '/gaming/geosus/join': typeof GamingGeosusJoinRoute
+  '/gaming/geosus/room': typeof GamingGeosusRoomRoute
+  '/gaming/history/$matchId': typeof GamingHistoryMatchIdRoute
+  '/gaming/imposter/create': typeof GamingImposterCreateRoute
+  '/gaming/imposter/join': typeof GamingImposterJoinRoute
+  '/gaming/imposter/room': typeof GamingImposterRoomRoute
+  '/gaming/multiplayer/create': typeof GamingMultiplayerCreateRoute
+  '/gaming/multiplayer/join': typeof GamingMultiplayerJoinRoute
+  '/gaming/multiplayer/room': typeof GamingMultiplayerRoomRoute
+  '/gaming/pvp/create': typeof GamingPvpCreateRoute
+  '/gaming/pvp/join': typeof GamingPvpJoinRoute
+  '/gaming/pvp/room': typeof GamingPvpRoomRoute
+  '/gaming/quiz/multiplayer': typeof GamingQuizMultiplayerRoute
+  '/gaming/quiz/pvp': typeof GamingQuizPvpRoute
+  '/gaming/quiz/result': typeof GamingQuizResultRoute
+  '/gaming/quiz/review': typeof GamingQuizReviewRoute
+  '/gaming/quiz/solo': typeof GamingQuizSoloRoute
+  '/gaming/tournaments/$slug': typeof GamingTournamentsSlugRoute
   '/geolibrary/article/$slug': typeof GeolibraryArticleSlugRoute
   '/geolibrary/collections/$slug': typeof GeolibraryCollectionsSlugRoute
   '/geolibrary/creators/$handle': typeof GeolibraryCreatorsHandleRoute
-  '/ggaming/collections/$slug': typeof GgamingCollectionsSlugRoute
-  '/ggaming/draw-guess/create': typeof GgamingDrawGuessCreateRoute
-  '/ggaming/draw-guess/join': typeof GgamingDrawGuessJoinRoute
-  '/ggaming/draw-guess/room': typeof GgamingDrawGuessRoomRoute
-  '/ggaming/geosus/create': typeof GgamingGeosusCreateRoute
-  '/ggaming/geosus/join': typeof GgamingGeosusJoinRoute
-  '/ggaming/geosus/room': typeof GgamingGeosusRoomRoute
-  '/ggaming/history/$matchId': typeof GgamingHistoryMatchIdRoute
-  '/ggaming/imposter/create': typeof GgamingImposterCreateRoute
-  '/ggaming/imposter/join': typeof GgamingImposterJoinRoute
-  '/ggaming/imposter/room': typeof GgamingImposterRoomRoute
-  '/ggaming/multiplayer/create': typeof GgamingMultiplayerCreateRoute
-  '/ggaming/multiplayer/join': typeof GgamingMultiplayerJoinRoute
-  '/ggaming/multiplayer/room': typeof GgamingMultiplayerRoomRoute
-  '/ggaming/pvp/create': typeof GgamingPvpCreateRoute
-  '/ggaming/pvp/join': typeof GgamingPvpJoinRoute
-  '/ggaming/pvp/room': typeof GgamingPvpRoomRoute
-  '/ggaming/quiz/multiplayer': typeof GgamingQuizMultiplayerRoute
-  '/ggaming/quiz/pvp': typeof GgamingQuizPvpRoute
-  '/ggaming/quiz/result': typeof GgamingQuizResultRoute
-  '/ggaming/quiz/review': typeof GgamingQuizReviewRoute
-  '/ggaming/quiz/solo': typeof GgamingQuizSoloRoute
-  '/ggaming/tournaments/$slug': typeof GgamingTournamentsSlugRoute
   '/glibrary/article/$slug': typeof GlibraryArticleSlugRoute
   '/glibrary/collections/$slug': typeof GlibraryCollectionsSlugRoute
   '/glibrary/creators/$handle': typeof GlibraryCreatorsHandleRoute
@@ -1547,17 +1564,17 @@ export interface FileRoutesById {
   '/studio/quizzes/$quizId': typeof StudioQuizzesQuizIdRoute
   '/studio/quizzes/new': typeof StudioQuizzesNewRoute
   '/_app/profile/': typeof AppProfileIndexRoute
+  '/gaming/collections/': typeof GamingCollectionsIndexRoute
+  '/gaming/draw-guess/': typeof GamingDrawGuessIndexRoute
+  '/gaming/geosus/': typeof GamingGeosusIndexRoute
+  '/gaming/history/': typeof GamingHistoryIndexRoute
+  '/gaming/imposter/': typeof GamingImposterIndexRoute
+  '/gaming/multiplayer/': typeof GamingMultiplayerIndexRoute
+  '/gaming/pvp/': typeof GamingPvpIndexRoute
+  '/gaming/quiz/': typeof GamingQuizIndexRoute
+  '/gaming/tournaments/': typeof GamingTournamentsIndexRoute
   '/geolibrary/collections/': typeof GeolibraryCollectionsIndexRoute
   '/geolibrary/creators/': typeof GeolibraryCreatorsIndexRoute
-  '/ggaming/collections/': typeof GgamingCollectionsIndexRoute
-  '/ggaming/draw-guess/': typeof GgamingDrawGuessIndexRoute
-  '/ggaming/geosus/': typeof GgamingGeosusIndexRoute
-  '/ggaming/history/': typeof GgamingHistoryIndexRoute
-  '/ggaming/imposter/': typeof GgamingImposterIndexRoute
-  '/ggaming/multiplayer/': typeof GgamingMultiplayerIndexRoute
-  '/ggaming/pvp/': typeof GgamingPvpIndexRoute
-  '/ggaming/quiz/': typeof GgamingQuizIndexRoute
-  '/ggaming/tournaments/': typeof GgamingTournamentsIndexRoute
   '/glibrary/collections/': typeof GlibraryCollectionsIndexRoute
   '/glibrary/creators/': typeof GlibraryCreatorsIndexRoute
   '/studio/articles/': typeof StudioArticlesIndexRoute
@@ -1575,6 +1592,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/disclaimer'
     | '/forgot-password'
+    | '/gaming'
     | '/geolibrary'
     | '/geostore'
     | '/ggaming'
@@ -1622,30 +1640,31 @@ export interface FileRouteTypes {
     | '/community/notifications'
     | '/community/saved'
     | '/community/topics'
+    | '/gaming/catalogue'
+    | '/gaming/credit-history'
+    | '/gaming/daily-challenges'
+    | '/gaming/draw-guess'
+    | '/gaming/events'
+    | '/gaming/geosus'
+    | '/gaming/imposter'
+    | '/gaming/leaderboard'
+    | '/gaming/level-system'
+    | '/gaming/lobby'
+    | '/gaming/matchmaking'
+    | '/gaming/modes'
+    | '/gaming/multiplayer'
+    | '/gaming/progression'
+    | '/gaming/pvp'
+    | '/gaming/quiz'
+    | '/gaming/rewards'
+    | '/gaming/search'
+    | '/gaming/streak'
+    | '/gaming/weekly-challenges'
     | '/geolibrary/bookmarks'
     | '/geolibrary/browse'
     | '/geolibrary/fashion'
     | '/geostore/$'
-    | '/ggaming/catalogue'
-    | '/ggaming/credit-history'
-    | '/ggaming/daily-challenges'
-    | '/ggaming/draw-guess'
-    | '/ggaming/events'
-    | '/ggaming/geosus'
-    | '/ggaming/imposter'
-    | '/ggaming/leaderboard'
-    | '/ggaming/level-system'
-    | '/ggaming/lobby'
-    | '/ggaming/matchmaking'
-    | '/ggaming/modes'
-    | '/ggaming/multiplayer'
-    | '/ggaming/progression'
-    | '/ggaming/pvp'
-    | '/ggaming/quiz'
-    | '/ggaming/rewards'
-    | '/ggaming/search'
-    | '/ggaming/streak'
-    | '/ggaming/weekly-challenges'
+    | '/ggaming/$'
     | '/glibrary/bookmarks'
     | '/glibrary/browse'
     | '/glibrary/fashion'
@@ -1673,8 +1692,8 @@ export interface FileRouteTypes {
     | '/studio/settings'
     | '/admin/'
     | '/community/'
+    | '/gaming/'
     | '/geolibrary/'
-    | '/ggaming/'
     | '/glibrary/'
     | '/gstore/'
     | '/pricing/'
@@ -1683,32 +1702,32 @@ export interface FileRouteTypes {
     | '/community/member/$handle'
     | '/community/post/$postId'
     | '/community/topic/$slug'
+    | '/gaming/collections/$slug'
+    | '/gaming/draw-guess/create'
+    | '/gaming/draw-guess/join'
+    | '/gaming/draw-guess/room'
+    | '/gaming/geosus/create'
+    | '/gaming/geosus/join'
+    | '/gaming/geosus/room'
+    | '/gaming/history/$matchId'
+    | '/gaming/imposter/create'
+    | '/gaming/imposter/join'
+    | '/gaming/imposter/room'
+    | '/gaming/multiplayer/create'
+    | '/gaming/multiplayer/join'
+    | '/gaming/multiplayer/room'
+    | '/gaming/pvp/create'
+    | '/gaming/pvp/join'
+    | '/gaming/pvp/room'
+    | '/gaming/quiz/multiplayer'
+    | '/gaming/quiz/pvp'
+    | '/gaming/quiz/result'
+    | '/gaming/quiz/review'
+    | '/gaming/quiz/solo'
+    | '/gaming/tournaments/$slug'
     | '/geolibrary/article/$slug'
     | '/geolibrary/collections/$slug'
     | '/geolibrary/creators/$handle'
-    | '/ggaming/collections/$slug'
-    | '/ggaming/draw-guess/create'
-    | '/ggaming/draw-guess/join'
-    | '/ggaming/draw-guess/room'
-    | '/ggaming/geosus/create'
-    | '/ggaming/geosus/join'
-    | '/ggaming/geosus/room'
-    | '/ggaming/history/$matchId'
-    | '/ggaming/imposter/create'
-    | '/ggaming/imposter/join'
-    | '/ggaming/imposter/room'
-    | '/ggaming/multiplayer/create'
-    | '/ggaming/multiplayer/join'
-    | '/ggaming/multiplayer/room'
-    | '/ggaming/pvp/create'
-    | '/ggaming/pvp/join'
-    | '/ggaming/pvp/room'
-    | '/ggaming/quiz/multiplayer'
-    | '/ggaming/quiz/pvp'
-    | '/ggaming/quiz/result'
-    | '/ggaming/quiz/review'
-    | '/ggaming/quiz/solo'
-    | '/ggaming/tournaments/$slug'
     | '/glibrary/article/$slug'
     | '/glibrary/collections/$slug'
     | '/glibrary/creators/$handle'
@@ -1723,17 +1742,17 @@ export interface FileRouteTypes {
     | '/studio/quizzes/$quizId'
     | '/studio/quizzes/new'
     | '/profile/'
+    | '/gaming/collections/'
+    | '/gaming/draw-guess/'
+    | '/gaming/geosus/'
+    | '/gaming/history/'
+    | '/gaming/imposter/'
+    | '/gaming/multiplayer/'
+    | '/gaming/pvp/'
+    | '/gaming/quiz/'
+    | '/gaming/tournaments/'
     | '/geolibrary/collections/'
     | '/geolibrary/creators/'
-    | '/ggaming/collections/'
-    | '/ggaming/draw-guess/'
-    | '/ggaming/geosus/'
-    | '/ggaming/history/'
-    | '/ggaming/imposter/'
-    | '/ggaming/multiplayer/'
-    | '/ggaming/pvp/'
-    | '/ggaming/quiz/'
-    | '/ggaming/tournaments/'
     | '/glibrary/collections/'
     | '/glibrary/creators/'
     | '/studio/articles/'
@@ -1748,6 +1767,7 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/forgot-password'
     | '/geostore'
+    | '/ggaming'
     | '/leaderboard'
     | '/library'
     | '/login'
@@ -1787,24 +1807,25 @@ export interface FileRouteTypes {
     | '/community/notifications'
     | '/community/saved'
     | '/community/topics'
+    | '/gaming/catalogue'
+    | '/gaming/credit-history'
+    | '/gaming/daily-challenges'
+    | '/gaming/events'
+    | '/gaming/leaderboard'
+    | '/gaming/level-system'
+    | '/gaming/lobby'
+    | '/gaming/matchmaking'
+    | '/gaming/modes'
+    | '/gaming/progression'
+    | '/gaming/rewards'
+    | '/gaming/search'
+    | '/gaming/streak'
+    | '/gaming/weekly-challenges'
     | '/geolibrary/bookmarks'
     | '/geolibrary/browse'
     | '/geolibrary/fashion'
     | '/geostore/$'
-    | '/ggaming/catalogue'
-    | '/ggaming/credit-history'
-    | '/ggaming/daily-challenges'
-    | '/ggaming/events'
-    | '/ggaming/leaderboard'
-    | '/ggaming/level-system'
-    | '/ggaming/lobby'
-    | '/ggaming/matchmaking'
-    | '/ggaming/modes'
-    | '/ggaming/progression'
-    | '/ggaming/rewards'
-    | '/ggaming/search'
-    | '/ggaming/streak'
-    | '/ggaming/weekly-challenges'
+    | '/ggaming/$'
     | '/glibrary/bookmarks'
     | '/glibrary/browse'
     | '/glibrary/fashion'
@@ -1832,8 +1853,8 @@ export interface FileRouteTypes {
     | '/studio/settings'
     | '/admin'
     | '/community'
+    | '/gaming'
     | '/geolibrary'
-    | '/ggaming'
     | '/glibrary'
     | '/gstore'
     | '/pricing'
@@ -1842,32 +1863,32 @@ export interface FileRouteTypes {
     | '/community/member/$handle'
     | '/community/post/$postId'
     | '/community/topic/$slug'
+    | '/gaming/collections/$slug'
+    | '/gaming/draw-guess/create'
+    | '/gaming/draw-guess/join'
+    | '/gaming/draw-guess/room'
+    | '/gaming/geosus/create'
+    | '/gaming/geosus/join'
+    | '/gaming/geosus/room'
+    | '/gaming/history/$matchId'
+    | '/gaming/imposter/create'
+    | '/gaming/imposter/join'
+    | '/gaming/imposter/room'
+    | '/gaming/multiplayer/create'
+    | '/gaming/multiplayer/join'
+    | '/gaming/multiplayer/room'
+    | '/gaming/pvp/create'
+    | '/gaming/pvp/join'
+    | '/gaming/pvp/room'
+    | '/gaming/quiz/multiplayer'
+    | '/gaming/quiz/pvp'
+    | '/gaming/quiz/result'
+    | '/gaming/quiz/review'
+    | '/gaming/quiz/solo'
+    | '/gaming/tournaments/$slug'
     | '/geolibrary/article/$slug'
     | '/geolibrary/collections/$slug'
     | '/geolibrary/creators/$handle'
-    | '/ggaming/collections/$slug'
-    | '/ggaming/draw-guess/create'
-    | '/ggaming/draw-guess/join'
-    | '/ggaming/draw-guess/room'
-    | '/ggaming/geosus/create'
-    | '/ggaming/geosus/join'
-    | '/ggaming/geosus/room'
-    | '/ggaming/history/$matchId'
-    | '/ggaming/imposter/create'
-    | '/ggaming/imposter/join'
-    | '/ggaming/imposter/room'
-    | '/ggaming/multiplayer/create'
-    | '/ggaming/multiplayer/join'
-    | '/ggaming/multiplayer/room'
-    | '/ggaming/pvp/create'
-    | '/ggaming/pvp/join'
-    | '/ggaming/pvp/room'
-    | '/ggaming/quiz/multiplayer'
-    | '/ggaming/quiz/pvp'
-    | '/ggaming/quiz/result'
-    | '/ggaming/quiz/review'
-    | '/ggaming/quiz/solo'
-    | '/ggaming/tournaments/$slug'
     | '/glibrary/article/$slug'
     | '/glibrary/collections/$slug'
     | '/glibrary/creators/$handle'
@@ -1882,17 +1903,17 @@ export interface FileRouteTypes {
     | '/studio/quizzes/$quizId'
     | '/studio/quizzes/new'
     | '/profile'
+    | '/gaming/collections'
+    | '/gaming/draw-guess'
+    | '/gaming/geosus'
+    | '/gaming/history'
+    | '/gaming/imposter'
+    | '/gaming/multiplayer'
+    | '/gaming/pvp'
+    | '/gaming/quiz'
+    | '/gaming/tournaments'
     | '/geolibrary/collections'
     | '/geolibrary/creators'
-    | '/ggaming/collections'
-    | '/ggaming/draw-guess'
-    | '/ggaming/geosus'
-    | '/ggaming/history'
-    | '/ggaming/imposter'
-    | '/ggaming/multiplayer'
-    | '/ggaming/pvp'
-    | '/ggaming/quiz'
-    | '/ggaming/tournaments'
     | '/glibrary/collections'
     | '/glibrary/creators'
     | '/studio/articles'
@@ -1909,6 +1930,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/disclaimer'
     | '/forgot-password'
+    | '/gaming'
     | '/geolibrary'
     | '/geostore'
     | '/ggaming'
@@ -1956,30 +1978,31 @@ export interface FileRouteTypes {
     | '/community/notifications'
     | '/community/saved'
     | '/community/topics'
+    | '/gaming/catalogue'
+    | '/gaming/credit-history'
+    | '/gaming/daily-challenges'
+    | '/gaming/draw-guess'
+    | '/gaming/events'
+    | '/gaming/geosus'
+    | '/gaming/imposter'
+    | '/gaming/leaderboard'
+    | '/gaming/level-system'
+    | '/gaming/lobby'
+    | '/gaming/matchmaking'
+    | '/gaming/modes'
+    | '/gaming/multiplayer'
+    | '/gaming/progression'
+    | '/gaming/pvp'
+    | '/gaming/quiz'
+    | '/gaming/rewards'
+    | '/gaming/search'
+    | '/gaming/streak'
+    | '/gaming/weekly-challenges'
     | '/geolibrary/bookmarks'
     | '/geolibrary/browse'
     | '/geolibrary/fashion'
     | '/geostore/$'
-    | '/ggaming/catalogue'
-    | '/ggaming/credit-history'
-    | '/ggaming/daily-challenges'
-    | '/ggaming/draw-guess'
-    | '/ggaming/events'
-    | '/ggaming/geosus'
-    | '/ggaming/imposter'
-    | '/ggaming/leaderboard'
-    | '/ggaming/level-system'
-    | '/ggaming/lobby'
-    | '/ggaming/matchmaking'
-    | '/ggaming/modes'
-    | '/ggaming/multiplayer'
-    | '/ggaming/progression'
-    | '/ggaming/pvp'
-    | '/ggaming/quiz'
-    | '/ggaming/rewards'
-    | '/ggaming/search'
-    | '/ggaming/streak'
-    | '/ggaming/weekly-challenges'
+    | '/ggaming/$'
     | '/glibrary/bookmarks'
     | '/glibrary/browse'
     | '/glibrary/fashion'
@@ -2007,8 +2030,8 @@ export interface FileRouteTypes {
     | '/studio/settings'
     | '/admin/'
     | '/community/'
+    | '/gaming/'
     | '/geolibrary/'
-    | '/ggaming/'
     | '/glibrary/'
     | '/gstore/'
     | '/pricing/'
@@ -2017,32 +2040,32 @@ export interface FileRouteTypes {
     | '/community/member/$handle'
     | '/community/post/$postId'
     | '/community/topic/$slug'
+    | '/gaming/collections/$slug'
+    | '/gaming/draw-guess/create'
+    | '/gaming/draw-guess/join'
+    | '/gaming/draw-guess/room'
+    | '/gaming/geosus/create'
+    | '/gaming/geosus/join'
+    | '/gaming/geosus/room'
+    | '/gaming/history/$matchId'
+    | '/gaming/imposter/create'
+    | '/gaming/imposter/join'
+    | '/gaming/imposter/room'
+    | '/gaming/multiplayer/create'
+    | '/gaming/multiplayer/join'
+    | '/gaming/multiplayer/room'
+    | '/gaming/pvp/create'
+    | '/gaming/pvp/join'
+    | '/gaming/pvp/room'
+    | '/gaming/quiz/multiplayer'
+    | '/gaming/quiz/pvp'
+    | '/gaming/quiz/result'
+    | '/gaming/quiz/review'
+    | '/gaming/quiz/solo'
+    | '/gaming/tournaments/$slug'
     | '/geolibrary/article/$slug'
     | '/geolibrary/collections/$slug'
     | '/geolibrary/creators/$handle'
-    | '/ggaming/collections/$slug'
-    | '/ggaming/draw-guess/create'
-    | '/ggaming/draw-guess/join'
-    | '/ggaming/draw-guess/room'
-    | '/ggaming/geosus/create'
-    | '/ggaming/geosus/join'
-    | '/ggaming/geosus/room'
-    | '/ggaming/history/$matchId'
-    | '/ggaming/imposter/create'
-    | '/ggaming/imposter/join'
-    | '/ggaming/imposter/room'
-    | '/ggaming/multiplayer/create'
-    | '/ggaming/multiplayer/join'
-    | '/ggaming/multiplayer/room'
-    | '/ggaming/pvp/create'
-    | '/ggaming/pvp/join'
-    | '/ggaming/pvp/room'
-    | '/ggaming/quiz/multiplayer'
-    | '/ggaming/quiz/pvp'
-    | '/ggaming/quiz/result'
-    | '/ggaming/quiz/review'
-    | '/ggaming/quiz/solo'
-    | '/ggaming/tournaments/$slug'
     | '/glibrary/article/$slug'
     | '/glibrary/collections/$slug'
     | '/glibrary/creators/$handle'
@@ -2057,17 +2080,17 @@ export interface FileRouteTypes {
     | '/studio/quizzes/$quizId'
     | '/studio/quizzes/new'
     | '/_app/profile/'
+    | '/gaming/collections/'
+    | '/gaming/draw-guess/'
+    | '/gaming/geosus/'
+    | '/gaming/history/'
+    | '/gaming/imposter/'
+    | '/gaming/multiplayer/'
+    | '/gaming/pvp/'
+    | '/gaming/quiz/'
+    | '/gaming/tournaments/'
     | '/geolibrary/collections/'
     | '/geolibrary/creators/'
-    | '/ggaming/collections/'
-    | '/ggaming/draw-guess/'
-    | '/ggaming/geosus/'
-    | '/ggaming/history/'
-    | '/ggaming/imposter/'
-    | '/ggaming/multiplayer/'
-    | '/ggaming/pvp/'
-    | '/ggaming/quiz/'
-    | '/ggaming/tournaments/'
     | '/glibrary/collections/'
     | '/glibrary/creators/'
     | '/studio/articles/'
@@ -2085,6 +2108,7 @@ export interface RootRouteChildren {
   CreditsRoute: typeof CreditsRoute
   DisclaimerRoute: typeof DisclaimerRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  GamingRoute: typeof GamingRouteWithChildren
   GeolibraryRoute: typeof GeolibraryRouteWithChildren
   GeostoreRoute: typeof GeostoreRouteWithChildren
   GgamingRoute: typeof GgamingRouteWithChildren
@@ -2185,6 +2209,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gaming': {
+      id: '/gaming'
+      path: '/gaming'
+      fullPath: '/gaming'
+      preLoaderRoute: typeof GamingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/geolibrary': {
@@ -2530,6 +2561,153 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CommunityTopicsRouteImport
       parentRoute: typeof CommunityRoute
     }
+    '/gaming/': {
+      id: '/gaming/'
+      path: '/'
+      fullPath: '/gaming/'
+      preLoaderRoute: typeof GamingIndexRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/catalogue': {
+      id: '/gaming/catalogue'
+      path: '/catalogue'
+      fullPath: '/gaming/catalogue'
+      preLoaderRoute: typeof GamingCatalogueRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/credit-history': {
+      id: '/gaming/credit-history'
+      path: '/credit-history'
+      fullPath: '/gaming/credit-history'
+      preLoaderRoute: typeof GamingCreditHistoryRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/daily-challenges': {
+      id: '/gaming/daily-challenges'
+      path: '/daily-challenges'
+      fullPath: '/gaming/daily-challenges'
+      preLoaderRoute: typeof GamingDailyChallengesRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/draw-guess': {
+      id: '/gaming/draw-guess'
+      path: '/draw-guess'
+      fullPath: '/gaming/draw-guess'
+      preLoaderRoute: typeof GamingDrawGuessRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/events': {
+      id: '/gaming/events'
+      path: '/events'
+      fullPath: '/gaming/events'
+      preLoaderRoute: typeof GamingEventsRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/geosus': {
+      id: '/gaming/geosus'
+      path: '/geosus'
+      fullPath: '/gaming/geosus'
+      preLoaderRoute: typeof GamingGeosusRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/imposter': {
+      id: '/gaming/imposter'
+      path: '/imposter'
+      fullPath: '/gaming/imposter'
+      preLoaderRoute: typeof GamingImposterRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/leaderboard': {
+      id: '/gaming/leaderboard'
+      path: '/leaderboard'
+      fullPath: '/gaming/leaderboard'
+      preLoaderRoute: typeof GamingLeaderboardRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/level-system': {
+      id: '/gaming/level-system'
+      path: '/level-system'
+      fullPath: '/gaming/level-system'
+      preLoaderRoute: typeof GamingLevelSystemRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/lobby': {
+      id: '/gaming/lobby'
+      path: '/lobby'
+      fullPath: '/gaming/lobby'
+      preLoaderRoute: typeof GamingLobbyRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/matchmaking': {
+      id: '/gaming/matchmaking'
+      path: '/matchmaking'
+      fullPath: '/gaming/matchmaking'
+      preLoaderRoute: typeof GamingMatchmakingRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/modes': {
+      id: '/gaming/modes'
+      path: '/modes'
+      fullPath: '/gaming/modes'
+      preLoaderRoute: typeof GamingModesRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/multiplayer': {
+      id: '/gaming/multiplayer'
+      path: '/multiplayer'
+      fullPath: '/gaming/multiplayer'
+      preLoaderRoute: typeof GamingMultiplayerRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/progression': {
+      id: '/gaming/progression'
+      path: '/progression'
+      fullPath: '/gaming/progression'
+      preLoaderRoute: typeof GamingProgressionRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/pvp': {
+      id: '/gaming/pvp'
+      path: '/pvp'
+      fullPath: '/gaming/pvp'
+      preLoaderRoute: typeof GamingPvpRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/quiz': {
+      id: '/gaming/quiz'
+      path: '/quiz'
+      fullPath: '/gaming/quiz'
+      preLoaderRoute: typeof GamingQuizRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/rewards': {
+      id: '/gaming/rewards'
+      path: '/rewards'
+      fullPath: '/gaming/rewards'
+      preLoaderRoute: typeof GamingRewardsRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/search': {
+      id: '/gaming/search'
+      path: '/search'
+      fullPath: '/gaming/search'
+      preLoaderRoute: typeof GamingSearchRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/streak': {
+      id: '/gaming/streak'
+      path: '/streak'
+      fullPath: '/gaming/streak'
+      preLoaderRoute: typeof GamingStreakRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/weekly-challenges': {
+      id: '/gaming/weekly-challenges'
+      path: '/weekly-challenges'
+      fullPath: '/gaming/weekly-challenges'
+      preLoaderRoute: typeof GamingWeeklyChallengesRouteImport
+      parentRoute: typeof GamingRoute
+    }
     '/geolibrary/': {
       id: '/geolibrary/'
       path: '/'
@@ -2565,151 +2743,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GeostoreSplatRouteImport
       parentRoute: typeof GeostoreRoute
     }
-    '/ggaming/': {
-      id: '/ggaming/'
-      path: '/'
-      fullPath: '/ggaming/'
-      preLoaderRoute: typeof GgamingIndexRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/catalogue': {
-      id: '/ggaming/catalogue'
-      path: '/catalogue'
-      fullPath: '/ggaming/catalogue'
-      preLoaderRoute: typeof GgamingCatalogueRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/credit-history': {
-      id: '/ggaming/credit-history'
-      path: '/credit-history'
-      fullPath: '/ggaming/credit-history'
-      preLoaderRoute: typeof GgamingCreditHistoryRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/daily-challenges': {
-      id: '/ggaming/daily-challenges'
-      path: '/daily-challenges'
-      fullPath: '/ggaming/daily-challenges'
-      preLoaderRoute: typeof GgamingDailyChallengesRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/draw-guess': {
-      id: '/ggaming/draw-guess'
-      path: '/draw-guess'
-      fullPath: '/ggaming/draw-guess'
-      preLoaderRoute: typeof GgamingDrawGuessRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/events': {
-      id: '/ggaming/events'
-      path: '/events'
-      fullPath: '/ggaming/events'
-      preLoaderRoute: typeof GgamingEventsRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/geosus': {
-      id: '/ggaming/geosus'
-      path: '/geosus'
-      fullPath: '/ggaming/geosus'
-      preLoaderRoute: typeof GgamingGeosusRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/imposter': {
-      id: '/ggaming/imposter'
-      path: '/imposter'
-      fullPath: '/ggaming/imposter'
-      preLoaderRoute: typeof GgamingImposterRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/leaderboard': {
-      id: '/ggaming/leaderboard'
-      path: '/leaderboard'
-      fullPath: '/ggaming/leaderboard'
-      preLoaderRoute: typeof GgamingLeaderboardRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/level-system': {
-      id: '/ggaming/level-system'
-      path: '/level-system'
-      fullPath: '/ggaming/level-system'
-      preLoaderRoute: typeof GgamingLevelSystemRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/lobby': {
-      id: '/ggaming/lobby'
-      path: '/lobby'
-      fullPath: '/ggaming/lobby'
-      preLoaderRoute: typeof GgamingLobbyRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/matchmaking': {
-      id: '/ggaming/matchmaking'
-      path: '/matchmaking'
-      fullPath: '/ggaming/matchmaking'
-      preLoaderRoute: typeof GgamingMatchmakingRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/modes': {
-      id: '/ggaming/modes'
-      path: '/modes'
-      fullPath: '/ggaming/modes'
-      preLoaderRoute: typeof GgamingModesRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/multiplayer': {
-      id: '/ggaming/multiplayer'
-      path: '/multiplayer'
-      fullPath: '/ggaming/multiplayer'
-      preLoaderRoute: typeof GgamingMultiplayerRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/progression': {
-      id: '/ggaming/progression'
-      path: '/progression'
-      fullPath: '/ggaming/progression'
-      preLoaderRoute: typeof GgamingProgressionRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/pvp': {
-      id: '/ggaming/pvp'
-      path: '/pvp'
-      fullPath: '/ggaming/pvp'
-      preLoaderRoute: typeof GgamingPvpRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/quiz': {
-      id: '/ggaming/quiz'
-      path: '/quiz'
-      fullPath: '/ggaming/quiz'
-      preLoaderRoute: typeof GgamingQuizRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/rewards': {
-      id: '/ggaming/rewards'
-      path: '/rewards'
-      fullPath: '/ggaming/rewards'
-      preLoaderRoute: typeof GgamingRewardsRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/search': {
-      id: '/ggaming/search'
-      path: '/search'
-      fullPath: '/ggaming/search'
-      preLoaderRoute: typeof GgamingSearchRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/streak': {
-      id: '/ggaming/streak'
-      path: '/streak'
-      fullPath: '/ggaming/streak'
-      preLoaderRoute: typeof GgamingStreakRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/weekly-challenges': {
-      id: '/ggaming/weekly-challenges'
-      path: '/weekly-challenges'
-      fullPath: '/ggaming/weekly-challenges'
-      preLoaderRoute: typeof GgamingWeeklyChallengesRouteImport
+    '/ggaming/$': {
+      id: '/ggaming/$'
+      path: '/$'
+      fullPath: '/ggaming/$'
+      preLoaderRoute: typeof GgamingSplatRouteImport
       parentRoute: typeof GgamingRoute
     }
     '/glibrary/': {
@@ -2950,6 +2988,230 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CommunityTopicSlugRouteImport
       parentRoute: typeof CommunityRoute
     }
+    '/gaming/collections/': {
+      id: '/gaming/collections/'
+      path: '/collections'
+      fullPath: '/gaming/collections/'
+      preLoaderRoute: typeof GamingCollectionsIndexRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/collections/$slug': {
+      id: '/gaming/collections/$slug'
+      path: '/collections/$slug'
+      fullPath: '/gaming/collections/$slug'
+      preLoaderRoute: typeof GamingCollectionsSlugRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/draw-guess/': {
+      id: '/gaming/draw-guess/'
+      path: '/'
+      fullPath: '/gaming/draw-guess/'
+      preLoaderRoute: typeof GamingDrawGuessIndexRouteImport
+      parentRoute: typeof GamingDrawGuessRoute
+    }
+    '/gaming/draw-guess/create': {
+      id: '/gaming/draw-guess/create'
+      path: '/create'
+      fullPath: '/gaming/draw-guess/create'
+      preLoaderRoute: typeof GamingDrawGuessCreateRouteImport
+      parentRoute: typeof GamingDrawGuessRoute
+    }
+    '/gaming/draw-guess/join': {
+      id: '/gaming/draw-guess/join'
+      path: '/join'
+      fullPath: '/gaming/draw-guess/join'
+      preLoaderRoute: typeof GamingDrawGuessJoinRouteImport
+      parentRoute: typeof GamingDrawGuessRoute
+    }
+    '/gaming/draw-guess/room': {
+      id: '/gaming/draw-guess/room'
+      path: '/room'
+      fullPath: '/gaming/draw-guess/room'
+      preLoaderRoute: typeof GamingDrawGuessRoomRouteImport
+      parentRoute: typeof GamingDrawGuessRoute
+    }
+    '/gaming/geosus/': {
+      id: '/gaming/geosus/'
+      path: '/'
+      fullPath: '/gaming/geosus/'
+      preLoaderRoute: typeof GamingGeosusIndexRouteImport
+      parentRoute: typeof GamingGeosusRoute
+    }
+    '/gaming/geosus/create': {
+      id: '/gaming/geosus/create'
+      path: '/create'
+      fullPath: '/gaming/geosus/create'
+      preLoaderRoute: typeof GamingGeosusCreateRouteImport
+      parentRoute: typeof GamingGeosusRoute
+    }
+    '/gaming/geosus/join': {
+      id: '/gaming/geosus/join'
+      path: '/join'
+      fullPath: '/gaming/geosus/join'
+      preLoaderRoute: typeof GamingGeosusJoinRouteImport
+      parentRoute: typeof GamingGeosusRoute
+    }
+    '/gaming/geosus/room': {
+      id: '/gaming/geosus/room'
+      path: '/room'
+      fullPath: '/gaming/geosus/room'
+      preLoaderRoute: typeof GamingGeosusRoomRouteImport
+      parentRoute: typeof GamingGeosusRoute
+    }
+    '/gaming/history/': {
+      id: '/gaming/history/'
+      path: '/history'
+      fullPath: '/gaming/history/'
+      preLoaderRoute: typeof GamingHistoryIndexRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/history/$matchId': {
+      id: '/gaming/history/$matchId'
+      path: '/history/$matchId'
+      fullPath: '/gaming/history/$matchId'
+      preLoaderRoute: typeof GamingHistoryMatchIdRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/imposter/': {
+      id: '/gaming/imposter/'
+      path: '/'
+      fullPath: '/gaming/imposter/'
+      preLoaderRoute: typeof GamingImposterIndexRouteImport
+      parentRoute: typeof GamingImposterRoute
+    }
+    '/gaming/imposter/create': {
+      id: '/gaming/imposter/create'
+      path: '/create'
+      fullPath: '/gaming/imposter/create'
+      preLoaderRoute: typeof GamingImposterCreateRouteImport
+      parentRoute: typeof GamingImposterRoute
+    }
+    '/gaming/imposter/join': {
+      id: '/gaming/imposter/join'
+      path: '/join'
+      fullPath: '/gaming/imposter/join'
+      preLoaderRoute: typeof GamingImposterJoinRouteImport
+      parentRoute: typeof GamingImposterRoute
+    }
+    '/gaming/imposter/room': {
+      id: '/gaming/imposter/room'
+      path: '/room'
+      fullPath: '/gaming/imposter/room'
+      preLoaderRoute: typeof GamingImposterRoomRouteImport
+      parentRoute: typeof GamingImposterRoute
+    }
+    '/gaming/multiplayer/': {
+      id: '/gaming/multiplayer/'
+      path: '/'
+      fullPath: '/gaming/multiplayer/'
+      preLoaderRoute: typeof GamingMultiplayerIndexRouteImport
+      parentRoute: typeof GamingMultiplayerRoute
+    }
+    '/gaming/multiplayer/create': {
+      id: '/gaming/multiplayer/create'
+      path: '/create'
+      fullPath: '/gaming/multiplayer/create'
+      preLoaderRoute: typeof GamingMultiplayerCreateRouteImport
+      parentRoute: typeof GamingMultiplayerRoute
+    }
+    '/gaming/multiplayer/join': {
+      id: '/gaming/multiplayer/join'
+      path: '/join'
+      fullPath: '/gaming/multiplayer/join'
+      preLoaderRoute: typeof GamingMultiplayerJoinRouteImport
+      parentRoute: typeof GamingMultiplayerRoute
+    }
+    '/gaming/multiplayer/room': {
+      id: '/gaming/multiplayer/room'
+      path: '/room'
+      fullPath: '/gaming/multiplayer/room'
+      preLoaderRoute: typeof GamingMultiplayerRoomRouteImport
+      parentRoute: typeof GamingMultiplayerRoute
+    }
+    '/gaming/pvp/': {
+      id: '/gaming/pvp/'
+      path: '/'
+      fullPath: '/gaming/pvp/'
+      preLoaderRoute: typeof GamingPvpIndexRouteImport
+      parentRoute: typeof GamingPvpRoute
+    }
+    '/gaming/pvp/create': {
+      id: '/gaming/pvp/create'
+      path: '/create'
+      fullPath: '/gaming/pvp/create'
+      preLoaderRoute: typeof GamingPvpCreateRouteImport
+      parentRoute: typeof GamingPvpRoute
+    }
+    '/gaming/pvp/join': {
+      id: '/gaming/pvp/join'
+      path: '/join'
+      fullPath: '/gaming/pvp/join'
+      preLoaderRoute: typeof GamingPvpJoinRouteImport
+      parentRoute: typeof GamingPvpRoute
+    }
+    '/gaming/pvp/room': {
+      id: '/gaming/pvp/room'
+      path: '/room'
+      fullPath: '/gaming/pvp/room'
+      preLoaderRoute: typeof GamingPvpRoomRouteImport
+      parentRoute: typeof GamingPvpRoute
+    }
+    '/gaming/quiz/': {
+      id: '/gaming/quiz/'
+      path: '/'
+      fullPath: '/gaming/quiz/'
+      preLoaderRoute: typeof GamingQuizIndexRouteImport
+      parentRoute: typeof GamingQuizRoute
+    }
+    '/gaming/quiz/multiplayer': {
+      id: '/gaming/quiz/multiplayer'
+      path: '/multiplayer'
+      fullPath: '/gaming/quiz/multiplayer'
+      preLoaderRoute: typeof GamingQuizMultiplayerRouteImport
+      parentRoute: typeof GamingQuizRoute
+    }
+    '/gaming/quiz/pvp': {
+      id: '/gaming/quiz/pvp'
+      path: '/pvp'
+      fullPath: '/gaming/quiz/pvp'
+      preLoaderRoute: typeof GamingQuizPvpRouteImport
+      parentRoute: typeof GamingQuizRoute
+    }
+    '/gaming/quiz/result': {
+      id: '/gaming/quiz/result'
+      path: '/result'
+      fullPath: '/gaming/quiz/result'
+      preLoaderRoute: typeof GamingQuizResultRouteImport
+      parentRoute: typeof GamingQuizRoute
+    }
+    '/gaming/quiz/review': {
+      id: '/gaming/quiz/review'
+      path: '/review'
+      fullPath: '/gaming/quiz/review'
+      preLoaderRoute: typeof GamingQuizReviewRouteImport
+      parentRoute: typeof GamingQuizRoute
+    }
+    '/gaming/quiz/solo': {
+      id: '/gaming/quiz/solo'
+      path: '/solo'
+      fullPath: '/gaming/quiz/solo'
+      preLoaderRoute: typeof GamingQuizSoloRouteImport
+      parentRoute: typeof GamingQuizRoute
+    }
+    '/gaming/tournaments/': {
+      id: '/gaming/tournaments/'
+      path: '/tournaments'
+      fullPath: '/gaming/tournaments/'
+      preLoaderRoute: typeof GamingTournamentsIndexRouteImport
+      parentRoute: typeof GamingRoute
+    }
+    '/gaming/tournaments/$slug': {
+      id: '/gaming/tournaments/$slug'
+      path: '/tournaments/$slug'
+      fullPath: '/gaming/tournaments/$slug'
+      preLoaderRoute: typeof GamingTournamentsSlugRouteImport
+      parentRoute: typeof GamingRoute
+    }
     '/geolibrary/article/$slug': {
       id: '/geolibrary/article/$slug'
       path: '/article/$slug'
@@ -2984,230 +3246,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/geolibrary/creators/$handle'
       preLoaderRoute: typeof GeolibraryCreatorsHandleRouteImport
       parentRoute: typeof GeolibraryRoute
-    }
-    '/ggaming/collections/': {
-      id: '/ggaming/collections/'
-      path: '/collections'
-      fullPath: '/ggaming/collections/'
-      preLoaderRoute: typeof GgamingCollectionsIndexRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/collections/$slug': {
-      id: '/ggaming/collections/$slug'
-      path: '/collections/$slug'
-      fullPath: '/ggaming/collections/$slug'
-      preLoaderRoute: typeof GgamingCollectionsSlugRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/draw-guess/': {
-      id: '/ggaming/draw-guess/'
-      path: '/'
-      fullPath: '/ggaming/draw-guess/'
-      preLoaderRoute: typeof GgamingDrawGuessIndexRouteImport
-      parentRoute: typeof GgamingDrawGuessRoute
-    }
-    '/ggaming/draw-guess/create': {
-      id: '/ggaming/draw-guess/create'
-      path: '/create'
-      fullPath: '/ggaming/draw-guess/create'
-      preLoaderRoute: typeof GgamingDrawGuessCreateRouteImport
-      parentRoute: typeof GgamingDrawGuessRoute
-    }
-    '/ggaming/draw-guess/join': {
-      id: '/ggaming/draw-guess/join'
-      path: '/join'
-      fullPath: '/ggaming/draw-guess/join'
-      preLoaderRoute: typeof GgamingDrawGuessJoinRouteImport
-      parentRoute: typeof GgamingDrawGuessRoute
-    }
-    '/ggaming/draw-guess/room': {
-      id: '/ggaming/draw-guess/room'
-      path: '/room'
-      fullPath: '/ggaming/draw-guess/room'
-      preLoaderRoute: typeof GgamingDrawGuessRoomRouteImport
-      parentRoute: typeof GgamingDrawGuessRoute
-    }
-    '/ggaming/geosus/': {
-      id: '/ggaming/geosus/'
-      path: '/'
-      fullPath: '/ggaming/geosus/'
-      preLoaderRoute: typeof GgamingGeosusIndexRouteImport
-      parentRoute: typeof GgamingGeosusRoute
-    }
-    '/ggaming/geosus/create': {
-      id: '/ggaming/geosus/create'
-      path: '/create'
-      fullPath: '/ggaming/geosus/create'
-      preLoaderRoute: typeof GgamingGeosusCreateRouteImport
-      parentRoute: typeof GgamingGeosusRoute
-    }
-    '/ggaming/geosus/join': {
-      id: '/ggaming/geosus/join'
-      path: '/join'
-      fullPath: '/ggaming/geosus/join'
-      preLoaderRoute: typeof GgamingGeosusJoinRouteImport
-      parentRoute: typeof GgamingGeosusRoute
-    }
-    '/ggaming/geosus/room': {
-      id: '/ggaming/geosus/room'
-      path: '/room'
-      fullPath: '/ggaming/geosus/room'
-      preLoaderRoute: typeof GgamingGeosusRoomRouteImport
-      parentRoute: typeof GgamingGeosusRoute
-    }
-    '/ggaming/history/': {
-      id: '/ggaming/history/'
-      path: '/history'
-      fullPath: '/ggaming/history/'
-      preLoaderRoute: typeof GgamingHistoryIndexRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/history/$matchId': {
-      id: '/ggaming/history/$matchId'
-      path: '/history/$matchId'
-      fullPath: '/ggaming/history/$matchId'
-      preLoaderRoute: typeof GgamingHistoryMatchIdRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/imposter/': {
-      id: '/ggaming/imposter/'
-      path: '/'
-      fullPath: '/ggaming/imposter/'
-      preLoaderRoute: typeof GgamingImposterIndexRouteImport
-      parentRoute: typeof GgamingImposterRoute
-    }
-    '/ggaming/imposter/create': {
-      id: '/ggaming/imposter/create'
-      path: '/create'
-      fullPath: '/ggaming/imposter/create'
-      preLoaderRoute: typeof GgamingImposterCreateRouteImport
-      parentRoute: typeof GgamingImposterRoute
-    }
-    '/ggaming/imposter/join': {
-      id: '/ggaming/imposter/join'
-      path: '/join'
-      fullPath: '/ggaming/imposter/join'
-      preLoaderRoute: typeof GgamingImposterJoinRouteImport
-      parentRoute: typeof GgamingImposterRoute
-    }
-    '/ggaming/imposter/room': {
-      id: '/ggaming/imposter/room'
-      path: '/room'
-      fullPath: '/ggaming/imposter/room'
-      preLoaderRoute: typeof GgamingImposterRoomRouteImport
-      parentRoute: typeof GgamingImposterRoute
-    }
-    '/ggaming/multiplayer/': {
-      id: '/ggaming/multiplayer/'
-      path: '/'
-      fullPath: '/ggaming/multiplayer/'
-      preLoaderRoute: typeof GgamingMultiplayerIndexRouteImport
-      parentRoute: typeof GgamingMultiplayerRoute
-    }
-    '/ggaming/multiplayer/create': {
-      id: '/ggaming/multiplayer/create'
-      path: '/create'
-      fullPath: '/ggaming/multiplayer/create'
-      preLoaderRoute: typeof GgamingMultiplayerCreateRouteImport
-      parentRoute: typeof GgamingMultiplayerRoute
-    }
-    '/ggaming/multiplayer/join': {
-      id: '/ggaming/multiplayer/join'
-      path: '/join'
-      fullPath: '/ggaming/multiplayer/join'
-      preLoaderRoute: typeof GgamingMultiplayerJoinRouteImport
-      parentRoute: typeof GgamingMultiplayerRoute
-    }
-    '/ggaming/multiplayer/room': {
-      id: '/ggaming/multiplayer/room'
-      path: '/room'
-      fullPath: '/ggaming/multiplayer/room'
-      preLoaderRoute: typeof GgamingMultiplayerRoomRouteImport
-      parentRoute: typeof GgamingMultiplayerRoute
-    }
-    '/ggaming/pvp/': {
-      id: '/ggaming/pvp/'
-      path: '/'
-      fullPath: '/ggaming/pvp/'
-      preLoaderRoute: typeof GgamingPvpIndexRouteImport
-      parentRoute: typeof GgamingPvpRoute
-    }
-    '/ggaming/pvp/create': {
-      id: '/ggaming/pvp/create'
-      path: '/create'
-      fullPath: '/ggaming/pvp/create'
-      preLoaderRoute: typeof GgamingPvpCreateRouteImport
-      parentRoute: typeof GgamingPvpRoute
-    }
-    '/ggaming/pvp/join': {
-      id: '/ggaming/pvp/join'
-      path: '/join'
-      fullPath: '/ggaming/pvp/join'
-      preLoaderRoute: typeof GgamingPvpJoinRouteImport
-      parentRoute: typeof GgamingPvpRoute
-    }
-    '/ggaming/pvp/room': {
-      id: '/ggaming/pvp/room'
-      path: '/room'
-      fullPath: '/ggaming/pvp/room'
-      preLoaderRoute: typeof GgamingPvpRoomRouteImport
-      parentRoute: typeof GgamingPvpRoute
-    }
-    '/ggaming/quiz/': {
-      id: '/ggaming/quiz/'
-      path: '/'
-      fullPath: '/ggaming/quiz/'
-      preLoaderRoute: typeof GgamingQuizIndexRouteImport
-      parentRoute: typeof GgamingQuizRoute
-    }
-    '/ggaming/quiz/multiplayer': {
-      id: '/ggaming/quiz/multiplayer'
-      path: '/multiplayer'
-      fullPath: '/ggaming/quiz/multiplayer'
-      preLoaderRoute: typeof GgamingQuizMultiplayerRouteImport
-      parentRoute: typeof GgamingQuizRoute
-    }
-    '/ggaming/quiz/pvp': {
-      id: '/ggaming/quiz/pvp'
-      path: '/pvp'
-      fullPath: '/ggaming/quiz/pvp'
-      preLoaderRoute: typeof GgamingQuizPvpRouteImport
-      parentRoute: typeof GgamingQuizRoute
-    }
-    '/ggaming/quiz/result': {
-      id: '/ggaming/quiz/result'
-      path: '/result'
-      fullPath: '/ggaming/quiz/result'
-      preLoaderRoute: typeof GgamingQuizResultRouteImport
-      parentRoute: typeof GgamingQuizRoute
-    }
-    '/ggaming/quiz/review': {
-      id: '/ggaming/quiz/review'
-      path: '/review'
-      fullPath: '/ggaming/quiz/review'
-      preLoaderRoute: typeof GgamingQuizReviewRouteImport
-      parentRoute: typeof GgamingQuizRoute
-    }
-    '/ggaming/quiz/solo': {
-      id: '/ggaming/quiz/solo'
-      path: '/solo'
-      fullPath: '/ggaming/quiz/solo'
-      preLoaderRoute: typeof GgamingQuizSoloRouteImport
-      parentRoute: typeof GgamingQuizRoute
-    }
-    '/ggaming/tournaments/': {
-      id: '/ggaming/tournaments/'
-      path: '/tournaments'
-      fullPath: '/ggaming/tournaments/'
-      preLoaderRoute: typeof GgamingTournamentsIndexRouteImport
-      parentRoute: typeof GgamingRoute
-    }
-    '/ggaming/tournaments/$slug': {
-      id: '/ggaming/tournaments/$slug'
-      path: '/tournaments/$slug'
-      fullPath: '/ggaming/tournaments/$slug'
-      preLoaderRoute: typeof GgamingTournamentsSlugRouteImport
-      parentRoute: typeof GgamingRoute
     }
     '/glibrary/article/$slug': {
       id: '/glibrary/article/$slug'
@@ -3419,6 +3457,180 @@ const CommunityRouteWithChildren = CommunityRoute._addFileChildren(
   CommunityRouteChildren,
 )
 
+interface GamingDrawGuessRouteChildren {
+  GamingDrawGuessCreateRoute: typeof GamingDrawGuessCreateRoute
+  GamingDrawGuessJoinRoute: typeof GamingDrawGuessJoinRoute
+  GamingDrawGuessRoomRoute: typeof GamingDrawGuessRoomRoute
+  GamingDrawGuessIndexRoute: typeof GamingDrawGuessIndexRoute
+}
+
+const GamingDrawGuessRouteChildren: GamingDrawGuessRouteChildren = {
+  GamingDrawGuessCreateRoute: GamingDrawGuessCreateRoute,
+  GamingDrawGuessJoinRoute: GamingDrawGuessJoinRoute,
+  GamingDrawGuessRoomRoute: GamingDrawGuessRoomRoute,
+  GamingDrawGuessIndexRoute: GamingDrawGuessIndexRoute,
+}
+
+const GamingDrawGuessRouteWithChildren = GamingDrawGuessRoute._addFileChildren(
+  GamingDrawGuessRouteChildren,
+)
+
+interface GamingGeosusRouteChildren {
+  GamingGeosusCreateRoute: typeof GamingGeosusCreateRoute
+  GamingGeosusJoinRoute: typeof GamingGeosusJoinRoute
+  GamingGeosusRoomRoute: typeof GamingGeosusRoomRoute
+  GamingGeosusIndexRoute: typeof GamingGeosusIndexRoute
+}
+
+const GamingGeosusRouteChildren: GamingGeosusRouteChildren = {
+  GamingGeosusCreateRoute: GamingGeosusCreateRoute,
+  GamingGeosusJoinRoute: GamingGeosusJoinRoute,
+  GamingGeosusRoomRoute: GamingGeosusRoomRoute,
+  GamingGeosusIndexRoute: GamingGeosusIndexRoute,
+}
+
+const GamingGeosusRouteWithChildren = GamingGeosusRoute._addFileChildren(
+  GamingGeosusRouteChildren,
+)
+
+interface GamingImposterRouteChildren {
+  GamingImposterCreateRoute: typeof GamingImposterCreateRoute
+  GamingImposterJoinRoute: typeof GamingImposterJoinRoute
+  GamingImposterRoomRoute: typeof GamingImposterRoomRoute
+  GamingImposterIndexRoute: typeof GamingImposterIndexRoute
+}
+
+const GamingImposterRouteChildren: GamingImposterRouteChildren = {
+  GamingImposterCreateRoute: GamingImposterCreateRoute,
+  GamingImposterJoinRoute: GamingImposterJoinRoute,
+  GamingImposterRoomRoute: GamingImposterRoomRoute,
+  GamingImposterIndexRoute: GamingImposterIndexRoute,
+}
+
+const GamingImposterRouteWithChildren = GamingImposterRoute._addFileChildren(
+  GamingImposterRouteChildren,
+)
+
+interface GamingMultiplayerRouteChildren {
+  GamingMultiplayerCreateRoute: typeof GamingMultiplayerCreateRoute
+  GamingMultiplayerJoinRoute: typeof GamingMultiplayerJoinRoute
+  GamingMultiplayerRoomRoute: typeof GamingMultiplayerRoomRoute
+  GamingMultiplayerIndexRoute: typeof GamingMultiplayerIndexRoute
+}
+
+const GamingMultiplayerRouteChildren: GamingMultiplayerRouteChildren = {
+  GamingMultiplayerCreateRoute: GamingMultiplayerCreateRoute,
+  GamingMultiplayerJoinRoute: GamingMultiplayerJoinRoute,
+  GamingMultiplayerRoomRoute: GamingMultiplayerRoomRoute,
+  GamingMultiplayerIndexRoute: GamingMultiplayerIndexRoute,
+}
+
+const GamingMultiplayerRouteWithChildren =
+  GamingMultiplayerRoute._addFileChildren(GamingMultiplayerRouteChildren)
+
+interface GamingPvpRouteChildren {
+  GamingPvpCreateRoute: typeof GamingPvpCreateRoute
+  GamingPvpJoinRoute: typeof GamingPvpJoinRoute
+  GamingPvpRoomRoute: typeof GamingPvpRoomRoute
+  GamingPvpIndexRoute: typeof GamingPvpIndexRoute
+}
+
+const GamingPvpRouteChildren: GamingPvpRouteChildren = {
+  GamingPvpCreateRoute: GamingPvpCreateRoute,
+  GamingPvpJoinRoute: GamingPvpJoinRoute,
+  GamingPvpRoomRoute: GamingPvpRoomRoute,
+  GamingPvpIndexRoute: GamingPvpIndexRoute,
+}
+
+const GamingPvpRouteWithChildren = GamingPvpRoute._addFileChildren(
+  GamingPvpRouteChildren,
+)
+
+interface GamingQuizRouteChildren {
+  GamingQuizMultiplayerRoute: typeof GamingQuizMultiplayerRoute
+  GamingQuizPvpRoute: typeof GamingQuizPvpRoute
+  GamingQuizResultRoute: typeof GamingQuizResultRoute
+  GamingQuizReviewRoute: typeof GamingQuizReviewRoute
+  GamingQuizSoloRoute: typeof GamingQuizSoloRoute
+  GamingQuizIndexRoute: typeof GamingQuizIndexRoute
+}
+
+const GamingQuizRouteChildren: GamingQuizRouteChildren = {
+  GamingQuizMultiplayerRoute: GamingQuizMultiplayerRoute,
+  GamingQuizPvpRoute: GamingQuizPvpRoute,
+  GamingQuizResultRoute: GamingQuizResultRoute,
+  GamingQuizReviewRoute: GamingQuizReviewRoute,
+  GamingQuizSoloRoute: GamingQuizSoloRoute,
+  GamingQuizIndexRoute: GamingQuizIndexRoute,
+}
+
+const GamingQuizRouteWithChildren = GamingQuizRoute._addFileChildren(
+  GamingQuizRouteChildren,
+)
+
+interface GamingRouteChildren {
+  GamingCatalogueRoute: typeof GamingCatalogueRoute
+  GamingCreditHistoryRoute: typeof GamingCreditHistoryRoute
+  GamingDailyChallengesRoute: typeof GamingDailyChallengesRoute
+  GamingDrawGuessRoute: typeof GamingDrawGuessRouteWithChildren
+  GamingEventsRoute: typeof GamingEventsRoute
+  GamingGeosusRoute: typeof GamingGeosusRouteWithChildren
+  GamingImposterRoute: typeof GamingImposterRouteWithChildren
+  GamingLeaderboardRoute: typeof GamingLeaderboardRoute
+  GamingLevelSystemRoute: typeof GamingLevelSystemRoute
+  GamingLobbyRoute: typeof GamingLobbyRoute
+  GamingMatchmakingRoute: typeof GamingMatchmakingRoute
+  GamingModesRoute: typeof GamingModesRoute
+  GamingMultiplayerRoute: typeof GamingMultiplayerRouteWithChildren
+  GamingProgressionRoute: typeof GamingProgressionRoute
+  GamingPvpRoute: typeof GamingPvpRouteWithChildren
+  GamingQuizRoute: typeof GamingQuizRouteWithChildren
+  GamingRewardsRoute: typeof GamingRewardsRoute
+  GamingSearchRoute: typeof GamingSearchRoute
+  GamingStreakRoute: typeof GamingStreakRoute
+  GamingWeeklyChallengesRoute: typeof GamingWeeklyChallengesRoute
+  GamingIndexRoute: typeof GamingIndexRoute
+  GamingCollectionsSlugRoute: typeof GamingCollectionsSlugRoute
+  GamingHistoryMatchIdRoute: typeof GamingHistoryMatchIdRoute
+  GamingTournamentsSlugRoute: typeof GamingTournamentsSlugRoute
+  GamingCollectionsIndexRoute: typeof GamingCollectionsIndexRoute
+  GamingHistoryIndexRoute: typeof GamingHistoryIndexRoute
+  GamingTournamentsIndexRoute: typeof GamingTournamentsIndexRoute
+}
+
+const GamingRouteChildren: GamingRouteChildren = {
+  GamingCatalogueRoute: GamingCatalogueRoute,
+  GamingCreditHistoryRoute: GamingCreditHistoryRoute,
+  GamingDailyChallengesRoute: GamingDailyChallengesRoute,
+  GamingDrawGuessRoute: GamingDrawGuessRouteWithChildren,
+  GamingEventsRoute: GamingEventsRoute,
+  GamingGeosusRoute: GamingGeosusRouteWithChildren,
+  GamingImposterRoute: GamingImposterRouteWithChildren,
+  GamingLeaderboardRoute: GamingLeaderboardRoute,
+  GamingLevelSystemRoute: GamingLevelSystemRoute,
+  GamingLobbyRoute: GamingLobbyRoute,
+  GamingMatchmakingRoute: GamingMatchmakingRoute,
+  GamingModesRoute: GamingModesRoute,
+  GamingMultiplayerRoute: GamingMultiplayerRouteWithChildren,
+  GamingProgressionRoute: GamingProgressionRoute,
+  GamingPvpRoute: GamingPvpRouteWithChildren,
+  GamingQuizRoute: GamingQuizRouteWithChildren,
+  GamingRewardsRoute: GamingRewardsRoute,
+  GamingSearchRoute: GamingSearchRoute,
+  GamingStreakRoute: GamingStreakRoute,
+  GamingWeeklyChallengesRoute: GamingWeeklyChallengesRoute,
+  GamingIndexRoute: GamingIndexRoute,
+  GamingCollectionsSlugRoute: GamingCollectionsSlugRoute,
+  GamingHistoryMatchIdRoute: GamingHistoryMatchIdRoute,
+  GamingTournamentsSlugRoute: GamingTournamentsSlugRoute,
+  GamingCollectionsIndexRoute: GamingCollectionsIndexRoute,
+  GamingHistoryIndexRoute: GamingHistoryIndexRoute,
+  GamingTournamentsIndexRoute: GamingTournamentsIndexRoute,
+}
+
+const GamingRouteWithChildren =
+  GamingRoute._addFileChildren(GamingRouteChildren)
+
 interface GeolibraryRouteChildren {
   GeolibraryBookmarksRoute: typeof GeolibraryBookmarksRoute
   GeolibraryBrowseRoute: typeof GeolibraryBrowseRoute
@@ -3459,174 +3671,12 @@ const GeostoreRouteWithChildren = GeostoreRoute._addFileChildren(
   GeostoreRouteChildren,
 )
 
-interface GgamingDrawGuessRouteChildren {
-  GgamingDrawGuessCreateRoute: typeof GgamingDrawGuessCreateRoute
-  GgamingDrawGuessJoinRoute: typeof GgamingDrawGuessJoinRoute
-  GgamingDrawGuessRoomRoute: typeof GgamingDrawGuessRoomRoute
-  GgamingDrawGuessIndexRoute: typeof GgamingDrawGuessIndexRoute
-}
-
-const GgamingDrawGuessRouteChildren: GgamingDrawGuessRouteChildren = {
-  GgamingDrawGuessCreateRoute: GgamingDrawGuessCreateRoute,
-  GgamingDrawGuessJoinRoute: GgamingDrawGuessJoinRoute,
-  GgamingDrawGuessRoomRoute: GgamingDrawGuessRoomRoute,
-  GgamingDrawGuessIndexRoute: GgamingDrawGuessIndexRoute,
-}
-
-const GgamingDrawGuessRouteWithChildren =
-  GgamingDrawGuessRoute._addFileChildren(GgamingDrawGuessRouteChildren)
-
-interface GgamingGeosusRouteChildren {
-  GgamingGeosusCreateRoute: typeof GgamingGeosusCreateRoute
-  GgamingGeosusJoinRoute: typeof GgamingGeosusJoinRoute
-  GgamingGeosusRoomRoute: typeof GgamingGeosusRoomRoute
-  GgamingGeosusIndexRoute: typeof GgamingGeosusIndexRoute
-}
-
-const GgamingGeosusRouteChildren: GgamingGeosusRouteChildren = {
-  GgamingGeosusCreateRoute: GgamingGeosusCreateRoute,
-  GgamingGeosusJoinRoute: GgamingGeosusJoinRoute,
-  GgamingGeosusRoomRoute: GgamingGeosusRoomRoute,
-  GgamingGeosusIndexRoute: GgamingGeosusIndexRoute,
-}
-
-const GgamingGeosusRouteWithChildren = GgamingGeosusRoute._addFileChildren(
-  GgamingGeosusRouteChildren,
-)
-
-interface GgamingImposterRouteChildren {
-  GgamingImposterCreateRoute: typeof GgamingImposterCreateRoute
-  GgamingImposterJoinRoute: typeof GgamingImposterJoinRoute
-  GgamingImposterRoomRoute: typeof GgamingImposterRoomRoute
-  GgamingImposterIndexRoute: typeof GgamingImposterIndexRoute
-}
-
-const GgamingImposterRouteChildren: GgamingImposterRouteChildren = {
-  GgamingImposterCreateRoute: GgamingImposterCreateRoute,
-  GgamingImposterJoinRoute: GgamingImposterJoinRoute,
-  GgamingImposterRoomRoute: GgamingImposterRoomRoute,
-  GgamingImposterIndexRoute: GgamingImposterIndexRoute,
-}
-
-const GgamingImposterRouteWithChildren = GgamingImposterRoute._addFileChildren(
-  GgamingImposterRouteChildren,
-)
-
-interface GgamingMultiplayerRouteChildren {
-  GgamingMultiplayerCreateRoute: typeof GgamingMultiplayerCreateRoute
-  GgamingMultiplayerJoinRoute: typeof GgamingMultiplayerJoinRoute
-  GgamingMultiplayerRoomRoute: typeof GgamingMultiplayerRoomRoute
-  GgamingMultiplayerIndexRoute: typeof GgamingMultiplayerIndexRoute
-}
-
-const GgamingMultiplayerRouteChildren: GgamingMultiplayerRouteChildren = {
-  GgamingMultiplayerCreateRoute: GgamingMultiplayerCreateRoute,
-  GgamingMultiplayerJoinRoute: GgamingMultiplayerJoinRoute,
-  GgamingMultiplayerRoomRoute: GgamingMultiplayerRoomRoute,
-  GgamingMultiplayerIndexRoute: GgamingMultiplayerIndexRoute,
-}
-
-const GgamingMultiplayerRouteWithChildren =
-  GgamingMultiplayerRoute._addFileChildren(GgamingMultiplayerRouteChildren)
-
-interface GgamingPvpRouteChildren {
-  GgamingPvpCreateRoute: typeof GgamingPvpCreateRoute
-  GgamingPvpJoinRoute: typeof GgamingPvpJoinRoute
-  GgamingPvpRoomRoute: typeof GgamingPvpRoomRoute
-  GgamingPvpIndexRoute: typeof GgamingPvpIndexRoute
-}
-
-const GgamingPvpRouteChildren: GgamingPvpRouteChildren = {
-  GgamingPvpCreateRoute: GgamingPvpCreateRoute,
-  GgamingPvpJoinRoute: GgamingPvpJoinRoute,
-  GgamingPvpRoomRoute: GgamingPvpRoomRoute,
-  GgamingPvpIndexRoute: GgamingPvpIndexRoute,
-}
-
-const GgamingPvpRouteWithChildren = GgamingPvpRoute._addFileChildren(
-  GgamingPvpRouteChildren,
-)
-
-interface GgamingQuizRouteChildren {
-  GgamingQuizMultiplayerRoute: typeof GgamingQuizMultiplayerRoute
-  GgamingQuizPvpRoute: typeof GgamingQuizPvpRoute
-  GgamingQuizResultRoute: typeof GgamingQuizResultRoute
-  GgamingQuizReviewRoute: typeof GgamingQuizReviewRoute
-  GgamingQuizSoloRoute: typeof GgamingQuizSoloRoute
-  GgamingQuizIndexRoute: typeof GgamingQuizIndexRoute
-}
-
-const GgamingQuizRouteChildren: GgamingQuizRouteChildren = {
-  GgamingQuizMultiplayerRoute: GgamingQuizMultiplayerRoute,
-  GgamingQuizPvpRoute: GgamingQuizPvpRoute,
-  GgamingQuizResultRoute: GgamingQuizResultRoute,
-  GgamingQuizReviewRoute: GgamingQuizReviewRoute,
-  GgamingQuizSoloRoute: GgamingQuizSoloRoute,
-  GgamingQuizIndexRoute: GgamingQuizIndexRoute,
-}
-
-const GgamingQuizRouteWithChildren = GgamingQuizRoute._addFileChildren(
-  GgamingQuizRouteChildren,
-)
-
 interface GgamingRouteChildren {
-  GgamingCatalogueRoute: typeof GgamingCatalogueRoute
-  GgamingCreditHistoryRoute: typeof GgamingCreditHistoryRoute
-  GgamingDailyChallengesRoute: typeof GgamingDailyChallengesRoute
-  GgamingDrawGuessRoute: typeof GgamingDrawGuessRouteWithChildren
-  GgamingEventsRoute: typeof GgamingEventsRoute
-  GgamingGeosusRoute: typeof GgamingGeosusRouteWithChildren
-  GgamingImposterRoute: typeof GgamingImposterRouteWithChildren
-  GgamingLeaderboardRoute: typeof GgamingLeaderboardRoute
-  GgamingLevelSystemRoute: typeof GgamingLevelSystemRoute
-  GgamingLobbyRoute: typeof GgamingLobbyRoute
-  GgamingMatchmakingRoute: typeof GgamingMatchmakingRoute
-  GgamingModesRoute: typeof GgamingModesRoute
-  GgamingMultiplayerRoute: typeof GgamingMultiplayerRouteWithChildren
-  GgamingProgressionRoute: typeof GgamingProgressionRoute
-  GgamingPvpRoute: typeof GgamingPvpRouteWithChildren
-  GgamingQuizRoute: typeof GgamingQuizRouteWithChildren
-  GgamingRewardsRoute: typeof GgamingRewardsRoute
-  GgamingSearchRoute: typeof GgamingSearchRoute
-  GgamingStreakRoute: typeof GgamingStreakRoute
-  GgamingWeeklyChallengesRoute: typeof GgamingWeeklyChallengesRoute
-  GgamingIndexRoute: typeof GgamingIndexRoute
-  GgamingCollectionsSlugRoute: typeof GgamingCollectionsSlugRoute
-  GgamingHistoryMatchIdRoute: typeof GgamingHistoryMatchIdRoute
-  GgamingTournamentsSlugRoute: typeof GgamingTournamentsSlugRoute
-  GgamingCollectionsIndexRoute: typeof GgamingCollectionsIndexRoute
-  GgamingHistoryIndexRoute: typeof GgamingHistoryIndexRoute
-  GgamingTournamentsIndexRoute: typeof GgamingTournamentsIndexRoute
+  GgamingSplatRoute: typeof GgamingSplatRoute
 }
 
 const GgamingRouteChildren: GgamingRouteChildren = {
-  GgamingCatalogueRoute: GgamingCatalogueRoute,
-  GgamingCreditHistoryRoute: GgamingCreditHistoryRoute,
-  GgamingDailyChallengesRoute: GgamingDailyChallengesRoute,
-  GgamingDrawGuessRoute: GgamingDrawGuessRouteWithChildren,
-  GgamingEventsRoute: GgamingEventsRoute,
-  GgamingGeosusRoute: GgamingGeosusRouteWithChildren,
-  GgamingImposterRoute: GgamingImposterRouteWithChildren,
-  GgamingLeaderboardRoute: GgamingLeaderboardRoute,
-  GgamingLevelSystemRoute: GgamingLevelSystemRoute,
-  GgamingLobbyRoute: GgamingLobbyRoute,
-  GgamingMatchmakingRoute: GgamingMatchmakingRoute,
-  GgamingModesRoute: GgamingModesRoute,
-  GgamingMultiplayerRoute: GgamingMultiplayerRouteWithChildren,
-  GgamingProgressionRoute: GgamingProgressionRoute,
-  GgamingPvpRoute: GgamingPvpRouteWithChildren,
-  GgamingQuizRoute: GgamingQuizRouteWithChildren,
-  GgamingRewardsRoute: GgamingRewardsRoute,
-  GgamingSearchRoute: GgamingSearchRoute,
-  GgamingStreakRoute: GgamingStreakRoute,
-  GgamingWeeklyChallengesRoute: GgamingWeeklyChallengesRoute,
-  GgamingIndexRoute: GgamingIndexRoute,
-  GgamingCollectionsSlugRoute: GgamingCollectionsSlugRoute,
-  GgamingHistoryMatchIdRoute: GgamingHistoryMatchIdRoute,
-  GgamingTournamentsSlugRoute: GgamingTournamentsSlugRoute,
-  GgamingCollectionsIndexRoute: GgamingCollectionsIndexRoute,
-  GgamingHistoryIndexRoute: GgamingHistoryIndexRoute,
-  GgamingTournamentsIndexRoute: GgamingTournamentsIndexRoute,
+  GgamingSplatRoute: GgamingSplatRoute,
 }
 
 const GgamingRouteWithChildren =
@@ -3790,6 +3840,7 @@ const rootRouteChildren: RootRouteChildren = {
   CreditsRoute: CreditsRoute,
   DisclaimerRoute: DisclaimerRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  GamingRoute: GamingRouteWithChildren,
   GeolibraryRoute: GeolibraryRouteWithChildren,
   GeostoreRoute: GeostoreRouteWithChildren,
   GgamingRoute: GgamingRouteWithChildren,

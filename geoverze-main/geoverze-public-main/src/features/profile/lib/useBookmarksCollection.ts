@@ -58,7 +58,7 @@ function quizBookmarks(
         description: `by ${quiz.creator}`,
         meta: `${quiz.questions} questions · ${quiz.difficulty}`,
         actionLabel: "Open quiz",
-        to: "/ggaming/quiz" as const,
+        to: "/gaming/quiz" as const,
         search: { quiz: quiz.id },
         ...(thumbnail?.src !== undefined && { imageSrc: thumbnail.src }),
         imageAlt: thumbnail?.alt ?? "",

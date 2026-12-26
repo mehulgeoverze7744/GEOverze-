@@ -10,17 +10,17 @@ export const PROGRESSION_LINKS: readonly {
   icon: typeof Coins;
   search?: LinkProps["search"];
 }[] = [
-  { to: "/ggaming/credit-history", label: "Credit history", icon: Receipt },
+  { to: "/gaming/credit-history", label: "Credit history", icon: Receipt },
   {
     to: "/quiz-history-and-rewards",
     label: "Rewards",
     icon: Gift,
     search: { tab: "rewards" },
   },
-  { to: "/ggaming/streak", label: "Streak", icon: Flame },
-  { to: "/ggaming/daily-challenges", label: "Daily", icon: CalendarDays },
-  { to: "/ggaming/weekly-challenges", label: "Weekly", icon: CalendarRange },
-  { to: "/ggaming/leaderboard", label: "Leaderboard", icon: Coins },
+  { to: "/gaming/streak", label: "Streak", icon: Flame },
+  { to: "/gaming/daily-challenges", label: "Daily", icon: CalendarDays },
+  { to: "/gaming/weekly-challenges", label: "Weekly", icon: CalendarRange },
+  { to: "/gaming/leaderboard", label: "Leaderboard", icon: Coins },
 ] as const;
 
 /** Horizontal, scrollable sub-navigation shared by every progression page. */

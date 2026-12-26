@@ -1,10 +1,10 @@
 export type FeaturedHeroDestination =
-  | { to: "/ggaming/quiz"; search: { quiz: string } }
-  | { to: "/ggaming/draw-guess" }
-  | { to: "/ggaming/geosus" }
-  | { to: "/ggaming/catalogue" }
+  | { to: "/gaming/quiz"; search: { quiz: string } }
+  | { to: "/gaming/draw-guess" }
+  | { to: "/gaming/geosus" }
+  | { to: "/gaming/catalogue" }
   | {
-      to: "/ggaming/search";
+      to: "/gaming/search";
       search: { q: string | undefined; category: string | undefined };
     };
 
@@ -12,7 +12,7 @@ type FeaturedHeroActionInput =
   | { kind: "quiz"; quizId: string }
   | {
       kind: "route";
-      to: "/ggaming/search" | "/ggaming/catalogue" | "/ggaming/draw-guess" | "/ggaming/geosus";
+      to: "/gaming/search" | "/gaming/catalogue" | "/gaming/draw-guess" | "/gaming/geosus";
       search?: { q: string | undefined; category: string | undefined };
     };
 
@@ -21,11 +21,11 @@ export function featuredHeroDestination(slide: {
   action: FeaturedHeroActionInput;
 }): FeaturedHeroDestination {
   if (slide.action.kind === "quiz") {
-    return { to: "/ggaming/quiz", search: { quiz: slide.action.quizId } };
+    return { to: "/gaming/quiz", search: { quiz: slide.action.quizId } };
   }
-  if (slide.action.to === "/ggaming/draw-guess") return { to: "/ggaming/draw-guess" };
-  if (slide.action.to === "/ggaming/geosus") return { to: "/ggaming/geosus" };
-  if (slide.action.to === "/ggaming/catalogue") return { to: "/ggaming/catalogue" };
+  if (slide.action.to === "/gaming/draw-guess") return { to: "/gaming/draw-guess" };
+  if (slide.action.to === "/gaming/geosus") return { to: "/gaming/geosus" };
+  if (slide.action.to === "/gaming/catalogue") return { to: "/gaming/catalogue" };
   return {
     to: slide.action.to,
     search: slide.action.search ?? { q: undefined, category: undefined },

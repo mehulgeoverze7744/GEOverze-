@@ -1,21 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { CommunityHome } from "@/features/community";
-
-const title = "Community — GVRZE";
-const description =
-  "Share discoveries, answer geography questions, vote in polls and celebrate streaks with explorers around the world.";
+import { buildPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/community/")({
-  head: () => ({
-    meta: [
-      { title },
-      { name: "description", content: description },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    buildPageHead({
+      title: "GVRZE Community — Geography Discussions & Social Feed",
+      description:
+        "Join the GVRZE gaming community: share geography discoveries, vote in polls, celebrate streaks and connect with explorers worldwide.",
+      pathname: "/community",
+    }),
   component: CommunityHome,
 });

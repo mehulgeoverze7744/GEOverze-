@@ -39,7 +39,7 @@ export const QUICK_ACTIONS: readonly QuickAction[] = [
     label: "Play Quiz",
     description: "Jump into an expedition and start earning credits.",
     icon: Zap,
-    to: "/ggaming",
+    to: "/gaming",
     badge: "Popular",
   },
   {
@@ -61,7 +61,7 @@ export const QUICK_ACTIONS: readonly QuickAction[] = [
     label: "Daily Challenge",
     description: "Five questions, one shot, resets at midnight.",
     icon: Target,
-    to: "/ggaming",
+    to: "/gaming",
     badge: "Coming soon",
     locked: true,
   },
@@ -145,7 +145,7 @@ export const RECENTLY_VIEWED: readonly LinkedItem[] = [
     articleSlug: "the-sahel-explained",
   },
   { id: "r2", title: "Bronze relief atlas", meta: "Gstore · Plate", to: "/gstore" },
-  { id: "r3", title: "Capitals sprint: Africa", meta: "Ggaming · Quiz", to: "/ggaming" },
+  { id: "r3", title: "Capitals sprint: Africa", meta: "Gaming · Quiz", to: "/gaming" },
 ] as const;
 
 export const SAVED_ARTICLES: readonly LinkedItem[] = [

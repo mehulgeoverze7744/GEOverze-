@@ -6,17 +6,17 @@ import { isAllowedPlayFlowNavigation } from "./playExitNavigation.ts";
 describe("isAllowedPlayFlowNavigation", () => {
   it("allows quiz result and review without a quit dialog", () => {
     assert.equal(
-      isAllowedPlayFlowNavigation("/ggaming/quiz/solo", "/ggaming/quiz/result"),
+      isAllowedPlayFlowNavigation("/gaming/quiz/solo", "/gaming/quiz/result"),
       true,
     );
     assert.equal(
-      isAllowedPlayFlowNavigation("/ggaming/quiz/solo", "/ggaming/quiz/review"),
+      isAllowedPlayFlowNavigation("/gaming/quiz/solo", "/gaming/quiz/review"),
       true,
     );
   });
 
   it("still blocks leaving an active quiz for the hub", () => {
-    assert.equal(isAllowedPlayFlowNavigation("/ggaming/quiz/solo", "/play"), false);
-    assert.equal(isAllowedPlayFlowNavigation("/ggaming/pvp/room", "/ggaming/pvp"), false);
+    assert.equal(isAllowedPlayFlowNavigation("/gaming/quiz/solo", "/play"), false);
+    assert.equal(isAllowedPlayFlowNavigation("/gaming/pvp/room", "/gaming/pvp"), false);
   });
 });

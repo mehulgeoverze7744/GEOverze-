@@ -16,12 +16,12 @@ export function GameTypeCard({ type }: { type: GameType }) {
 
   const play = () => {
     if (!type.to) return;
-    if (type.to === "/ggaming/draw-guess") {
-      navigate({ to: "/ggaming/draw-guess" });
-    } else if (type.to === "/ggaming/geosus") {
-      navigate({ to: "/ggaming/geosus" });
-    } else if (type.to === "/ggaming/catalogue") {
-      navigate({ to: "/ggaming/catalogue" });
+    if (type.to === "/gaming/draw-guess") {
+      navigate({ to: "/gaming/draw-guess" });
+    } else if (type.to === "/gaming/geosus") {
+      navigate({ to: "/gaming/geosus" });
+    } else if (type.to === "/gaming/catalogue") {
+      navigate({ to: "/gaming/catalogue" });
     } else {
       navigate({
         to: type.to,
@@ -93,18 +93,18 @@ export function GameTypeCard({ type }: { type: GameType }) {
           }
         >
           {playable && type.to ? (
-            type.to === "/ggaming/draw-guess" ? (
-              <Link to="/ggaming/draw-guess" onClick={(event) => event.stopPropagation()}>
+            type.to === "/gaming/draw-guess" ? (
+              <Link to="/gaming/draw-guess" onClick={(event) => event.stopPropagation()}>
                 <Play className="h-4 w-4" strokeWidth={2.4} aria-hidden />
                 Play now
               </Link>
-            ) : type.to === "/ggaming/geosus" ? (
-              <Link to="/ggaming/geosus" onClick={(event) => event.stopPropagation()}>
+            ) : type.to === "/gaming/geosus" ? (
+              <Link to="/gaming/geosus" onClick={(event) => event.stopPropagation()}>
                 <Play className="h-4 w-4" strokeWidth={2.4} aria-hidden />
                 Play now
               </Link>
-            ) : type.to === "/ggaming/catalogue" ? (
-              <Link to="/ggaming/catalogue" onClick={(event) => event.stopPropagation()}>
+            ) : type.to === "/gaming/catalogue" ? (
+              <Link to="/gaming/catalogue" onClick={(event) => event.stopPropagation()}>
                 <Play className="h-4 w-4" strokeWidth={2.4} aria-hidden />
                 Play now
               </Link>

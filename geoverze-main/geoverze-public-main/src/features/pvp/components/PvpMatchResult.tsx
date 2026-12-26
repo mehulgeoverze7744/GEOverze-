@@ -44,7 +44,7 @@ export function PvpMatchResult({
   const you = participants.find((p) => p.user_id === youUserId) ?? null;
   const opponent = participants.find((p) => p.user_id !== youUserId) ?? null;
 
-  const exitTo = (to: "/ggaming/pvp" | "/ggaming") => {
+  const exitTo = (to: "/gaming/pvp" | "/gaming") => {
     resetQuizRun();
     void navigate({ to, replace: true });
   };
@@ -172,7 +172,7 @@ export function PvpMatchResult({
           variant="solid"
           size="lg"
           className="min-h-11 w-full border border-[#111827] bg-[#111827] text-white sm:w-auto"
-          onClick={() => exitTo("/ggaming/pvp")}
+          onClick={() => exitTo("/gaming/pvp")}
         >
           Play again
         </GeoButton>
@@ -180,7 +180,7 @@ export function PvpMatchResult({
           variant="dark"
           size="lg"
           className="min-h-11 w-full bg-white text-[#111827] ring-1 ring-[#E5E7EB] sm:w-auto"
-          onClick={() => exitTo("/ggaming")}
+          onClick={() => exitTo("/gaming")}
         >
           Back to play
         </GeoButton>

@@ -15,7 +15,7 @@ import { PvpMatchScreen } from "./PvpMatchScreen";
 
 /** /play/pvp/room — lobby while waiting/ready; match shell once playing. */
 export function PvpRoomScreen() {
-  const { room, code, category } = useSearch({ from: "/ggaming/pvp/room" });
+  const { room, code, category } = useSearch({ from: "/gaming/pvp/room" });
   const navigate = useNavigate();
   const { syncStatus, ...roomState } = usePvpRoom(room);
   const roomStatus = roomState.state?.room.status;
@@ -28,7 +28,7 @@ export function PvpRoomScreen() {
     rememberPlayExitOrigin({ categoryId: resolvedCategory, mode: "pvp" });
     if (resolvedCategory === category) return;
     void navigate({
-      to: "/ggaming/pvp/room",
+      to: "/gaming/pvp/room",
       search: { room, code, category: resolvedCategory },
       replace: true,
     });

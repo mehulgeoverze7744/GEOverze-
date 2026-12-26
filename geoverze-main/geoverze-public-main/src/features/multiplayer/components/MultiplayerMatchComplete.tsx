@@ -79,7 +79,7 @@ export function MultiplayerMatchComplete({
 
   const exitToHub = () => {
     resetQuizRun();
-    void navigate({ to: "/ggaming/multiplayer", replace: true });
+    void navigate({ to: "/gaming/multiplayer", replace: true });
   };
 
   const resultsReady = room.status === "completed" && room.rankings_finalized_at != null;
@@ -233,7 +233,7 @@ export function MultiplayerMatchComplete({
           className="min-h-11 w-full bg-white text-[#111827] ring-1 ring-[#E5E7EB] sm:w-auto"
           onClick={() => {
             resetQuizRun();
-            void navigate({ to: "/ggaming", replace: true });
+            void navigate({ to: "/gaming", replace: true });
           }}
         >
           Back to play

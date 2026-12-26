@@ -49,7 +49,9 @@ export function gstoreHeadExtras(pathname: string, options?: { noindex?: boolean
   return {
     meta: [
       { property: "og:url" as const, content: url },
-      ...(options?.noindex ? [{ name: "robots" as const, content: "noindex" }] : []),
+      ...(options?.noindex
+        ? [{ name: "robots" as const, content: "noindex, nofollow" }]
+        : []),
     ],
     links: [{ rel: "canonical" as const, href: url }],
   };

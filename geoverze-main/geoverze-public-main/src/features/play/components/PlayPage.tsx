@@ -37,7 +37,7 @@ import "./play-page-light.css";
 /** Cards shown in the play-page preview. The search catalogue stays unlimited. */
 const PLAY_PAGE_QUIZ_PREVIEW = 7;
 
-/** Ggaming — the full quiz hub lobby. */
+/** Gaming — the full quiz hub lobby. */
 export function PlayPage() {
   const navigate = useNavigate();
   const { quizzes, loading, error, refetch } = usePublishedQuizzes();
@@ -58,23 +58,23 @@ export function PlayPage() {
 
   /** Pre-run lobby for a specific published quiz id. */
   const openQuizLobby = (quizId: string, categoryId?: string) =>
-    navigate({ to: "/ggaming/quiz", search: { quiz: quizId, category: categoryId } });
+    navigate({ to: "/gaming/quiz", search: { quiz: quizId, category: categoryId } });
 
   /** Mode lobby — mode id is separate from quizzes.id (see /play/lobby). */
   const openModeLobby = (modeId: string) =>
-    navigate({ to: "/ggaming/lobby", search: { mode: modeId, quiz: undefined } });
+    navigate({ to: "/gaming/lobby", search: { mode: modeId, quiz: undefined } });
 
   const playQuiz = (quiz: Quiz) => openQuizLobby(quiz.id, quiz.categoryId);
   const playCategory = (category: QuizCategory) =>
-    navigate({ to: "/ggaming/search", search: { q: undefined, category: category.id } });
+    navigate({ to: "/gaming/search", search: { q: undefined, category: category.id } });
   const playMode = (mode: GameMode) => {
     if (!isGameModeAvailable(mode.id)) return;
     if (mode.id === "pvp") {
-      navigate({ to: "/ggaming/pvp" });
+      navigate({ to: "/gaming/pvp" });
       return;
     }
     if (mode.id === "multiplayer") {
-      navigate({ to: "/ggaming/multiplayer" });
+      navigate({ to: "/gaming/multiplayer" });
       return;
     }
     openModeLobby(mode.id);
@@ -163,7 +163,7 @@ export function PlayPage() {
               description="Challenge yourself with geography quizzes and discover something new with every question."
               action={
                 <GeoButton asChild variant="solid" size="md" className="gap-2">
-                  <Link to="/ggaming/catalogue">
+                  <Link to="/gaming/catalogue">
                     Browse Catalogue
                     <ArrowRight className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                   </Link>
@@ -196,7 +196,7 @@ export function PlayPage() {
                     bookmarkIds={bookmarkIds}
                     onToggleBookmark={toggleBookmark}
                     onPlay={playQuiz}
-                    viewAllTo="/ggaming/search"
+                    viewAllTo="/gaming/search"
                     viewAllLabel="Browse catalog"
                   />
                 ))

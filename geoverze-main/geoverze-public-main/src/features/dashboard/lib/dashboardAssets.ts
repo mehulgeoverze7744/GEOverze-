@@ -24,7 +24,7 @@ export const RECOMMENDED_IMAGES: Record<string, string> = {
   rec3: flagStickers,
 };
 
-/** Non-Glibrary dashboard thumbnails (Gstore, Ggaming, etc.). */
+/** Non-Glibrary dashboard thumbnails (Gstore, Gaming, etc.). */
 const DASHBOARD_NON_Glibrary_THUMBNAILS: Readonly<Record<string, string>> = {
   r2: explorersCompass,
   r3: continentStickers,

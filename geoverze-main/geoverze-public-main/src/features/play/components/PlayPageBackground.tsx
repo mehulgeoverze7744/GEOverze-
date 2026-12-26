@@ -29,7 +29,7 @@ const PRESETS: Record<
 };
 
 /**
- * Swaps the global starfield for a Ggaming background while this
+ * Swaps the global starfield for a Gaming background while this
  * component is mounted, then restores the original image on unmount.
  *
  * Works by directly mutating the style of the inner layer element — no

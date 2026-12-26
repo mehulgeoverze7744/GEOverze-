@@ -1,27 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { PricingPage } from "@/features/pricing";
+import { buildPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/pricing/")({
-  head: () => ({
-    meta: [
-      { title: "Membership & Pricing — GVRZE" },
-      {
-        name: "description",
-        content:
-          "Choose your journey through GVRZE: Explorer, Basic, Pro and Advance memberships for every kind of explorer.",
-      },
-      { property: "og:title", content: "Membership & Pricing — GVRZE" },
-      {
-        property: "og:description",
-        content:
-          "Explorer, Basic, Pro and Advance memberships for the GVRZE geography universe.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://gvrze.com/pricing" },
-    ],
-    links: [{ rel: "canonical", href: "https://gvrze.com/pricing" }],
-  }),
+  head: () =>
+    buildPageHead({
+      title: "GVRZE Membership & Pricing — Basic, Pro & Explorer Plans",
+      description:
+        "Compare GVRZE membership plans: Explorer, Basic, Pro and Advance. Unlock gaming allowances, Glibrary access and Gstore perks on the official GVRZE website.",
+      pathname: "/pricing",
+    }),
   component: PricingPage,
 });

@@ -84,7 +84,7 @@ export function DailyChallengesPage() {
                     />
                   </div>
                   <GeoButton asChild variant="solid">
-                    <Link to="/ggaming">Start a quiz</Link>
+                    <Link to="/gaming">Start a quiz</Link>
                   </GeoButton>
                 </div>
               </GameCard>

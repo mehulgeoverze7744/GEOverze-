@@ -477,7 +477,7 @@ export function OnboardingPage() {
       ]);
     }
 
-    setTimeout(() => navigate({ to: "/ggaming" }), 900);
+    setTimeout(() => navigate({ to: "/gaming" }), 900);
   };
 
   /* ── Personalized first name ── */

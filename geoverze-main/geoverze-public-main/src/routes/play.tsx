@@ -1,8 +1,8 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { rewriteLegacyPlayLocation } from "@/features/play/lib/ggamingPaths";
+import { rewriteLegacyPlayLocation } from "@/features/play/lib/gamingPaths";
 
-/** Legacy /play index — 308 to /ggaming, query string preserved. */
+/** Legacy /play index — 308 to /gaming, query string preserved. */
 export const Route = createFileRoute("/play")({
   beforeLoad: ({ location }) => {
     throw redirect({

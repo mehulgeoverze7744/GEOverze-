@@ -1,28 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { gstoreAbsoluteUrl, gstoreHeadExtras } from "@/features/store/lib/gstoreStorefrontPath";
+import { gstoreAbsoluteUrl } from "@/features/store/lib/gstoreStorefrontPath";
 import { GvrzeStorefront } from "@/features/store/storefront/GvrzeStorefront";
 import { SF_FONTS_HREF, SF_HERO_PICTURE } from "@/features/store/storefront/storefront-assets";
+import { buildPageHead } from "@/lib/seo";
 
-const seo = gstoreHeadExtras("/gstore");
+const pageSeo = buildPageHead({
+  title: "GVRZE Store — Premium Streetwear & Merch | Gstore",
+  description:
+    "Shop the GVRZE store for premium streetwear, tees and merch. GVRZE streetwear blends geography culture with limited drops and member rewards on gvrze.com.",
+  pathname: "/gstore",
+  ogDescription:
+    "GVRZE streetwear and merch — browse the official Gstore at gvrze.com.",
+});
 
 export const Route = createFileRoute("/gstore/")({
   head: () => ({
-    meta: [
-      { title: "Gstore — GVRZE" },
-      {
-        name: "description",
-        content: "Redeem credits, unlock digital packs and shop GVRZE merchandise.",
-      },
-      { property: "og:title", content: "Gstore — GVRZE" },
-      {
-        property: "og:description",
-        content: "Redeem credits, unlock digital packs and shop GVRZE merchandise.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      ...seo.meta,
-    ],
+    meta: pageSeo.meta,
     // Storefront typography (Montserrat + Inter) loads only with this route.
     links: [
       {
@@ -37,7 +31,7 @@ export const Route = createFileRoute("/gstore/")({
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: SF_FONTS_HREF },
-      ...seo.links,
+      ...pageSeo.links,
     ],
     scripts: [
       {

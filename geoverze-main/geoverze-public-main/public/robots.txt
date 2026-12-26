@@ -12,5 +12,24 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /studio
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /settings
+Disallow: /billing
+Disallow: /bookmarks
+Disallow: /notifications
+Disallow: /auth/
+Disallow: /gstore/checkout
+Disallow: /gstore/cart
+Disallow: /gstore/account
+Disallow: /gstore/orders
+Disallow: /gstore/order
+Disallow: /gstore/order-lookup
+Disallow: /gstore/order-confirmation
+Disallow: /gstore/admin
+Disallow: /pricing/checkout
+Disallow: /pricing/payment-result
 
 Sitemap: https://gvrze.com/sitemap.xml

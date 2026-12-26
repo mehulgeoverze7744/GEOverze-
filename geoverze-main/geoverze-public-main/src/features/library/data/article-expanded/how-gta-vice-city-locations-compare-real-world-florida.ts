@@ -303,7 +303,7 @@ export const BLOCKS: readonly ArticleBlock[] = [
   },
   {
     kind: "didYouKnow",
-    text: "Figures and place names in this feature align with Glibrary datasets used in Ggaming Americas questions — reading here sharpens map and quiz accuracy.",
+    text: "Figures and place names in this feature align with Glibrary datasets used in Gaming Americas questions — reading here sharpens map and quiz accuracy.",
   },
 
   {

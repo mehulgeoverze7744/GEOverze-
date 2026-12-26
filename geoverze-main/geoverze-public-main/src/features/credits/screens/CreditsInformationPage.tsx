@@ -194,7 +194,7 @@ export function CreditsInformationPage() {
           </div>
           <p className="credits-info-footer-link">
             Full ledger:{" "}
-            <Link to="/ggaming/credit-history" className="credits-info-inline-link">
+            <Link to="/gaming/credit-history" className="credits-info-inline-link">
               Credit history
             </Link>
           </p>

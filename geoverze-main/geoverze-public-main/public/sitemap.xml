@@ -4,7 +4,7 @@
     <loc>https://gvrze.com/</loc>
   </url>
   <url>
-    <loc>https://gvrze.com/ggaming</loc>
+    <loc>https://gvrze.com/gaming</loc>
   </url>
   <url>
     <loc>https://gvrze.com/gstore</loc>
@@ -46,6 +46,9 @@
     <loc>https://gvrze.com/glibrary/fashion</loc>
   </url>
   <url>
+    <loc>https://gvrze.com/glibrary/browse</loc>
+  </url>
+  <url>
     <loc>https://gvrze.com/glibrary/article/big-fits-main-character-energy</loc>
   </url>
   <url>
@@ -64,6 +67,9 @@
     <loc>https://gvrze.com/pricing</loc>
   </url>
   <url>
+    <loc>https://gvrze.com/pricing/compare</loc>
+  </url>
+  <url>
     <loc>https://gvrze.com/leaderboard</loc>
   </url>
   <url>
@@ -71,12 +77,6 @@
   </url>
   <url>
     <loc>https://gvrze.com/contact</loc>
-  </url>
-  <url>
-    <loc>https://gvrze.com/auth/login</loc>
-  </url>
-  <url>
-    <loc>https://gvrze.com/auth/signup</loc>
   </url>
   <url>
     <loc>https://gvrze.com/privacy-policy</loc>
@@ -89,5 +89,8 @@
   </url>
   <url>
     <loc>https://gvrze.com/refund-policy</loc>
+  </url>
+  <url>
+    <loc>https://gvrze.com/disclaimer</loc>
   </url>
 </urlset>

@@ -5,10 +5,10 @@
 export function isAllowedPlayFlowNavigation(currentPath: string, nextPath: string): boolean {
   if (currentPath === nextPath) return true;
 
-  if (currentPath.startsWith("/ggaming/quiz/") && nextPath.startsWith("/ggaming/quiz/result")) {
+  if (currentPath.startsWith("/gaming/quiz/") && nextPath.startsWith("/gaming/quiz/result")) {
     return true;
   }
-  if (currentPath.startsWith("/ggaming/quiz/") && nextPath.startsWith("/ggaming/quiz/review")) {
+  if (currentPath.startsWith("/gaming/quiz/") && nextPath.startsWith("/gaming/quiz/review")) {
     return true;
   }
 

@@ -192,18 +192,18 @@
   }
 }
 
-/* GGAMING / Gstore links stay inert until scroll reaches the expedition phase. */
-#home-hero:not(.home-hero--ggaming-ready) .home-hero-ggaming-cta-row,
-#home-hero:not(.home-hero--ggaming-ready) .home-hero-ggaming-cta-row a {
+/* GAMING / Gstore links stay inert until scroll reaches the expedition phase. */
+#home-hero:not(.home-hero--gaming-ready) .home-hero-gaming-cta-row,
+#home-hero:not(.home-hero--gaming-ready) .home-hero-gaming-cta-row a {
   pointer-events: none !important;
 }
 
-#home-hero.home-hero--ggaming-ready .home-hero-ggaming-cta-row,
-#home-hero.home-hero--ggaming-ready .home-hero-ggaming-cta-row a {
+#home-hero.home-hero--gaming-ready .home-hero-gaming-cta-row,
+#home-hero.home-hero--gaming-ready .home-hero-gaming-cta-row a {
   pointer-events: auto !important;
 }
 
-#home-hero.home-hero--ggaming-ready .home-hero-expedition {
+#home-hero.home-hero--gaming-ready .home-hero-expedition {
   pointer-events: auto;
   z-index: 25;
 }

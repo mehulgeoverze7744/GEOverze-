@@ -25,7 +25,7 @@ function ProfileMobileActivity() {
     title: entry.headline,
     detail: `${entry.dateLabel} · ${entry.timeLabel}`,
     value: entry.direction === "spent" ? `−${entry.amount}` : `+${entry.amount}`,
-    to: "/ggaming/credit-history" as const,
+    to: "/gaming/credit-history" as const,
   }));
 
   const hasAttempts = attempts.length > 0;
@@ -236,7 +236,7 @@ export function ProfileMobileDashboard() {
             <Flag className="h-4 w-4 shrink-0 text-[#4a86b8]" strokeWidth={1.75} aria-hidden />
             <span>Flag collection</span>
           </Link>
-          <Link to="/ggaming/credit-history" className="profile-mobile-action">
+          <Link to="/gaming/credit-history" className="profile-mobile-action">
             <Receipt className="h-4 w-4 shrink-0 text-[#4a86b8]" strokeWidth={1.75} aria-hidden />
             <span>Credit history</span>
           </Link>

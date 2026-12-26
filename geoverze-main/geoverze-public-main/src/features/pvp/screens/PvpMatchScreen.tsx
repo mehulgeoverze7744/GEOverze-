@@ -224,7 +224,7 @@ export function PvpMatchScreen({
               {error ?? "This match could not be loaded."}
             </p>
             <GeoButton variant="solid" size="md" className="mt-6" asChild>
-              <Link to="/ggaming/pvp">Back to PvP</Link>
+              <Link to="/gaming/pvp">Back to PvP</Link>
             </GeoButton>
           </div>
         </SectionContainer>
@@ -260,7 +260,7 @@ export function PvpMatchScreen({
           />
           <div className="mx-auto mt-6 max-w-lg">
             <GeoButton variant="solid" size="md" className="w-full" asChild>
-              <Link to="/ggaming/pvp">Back to PvP</Link>
+              <Link to="/gaming/pvp">Back to PvP</Link>
             </GeoButton>
           </div>
         </SectionContainer>

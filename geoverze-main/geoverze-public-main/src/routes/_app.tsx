@@ -34,6 +34,9 @@ function AccountChrome({ children }: { children: ReactNode }) {
  * The URL stays intact and protected content stays mounted once signed in.
  */
 export const Route = createFileRoute("/_app")({
+  head: () => ({
+    meta: [{ name: "robots", content: "noindex, nofollow" }],
+  }),
   component: AccountArea,
 });
 

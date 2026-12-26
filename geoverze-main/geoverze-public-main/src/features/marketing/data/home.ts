@@ -19,11 +19,11 @@ export const whyCarouselCards: HomeFeature[] = [
     to: "/",
   },
   {
-    title: "Ggaming",
+    title: "Gaming",
     description: "Explore geography through interactive quizzes, challenges and tournaments.",
     imageSrc: "/assets/home/pages/lets-play.jpg",
     imageAlt: "Tablet showing a world map quiz on a bright desk",
-    to: "/ggaming",
+    to: "/gaming",
   },
   {
     title: "Glibrary",
@@ -84,12 +84,12 @@ export const ecosystem: HomeFeature[] = [
     to: "/",
   },
   {
-    title: "Ggaming",
+    title: "Gaming",
     description: "Play interactive geography quizzes, challenges and tournaments.",
     imageSrc: "/assets/home/ecosystem/visual-play.jpg",
     imageAlt: "Tablet on a light wooden desk showing a simple world map",
     imagePosition: "center 40%",
-    to: "/ggaming",
+    to: "/gaming",
   },
   {
     title: "Glibrary",

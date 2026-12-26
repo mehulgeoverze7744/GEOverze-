@@ -32,7 +32,7 @@ const GAMING_FEATURES: GamingFeature[] = [
     icon: Swords,
     art: tournamentsArt,
     artWebp: tournamentsArtWebp,
-    to: "/ggaming/pvp",
+    to: "/gaming/pvp",
     cta: "Play",
   },
   {
@@ -42,7 +42,7 @@ const GAMING_FEATURES: GamingFeature[] = [
     icon: Users,
     art: multiplayerArt,
     artWebp: multiplayerArtWebp,
-    to: "/ggaming/multiplayer",
+    to: "/gaming/multiplayer",
     cta: "Join",
   },
   {
