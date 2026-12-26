@@ -3,6 +3,7 @@ import { Trophy } from "lucide-react";
 
 import { GeoButton } from "@/components/shared";
 import { ParticipantAvatar } from "@/features/matchmaking/components/RoomPlayerAvatar";
+import { MatchCreditsEarned } from "@/features/rooms/components/MatchCreditsEarned";
 import {
   MatchResultsActions,
   MatchResultsHeader,
@@ -11,6 +12,11 @@ import {
   MatchResultsLightPage,
   matchResultsTokens,
 } from "@/features/rooms/components/MatchResultsLightShell";
+import {
+  formatCorrectLine,
+  formatStatOrDash,
+  isScoreDraw,
+} from "@/features/rooms/lib/matchResults";
 import { selectUser, useAuthStore } from "@/stores/authStore";
 import { formatMatchDuration } from "@/features/rooms/lib/liveMatchStatus";
 import type { QuizSet } from "@/features/quiz/data/types";
@@ -51,6 +57,13 @@ function creditLabel(credits: number | null | undefined): string | null {
   return `+${credits} credits`;
 }
 
+function leaderRank(participants: MultiplayerParticipant[]): number | null {
+  const ranked = participants
+    .map((p) => p.finish_rank)
+    .filter((r): r is number => r != null);
+  return ranked.length ? Math.min(...ranked) : null;
+}
+
 /** Final ranked results after server-authoritative multiplayer completion. */
 export function MultiplayerMatchComplete({
   set,
@@ -69,11 +82,18 @@ export function MultiplayerMatchComplete({
     void navigate({ to: "/ggaming/multiplayer", replace: true });
   };
 
+  const resultsReady = room.status === "completed" && room.rankings_finalized_at != null;
+  const scoreDraw = resultsReady && (room.is_draw ?? isScoreDraw(participants));
   const youRank = you?.finish_rank ?? null;
-  const isFirstPlace = youRank === 1;
-  const headline = youRank != null ? `${formatRankLabel(youRank)} place` : "Match complete";
-  const youCreditLabel = rewardsSettled ? creditLabel(you?.credits_earned) : null;
-  const winners = participants.filter((participant) => participant.finish_rank === 1);
+  const isFirstPlace = youRank === leaderRank(participants);
+  const headline = scoreDraw
+    ? "Draw"
+    : youRank != null
+      ? `${formatRankLabel(youRank)} place`
+      : "Match complete";
+  const winners = participants.filter(
+    (participant) => participant.finish_rank === leaderRank(participants),
+  );
   const winnerNames = winners
     .map((participant) => participant.display_name || participant.username)
     .filter(Boolean);
@@ -96,7 +116,11 @@ export function MultiplayerMatchComplete({
           <Trophy className="h-7 w-7" strokeWidth={1.8} aria-hidden />
         </span>
         <h2 className="mt-5 text-2xl font-bold tracking-tight text-[#111827]">{headline}</h2>
-        {winnerNames.length > 0 ? (
+        {scoreDraw ? (
+          <p className={`mt-2 text-[0.9rem] ${matchResultsTokens.muted}`}>
+            Equal scores — each player keeps their actual points and correct-answer count below.
+          </p>
+        ) : winnerNames.length > 0 ? (
           <p className={`mt-2 text-[0.9rem] ${matchResultsTokens.muted}`}>
             {winnerNames.length > 1 ? "Tied for first: " : "Winner: "}
             <span className="font-semibold text-[#111827]">{winnerNames.join(", ")}</span>
@@ -106,15 +130,19 @@ export function MultiplayerMatchComplete({
             Waiting for the server to publish final rankings.
           </p>
         )}
-        {!rewardsSettled ? (
-          <p className={`mt-3 text-[0.82rem] ${matchResultsTokens.muted}`}>Settling rewards…</p>
-        ) : null}
         {rewardsSettled && you?.xp_earned != null ? (
           <p className="mt-3 text-[0.85rem] font-medium text-emerald-700">+{you.xp_earned} XP</p>
         ) : null}
-        {youCreditLabel ? (
-          <p className="mt-1 text-[0.85rem] font-semibold text-[#111827]">{youCreditLabel}</p>
-        ) : null}
+        <MatchCreditsEarned
+          className="mt-5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-4"
+          credits={you?.credits_earned}
+          settled={rewardsSettled}
+          youFinishedFirst={
+            rewardsSettled && room.first_finisher_user_id
+              ? room.first_finisher_user_id === youUserId
+              : null
+          }
+        />
       </MatchResultsHeroCard>
 
       <ul className="mt-8 list-none space-y-3 p-0" aria-label="Final leaderboard">
@@ -167,13 +195,13 @@ export function MultiplayerMatchComplete({
                 <div>
                   <dt className={matchResultsTokens.muted}>Score</dt>
                   <dd className="mt-0.5 font-semibold tabular-nums text-[#111827]">
-                    {participant.score ?? "—"}
+                    {formatStatOrDash(participant.score, resultsReady)}
                   </dd>
                 </div>
                 <div>
                   <dt className={matchResultsTokens.muted}>Correct</dt>
                   <dd className="mt-0.5 font-semibold tabular-nums text-[#111827]">
-                    {participant.correct ?? 0}/{participant.total ?? 0}
+                    {formatCorrectLine(participant.correct, participant.total, resultsReady)}
                   </dd>
                 </div>
                 <div>

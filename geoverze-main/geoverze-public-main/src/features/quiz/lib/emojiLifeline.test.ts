@@ -6,6 +6,7 @@ import {
   gradeEmojiLifelineAnswer,
   isEmojiLifelineEligible,
   lifelineOptionsForQuestion,
+  normalizeTypedAnswerForServer,
   shuffleChoices,
 } from "./emojiLifeline.ts";
 
@@ -40,6 +41,21 @@ describe("emoji lifeline", () => {
 
   it("gradeEmojiLifelineAnswer accepts typed correct label before reveal", () => {
     assert.equal(gradeEmojiLifelineAnswer(singleQ, ["chile"], false, []), true);
+  });
+
+  it("normalizeTypedAnswerForServer maps lifeline ids to labels for RPC grading", () => {
+    const typedQ: QuizQuestion = {
+      id: "t1",
+      prompt: "x",
+      type: "typed",
+      accepted: ["Chile"],
+      options: [],
+      answerId: "",
+    };
+    assert.deepEqual(normalizeTypedAnswerForServer(["chile"], typedQ, [typedQ]), ["chile"]);
+    const resolved = normalizeTypedAnswerForServer(["lifeline-0"], typedQ, [typedQ]);
+    assert.equal(resolved?.length, 1);
+    assert.notEqual(resolved?.[0], "lifeline-0");
   });
 
   it("gradeEmojiLifelineAnswer accepts option id after reveal", () => {

@@ -3,6 +3,7 @@ import { Crown, Minus, Trophy } from "lucide-react";
 
 import { GeoButton } from "@/components/shared";
 import { ParticipantAvatar } from "@/features/matchmaking/components/RoomPlayerAvatar";
+import { MatchCreditsEarned } from "@/features/rooms/components/MatchCreditsEarned";
 import {
   MatchResultsActions,
   MatchResultsHeader,
@@ -11,6 +12,11 @@ import {
   MatchResultsLightPage,
   matchResultsTokens,
 } from "@/features/rooms/components/MatchResultsLightShell";
+import {
+  formatCorrectLine,
+  formatStatOrDash,
+  isScoreDraw,
+} from "@/features/rooms/lib/matchResults";
 import { selectUser, useAuthStore } from "@/stores/authStore";
 import { formatMatchDuration } from "@/features/rooms/lib/liveMatchStatus";
 import type { QuizSet } from "@/features/quiz/data/types";
@@ -43,7 +49,11 @@ export function PvpMatchResult({
     void navigate({ to, replace: true });
   };
 
-  const isDraw = room.is_draw ?? room.winner_user_id === null;
+  const resultsReady = room.status === "completed";
+  const rewardsSettled = room.rewards_settled_at != null;
+  const isDraw =
+    room.is_draw ??
+    (resultsReady && (room.winner_user_id === null || isScoreDraw(participants)));
   const youWon = !isDraw && room.winner_user_id === youUserId;
   const opponentWon = !isDraw && room.winner_user_id === opponent?.user_id;
 
@@ -74,11 +84,24 @@ export function PvpMatchResult({
         <h2 className="mt-5 text-2xl font-bold tracking-tight text-[#111827]">{outcomeLabel}</h2>
         <p className={`mt-2 text-[0.9rem] ${matchResultsTokens.muted}`}>
           {isDraw
-            ? "Both players scored equally."
+            ? "Both players scored equally — your points and correct answers are shown below."
             : youWon
               ? "Your score was higher."
               : `${opponent?.username ?? "Opponent"} scored higher.`}
         </p>
+        {you?.xp_earned != null ? (
+          <p className="mt-3 text-[0.85rem] font-medium text-emerald-700">+{you.xp_earned} XP</p>
+        ) : null}
+        <MatchCreditsEarned
+          className="mt-5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-4"
+          credits={you?.credits_earned}
+          settled={rewardsSettled}
+          youFinishedFirst={
+            rewardsSettled && room.first_finisher_user_id
+              ? room.first_finisher_user_id === youUserId
+              : null
+          }
+        />
       </MatchResultsHeroCard>
 
       <ul className="mt-8 list-none space-y-3 p-0" aria-label="Final standings">
@@ -112,13 +135,13 @@ export function PvpMatchResult({
                 <div>
                   <dt className={matchResultsTokens.muted}>Score</dt>
                   <dd className="mt-0.5 font-semibold tabular-nums text-[#111827]">
-                    {participant.score ?? 0}
+                    {formatStatOrDash(participant.score, resultsReady)}
                   </dd>
                 </div>
                 <div>
                   <dt className={matchResultsTokens.muted}>Correct</dt>
                   <dd className="mt-0.5 font-semibold tabular-nums text-[#111827]">
-                    {participant.correct ?? 0}/{participant.total ?? 0}
+                    {formatCorrectLine(participant.correct, participant.total, resultsReady)}
                   </dd>
                 </div>
                 <div>
@@ -133,10 +156,18 @@ export function PvpMatchResult({
                     {participant.best_streak ?? 0}
                   </dd>
                 </div>
-                {participant.xp_earned != null ? (
+                {rewardsSettled && participant.xp_earned != null ? (
                   <div>
                     <dt className={matchResultsTokens.muted}>XP</dt>
                     <dd className="mt-0.5 font-semibold text-emerald-700">+{participant.xp_earned}</dd>
+                  </div>
+                ) : null}
+                {rewardsSettled ? (
+                  <div>
+                    <dt className={matchResultsTokens.muted}>Credits</dt>
+                    <dd className="mt-0.5 font-semibold tabular-nums text-[#111827]">
+                      {participant.credits_earned ?? 0}
+                    </dd>
                   </div>
                 ) : null}
               </dl>

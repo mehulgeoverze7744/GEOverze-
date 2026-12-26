@@ -9,7 +9,11 @@ export type ActivateEmojiLifelineResult = {
   options: Choice[] | null;
 };
 
-export function parseLifelineChoices(raw: unknown): Choice[] | null {
+export function parseLifelineChoices(
+  raw: unknown,
+  opts?: { minCount?: number },
+): Choice[] | null {
+  const minCount = opts?.minCount ?? 2;
   if (!Array.isArray(raw)) return null;
   const parsed: Choice[] = [];
   for (const item of raw) {
@@ -24,7 +28,7 @@ export function parseLifelineChoices(raw: unknown): Choice[] | null {
       ...(typeof rec.hint === "string" ? { hint: rec.hint } : {}),
     });
   }
-  return parsed.length >= 2 ? parsed : null;
+  return parsed.length >= minCount ? parsed : null;
 }
 
 export function parseActivateEmojiLifelineResult(data: unknown): ActivateEmojiLifelineResult {

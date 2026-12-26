@@ -142,6 +142,12 @@ export function QuizPlay({
         toast.error("Could not activate lifeline. Please try again.");
         return;
       }
+      const resolvedOptions =
+        result.options ?? lifelineOptionsForQuestion(question, set.questions);
+      if (resolvedOptions.length < 4) {
+        toast.error("Could not load answer options. Please try again.");
+        return;
+      }
       const player = useProgressionStore.getState().player;
       useProgressionStore.getState().setPlayer({
         ...player,
@@ -149,6 +155,8 @@ export function QuizPlay({
       });
       if (result.credits_spent > 0) {
         toast.success("Lifeline activated! 1 credit used.");
+      } else if (result.already_activated) {
+        toast.message("Options restored for this question.");
       }
       void refreshProgression(user.id);
       setLifelineRevealedIds((ids) =>
@@ -156,8 +164,7 @@ export function QuizPlay({
       );
       setLifelineOptionsByQuestion((prev) => ({
         ...prev,
-        [question.id]:
-          result.options ?? lifelineOptionsForQuestion(question, set.questions),
+        [question.id]: resolvedOptions,
       }));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not activate lifeline.");
@@ -227,16 +234,26 @@ export function QuizPlay({
   const commit = useCallback(
     (skipped: boolean) => {
       if (useQuizStore.getState().status !== "active") return;
+      let storedValue = skipped ? null : value;
+      if (
+        !skipped &&
+        question.type === "typed" &&
+        optionsVisible &&
+        storedValue?.[0]?.startsWith("lifeline-")
+      ) {
+        const picked = (displayOptions ?? []).find((o) => o.id === storedValue![0]);
+        if (picked?.label) storedValue = [picked.label];
+      }
       record({
         questionId: question.id,
-        value: skipped ? null : value,
+        value: storedValue,
         correct: skipped ? false : gradeCurrent(),
         skipped,
         elapsedMs: Date.now() - questionStart,
       });
       setLocked(true);
     },
-    [gradeCurrent, question.id, record, value, questionStart],
+    [displayOptions, gradeCurrent, optionsVisible, question.id, question.type, record, value, questionStart],
   );
 
   const advance = useCallback(() => {

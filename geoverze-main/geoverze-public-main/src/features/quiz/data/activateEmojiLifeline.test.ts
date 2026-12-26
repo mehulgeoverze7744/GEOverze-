@@ -23,6 +23,16 @@ describe("parseLifelineChoices", () => {
     assert.equal(parseLifelineChoices([{ id: "a", label: "Ottawa" }]), null);
     assert.equal(parseLifelineChoices("nope"), null);
   });
+
+  it("honours a higher minCount for lifeline reveals", () => {
+    const three = [
+      { id: "a", label: "Ottawa" },
+      { id: "b", label: "Toronto" },
+      { id: "c", label: "Calgary" },
+    ];
+    assert.equal(parseLifelineChoices(three, { minCount: 4 }), null);
+    assert.equal(parseLifelineChoices(three, { minCount: 3 })?.length, 3);
+  });
 });
 
 describe("parseActivateEmojiLifelineResult", () => {

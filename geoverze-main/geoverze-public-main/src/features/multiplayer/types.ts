@@ -20,6 +20,9 @@ export type MultiplayerRoom = {
   completed_at: string | null;
   rankings_finalized_at: string | null;
   rewards_settled_at: string | null;
+  winner_user_id?: string | null;
+  is_draw?: boolean;
+  first_finisher_user_id?: string | null;
 };
 
 export type MultiplayerParticipant = {

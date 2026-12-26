@@ -24,6 +24,23 @@ export function shuffleChoices<T>(items: T[]): T[] {
   return copy;
 }
 
+/** Map lifeline MC ids to typed labels before competitive submit RPCs grade on the server. */
+export function normalizeTypedAnswerForServer(
+  value: string[] | null,
+  question: QuizQuestion,
+  pool?: readonly QuizQuestion[],
+): string[] | null {
+  if (!value || value.length === 0 || question.type !== "typed") return value;
+
+  const picked = value[0];
+  if (!picked || !picked.startsWith("lifeline-")) return value;
+
+  const options = lifelineOptionsForQuestion(question, pool ? [...pool] : undefined);
+  const match = options.find((o) => o.id === picked);
+  if (match?.label) return [match.label];
+  return value;
+}
+
 export function lifelineOptionsForQuestion(
   question: QuizQuestion,
   poolFromSet?: QuizQuestion[],

@@ -161,7 +161,7 @@ export function PvpMatchScreen({
 
     const durationMs = Math.max(1, (finishedAt ?? Date.now()) - (startedAt ?? 0));
     const validQuestionIds = set.questions.map((q) => q.id);
-    const payload = buildAnswerPayload(answers, validQuestionIds);
+    const payload = buildAnswerPayload(answers, validQuestionIds, set.questions);
 
     try {
       await submitPvpAttempt(roomId, attemptId, durationMs, payload);

@@ -18,6 +18,7 @@ export type PvpRoom = {
   completed_at: string | null;
   winner_user_id: string | null;
   is_draw: boolean;
+  first_finisher_user_id?: string | null;
   rewards_settled_at: string | null;
 };
 
