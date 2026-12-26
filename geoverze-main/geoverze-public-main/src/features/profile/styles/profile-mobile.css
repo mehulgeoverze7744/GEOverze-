@@ -92,6 +92,7 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.85rem;
+  margin-bottom: 0.15rem;
 }
 
 .profile-mobile-chip-btn {
