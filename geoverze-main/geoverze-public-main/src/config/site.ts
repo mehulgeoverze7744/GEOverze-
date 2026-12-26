@@ -19,7 +19,7 @@ export const site = {
    */
   legacyDomains: ["geoverze.com", "www.geoverze.com"] as const,
   description:
-    "GVRZE is a cinematic geography universe — play, learn and collect your way across the planet.",
+    "GVRZE is an independent gaming and streetwear brand — interactive geography gaming, premium streetwear and digital community at gvrze.com.",
   /**
    * Homepage Watch Demo destination. Leave empty until the official video is live.
    * Build-time override: VITE_GVRZE_DEMO_VIDEO_URL (YouTube URL only).
@@ -97,26 +97,31 @@ export type SocialLink = {
   href?: string;
   /** Accessible name when the icon is a live external link. */
   ariaLabel?: string;
+  /** Native tooltip on the circular social button. */
+  title?: string;
 };
 
-/** Footer social icons — URLs defined here for the shared site footer. */
+/** Footer social icons — single source for site footer and Organization sameAs SEO. */
 export const socialLinks: SocialLink[] = [
   {
     label: "X",
     icon: "x",
     href: "https://x.com/THEGVRZE",
-    ariaLabel: "Follow GVRZE on X",
+    ariaLabel: "Visit GVRZE on X",
+    title: "Visit GVRZE on X",
   },
   {
     label: "Instagram",
     icon: "instagram",
-    href: "https://www.instagram.com/thegvrze?bqrl=MWpqN3NwcXBzNGdidg==",
-    ariaLabel: "Follow GVRZE on Instagram",
+    href: "https://www.instagram.com/thegvrze/",
+    ariaLabel: "Visit GVRZE on Instagram",
+    title: "Visit GVRZE on Instagram",
   },
   {
     label: "YouTube",
     icon: "youtube",
     href: "https://www.youtube.com/@GVRZE",
-    ariaLabel: "Subscribe to GVRZE on YouTube",
+    ariaLabel: "Visit GVRZE on YouTube",
+    title: "Visit GVRZE on YouTube",
   },
 ];

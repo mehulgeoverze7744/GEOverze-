@@ -66,7 +66,7 @@ export const Footer = memo(function Footer() {
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      title={social.ariaLabel ?? social.label}
+                      title={social.title ?? social.ariaLabel ?? social.label}
                       aria-label={social.ariaLabel ?? social.label}
                       className={socialButtonClass}
                     >
