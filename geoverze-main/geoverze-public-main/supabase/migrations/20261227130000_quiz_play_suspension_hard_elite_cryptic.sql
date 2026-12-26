@@ -250,3 +250,6 @@ begin
   return public.build_multiplayer_room_state(v_room.id);
 end;
 $function$;
+
+-- Production note: Geoverze Production (ref hcxifkgzugxqijttmpzc) received this migration on 2026-12-26
+-- after the app shipped play_enabled queries without the column applied remotely.
