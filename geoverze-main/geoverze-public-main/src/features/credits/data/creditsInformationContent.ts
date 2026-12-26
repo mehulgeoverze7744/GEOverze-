@@ -73,11 +73,11 @@ export const CREDITS_EARNING_METHODS: readonly CreditsEarningMethod[] = [
   },
   {
     id: "quizzes",
-    title: "Eligible solo quizzes",
+    title: "Solo quizzes against the computer",
     description:
-      "Some quiz sets include a credit component. When you submit a signed-in attempt, the server grades your run and may award credits based on the set configuration and your score.",
-    detail: "Amounts vary by quiz; check your result screen and credit history after submission.",
-    status: "active",
+      "Solo practice is unlimited and free on every membership plan. It does not award or deduct GVRZE Credits.",
+    detail: "Credits come from PvP, multiplayer placements, and membership grants.",
+    status: "unavailable",
   },
   {
     id: "membership",
@@ -132,7 +132,7 @@ export const CREDITS_FAQ: readonly CreditsFaqItem[] = [
   {
     id: "how-earn",
     question: "How can I earn credits?",
-    answer: `PvP wins follow the monthly duel table (${CREDIT_RULES[0]?.award ?? "+5"} for a first win vs a new opponent this month, ${CREDIT_RULES[1]?.award ?? "+1"} for rematches). Multiplayer podiums pay +5 / +3 / +2 for 1st / 2nd / 3rd when results settle. Some solo quizzes and paid plans can add credits too — see your credit history for exact amounts.`,
+    answer: `PvP wins follow the monthly duel table (${CREDIT_RULES[0]?.award ?? "+5"} for a first win vs a new opponent this month, ${CREDIT_RULES[1]?.award ?? "+1"} for rematches). Multiplayer podiums pay +5 / +3 / +2 for 1st / 2nd / 3rd when results settle. Paid membership plans can include monthly credit grants — see your credit history for exact amounts. Solo quizzes against the computer do not award credits.`,
   },
   {
     id: "expire",

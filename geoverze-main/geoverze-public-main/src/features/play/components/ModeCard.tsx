@@ -1,6 +1,7 @@
 import { Lock } from "lucide-react";
 
 import { GeoButton } from "@/components/shared";
+import { SOLO_QUIZ_ACCESS_LABEL } from "@/features/pricing/lib/gamingPlanAllowances";
 import type { GameMode } from "../data/gameModes";
 import { MetaChip } from "./Badges";
 import { CoverArt } from "./CoverArt";
@@ -26,6 +27,11 @@ export function ModeCard({ mode, onSelect }: { mode: GameMode; onSelect: (m: Gam
               }
             : {})}
         />
+        {mode.id === "solo" ? (
+          <div className="absolute left-3 top-3">
+            <MetaChip tone="bronze">{SOLO_QUIZ_ACCESS_LABEL}</MetaChip>
+          </div>
+        ) : null}
         {mode.comingSoon ? (
           <div className="absolute right-3 top-3">
             <MetaChip>

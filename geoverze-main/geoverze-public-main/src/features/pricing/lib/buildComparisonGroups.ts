@@ -2,6 +2,7 @@ import type { SubscriptionPlanRow } from "../data/fetchSubscriptionCatalog";
 import type { ComparisonGroup, ComparisonValue } from "../data/comparison";
 import type { TierId } from "../data/plans";
 import { TIER_ORDER } from "../data/plans";
+import { SOLO_QUIZ_ACCESS_LABEL, formatCompetitiveAllowanceLine } from "./gamingPlanAllowances";
 
 function planByTier(plans: SubscriptionPlanRow[]): Partial<Record<TierId, SubscriptionPlanRow>> {
   return Object.fromEntries(plans.map((plan) => [plan.tier as TierId, plan])) as Partial<
@@ -20,37 +21,15 @@ function valuesForTiers(
   >;
 }
 
-function quizLimitValue(plan: SubscriptionPlanRow | undefined): ComparisonValue {
-  if (!plan) return "—";
-
-  if (plan.monthly_quiz_limit != null) {
-    return `${plan.monthly_quiz_limit} per month`;
-  }
-
-  if (plan.solo_quiz_limit != null) {
-    return `${plan.solo_quiz_limit} solo / ${plan.pvp_limit ?? 0} PvP / ${plan.multiplayer_limit ?? 0} MP per month`;
-  }
-
-  return "Unlimited";
-}
-
-function modeAccessValue(
+function competitiveLimitValue(
   plan: SubscriptionPlanRow | undefined,
   mode: "pvp" | "multiplayer",
 ): ComparisonValue {
   if (!plan) return "—";
-
-  if (plan.monthly_quiz_limit != null) {
-    return true;
-  }
-
-  if (plan.solo_quiz_limit != null) {
-    const limit = mode === "pvp" ? plan.pvp_limit : plan.multiplayer_limit;
-    if (limit == null || limit <= 0) return false;
-    return `${limit} per month`;
-  }
-
-  return true;
+  const limit = mode === "pvp" ? plan.pvp_limit : plan.multiplayer_limit;
+  if (limit == null) return "Unlimited";
+  if (limit <= 0) return false;
+  return `${limit} per calendar month`;
 }
 
 function creditBenefitValue(plan: SubscriptionPlanRow | undefined): ComparisonValue {
@@ -66,19 +45,19 @@ export function buildComparisonGroups(plans: SubscriptionPlanRow[]): ComparisonG
       title: "Playing",
       rows: [
         {
-          feature: "Quiz limits",
-          detail: "How many rounds you can play each calendar month.",
-          values: valuesForTiers(plans, quizLimitValue),
+          feature: "Solo quizzes",
+          detail: "Practice rounds against the computer — not counted against PvP or multiplayer.",
+          values: valuesForTiers(plans, () => SOLO_QUIZ_ACCESS_LABEL),
         },
         {
-          feature: "PvP access",
-          detail: "One-on-one duels against other explorers.",
-          values: valuesForTiers(plans, (plan) => modeAccessValue(plan, "pvp")),
+          feature: "PvP duels",
+          detail: "One-on-one private duels per calendar month.",
+          values: valuesForTiers(plans, (plan) => competitiveLimitValue(plan, "pvp")),
         },
         {
-          feature: "Multiplayer access",
-          detail: "Live rooms, tournaments and group trivia.",
-          values: valuesForTiers(plans, (plan) => modeAccessValue(plan, "multiplayer")),
+          feature: "Multiplayer quizzes",
+          detail: "Live rooms and group trivia per calendar month.",
+          values: valuesForTiers(plans, (plan) => competitiveLimitValue(plan, "multiplayer")),
         },
         {
           feature: "Exclusive content",
@@ -165,4 +144,9 @@ export function buildComparisonGroups(plans: SubscriptionPlanRow[]): ComparisonG
       ],
     },
   ];
+}
+
+/** Human-readable competitive allowance for marketing chips. */
+export function planCompetitiveSummary(plan: SubscriptionPlanRow): string {
+  return `${formatCompetitiveAllowanceLine(plan.pvp_limit, "pvp")} · ${formatCompetitiveAllowanceLine(plan.multiplayer_limit, "multiplayer")}`;
 }

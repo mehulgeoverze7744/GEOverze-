@@ -1,0 +1,433 @@
+/* Mobile-only profile dashboard (see ProfileMobileDashboard — hidden from md breakpoint up) */
+
+.profile-mobile-root {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: max(1rem, env(safe-area-inset-left, 0px))
+    max(1rem, env(safe-area-inset-right, 0px));
+  padding-top: 0.35rem;
+  box-sizing: border-box;
+}
+
+.profile-mobile-skeleton {
+  background: linear-gradient(90deg, #eef1f4 0%, #f8fafc 50%, #eef1f4 100%);
+  background-size: 200% 100%;
+  animation: profile-mobile-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes profile-mobile-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-mobile-skeleton {
+    animation: none;
+  }
+}
+
+.profile-mobile-identity {
+  padding: 0.25rem 0 0.5rem;
+}
+
+.profile-mobile-identity-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.profile-mobile-avatar-wrap {
+  flex-shrink: 0;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(145deg, #ffffff, #e8eef5);
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.06),
+    0 10px 24px -16px rgb(15 23 42 / 0.28);
+}
+
+.profile-mobile-avatar {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.profile-mobile-name {
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #111827;
+}
+
+.profile-mobile-handle {
+  margin-top: 0.1rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.profile-mobile-tier {
+  display: inline-flex;
+  margin-top: 0.45rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(74 134 184 / 0.25);
+  background: rgb(74 134 184 / 0.08);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #3d6d8f;
+}
+
+.profile-mobile-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.profile-mobile-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid #e2e8f0;
+  background: rgb(255 255 255 / 0.92);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #111827;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  transition: background-color 160ms ease, transform 120ms ease;
+}
+
+.profile-mobile-chip-btn:active {
+  transform: scale(0.98);
+}
+
+.profile-mobile-chip-btn--dark {
+  border-color: #172033;
+  background: #172033;
+  color: #ffffff;
+}
+
+.profile-mobile-bio {
+  margin-top: 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: #4b5563;
+}
+
+.profile-mobile-section {
+  margin-top: 1rem;
+  min-width: 0;
+}
+
+.profile-mobile-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
+  padding-inline: 0.1rem;
+}
+
+.profile-mobile-section-title {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: #111827;
+}
+
+.profile-mobile-section-title--inset {
+  margin-bottom: 0.55rem;
+  padding-inline: 0.1rem;
+}
+
+.profile-mobile-link {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #4a86b8;
+  text-decoration: none;
+}
+
+.profile-mobile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.65rem 0.55rem;
+  border-radius: 1rem;
+  border: 1px solid rgb(226 232 240 / 0.9);
+  background: rgb(255 255 255 / 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px -20px rgb(15 23 42 / 0.35);
+}
+
+.profile-mobile-stats--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.profile-mobile-stats--one {
+  grid-template-columns: 1fr;
+}
+
+.profile-mobile-stat {
+  text-align: center;
+  min-width: 0;
+  padding: 0.15rem 0.25rem;
+}
+
+.profile-mobile-stat-value {
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  color: #111827;
+}
+
+.profile-mobile-stat-label {
+  margin-top: 0.15rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+.profile-mobile-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.profile-mobile-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.85rem;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #111827;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.profile-mobile-action:active {
+  background: #f9fafb;
+}
+
+.profile-gaming-viewport {
+  --profile-gaming-card-width: min(17.5rem, calc(100vw - 3.5rem));
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: max(1rem, env(safe-area-inset-left, 0px));
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  cursor: grab;
+  touch-action: pan-x;
+}
+
+.profile-gaming-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.profile-gaming-viewport--dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+.profile-gaming-viewport--dragging .profile-gaming-card {
+  pointer-events: none;
+}
+
+.profile-gaming-track {
+  display: flex;
+  width: max-content;
+  gap: 0.65rem;
+  padding-inline: 0.1rem 1rem;
+}
+
+.profile-gaming-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: var(--profile-gaming-card-width);
+  min-height: 9.25rem;
+  padding: 0.75rem;
+  border-radius: 1.05rem;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  overflow: hidden;
+  scroll-snap-align: start;
+  text-decoration: none;
+  color: #ffffff;
+  box-shadow: 0 14px 32px -22px rgb(15 23 42 / 0.45);
+}
+
+.profile-gaming-card-picture {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.profile-gaming-card-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+.profile-gaming-card-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgb(15 23 42 / 0.15) 0%, rgb(15 23 42 / 0.72) 72%);
+}
+
+.profile-gaming-card-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.profile-gaming-card-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 0.45rem;
+  background: rgb(255 255 255 / 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.profile-gaming-card-copy {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding-top: 2.5rem;
+}
+
+.profile-gaming-card-title {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.profile-gaming-card-sub {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.82);
+}
+
+.profile-gaming-card-cta {
+  position: relative;
+  z-index: 2;
+  margin-top: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  align-self: flex-start;
+  padding: 0.28rem 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  background: rgb(255 255 255 / 0.14);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.profile-mobile-activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 1rem;
+  border: 1px solid #e5e7eb;
+  background: rgb(255 255 255 / 0.94);
+  overflow: hidden;
+}
+
+.profile-mobile-activity-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid #f1f5f9;
+  text-decoration: none;
+  color: inherit;
+  transition: background 140ms ease;
+}
+
+.profile-mobile-activity-list li:last-child .profile-mobile-activity-row {
+  border-bottom: none;
+}
+
+.profile-mobile-activity-row:active {
+  background: #f8fafc;
+}
+
+.profile-mobile-activity-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  background: #f0f6fb;
+  font-size: 0.9rem;
+}
+
+.profile-mobile-activity-title {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-mobile-activity-meta {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.6875rem;
+  color: #9ca3af;
+}
+
+.profile-mobile-activity-value {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #3d6d8f;
+}

@@ -40,59 +40,55 @@ function competitivePlayable(
   return open && (left == null || left > 0);
 }
 
-test("Explorer may play one PvP and one multiplayer quiz per month", () => {
-  const explorerPlan = plan({ solo_quiz_limit: 8, pvp_limit: 1, multiplayer_limit: 1 });
+test("Explorer may play two PvP and two multiplayer quizzes per month", () => {
+  const explorerPlan = plan({ pvp_limit: 2, multiplayer_limit: 2 });
   const membership = parseUserMembership({
     user_id: "u1",
     tier: "explorer",
     plan_name: "Explorer",
     status: "active",
-    monthly_quiz_limit: null,
-    solo_quiz_limit: 8,
-    pvp_limit: 1,
-    multiplayer_limit: 1,
+    pvp_limit: 2,
+    multiplayer_limit: 2,
     pvp_access: true,
     multiplayer_access: true,
-    quiz_usage: { period_start: "2026-11-01", solo_count: 0, pvp_count: 0, multiplayer_count: 0, total_count: 0 },
+    quiz_usage: { period_start: "2026-11-01", solo_count: 50, pvp_count: 0, multiplayer_count: 0, total_count: 50 },
   });
   assert.ok(membership);
   assert.equal(competitivePlayable(explorerPlan, "pvp", membership), true);
   assert.equal(competitivePlayable(explorerPlan, "multiplayer", membership), true);
+  assert.equal(getRemainingQuizzes(membership).soloRemaining, null);
 });
 
-test("Basic may play one PvP and one multiplayer quiz per month", () => {
-  const basicPlan = plan({ tier: "basic", monthly_quiz_limit: 60, pvp_limit: 1, multiplayer_limit: 1 });
+test("Basic may play thirty PvP and thirty multiplayer quizzes per month", () => {
+  const basicPlan = plan({ tier: "basic", pvp_limit: 30, multiplayer_limit: 30 });
   const fresh = parseUserMembership({
     user_id: "u2",
     tier: "basic",
     plan_name: "Basic",
     status: "active",
-    monthly_quiz_limit: 60,
-    solo_quiz_limit: null,
-    pvp_limit: 1,
-    multiplayer_limit: 1,
+    pvp_limit: 30,
+    multiplayer_limit: 30,
     pvp_access: true,
     multiplayer_access: true,
-    quiz_usage: { period_start: "2026-11-01", solo_count: 5, pvp_count: 0, multiplayer_count: 0, total_count: 5 },
+    quiz_usage: { period_start: "2026-11-01", solo_count: 100, pvp_count: 0, multiplayer_count: 0, total_count: 100 },
   });
   assert.ok(fresh);
   assert.equal(competitivePlayable(basicPlan, "pvp", fresh), true);
   assert.equal(competitivePlayable(basicPlan, "multiplayer", fresh), true);
 });
 
-test("Basic second PvP attempt is blocked when monthly cap is exhausted", () => {
-  const basicPlan = plan({ tier: "basic", monthly_quiz_limit: 60, pvp_limit: 1, multiplayer_limit: 1 });
+test("Basic 30th PvP attempt is blocked when monthly cap is exhausted", () => {
+  const basicPlan = plan({ tier: "basic", pvp_limit: 30, multiplayer_limit: 30 });
   const afterPvp = parseUserMembership({
     user_id: "u2",
     tier: "basic",
     plan_name: "Basic",
     status: "active",
-    monthly_quiz_limit: 60,
-    pvp_limit: 1,
-    multiplayer_limit: 1,
+    pvp_limit: 30,
+    multiplayer_limit: 30,
     pvp_access: true,
     multiplayer_access: true,
-    quiz_usage: { period_start: "2026-11-01", solo_count: 10, pvp_count: 1, multiplayer_count: 0, total_count: 11 },
+    quiz_usage: { period_start: "2026-11-01", solo_count: 10, pvp_count: 30, multiplayer_count: 0, total_count: 40 },
   });
   assert.ok(afterPvp);
   assert.equal(competitivePlayable(basicPlan, "pvp", afterPvp), false);
@@ -100,33 +96,32 @@ test("Basic second PvP attempt is blocked when monthly cap is exhausted", () => 
   assert.equal(competitivePlayable(basicPlan, "multiplayer", afterPvp), true);
 });
 
-test("Basic second multiplayer attempt is blocked when monthly cap is exhausted", () => {
-  const basicPlan = plan({ tier: "basic", monthly_quiz_limit: 60, pvp_limit: 1, multiplayer_limit: 1 });
+test("Basic multiplayer cap is independent from PvP usage", () => {
+  const basicPlan = plan({ tier: "basic", pvp_limit: 30, multiplayer_limit: 30 });
   const afterMp = parseUserMembership({
     user_id: "u2",
     tier: "basic",
     plan_name: "Basic",
     status: "active",
-    monthly_quiz_limit: 60,
-    pvp_limit: 1,
-    multiplayer_limit: 1,
+    pvp_limit: 30,
+    multiplayer_limit: 30,
     pvp_access: true,
     multiplayer_access: true,
-    quiz_usage: { period_start: "2026-11-01", solo_count: 4, pvp_count: 0, multiplayer_count: 1, total_count: 5 },
+    quiz_usage: { period_start: "2026-11-01", solo_count: 4, pvp_count: 15, multiplayer_count: 30, total_count: 49 },
   });
   assert.ok(afterMp);
   assert.equal(competitivePlayable(basicPlan, "multiplayer", afterMp), false);
   assert.equal(getRemainingQuizzes(afterMp).multiplayerRemaining, 0);
+  assert.equal(competitivePlayable(basicPlan, "pvp", afterMp), true);
 });
 
 test("Pro competitive modes stay open with unlimited caps", () => {
-  const proPlan = plan({ tier: "pro", monthly_quiz_limit: null, pvp_limit: null, multiplayer_limit: null });
+  const proPlan = plan({ tier: "pro", pvp_limit: null, multiplayer_limit: null });
   const membership = parseUserMembership({
     user_id: "u3",
     tier: "pro",
     plan_name: "Pro",
     status: "active",
-    monthly_quiz_limit: null,
     pvp_limit: null,
     multiplayer_limit: null,
     pvp_access: true,
@@ -151,14 +146,13 @@ test("new calendar month resets remaining competitive quotas in the snapshot", (
     tier: "basic",
     plan_name: "Basic",
     status: "active",
-    monthly_quiz_limit: 60,
-    pvp_limit: 1,
-    multiplayer_limit: 1,
+    pvp_limit: 30,
+    multiplayer_limit: 30,
     pvp_access: true,
     multiplayer_access: true,
     quiz_usage: { period_start: "2026-12-01", solo_count: 0, pvp_count: 0, multiplayer_count: 0, total_count: 0 },
   });
   assert.ok(basic);
-  assert.equal(getRemainingQuizzes(basic).pvpRemaining, 1);
-  assert.equal(getRemainingQuizzes(basic).multiplayerRemaining, 1);
+  assert.equal(getRemainingQuizzes(basic).pvpRemaining, 30);
+  assert.equal(getRemainingQuizzes(basic).multiplayerRemaining, 30);
 });

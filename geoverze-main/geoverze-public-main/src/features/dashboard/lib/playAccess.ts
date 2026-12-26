@@ -5,8 +5,7 @@ export type ContinuePlayMode = "solo" | "pvp" | "multiplayer";
 
 /**
  * Competitive modes are open when the plan's mode cap is unlimited (null)
- * or greater than zero. Basic shares Explorer's one PvP / one multiplayer
- * monthly allowance; Pro is unlimited (null caps).
+ * or greater than zero. Explorer/Basic have separate calendar-month PvP and MP caps; Pro is unlimited.
  */
 export function isPlayModeOpen(
   plan: SubscriptionPlanRow | undefined,

@@ -33,11 +33,11 @@ export function minTierLabel(required: TierId): string {
 }
 
 export type Entitlements = {
-  /** Unlimited quiz sessions (Pro+). */
+  /** Unlimited competitive sessions (Pro+). Solo is always free for every tier. */
   unlimitedQuizzes: boolean;
-  /** PvP duel access (Pro+). */
+  /** PvP duel access when the plan includes a PvP allowance (all standard tiers). */
   pvpAccess: boolean;
-  /** Multiplayer rooms (Pro+). */
+  /** Multiplayer rooms when the plan includes a multiplayer allowance (all standard tiers). */
   multiplayerAccess: boolean;
   /** Full Glibrary browsing (Pro+). */
   fullLibraryAccess: boolean;
@@ -72,8 +72,8 @@ export function resolveEntitlements(tier: TierId): Entitlements {
 
   return {
     unlimitedQuizzes: isPro,
-    pvpAccess: isPro,
-    multiplayerAccess: isPro,
+    pvpAccess: true,
+    multiplayerAccess: true,
     fullLibraryAccess: isPro,
     limitedLibraryAccess: isBasic,
     allAtlases: isPro,

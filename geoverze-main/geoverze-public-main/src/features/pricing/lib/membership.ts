@@ -171,14 +171,13 @@ export function parseUserMembership(raw: unknown): UserMembership | null {
 
 export function getRemainingQuizzes(membership: UserMembership): RemainingQuizzes {
   const used = membership.quizUsage;
-  const unlimited =
-    membership.monthlyQuizLimit == null && membership.soloQuizLimit == null;
+  const unlimited = membership.pvpLimit == null && membership.multiplayerLimit == null;
   return {
     periodStart: used.periodStart,
-    soloRemaining: remainingOf(membership.soloQuizLimit, used.soloCount),
+    soloRemaining: null,
     pvpRemaining: remainingOf(membership.pvpLimit, used.pvpCount),
     multiplayerRemaining: remainingOf(membership.multiplayerLimit, used.multiplayerCount),
-    monthlyRemaining: remainingOf(membership.monthlyQuizLimit, used.totalCount),
+    monthlyRemaining: null,
     unlimited,
   };
 }
@@ -265,9 +264,9 @@ export function explorerMembershipFallback(): Omit<UserMembership, "userId"> & {
     cancelledAt: null,
     billingInterval: null,
     monthlyQuizLimit: null,
-    soloQuizLimit: 8,
-    pvpLimit: 1,
-    multiplayerLimit: 1,
+    soloQuizLimit: null,
+    pvpLimit: 2,
+    multiplayerLimit: 2,
     monthlyCreditGrant: 0,
     creditRolloverMonths: 1,
     availableCredits: 0,

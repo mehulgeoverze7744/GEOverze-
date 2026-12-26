@@ -38,18 +38,17 @@ function plan(partial: Partial<SubscriptionPlanRow>): SubscriptionPlanRow {
 }
 
 test("Explorer keeps independent PvP and multiplayer caps", () => {
-  const explorer = plan({ solo_quiz_limit: 8, pvp_limit: 1, multiplayer_limit: 1 });
+  const explorer = plan({ pvp_limit: 2, multiplayer_limit: 2 });
   assert.equal(isPlayModeOpen(explorer, "solo"), true);
   assert.equal(isPlayModeOpen(explorer, "pvp"), true);
   assert.equal(isPlayModeOpen(explorer, "multiplayer"), true);
 });
 
-test("Basic receives one PvP and one multiplayer quiz per month", () => {
+test("Basic receives thirty PvP and thirty multiplayer quizzes per month", () => {
   const basic = plan({
     tier: "basic",
-    monthly_quiz_limit: 60,
-    pvp_limit: 1,
-    multiplayer_limit: 1,
+    pvp_limit: 30,
+    multiplayer_limit: 30,
   });
   assert.equal(isPlayModeOpen(basic, "pvp"), true);
   assert.equal(isPlayModeOpen(basic, "multiplayer"), true);
@@ -57,7 +56,7 @@ test("Basic receives one PvP and one multiplayer quiz per month", () => {
 });
 
 test("Pro unlimited quizzes keep competitive modes open", () => {
-  const pro = plan({ tier: "pro", monthly_quiz_limit: null, pvp_limit: null, multiplayer_limit: null });
+  const pro = plan({ tier: "pro", pvp_limit: null, multiplayer_limit: null });
   assert.equal(isPlayModeOpen(pro, "pvp"), true);
   assert.equal(isPlayModeOpen(pro, "multiplayer"), true);
 });
@@ -68,10 +67,9 @@ test("parseUserMembership and remaining quizzes honour calendar limits", () => {
     tier: "basic",
     plan_name: "Basic",
     status: "active",
-    monthly_quiz_limit: 60,
     solo_quiz_limit: null,
-    pvp_limit: 1,
-    multiplayer_limit: 1,
+    pvp_limit: 30,
+    multiplayer_limit: 30,
     monthly_credit_grant: 5,
     credit_rollover_months: 1,
     available_credits: 12,
@@ -84,13 +82,13 @@ test("parseUserMembership and remaining quizzes honour calendar limits", () => {
     advanced_analytics: false,
     member_challenges: false,
     creator_studio: false,
-    quiz_usage: { period_start: "2026-11-01", solo_count: 10, pvp_count: 1, multiplayer_count: 0, total_count: 11 },
+    quiz_usage: { period_start: "2026-11-01", solo_count: 10, pvp_count: 30, multiplayer_count: 0, total_count: 40 },
   });
   assert.ok(membership);
   const remaining = getRemainingQuizzes(membership);
-  assert.equal(remaining.monthlyRemaining, 49);
+  assert.equal(remaining.soloRemaining, null);
   assert.equal(remaining.pvpRemaining, 0);
-  assert.equal(remaining.multiplayerRemaining, 1);
+  assert.equal(remaining.multiplayerRemaining, 30);
   assert.equal(getMembershipDiscountBps(membership), 300);
   assert.equal(getLibraryAccess(membership), "limited");
   assert.equal(checkEntitlement(membership, "gstore_discount"), true);
@@ -107,6 +105,7 @@ test("Pro entitlements include analytics, challenges, library and 10% discount",
   assert.equal(can.memberChallenges, true);
   assert.equal(can.gstoreDiscount10Pct, true);
   assert.equal(can.creatorStudio, false);
+  assert.equal(can.pvpAccess, true);
 });
 
 test("quota error messages are classified without exposing attack steps", () => {

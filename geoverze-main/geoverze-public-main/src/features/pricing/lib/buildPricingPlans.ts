@@ -93,28 +93,18 @@ function buildAnnualPrice(plan: SubscriptionPlanRow): PlanPrice {
 }
 
 function buildFeatures(plan: SubscriptionPlanRow): string[] {
-  const features: string[] = [];
+  const features: string[] = ["Unlimited free solo quizzes against the computer"];
 
-  if (plan.monthly_quiz_limit != null) {
-    features.push(`${plan.monthly_quiz_limit} quizzes per calendar month`);
-  } else if (
-    plan.solo_quiz_limit != null ||
-    plan.pvp_limit != null ||
-    plan.multiplayer_limit != null
-  ) {
-    if (plan.solo_quiz_limit != null) {
-      features.push(`${plan.solo_quiz_limit} solo quizzes per month`);
-    }
-    if (plan.pvp_limit != null && plan.pvp_limit > 0) {
-      features.push(`${plan.pvp_limit} PvP ${plan.pvp_limit === 1 ? "quiz" : "quizzes"} per month`);
-    }
-    if (plan.multiplayer_limit != null && plan.multiplayer_limit > 0) {
-      features.push(
-        `${plan.multiplayer_limit} multiplayer ${plan.multiplayer_limit === 1 ? "quiz" : "quizzes"} per month`,
-      );
-    }
-  } else {
-    features.push("Unlimited quizzes");
+  if (plan.pvp_limit != null && plan.pvp_limit > 0) {
+    features.push(`${plan.pvp_limit} PvP duels per calendar month`);
+  } else if (plan.pvp_limit == null) {
+    features.push("Unlimited PvP duels");
+  }
+
+  if (plan.multiplayer_limit != null && plan.multiplayer_limit > 0) {
+    features.push(`${plan.multiplayer_limit} multiplayer quizzes per calendar month`);
+  } else if (plan.multiplayer_limit == null) {
+    features.push("Unlimited multiplayer quizzes");
   }
 
   if (plan.monthly_credit_grant > 0) {

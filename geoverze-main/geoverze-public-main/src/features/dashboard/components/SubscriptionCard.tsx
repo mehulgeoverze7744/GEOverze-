@@ -5,6 +5,7 @@ import { useLibrarySubscriptionTier } from "@/features/library/hooks/useLibraryS
 import { libraryTierLabel } from "@/features/library/lib/access-tier";
 import { TIER_PRESENTATION } from "@/features/pricing/data/plans";
 import { useMyMembership } from "@/features/pricing/hooks/useMyMembership";
+import { SOLO_QUIZ_ACCESS_LABEL } from "@/features/pricing/lib/gamingPlanAllowances";
 import { getRemainingQuizzes } from "@/features/pricing/lib/membership";
 import { membershipDiscountLabel } from "@/features/store/lib/membershipDiscount";
 import { cn } from "@/lib/utils";
@@ -38,15 +39,10 @@ export function SubscriptionCard({ className }: { className?: string }) {
   const discount = membershipDiscountLabel(membership?.gstoreDiscountBps ?? 0);
 
   const usage = [
+    `Solo quizzes: ${SOLO_QUIZ_ACCESS_LABEL}`,
     remaining
-      ? remainingLabel(remaining.monthlyRemaining, membership?.monthlyQuizLimit, "quizzes")
-      : limitLabel(plan?.monthly_quiz_limit, "quizzes / month"),
-    remaining
-      ? remainingLabel(remaining.soloRemaining, membership?.soloQuizLimit, "solo quizzes")
-      : limitLabel(plan?.solo_quiz_limit, "solo / month"),
-    remaining
-      ? remainingLabel(remaining.pvpRemaining, membership?.pvpLimit, "PvP quizzes")
-      : limitLabel(plan?.pvp_limit, "PvP / month"),
+      ? remainingLabel(remaining.pvpRemaining, membership?.pvpLimit, "PvP duels")
+      : limitLabel(plan?.pvp_limit, "PvP duels / month"),
     remaining
       ? remainingLabel(remaining.multiplayerRemaining, membership?.multiplayerLimit, "multiplayer quizzes")
       : limitLabel(plan?.multiplayer_limit, "multiplayer / month"),

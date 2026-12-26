@@ -7,7 +7,10 @@ import { AnimatedSection, GeoButton, SectionContainer } from "@/components/share
 import { MetaChip } from "@/features/play/components/Badges";
 import { MembershipUpgradePrompt } from "@/features/pricing/components/MembershipUpgradePrompt";
 import { useMyMembership } from "@/features/pricing/hooks/useMyMembership";
-import { getRemainingQuizzes } from "@/features/pricing/lib/membership";
+import {
+  competitiveQuotaUpgradePrompt,
+  isCompetitiveQuotaExhausted,
+} from "@/features/pricing/lib/gamingPlanAllowances";
 import { selectIsSignedIn, useAuthStore } from "@/stores/authStore";
 import { resetQuizRun } from "@/stores/quizStore";
 
@@ -15,8 +18,11 @@ import { resetQuizRun } from "@/stores/quizStore";
 export function MultiplayerHubScreen() {
   const signedIn = useAuthStore(selectIsSignedIn);
   const { membership } = useMyMembership();
-  const remaining = membership ? getRemainingQuizzes(membership) : null;
-  const quotaBlocked = remaining?.multiplayerRemaining === 0;
+  const quotaBlocked = membership ? isCompetitiveQuotaExhausted(membership, "multiplayer") : false;
+  const quotaPrompt =
+    membership && quotaBlocked
+      ? competitiveQuotaUpgradePrompt(membership, "multiplayer")
+      : null;
 
   useEffect(() => {
     resetQuizRun();
@@ -69,12 +75,12 @@ export function MultiplayerHubScreen() {
           </p>
         </AnimatedSection>
 
-        {quotaBlocked ? (
+        {quotaPrompt ? (
           <AnimatedSection className="mx-auto mt-10 max-w-xl">
             <MembershipUpgradePrompt
-              requiredTier="pro"
-              title="Monthly multiplayer allowance used"
-              description="Explorer and Basic include one multiplayer quiz each calendar month. Upgrade to Pro for unlimited rooms."
+              requiredTier={quotaPrompt.requiredTier}
+              title={quotaPrompt.title}
+              description={quotaPrompt.description}
             />
           </AnimatedSection>
         ) : null}

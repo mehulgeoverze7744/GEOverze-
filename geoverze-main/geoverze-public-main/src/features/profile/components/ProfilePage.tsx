@@ -9,6 +9,7 @@ import { UserAvatar } from "@/features/auth/components/UserAvatar";
 import { formatJoinDate, useProfile } from "@/features/profile/lib/useProfile";
 import { ExplorerAnalytics } from "./ExplorerAnalytics";
 import { ProfileLockedUpgradeCards } from "./ProfileLockedUpgradeCards";
+import { ProfileMobileDashboard } from "./mobile/ProfileMobileDashboard";
 import "../styles/profile.css";
 
 /**
@@ -23,6 +24,11 @@ export function ProfilePage() {
   return (
     <PageShell>
       <div id="gvrze-profile-page" className="min-w-0">
+        <div className="md:hidden">
+          <ProfileMobileDashboard />
+        </div>
+
+        <div className="hidden md:block">
       <SectionContainer className="min-w-0 pt-[var(--space-section-sm)]">
         <AnimatedSection className="overflow-x-clip">
           <section className="profile-hero" aria-label="Profile">
@@ -128,6 +134,7 @@ export function ProfilePage() {
       <SectionContainer className="mt-[var(--space-section-sm)] min-w-0 pb-[var(--space-section-sm)]">
         <ExplorerAnalytics />
       </SectionContainer>
+        </div>
       </div>
     </PageShell>
   );

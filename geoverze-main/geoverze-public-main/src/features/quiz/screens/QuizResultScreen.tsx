@@ -7,6 +7,7 @@ import { GeoButton } from "@/components/shared";
 import { dashboardQuizAttemptsQueryKey } from "@/features/dashboard/hooks/useDashboardQuizAttempts";
 import { quizProgressStatsQueryKey } from "@/features/dashboard/hooks/useQuizProgressStats";
 import { streakStatsQueryKey } from "@/features/progression/data/fetchStreakStats";
+import { quotaExceededKind } from "@/features/pricing/lib/membership";
 import { getLevelTitle } from "@/features/progression/lib/progress";
 import { supabase } from "@/lib/supabase/client";
 import { useAuthStore } from "@/stores/authStore";
@@ -193,11 +194,15 @@ export function QuizResultScreen() {
         if (error) {
           console.error("submit_quiz_attempt failed", error);
           setSubmitError(true);
-          const quota = error.message.includes("QUOTA_EXCEEDED");
+          const quotaKind = quotaExceededKind(error.message);
           toast.error(
-            quota
-              ? "You have used this month's quiz allowance. Upgrade to keep playing."
-              : "Could not save your quiz result. Your score is shown below.",
+            quotaKind === "pvp"
+              ? "Monthly PvP allowance used. Upgrade or wait until next month to save more duel results."
+              : quotaKind === "multiplayer"
+                ? "Monthly multiplayer allowance used. Upgrade or wait until next month to save more room results."
+                : quotaKind
+                  ? "You have used this month's allowance for that mode. Upgrade to keep playing."
+                  : "Could not save your quiz result. Your score is shown below.",
           );
           return;
         }

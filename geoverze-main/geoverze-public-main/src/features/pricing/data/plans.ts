@@ -86,7 +86,7 @@ export const TIER_PRESENTATION: Record<TierId, TierPresentation> = {
     storePerk: "10% OFF on any Gstore purchase",
     extraFeatures: [
       "Full Glibrary access",
-      "PvP duels and multiplayer rooms",
+      "Unlimited PvP and multiplayer",
       "All atlases and question packs",
       "Advanced progress analytics",
       "Member-only challenges",

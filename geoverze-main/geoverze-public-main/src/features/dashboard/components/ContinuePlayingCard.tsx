@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLibrarySubscriptionTier } from "@/features/library/hooks/useLibrarySubscriptionTier";
 import { useMyMembership } from "@/features/pricing/hooks/useMyMembership";
+import { SOLO_QUIZ_ACCESS_LABEL, competitiveRemainingHint } from "@/features/pricing/lib/gamingPlanAllowances";
 import { getRemainingQuizzes } from "@/features/pricing/lib/membership";
 
 import { useSubscriptionPlanRows } from "../hooks/useSubscriptionPlanRows";
@@ -23,7 +24,7 @@ const MODES: readonly {
     id: "solo",
     title: "Solo",
     description: "Your pace, your clock.",
-    badge: "Free play",
+    badge: SOLO_QUIZ_ACCESS_LABEL,
     icon: User,
     ctaText: "Play solo",
     to: "/ggaming/lobby",
@@ -48,7 +49,15 @@ const MODES: readonly {
   },
 ];
 
-function CardContent({ mode, locked }: { mode: (typeof MODES)[number]; locked: boolean }) {
+function CardContent({
+  mode,
+  locked,
+  hint,
+}: {
+  mode: (typeof MODES)[number];
+  locked: boolean;
+  hint?: string | null;
+}) {
   const Icon = locked ? Lock : mode.icon;
 
   return (
@@ -63,7 +72,7 @@ function CardContent({ mode, locked }: { mode: (typeof MODES)[number]; locked: b
         </span>
         <p className="dashboard-gamecard-title">{mode.title}</p>
         <p className="dashboard-gamecard-subtitle">
-          {locked ? "Requires a higher plan" : mode.description}
+          {locked ? "Requires a higher plan" : hint ?? mode.description}
         </p>
       </div>
 
@@ -107,11 +116,11 @@ export function ContinuePlayingCard({ className }: { className?: string }) {
             const open = isPlayModeOpen(plan, mode.id);
             const remainingForMode =
               mode.id === "solo"
-                ? remaining?.monthlyRemaining ?? remaining?.soloRemaining
+                ? null
                 : mode.id === "pvp"
                   ? remaining?.pvpRemaining
                   : remaining?.multiplayerRemaining;
-            const quotaOpen = remainingForMode == null || remainingForMode > 0;
+            const quotaOpen = mode.id === "solo" || remainingForMode == null || remainingForMode > 0;
             const playable = open && quotaOpen;
 
             return (
@@ -133,7 +142,17 @@ export function ContinuePlayingCard({ className }: { className?: string }) {
                     data-mode={mode.id}
                     aria-label={`${mode.title}: ${mode.description}`}
                   >
-                    <CardContent mode={mode} locked={false} />
+                    <CardContent
+                      mode={mode}
+                      locked={false}
+                      hint={
+                        membership && mode.id === "pvp"
+                          ? competitiveRemainingHint(membership, "pvp")
+                          : membership && mode.id === "multiplayer"
+                            ? competitiveRemainingHint(membership, "multiplayer")
+                            : null
+                      }
+                    />
                   </Link>
                 ) : (
                   <Link

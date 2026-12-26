@@ -89,8 +89,8 @@ type PlanEntitlementDefaults = {
 };
 
 const PLAN_DEFAULTS = {
-  explorer: { monthly: "", solo: "8", pvp: "1", multiplayer: "1", credits: "0", discount: "0" },
-  basic: { monthly: "60", solo: "", pvp: "1", multiplayer: "1", credits: "5", discount: "300" },
+  explorer: { monthly: "", solo: "", pvp: "2", multiplayer: "2", credits: "0", discount: "0" },
+  basic: { monthly: "", solo: "", pvp: "30", multiplayer: "30", credits: "5", discount: "300" },
   pro: { monthly: "", solo: "", pvp: "", multiplayer: "", credits: "25", discount: "1000" },
 } satisfies Record<string, PlanEntitlementDefaults>;
 
@@ -311,7 +311,7 @@ export function MembershipAdminScreen() {
                   <th className="px-3 py-2">Status</th>
                   <th className="px-3 py-2">Started</th>
                   <th className="px-3 py-2">Renews</th>
-                  <th className="px-3 py-2">Quizzes</th>
+                  <th className="px-3 py-2">Gaming usage (solo/PvP/MP)</th>
                   <th className="px-3 py-2">Credits</th>
                 </tr>
               </thead>
