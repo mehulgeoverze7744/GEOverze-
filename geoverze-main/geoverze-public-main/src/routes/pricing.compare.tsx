@@ -1,26 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { ComparePlansScreen } from "@/features/pricing";
+import { buildPublicPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/pricing/compare")({
-  head: () => ({
-    meta: [
-      { title: "Compare Plans — GVRZE Membership" },
-      {
-        name: "description",
-        content:
-          "A full feature comparison of GVRZE Explorer, Basic, Pro and Advance memberships — play limits, library access, rewards and Creator Studio.",
-      },
-      { property: "og:title", content: "Compare Plans — GVRZE Membership" },
-      {
-        property: "og:description",
-        content: "Every GVRZE membership capability, side by side.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://gvrze.com/pricing/compare" },
-    ],
-    links: [{ rel: "canonical", href: "https://gvrze.com/pricing/compare" }],
-  }),
+  head: () => buildPublicPageHead("pricingCompare"),
   component: ComparePlansScreen,
 });

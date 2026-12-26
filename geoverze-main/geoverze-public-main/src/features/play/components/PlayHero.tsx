@@ -28,12 +28,13 @@ export function PlayHero({ onRandom }: { onRandom: () => void }) {
           items={[{ label: "Home", to: "/" }, { label: "Gaming" }]}
           className="mb-4"
         />
-        <p className="eyebrow">Quiz hub</p>
+        <p className="eyebrow">GVRZE Gaming</p>
         <h1 className="mt-3 font-black leading-[1] tracking-tight text-foreground text-[clamp(2.4rem,6vw,4.2rem)]">
-          Let&apos;s <span className="text-gradient-bronze">Play</span>
+          <span className="text-gradient-bronze">Gaming</span>
         </h1>
         <p className="mt-4 max-w-2xl text-sm font-bold leading-relaxed text-foreground/60 md:text-base">
-          Challenge yourself. Explore the world. Become a geography master.
+          Interactive geography quizzes, multiplayer challenges, PvP duels and party games — play
+          solo or with friends on GVRZE.
         </p>
 
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">

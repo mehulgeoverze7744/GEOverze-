@@ -1,6 +1,6 @@
 import { articleCardImageSrc } from "@/features/library/data/article-card-images";
 
-import { blogPostingJsonLd, buildPageHead } from "@/lib/seo";
+import { blogPostingJsonLd, breadcrumbJsonLd, buildPageHead } from "@/lib/seo";
 
 import type { ArticleCatalogueMeta } from "../data/fetchPublishedArticles";
 
@@ -29,14 +29,21 @@ export function buildArticleRouteHead(meta: ArticleCatalogueMeta | null | undefi
     ogType: "article",
     ogImage: ogImageAbsolute,
     twitterImage: ogImageAbsolute,
-    jsonLd: blogPostingJsonLd({
-      headline: meta.title,
-      description: meta.dek,
-      url: canonical,
-      image: ogImageAbsolute,
-      datePublished: meta.publishedAt ?? undefined,
-      dateModified: meta.updatedAt ?? meta.publishedAt ?? undefined,
-    }),
+    jsonLd: [
+      blogPostingJsonLd({
+        headline: meta.title,
+        description: meta.dek,
+        url: canonical,
+        image: ogImageAbsolute,
+        datePublished: meta.publishedAt ?? undefined,
+        dateModified: meta.updatedAt ?? meta.publishedAt ?? undefined,
+      }),
+      breadcrumbJsonLd([
+        { name: "GVRZE", pathname: "/" },
+        { name: "Glibrary", pathname: "/glibrary" },
+        { name: meta.title, pathname },
+      ]),
+    ],
   });
 
   return head;
