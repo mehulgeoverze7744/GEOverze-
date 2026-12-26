@@ -205,7 +205,9 @@ export function ProductCard({
                 {media}
               </Link>
             )}
-            <GstoreWishlistBookmark slug={product.slug} productName={product.name} />
+            {product.group === "rewards" ? null : (
+              <GstoreWishlistBookmark slug={product.slug} productName={product.name} />
+            )}
             {onQuickView && !purchaseLocked ? (
               <button
                 type="button"

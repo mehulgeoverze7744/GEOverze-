@@ -695,7 +695,7 @@ export function isGstoreShippingMethod(method: string): method is GstoreShipping
 export function gstoreDeliveryEstimateLabel(method: GstoreShippingMethod): string {
   return method === "express"
     ? "Priority delivery within 3–4 days"
-    : "Delivery within 7 days";
+    : "Estimated delivery: 5–7 days";
 }
 
 /**

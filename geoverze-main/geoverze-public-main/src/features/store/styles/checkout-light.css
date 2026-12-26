@@ -148,6 +148,32 @@
 .gvrze-checkout::-webkit-scrollbar-track  { background: #F3F4F6; }
 .gvrze-checkout::-webkit-scrollbar-thumb  { background: #D1D5DB; border-radius: 3px; }
 
+.gvrze-checkout .gvrze-checkout-delivery-estimate {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.85rem;
+  border: 1px solid #dbe3ee;
+  background: #f4f7fb;
+  color: #111827;
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+}
+
+@media (max-width: 479px) {
+  .gvrze-checkout .gvrze-checkout-delivery-estimate {
+    font-size: 0.82rem;
+    padding: 0.7rem 0.8rem;
+  }
+}
+
 /* ─── Hide floating Gstore action icons on mobile checkout ───────────────────
  *
  * GeostoreLayout renders a `position: fixed` row of Wishlist / Cart / Search

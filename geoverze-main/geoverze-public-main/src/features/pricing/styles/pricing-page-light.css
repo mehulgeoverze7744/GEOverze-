@@ -389,7 +389,8 @@ body:has(#gvrze-pricing-page) footer a:hover {
   align-items: start;
   column-gap: clamp(0.75rem, 2.8vw, 1.35rem);
   row-gap: 0.5rem;
-  min-height: 0;
+  min-height: 2rem;
+  margin-bottom: 0.75rem;
 }
 
 #gvrze-pricing-page .pricing-plan-card__badge-slot {
@@ -441,6 +442,13 @@ body:has(#gvrze-pricing-page) footer a:hover {
   #gvrze-pricing-page .pricing-plan-card__current-badge {
     white-space: normal;
     text-align: left;
+  }
+}
+
+@media (min-width: 1280px) {
+  #gvrze-pricing-page .pricing-plan-card__badge-row {
+    margin-bottom: 0;
+    padding-bottom: 0.4rem;
   }
 }
 

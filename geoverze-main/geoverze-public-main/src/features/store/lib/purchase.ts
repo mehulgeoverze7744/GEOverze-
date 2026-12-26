@@ -10,11 +10,12 @@ import type { Order, OrderLine } from "../data/orders";
 import {
   cartHasGstoreStickerSlugs,
   computeShippingBreakdown,
+  gstoreDeliveryEstimateLabel,
 } from "./gstoreProductPrices.ts";
 
 export const SHIPPING_METHODS = [
-  { id: "standard", label: "Standard Delivery — FREE", note: "Delivery within 7 days", amount: 0 },
-  { id: "express", label: "Express Delivery — ₹150", note: "Priority delivery within 3–4 days", amount: 150 },
+  { id: "standard", label: "Standard Delivery — FREE", note: gstoreDeliveryEstimateLabel("standard"), amount: 0 },
+  { id: "express", label: "Express Delivery — ₹150", note: gstoreDeliveryEstimateLabel("express"), amount: 150 },
 ] as const;
 
 export type ShippingMethodId = (typeof SHIPPING_METHODS)[number]["id"];

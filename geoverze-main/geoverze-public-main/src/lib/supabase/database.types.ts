@@ -1752,11 +1752,13 @@ export type Database = {
       }
       gstore_saved_addresses: {
         Row: {
+          address_type: string
           city: string
           country: string
           created_at: string
           id: string
           is_default: boolean
+          landmark: string
           line1: string
           line2: string
           phone: string
@@ -1768,11 +1770,13 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          address_type?: string
           city: string
           country?: string
           created_at?: string
           id?: string
           is_default?: boolean
+          landmark?: string
           line1: string
           line2?: string
           phone?: string
@@ -1783,11 +1787,13 @@ export type Database = {
           user_id: string
         }
         Update: {
+          address_type?: string
           city?: string
           country?: string
           created_at?: string
           id?: string
           is_default?: boolean
+          landmark?: string
           line1?: string
           line2?: string
           phone?: string

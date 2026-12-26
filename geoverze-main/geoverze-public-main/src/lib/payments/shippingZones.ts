@@ -43,7 +43,7 @@ export const SHIPPING_ZONES: Record<string, ShippingZone> = {
       {
         id:                "standard",
         label:             "Standard Delivery",
-        note:              "Delivery within 7 days",
+        note:              "Estimated delivery: 5–7 days",
         priceMinor:        0,
         trackable:         false,
         estimatedDaysMin:  5,

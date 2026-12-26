@@ -14,7 +14,7 @@ import { isPurchaseLocked, productBySlug, productsInCategory, type Product } fro
 import { STORE_CATEGORIES, type StoreCategoryId, type StoreGroupId } from "./taxonomy";
 
 /** Categories without a storefront shelf. */
-const BROWSE_HIDDEN_CATEGORIES = new Set<StoreCategoryId>(["posters"]);
+const BROWSE_HIDDEN_CATEGORIES = new Set<StoreCategoryId>(["posters", "mugs"]);
 
 export type BrowseEntry = {
   product: Product;

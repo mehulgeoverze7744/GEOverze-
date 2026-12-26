@@ -4,18 +4,30 @@
  * Phone is optional contact data stored on the existing auth user metadata.
  */
 
+import {
+  DEFAULT_PHONE_COUNTRY,
+  formatInternationalPhone,
+  isValidNationalPhone,
+  nationalPhoneDigits,
+  parseStoredPhone,
+  phoneCountryByIso,
+} from "./phoneCountry.ts";
+
 export type GstoreProfileValues = {
   name: string;
   phone: string;
   email: string;
+  phoneIso?: string;
+  phoneNational?: string;
 };
 
-export type GstoreProfileErrors = Partial<Record<keyof GstoreProfileValues, string>>;
+export type GstoreProfileErrors = Partial<Record<"name" | "phone" | "email", string>>;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const INDIAN_MOBILE = /^[6-9][0-9]{9}$/;
 
 export function indianMobileDigits(phone: string): string | null {
+  const parsed = parseStoredPhone(phone);
+  if (parsed.dial === "91" && parsed.national.length === 10) return parsed.national;
   const digits = phone.replace(/\D/g, "");
   if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
   if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
@@ -23,12 +35,13 @@ export function indianMobileDigits(phone: string): string | null {
   return null;
 }
 
-export function formatGstoreProfilePhone(phone: string): string {
+export function formatGstoreProfilePhone(phone: string, iso?: string): string {
   const trimmed = phone.trim();
-  if (!trimmed) return "";
-  const local = indianMobileDigits(trimmed);
-  if (local && INDIAN_MOBILE.test(local)) return `+91 ${local}`;
-  return trimmed;
+  if (!trimmed && !iso) return "";
+  const parsed = parseStoredPhone(trimmed);
+  const countryIso = iso ?? parsed.iso;
+  const national = parsed.national || nationalPhoneDigits(trimmed);
+  return formatInternationalPhone(countryIso, national);
 }
 
 export function phoneFromAuthUser(user: {
@@ -41,11 +54,27 @@ export function phoneFromAuthUser(user: {
   return formatGstoreProfilePhone(fromMeta || fromAuth);
 }
 
+export function splitGstoreProfilePhone(phone: string): { iso: string; national: string } {
+  const parsed = parseStoredPhone(phone);
+  return { iso: parsed.iso, national: parsed.national };
+}
+
+function nationalFromProfile(values: GstoreProfileValues): string {
+  if (values.phoneNational && values.phoneNational.length > 0) {
+    return nationalPhoneDigits(values.phoneNational);
+  }
+  return splitGstoreProfilePhone(values.phone).national;
+}
+
 export function normalizeGstoreProfileForm(values: GstoreProfileValues): GstoreProfileValues {
+  const iso = values.phoneIso ?? splitGstoreProfilePhone(values.phone).iso;
+  const national = nationalFromProfile(values);
   return {
     name: values.name.trim().replace(/\s+/g, " "),
-    phone: formatGstoreProfilePhone(values.phone),
+    phone: formatInternationalPhone(iso, national),
     email: values.email.trim(),
+    phoneIso: phoneCountryByIso(iso).iso,
+    phoneNational: national,
   };
 }
 
@@ -67,10 +96,9 @@ export function validateGstoreProfileForm(values: GstoreProfileValues): GstorePr
     errors.email = "Enter a valid email address";
   }
 
-  if (next.phone) {
-    const local = indianMobileDigits(next.phone);
-    if (!local || !INDIAN_MOBILE.test(local)) {
-      errors.phone = "Enter a valid 10-digit Indian mobile number, or leave this field blank";
+  if (next.phoneNational) {
+    if (!isValidNationalPhone(next.phoneNational)) {
+      errors.phone = "Enter a 10-digit national number without the country code";
     }
   }
 
@@ -93,3 +121,5 @@ export function gstoreProfileChanges(
   if (from.email.toLowerCase() !== to.email.toLowerCase()) changes.email = to.email;
   return changes;
 }
+
+export { DEFAULT_PHONE_COUNTRY };

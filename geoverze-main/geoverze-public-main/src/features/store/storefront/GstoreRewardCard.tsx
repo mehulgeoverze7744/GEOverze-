@@ -9,7 +9,6 @@ import { categoryLabel } from "../data/taxonomy";
 import type { ProductImage } from "../data/productImages";
 import { storefrontRewardCardTitle } from "../data/storefrontRewards";
 import type { StoreCatalogueProduct } from "../lib/mergeCatalogue";
-import { GstoreWishlistBookmark } from "./GstoreWishlistBookmark";
 import { SF_UI_FONT } from "./storefront-ui";
 import "./gstore-reward-card.css";
 
@@ -64,7 +63,6 @@ export function GstoreRewardCard({
               <OwnedBadge className="border-[#e5e7eb] bg-white text-[#111111] backdrop-blur-none" />
             </div>
           ) : null}
-          <GstoreWishlistBookmark slug={product.slug} productName={cardTitle} />
         </div>
 
         <div className="gvrze-reward-card__body px-4 pb-5 pt-3.5 sm:px-5 sm:pb-6 sm:pt-4">

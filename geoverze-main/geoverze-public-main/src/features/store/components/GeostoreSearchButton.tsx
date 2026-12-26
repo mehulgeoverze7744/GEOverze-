@@ -160,11 +160,13 @@ export function GeostoreSearchButton({
                           {image ? (
                             <img src={image.src} alt="" width={48} height={60} loading="lazy" />
                           ) : null}
-                          <GstoreWishlistBookmark
-                            slug={product.slug}
-                            productName={product.name}
-                            size="compact"
-                          />
+                          {product.group === "rewards" ? null : (
+                            <GstoreWishlistBookmark
+                              slug={product.slug}
+                              productName={product.name}
+                              size="compact"
+                            />
+                          )}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="gvrze-gstore-search__result-name">{product.name}</span>

@@ -1,25 +1,32 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type InputHTMLAttributes } from "react";
+import { toast } from "sonner";
 
+import { PhoneCountryInput } from "@/features/store/components/PhoneCountryInput";
 import { gstoreAccountView } from "@/features/store/lib/gstoreAccountView";
 import {
-  fetchGstoreSavedAddress,
-  fetchLatestGstoreOrderAddress,
+  deleteGstoreSavedAddress,
+  fetchGstoreSavedAddresses,
   isMissingGstoreSavedAddressTableError,
   saveGstoreSavedAddress,
+  setGstoreDefaultAddress,
+  type GstoreSavedAddressRecord,
 } from "@/features/store/lib/gstoreAddressApi";
 import {
   EMPTY_GSTORE_ADDRESS,
   formatGstoreAddressSummary,
+  GSTORE_ADDRESS_TYPES,
   gstoreAddressChanged,
   gstoreAddressIsValid,
+  gstoreAddressTypeLabel,
   INDIAN_STATES,
   normalizeGstoreAddress,
   validateGstoreAddress,
   type GstoreAddressErrors,
+  type GstoreAddressType,
   type GstoreAddressValues,
 } from "@/features/store/lib/gstoreAddressForm";
-import { phoneFromAuthUser } from "@/features/store/lib/gstoreProfileForm";
+import { phoneFromAuthUser, splitGstoreProfilePhone } from "@/features/store/lib/gstoreProfileForm";
 import {
   GSTORE_SAVED_PAYMENT_CAPABILITIES,
   gstoreCardNetworkLabel,
@@ -39,9 +46,20 @@ import { StorefrontNav } from "../storefront/StorefrontNav";
 
 const DEFAULT_TOKEN_KEY = "gstore_default_payment_token";
 
+function emptyAddress(name = "", phone = ""): GstoreAddressValues {
+  const parsed = splitGstoreProfilePhone(phone);
+  return normalizeGstoreAddress({
+    ...EMPTY_GSTORE_ADDRESS,
+    recipientName: name,
+    phone,
+    phoneIso: parsed.iso,
+    phoneNational: parsed.national,
+  });
+}
+
 /**
- * Gstore My Address and Payments. Address is public.gstore_saved_addresses.
- * Cards are Razorpay tokens only — never PAN/CVV, never a local card table.
+ * Gstore address book and Razorpay tokenised cards.
+ * Never stores PAN/CVV. Razorpay can only save a card during paid checkout.
  */
 export function GstoreMyAddressesScreen() {
   const navigate = useNavigate();
@@ -49,18 +67,22 @@ export function GstoreMyAddressesScreen() {
   const user = useAuthStore((s) => s.user);
   const view = gstoreAccountView(status);
 
+  const [addresses, setAddresses] = useState<GstoreSavedAddressRecord[]>([]);
   const [values, setValues] = useState<GstoreAddressValues>(EMPTY_GSTORE_ADDRESS);
   const [original, setOriginal] = useState<GstoreAddressValues>(EMPTY_GSTORE_ADDRESS);
-  const [addressId, setAddressId] = useState<string | null>(null);
-  const [editingAddress, setEditingAddress] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [makeDefault, setMakeDefault] = useState(true);
   const [addressErrors, setAddressErrors] = useState<GstoreAddressErrors>({});
   const [savingAddress, setSavingAddress] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const addressLock = useRef(false);
 
   const [cards, setCards] = useState<GstoreSavedCard[]>([]);
   const [cardsError, setCardsError] = useState<string | null>(null);
   const [cardsLoading, setCardsLoading] = useState(true);
-  const [editingCard, setEditingCard] = useState(false);
+  const [addPaymentOpen, setAddPaymentOpen] = useState(false);
   const [removingToken, setRemovingToken] = useState<string | null>(null);
 
   const [formError, setFormError] = useState<string | null>(null);
@@ -68,6 +90,8 @@ export function GstoreMyAddressesScreen() {
   const [hydrating, setHydrating] = useState(true);
   const hydrateToken = useRef(0);
   const hydratedFor = useRef<string | null>(null);
+  const fallbackName = useRef("");
+  const fallbackPhone = useRef("");
 
   useEffect(() => {
     if (view === "guest") {
@@ -91,44 +115,24 @@ export function GstoreMyAddressesScreen() {
         const { data: auth } = await supabase.auth.getUser();
         if (token !== hydrateToken.current) return;
         const sessionUser = auth.user && auth.user.id === user.id ? auth.user : null;
-        const fallbackPhone = phoneFromAuthUser(sessionUser);
-        const fallbackName = user.displayName ?? "";
-
-        let next = {
-          ...EMPTY_GSTORE_ADDRESS,
-          recipientName: fallbackName,
-          phone: fallbackPhone,
-        };
-        let savedId: string | null = null;
+        fallbackPhone.current = phoneFromAuthUser(sessionUser);
+        fallbackName.current = user.displayName ?? "";
         try {
-          const saved = await fetchGstoreSavedAddress(user.id);
-          if (saved) {
-            next = saved;
-            savedId = saved.id;
-          } else {
-            const fromOrder = await fetchLatestGstoreOrderAddress(user.id);
-            if (fromOrder) {
-              next = {
-                ...fromOrder,
-                recipientName: fromOrder.recipientName || fallbackName,
-                phone: fromOrder.phone || fallbackPhone,
-              };
-            }
-          }
+          const saved = await fetchGstoreSavedAddresses(user.id);
+          if (token !== hydrateToken.current) return;
+          setAddresses(saved);
+          setFormOpen(saved.length === 0);
+          setValues(emptyAddress(fallbackName.current, fallbackPhone.current));
+          setOriginal(emptyAddress(fallbackName.current, fallbackPhone.current));
+          setEditingId(null);
+          setMakeDefault(true);
         } catch (error) {
           if (isMissingGstoreSavedAddressTableError(error)) {
             setFormError("Address storage is not available yet. The saved-address table still needs to be applied.");
           } else {
-            setFormError(error instanceof Error ? error.message : "Could not load your address.");
+            setFormError(error instanceof Error ? error.message : "Could not load your addresses.");
           }
         }
-
-        if (token !== hydrateToken.current) return;
-        const normalized = normalizeGstoreAddress(next);
-        setValues(normalized);
-        setOriginal(normalized);
-        setAddressId(savedId);
-        setEditingAddress(false);
       } finally {
         if (token === hydrateToken.current) setHydrating(false);
       }
@@ -177,6 +181,28 @@ export function GstoreMyAddressesScreen() {
     };
   }, [view, user]);
 
+  const openNewForm = () => {
+    setEditingId(null);
+    setValues(emptyAddress(fallbackName.current, fallbackPhone.current));
+    setOriginal(emptyAddress(fallbackName.current, fallbackPhone.current));
+    setAddressErrors({});
+    setMakeDefault(addresses.length === 0);
+    setFormOpen(true);
+    setFormNote(null);
+  };
+
+  const openEditForm = (row: GstoreSavedAddressRecord) => {
+    const parsed = splitGstoreProfilePhone(row.phone);
+    const next = normalizeGstoreAddress({ ...row, phoneIso: parsed.iso, phoneNational: parsed.national });
+    setEditingId(row.id);
+    setValues(next);
+    setOriginal(next);
+    setMakeDefault(row.isDefault);
+    setAddressErrors({});
+    setFormOpen(true);
+    setFormNote(null);
+  };
+
   const onSaveAddress = async () => {
     if (addressLock.current || savingAddress || !user) return;
     const nextErrors = validateGstoreAddress(values);
@@ -184,8 +210,8 @@ export function GstoreMyAddressesScreen() {
       setAddressErrors(nextErrors);
       return;
     }
-    if (!gstoreAddressChanged(original, values) && addressId) {
-      setEditingAddress(false);
+    if (editingId && !gstoreAddressChanged(original, values) && makeDefault === addresses.find((row) => row.id === editingId)?.isDefault) {
+      setFormOpen(false);
       setFormNote("No address changes to save.");
       return;
     }
@@ -194,14 +220,18 @@ export function GstoreMyAddressesScreen() {
     setFormError(null);
     setFormNote(null);
     try {
-      const saved = await saveGstoreSavedAddress(user.id, values, addressId);
-      const normalized = normalizeGstoreAddress(saved);
-      setAddressId(saved.id);
-      setValues(normalized);
-      setOriginal(normalized);
-      setEditingAddress(false);
+      await saveGstoreSavedAddress(user.id, values, {
+        existingId: editingId,
+        makeDefault,
+      });
+      const saved = await fetchGstoreSavedAddresses(user.id);
+      setAddresses(saved);
+      setFormOpen(false);
+      setEditingId(null);
       setAddressErrors({});
-      setFormNote("Address saved.");
+      const note = editingId ? "Address updated." : "Address saved.";
+      setFormNote(note);
+      toast.success(note);
     } catch (error) {
       if (isMissingGstoreSavedAddressTableError(error)) {
         setFormError("Address storage is not available yet. Apply the gstore_saved_addresses migration.");
@@ -214,10 +244,42 @@ export function GstoreMyAddressesScreen() {
     }
   };
 
+  const onSetDefault = async (addressId: string) => {
+    if (!user) return;
+    try {
+      await setGstoreDefaultAddress(user.id, addressId);
+      setAddresses(await fetchGstoreSavedAddresses(user.id));
+      toast.success("Default delivery address updated.");
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Could not update the default address.");
+    }
+  };
+
+  const onDeleteAddress = async (addressId: string) => {
+    if (!user || deletingId) return;
+    setDeletingId(addressId);
+    setFormError(null);
+    try {
+      await deleteGstoreSavedAddress(user.id, addressId);
+      const saved = await fetchGstoreSavedAddresses(user.id);
+      setAddresses(saved);
+      if (editingId === addressId) {
+        setFormOpen(false);
+        setEditingId(null);
+      }
+      setConfirmDeleteId(null);
+      toast.success("Address removed.");
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Could not delete that address.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const onAddPaymentMethod = () => {
     setFormError(null);
-    setFormNote(GSTORE_SAVED_PAYMENT_CAPABILITIES.addLimitation);
-    setEditingCard(true);
+    setAddPaymentOpen(true);
+    setFormNote(null);
   };
 
   const onSetDefaultCard = async (tokenId: string) => {
@@ -227,7 +289,7 @@ export function GstoreMyAddressesScreen() {
       return;
     }
     setCards((prev) => prev.map((card) => ({ ...card, isDefault: card.tokenId === tokenId })));
-    setFormNote("Default card updated.");
+    toast.success("Default card updated.");
   };
 
   const onRemoveCard = async (card: GstoreSavedCard) => {
@@ -249,7 +311,7 @@ export function GstoreMyAddressesScreen() {
         },
       });
       setCards((prev) => prev.filter((item) => item.tokenId !== card.tokenId));
-      setFormNote("Saved card removed.");
+      toast.success("Saved card removed.");
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Could not remove that card.");
     } finally {
@@ -258,8 +320,6 @@ export function GstoreMyAddressesScreen() {
   };
 
   const loadingShell = view === "loading" || view === "guest" || (view === "account" && hydrating);
-  const summary = values.line1.trim() ? formatGstoreAddressSummary(values) : "";
-  const defaultCard = cards.find((card) => card.isDefault) ?? cards[0] ?? null;
 
   return (
     <div id="gvrze-storefront" className="gvrze-gstore-account">
@@ -276,69 +336,107 @@ export function GstoreMyAddressesScreen() {
             ) : null}
             {formNote ? <p className="gstore-account-note">{formNote}</p> : null}
 
-            <section className="gstore-profile-field" aria-labelledby="gstore-address-label">
+            <section className="gstore-account-block" aria-labelledby="gstore-address-label">
               <div className="gstore-profile-field-head">
                 <h2 id="gstore-address-label" className="gstore-account-label">
-                  Address
+                  Delivery addresses
                 </h2>
-                {editingAddress ? (
-                  <button
-                    type="button"
-                    className="gstore-profile-edit"
-                    onClick={() => void onSaveAddress()}
-                    disabled={savingAddress}
-                  >
-                    {savingAddress ? "Saving" : "Save"}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="gstore-profile-edit"
-                    onClick={() => {
-                      setEditingAddress(true);
-                      setFormNote(null);
-                    }}
-                    aria-label="Edit Address"
-                  >
-                    Edit
-                  </button>
-                )}
+                <button type="button" className="gstore-profile-edit" onClick={openNewForm}>
+                  Add address
+                </button>
               </div>
-              {editingAddress ? (
-                <AddressEditor
-                  values={values}
-                  errors={addressErrors}
-                  onChange={(next) => {
-                    setValues(next);
-                    setAddressErrors({});
+
+              {addresses.length === 0 && !formOpen ? (
+                <p className="gstore-account-note">No saved addresses yet.</p>
+              ) : null}
+
+              <ul className="gstore-address-list">
+                {addresses.map((row) => (
+                  <li key={row.id} className={`gstore-address-card${row.isDefault ? " is-default" : ""}`}>
+                    <div className="gstore-address-card-copy">
+                      <p className="gstore-address-card-name">
+                        {row.recipientName}
+                        <span className="gstore-address-type">{gstoreAddressTypeLabel(row.addressType)}</span>
+                        {row.isDefault ? <span className="gstore-saved-card-default">Default</span> : null}
+                      </p>
+                      <p>{formatGstoreAddressSummary(row)}</p>
+                      <p>{row.phone}</p>
+                    </div>
+                    <div className="gstore-address-card-actions">
+                      <button type="button" className="gstore-profile-edit" onClick={() => openEditForm(row)}>
+                        Edit
+                      </button>
+                      {row.isDefault ? null : (
+                        <button type="button" className="gstore-profile-edit" onClick={() => void onSetDefault(row.id)}>
+                          Set default
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="gstore-profile-edit"
+                        onClick={() => setConfirmDeleteId(row.id)}
+                        disabled={deletingId === row.id}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              {formOpen ? (
+                <form
+                  className="gstore-address-editor"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void onSaveAddress();
                   }}
-                />
-              ) : (
-                <input
-                  className="gstore-account-input gstore-profile-input"
-                  readOnly
-                  value={summary}
-                  aria-labelledby="gstore-address-label"
-                  placeholder="No saved address"
-                />
-              )}
+                  noValidate
+                >
+                  <h3 className="gstore-account-label">{editingId ? "Edit address" : "Add address"}</h3>
+                  <AddressEditor
+                    values={values}
+                    errors={addressErrors}
+                    onChange={(next) => {
+                      setValues(next);
+                      setAddressErrors({});
+                    }}
+                  />
+                  <label className="gstore-address-default">
+                    <input
+                      type="checkbox"
+                      checked={makeDefault}
+                      onChange={(event) => setMakeDefault(event.target.checked)}
+                    />
+                    Set as default delivery address
+                  </label>
+                  <div className="gstore-profile-actions">
+                    <button
+                      type="button"
+                      className="gstore-account-ghost"
+                      onClick={() => {
+                        setFormOpen(false);
+                        setEditingId(null);
+                        setAddressErrors({});
+                      }}
+                    >
+                      Cancel
+                    </button>
+                    <button type="submit" className="gstore-account-submit" disabled={savingAddress}>
+                      {savingAddress ? "SAVING" : editingId ? "SAVE ADDRESS" : "ADD ADDRESS"}
+                    </button>
+                  </div>
+                </form>
+              ) : null}
             </section>
 
-            <section className="gstore-profile-field" aria-labelledby="gstore-card-label">
+            <section className="gstore-account-block" aria-labelledby="gstore-card-label">
               <div className="gstore-profile-field-head">
                 <h2 id="gstore-card-label" className="gstore-account-label">
-                  Saved Card
+                  Payment methods
                 </h2>
-                <button
-                  type="button"
-                  className="gstore-profile-edit"
-                  onClick={() => {
-                    setEditingCard((open) => !open);
-                    setFormNote(null);
-                  }}
-                  aria-label="Edit Saved Card"
-                >
-                  {editingCard ? "Done" : "Edit"}
+                <button type="button" className="gstore-profile-edit" onClick={onAddPaymentMethod}>
+                  Add payment method
                 </button>
               </div>
 
@@ -346,54 +444,83 @@ export function GstoreMyAddressesScreen() {
                 <div className="gstore-saved-card" aria-busy="true">
                   <span className="gstore-saved-card-copy">Loading saved cards…</span>
                 </div>
-              ) : defaultCard ? (
-                <SavedCardRow card={defaultCard} />
+              ) : cards.length > 0 ? (
+                <ul className="gstore-saved-card-list">
+                  {cards.map((card) => (
+                    <li key={card.tokenId}>
+                      <SavedCardRow card={card} />
+                      <div className="gstore-saved-card-actions">
+                        {card.isDefault ? null : (
+                          <button type="button" className="gstore-profile-edit" onClick={() => void onSetDefaultCard(card.tokenId)}>
+                            Set default
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="gstore-profile-edit"
+                          onClick={() => void onRemoveCard(card)}
+                          disabled={removingToken === card.tokenId}
+                        >
+                          {removingToken === card.tokenId ? "Removing" : "Remove"}
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               ) : (
                 <div className="gstore-saved-card gstore-saved-card-empty">
-                  <span className="gstore-saved-card-copy">No saved card</span>
+                  <span className="gstore-saved-card-copy">No saved payment methods</span>
                 </div>
               )}
 
               {cardsError ? <p className="gstore-account-error">{cardsError}</p> : null}
 
-              {editingCard ? (
-                <div className="gstore-saved-card-manage">
-                  {cards.length === 0 ? (
-                    <p className="gstore-account-note">{GSTORE_SAVED_PAYMENT_CAPABILITIES.addLimitation}</p>
-                  ) : (
-                    <ul className="gstore-saved-card-list">
-                      {cards.map((card) => (
-                        <li key={card.tokenId}>
-                          <SavedCardRow card={card} />
-                          <div className="gstore-saved-card-actions">
-                            {card.isDefault ? null : (
-                              <button type="button" className="gstore-profile-edit" onClick={() => void onSetDefaultCard(card.tokenId)}>
-                                Set default
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              className="gstore-profile-edit"
-                              onClick={() => void onRemoveCard(card)}
-                              disabled={removingToken === card.tokenId}
-                            >
-                              {removingToken === card.tokenId ? "Removing" : "Remove"}
-                            </button>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+              {addPaymentOpen ? (
+                <div className="gstore-payment-add">
+                  <p className="gstore-account-note">{GSTORE_SAVED_PAYMENT_CAPABILITIES.addLimitation}</p>
+                  <p className="gstore-account-note">
+                    Cards are tokenised by Razorpay during a real checkout. GVRZE never stores card numbers or CVV.
+                  </p>
+                  <Link to="/gstore/checkout" className="gstore-account-submit">
+                    Continue to checkout
+                  </Link>
+                  <button type="button" className="gstore-account-ghost" onClick={() => setAddPaymentOpen(false)}>
+                    Close
+                  </button>
                 </div>
               ) : null}
             </section>
-
-            <button type="button" className="gstore-account-submit" onClick={onAddPaymentMethod}>
-              ADD PAYMENT METHOD
-            </button>
           </div>
         )}
       </main>
+
+      {confirmDeleteId ? (
+        <div className="gstore-reauth-backdrop" role="presentation" onClick={() => setConfirmDeleteId(null)}>
+          <div
+            className="gstore-reauth-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="gstore-delete-address-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="gstore-delete-address-title" className="gstore-reauth-title">
+              Delete this address?
+            </h2>
+            <p className="gstore-reauth-copy">This removes the address from your account. It does not change past orders.</p>
+            <button
+              type="button"
+              className="gstore-account-submit"
+              onClick={() => void onDeleteAddress(confirmDeleteId)}
+              disabled={Boolean(deletingId)}
+            >
+              {deletingId ? "DELETING" : "DELETE ADDRESS"}
+            </button>
+            <button type="button" className="gstore-account-ghost" onClick={() => setConfirmDeleteId(null)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -407,49 +534,47 @@ function AddressEditor({
   errors: GstoreAddressErrors;
   onChange: (values: GstoreAddressValues) => void;
 }) {
+  const parsed = splitGstoreProfilePhone(values.phone);
+  const iso = values.phoneIso ?? parsed.iso;
+  const national = values.phoneNational ?? parsed.national;
   const set = (key: keyof GstoreAddressValues, value: string) => onChange({ ...values, [key]: value });
+
   return (
-    <div className="gstore-address-editor">
+    <div className="gstore-address-editor-fields">
       <AddressInput
         id="recipientName"
-        label="Recipient name"
+        label="Full Name"
         value={values.recipientName}
         error={errors.recipientName}
         autoComplete="name"
+        placeholder="Name on the delivery label"
         onChange={(value) => set("recipientName", value)}
       />
+      <div className="gstore-profile-field">
+        <label className="gstore-account-label" htmlFor="gstore-address-phone">
+          Phone Number
+        </label>
+        <PhoneCountryInput
+          id="gstore-address-phone"
+          iso={iso}
+          national={national}
+          error={errors.phone}
+          onIsoChange={(nextIso) => onChange({ ...values, phoneIso: nextIso, phoneNational: national, phone: national })}
+          onNationalChange={(nextNational) =>
+            onChange({ ...values, phoneIso: iso, phoneNational: nextNational, phone: nextNational })
+          }
+        />
+      </div>
+      <AddressInput id="country" label="Country" value="India" readOnly />
       <AddressInput
-        id="phone"
-        label="Phone"
-        value={values.phone}
-        error={errors.phone}
-        autoComplete="tel"
-        inputMode="tel"
-        onChange={(value) => set("phone", value)}
-      />
-      <AddressInput
-        id="line1"
-        label="Address line 1"
-        value={values.line1}
-        error={errors.line1}
-        autoComplete="address-line1"
-        onChange={(value) => set("line1", value)}
-      />
-      <AddressInput
-        id="line2"
-        label="Address line 2 (optional)"
-        value={values.line2}
-        error={errors.line2}
-        autoComplete="address-line2"
-        onChange={(value) => set("line2", value)}
-      />
-      <AddressInput
-        id="city"
-        label="City"
-        value={values.city}
-        error={errors.city}
-        autoComplete="address-level2"
-        onChange={(value) => set("city", value)}
+        id="pincode"
+        label="PIN Code"
+        value={values.pincode}
+        error={errors.pincode}
+        autoComplete="postal-code"
+        inputMode="numeric"
+        placeholder="400001"
+        onChange={(value) => set("pincode", value.replace(/\D/g, "").slice(0, 6))}
       />
       <div className="gstore-profile-field">
         <label className="gstore-account-label" htmlFor="gstore-address-state">
@@ -457,7 +582,7 @@ function AddressEditor({
         </label>
         <select
           id="gstore-address-state"
-          className="gstore-account-input gstore-profile-input"
+          className="gstore-account-input gstore-profile-input is-editable"
           value={values.state}
           onChange={(event) => set("state", event.target.value)}
           aria-invalid={errors.state ? true : undefined}
@@ -471,15 +596,58 @@ function AddressEditor({
         {errors.state ? <p className="gstore-account-error">{errors.state}</p> : null}
       </div>
       <AddressInput
-        id="pincode"
-        label="PIN code"
-        value={values.pincode}
-        error={errors.pincode}
-        autoComplete="postal-code"
-        inputMode="numeric"
-        onChange={(value) => set("pincode", value)}
+        id="city"
+        label="City"
+        value={values.city}
+        error={errors.city}
+        autoComplete="address-level2"
+        placeholder="Mumbai"
+        onChange={(value) => set("city", value)}
       />
-      <AddressInput id="country" label="Country" value="India" readOnly />
+      <AddressInput
+        id="line1"
+        label="House/Flat Number"
+        value={values.line1}
+        error={errors.line1}
+        autoComplete="address-line1"
+        placeholder="Flat 12, Building name"
+        onChange={(value) => set("line1", value)}
+      />
+      <AddressInput
+        id="line2"
+        label="Street/Area"
+        value={values.line2}
+        error={errors.line2}
+        autoComplete="address-line2"
+        placeholder="Street, area or locality"
+        onChange={(value) => set("line2", value)}
+      />
+      <AddressInput
+        id="landmark"
+        label="Landmark (optional)"
+        value={values.landmark}
+        error={errors.landmark}
+        placeholder="Near metro, opposite park"
+        onChange={(value) => set("landmark", value)}
+      />
+      <fieldset className="gstore-profile-field">
+        <legend className="gstore-account-label">Address Type</legend>
+        <div className="gstore-address-types">
+          {GSTORE_ADDRESS_TYPES.map((type) => (
+            <label key={type} className={`gstore-address-type-chip${values.addressType === type ? " is-active" : ""}`}>
+              <input
+                type="radio"
+                name="addressType"
+                value={type}
+                checked={values.addressType === type}
+                onChange={() => set("addressType", type)}
+              />
+              {gstoreAddressTypeLabel(type as GstoreAddressType)}
+            </label>
+          ))}
+        </div>
+        {errors.addressType ? <p className="gstore-account-error">{errors.addressType}</p> : null}
+      </fieldset>
     </div>
   );
 }
@@ -492,6 +660,7 @@ function AddressInput({
   autoComplete,
   inputMode,
   readOnly,
+  placeholder,
   onChange,
 }: {
   id: string;
@@ -501,6 +670,7 @@ function AddressInput({
   autoComplete?: string;
   inputMode?: InputHTMLAttributes<HTMLInputElement>["inputMode"];
   readOnly?: boolean;
+  placeholder?: string;
   onChange?: (value: string) => void;
 }) {
   const inputId = `gstore-address-${id}`;
@@ -511,11 +681,12 @@ function AddressInput({
       </label>
       <input
         id={inputId}
-        className="gstore-account-input gstore-profile-input"
+        className={`gstore-account-input gstore-profile-input ${readOnly ? "is-readonly" : "is-editable"}`}
         value={value}
         readOnly={readOnly}
         autoComplete={autoComplete}
         inputMode={inputMode}
+        placeholder={placeholder}
         onChange={onChange ? (event) => onChange(event.target.value) : undefined}
         aria-invalid={error ? true : undefined}
       />
@@ -532,9 +703,6 @@ function SavedCardRow({ card }: { card: GstoreSavedCard }) {
       <span className="gstore-saved-card-copy">
         <span className="gstore-saved-card-digits">{masked}</span>
         {card.isDefault ? <span className="gstore-saved-card-default">Default</span> : null}
-      </span>
-      <span className="gstore-saved-card-chevron" aria-hidden="true">
-        ›
       </span>
     </div>
   );

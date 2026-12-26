@@ -45,7 +45,7 @@ test("accepts Indian +91 mobile numbers", () => {
   }
 });
 
-test("rejects a non-Indian or short phone", () => {
+test("rejects a short national phone", () => {
   const errors = validateGstoreProfileForm({
     name: "Sarvadnya Mistry",
     phone: "12",
@@ -53,7 +53,7 @@ test("rejects a non-Indian or short phone", () => {
   });
   assert.equal(
     errors.phone,
-    "Enter a valid 10-digit Indian mobile number, or leave this field blank",
+    "Enter a 10-digit national number without the country code",
   );
 });
 

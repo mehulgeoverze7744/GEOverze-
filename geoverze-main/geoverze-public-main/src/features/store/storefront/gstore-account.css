@@ -255,7 +255,7 @@
 
 #gvrze-storefront.gvrze-gstore-account .gstore-profile-form {
   width: 100%;
-  max-width: 362px;
+  max-width: 420px;
 }
 
 #gvrze-storefront.gvrze-gstore-account .gstore-profile-field {
@@ -297,13 +297,148 @@
   border-radius: 8px;
 }
 
+#gvrze-storefront.gvrze-gstore-account .gstore-profile-input.is-readonly,
 #gvrze-storefront.gvrze-gstore-account .gstore-profile-input:read-only {
   cursor: default;
-  background: #ffffff;
+  background: #f3f3f3;
+  color: #5c5c5c;
+  border-color: #e4e4e4;
 }
 
-#gvrze-storefront.gvrze-gstore-account .gstore-profile-form .gstore-account-submit {
+#gvrze-storefront.gvrze-gstore-account .gstore-profile-input.is-editable {
+  background: #ffffff;
+  color: #111111;
+  border-color: #111111;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 18px;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-profile-actions .gstore-account-submit,
+#gvrze-storefront.gvrze-gstore-account .gstore-profile-form .gstore-account-submit {
+  margin-top: 0;
+  flex: 1 1 180px;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-account-ghost {
+  display: inline-flex;
+  min-height: 42px;
+  flex: 1 1 120px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d0d0d0;
+  border-radius: 999px;
+  background: #ffffff;
+  font-family: var(--sf-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #111111;
+  cursor: pointer;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-phone-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-phone-row {
+  display: grid;
+  grid-template-columns: minmax(118px, 38%) 1fr;
+  gap: 8px;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-phone-iso {
+  box-sizing: border-box;
+  width: 100%;
+  height: 42px;
+  padding: 0 8px;
+  border: 1px solid #d0d0d0;
+  border-radius: 8px;
+  background: #ffffff;
+  font-family: var(--sf-font-body);
+  font-size: 13px;
+  color: #111111;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-phone-dial {
+  display: none;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-phone-row.is-readonly .gstore-phone-iso,
+#gvrze-storefront.gvrze-gstore-account .gstore-phone-row.is-readonly .gstore-phone-national {
+  background: #f3f3f3;
+  color: #5c5c5c;
+  border-color: #e4e4e4;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-phone-row.is-editable .gstore-phone-iso,
+#gvrze-storefront.gvrze-gstore-account .gstore-phone-row.is-editable .gstore-phone-national {
+  background: #ffffff;
+  border-color: #111111;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-reauth-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(17 17 17 / 0.42);
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-reauth-modal {
+  width: 100%;
+  max-width: 380px;
+  padding: 24px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgb(17 17 17 / 0.22);
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-reauth-title {
+  margin: 0 0 8px;
+  font-family: var(--sf-font-body);
+  font-size: 18px;
+  font-weight: 700;
+  color: #111111;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-reauth-copy {
+  margin: 0 0 16px;
+  font-family: var(--sf-font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #5c5c5c;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-reauth-modal .gstore-account-submit,
+#gvrze-storefront.gvrze-gstore-account .gstore-reauth-modal .gstore-account-google {
+  margin-top: 14px;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-reauth-modal .gstore-account-ghost {
+  width: 100%;
+  margin-top: 10px;
+}
+
+#gvrze-storefront.gvrze-gstore-account .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 #gvrze-storefront.gvrze-gstore-account .gstore-profile-form .gstore-account-note {
@@ -314,9 +449,137 @@
   margin-bottom: 28px;
 }
 
+#gvrze-storefront.gvrze-gstore-account .gstore-addresses-form {
+  max-width: 520px;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-account-block {
+  margin-bottom: 28px;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-address-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-address-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #e4e4e4;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-address-card.is-default {
+  border-color: #111111;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-address-card-copy {
+  margin: 0;
+  font-family: var(--sf-font-body);
+  font-size: 13px;
+  line-height: 1.45;
+  color: #4a4a4a;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-address-card-copy p {
+  margin: 0;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-address-card-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px !important;
+  color: #111111;
+  font-weight: 600;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-address-type {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f3f3f3;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #666666;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-address-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 #gvrze-storefront.gvrze-gstore-account .gstore-address-editor {
   display: flex;
   flex-direction: column;
+  gap: 4px;
+  padding: 16px 0 4px;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-address-default {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+  font-family: var(--sf-font-body);
+  font-size: 13px;
+  color: #111111;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-address-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-address-type-chip {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid #d0d0d0;
+  border-radius: 999px;
+  font-family: var(--sf-font-body);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-address-type-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-address-type-chip.is-active {
+  border-color: #111111;
+  background: #111111;
+  color: #ffffff;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-payment-add {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-payment-add .gstore-account-submit {
+  text-decoration: none;
+}
+
+#gvrze-storefront.gvrze-gstore-account a.gstore-account-submit {
+  text-decoration: none;
+  color: #ffffff;
 }
 
 #gvrze-storefront.gvrze-gstore-account .gstore-saved-card {

@@ -88,7 +88,7 @@ export function GstoreWishlistScreen() {
             </div>
           )}
 
-          <Link to="/gstore" className="gstore-wishlist-continue">
+          <Link to="/gstore/browse" className="gstore-wishlist-continue">
             CONTINUE SHOPPING
           </Link>
         </div>

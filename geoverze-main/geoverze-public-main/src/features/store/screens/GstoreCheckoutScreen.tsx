@@ -29,6 +29,7 @@ import {
   Minus,
   Package,
   Plus,
+  ShieldCheck,
   ShoppingBag,
   Truck,
   User,
@@ -103,7 +104,15 @@ import { isSlugAvailableForSale } from "../data/catalogAvailability";
 import { productImageForSlug } from "../data/productImages";
 import { checkoutSizeForProduct } from "../storefront/sizeGuide";
 import { gstUiEnabled } from "@/lib/gst/gstEnabled.ts";
+import { CheckoutPaymentLogos } from "../components/CheckoutPaymentLogos";
 import { MockPaymentGateway } from "../components/MockPaymentGateway";
+import {
+  checkoutFormFromAddress,
+  fetchGstoreSavedAddresses,
+  type GstoreSavedAddressRecord,
+} from "../lib/gstoreAddressApi";
+import { gstoreAddressTypeLabel } from "../lib/gstoreAddressForm";
+import { gstoreCheckoutLogosForGateway } from "../lib/gstoreCheckoutPaymentLogos";
 import {
   GSTORE_PAYMENT_CREDITS,
   GSTORE_PAYMENT_OPTION_KEY,
@@ -327,7 +336,39 @@ export function GstoreCheckoutScreen() {
   });
 
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof FormState, string>>>({});
+  const [savedAddresses, setSavedAddresses] = useState<GstoreSavedAddressRecord[]>([]);
+  const [selectedSavedAddressId, setSelectedSavedAddressId] = useState<string | "new" | null>(null);
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
+
+  useEffect(() => {
+    if (!user?.id) {
+      setSavedAddresses([]);
+      setSelectedSavedAddressId(null);
+      return;
+    }
+    let cancelled = false;
+    void fetchGstoreSavedAddresses(user.id)
+      .then((rows) => {
+        if (cancelled) return;
+        setSavedAddresses(rows);
+        const preferred = rows.find((row) => row.isDefault) ?? rows[0];
+        if (!preferred) return;
+        setSelectedSavedAddressId(preferred.id);
+        const mapped = checkoutFormFromAddress(preferred);
+        setForm((prev) => ({
+          ...prev,
+          customerName: prev.customerName || preferred.recipientName,
+          customerPhone: prev.customerPhone || mapped.customerPhone,
+          ...mapped,
+        }));
+      })
+      .catch(() => {
+        if (!cancelled) setSavedAddresses([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
   const [buyNowQty, setBuyNowQty] = useState(() => {
     const parsed = parseInt(search.qty ?? "1", 10);
     return Number.isFinite(parsed) ? Math.min(10, Math.max(1, parsed)) : 1;
@@ -1226,9 +1267,68 @@ export function GstoreCheckoutScreen() {
               <span className="w-6 h-6 rounded-full bg-[#111827] text-white text-xs flex items-center justify-center font-bold flex-shrink-0">2</span>
               Shipping Address
             </h2>
-            <p className="text-[#6B7280] text-xs mb-5 ml-8">{INDIA_SHIPPING_ONLY_MESSAGE}</p>
+            <p className="text-[#6B7280] text-xs mb-4 ml-8">{INDIA_SHIPPING_ONLY_MESSAGE}</p>
+            {hasPhysical ? (
+              <p className="gvrze-checkout-delivery-estimate mb-5" role="status">
+                <Truck className="h-4 w-4 shrink-0 text-[#6B7280]" aria-hidden />
+                <span>{gstoreDeliveryEstimateLabel(shippingMethod)}</span>
+              </p>
+            ) : null}
 
-            <div className="space-y-4">
+            {savedAddresses.length > 0 ? (
+              <div className="mb-5 space-y-2">
+                {savedAddresses.map((row) => (
+                  <label
+                    key={row.id}
+                    className={cn(
+                      "flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-3",
+                      selectedSavedAddressId === row.id
+                        ? "border-[#111827] bg-[#F9FAFB]"
+                        : "border-[#E5E7EB] bg-white",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="saved-address"
+                      className="mt-1"
+                      checked={selectedSavedAddressId === row.id}
+                      onChange={() => {
+                        setSelectedSavedAddressId(row.id);
+                        const mapped = checkoutFormFromAddress(row);
+                        setForm((prev) => ({ ...prev, ...mapped }));
+                        setFieldErrors({});
+                      }}
+                    />
+                    <span className="min-w-0 text-sm text-[#374151]">
+                      <span className="flex flex-wrap items-center gap-2 font-medium text-[#111827]">
+                        {row.recipientName}
+                        <span className="rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#6B7280]">
+                          {gstoreAddressTypeLabel(row.addressType)}
+                        </span>
+                        {row.isDefault ? (
+                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
+                            Default
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="mt-1 block text-xs leading-relaxed text-[#6B7280]">
+                        {row.line1}, {row.line2}
+                        {row.landmark ? `, ${row.landmark}` : ""}, {row.city}, {row.state} {row.pincode}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+                <button
+                  type="button"
+                  className="text-xs font-medium text-[#111827] underline underline-offset-2"
+                  onClick={() => setSelectedSavedAddressId("new")}
+                >
+                  Use a different address
+                </button>
+              </div>
+            ) : null}
+
+            <div className={cn("space-y-4", selectedSavedAddressId && selectedSavedAddressId !== "new" ? "hidden" : "")}>
               <div>
                 <label className="block text-[#4B5563] text-sm font-medium mb-1.5">Recipient Name *</label>
                 <input placeholder="Name on delivery label" {...field("shippingName")} />
@@ -1309,11 +1409,16 @@ export function GstoreCheckoutScreen() {
 
           {hasPhysical ? (
           <Card className="p-6">
-            <h2 className="text-[#111827] font-semibold text-base mb-5 flex items-center gap-2">
+            <h2 className="text-[#111827] font-semibold text-base mb-4 flex items-center gap-2">
               <span className="w-6 h-6 rounded-full bg-[#111827] text-white text-xs flex items-center justify-center font-bold flex-shrink-0">3</span>
               <Truck className="w-4 h-4 text-[#6B7280]" />
               Delivery Method
             </h2>
+
+            <p className="gvrze-checkout-delivery-estimate mb-4" role="status">
+              <Truck className="h-4 w-4 shrink-0 text-[#6B7280]" aria-hidden />
+              <span>{gstoreDeliveryEstimateLabel(shippingMethod)}</span>
+            </p>
 
             <div className="space-y-3">
               {SHIPPING_OPTIONS.map(opt => {
@@ -1491,6 +1596,7 @@ export function GstoreCheckoutScreen() {
                       <FlaskConical className="w-4 h-4 text-amber-600 flex-shrink-0" />
                       <p className="text-sm text-amber-700 font-semibold">Test Mode — No real charges</p>
                     </div>
+                    <CheckoutPaymentLogos logos={gstoreCheckoutLogosForGateway("mock")} />
                     <p className="text-xs text-amber-600">
                       UPI · Card · Net Banking · Wallets (all simulated)
                     </p>
@@ -1515,7 +1621,14 @@ export function GstoreCheckoutScreen() {
                       }}
                       disabled={isLoading}
                     />
-                    <p className="text-sm text-[#6B7280]">UPI · Credit / Debit Cards · Net Banking · Wallets</p>
+                    <CheckoutPaymentLogos
+                      logos={gstoreCheckoutLogosForGateway(selectedGateway === "cashfree" ? "cashfree" : "razorpay")}
+                    />
+                    <p className="text-sm text-[#6B7280]">
+                      {selectedGateway === "razorpay"
+                        ? "UPI · Credit / Debit Cards · Net Banking · Wallets"
+                        : "UPI · Credit / Debit Cards"}
+                    </p>
                     <p className="text-xs text-[#9CA3AF]">
                       {selectedGateway === "razorpay"
                         ? "Secured by Razorpay · 256-bit SSL encryption"
@@ -1818,18 +1931,49 @@ export function GstoreCheckoutScreen() {
       )}
 
           {/* ── Trust signals ── */}
-          <Card className="p-4">
-            <div className="space-y-2.5">
+          <Card className="p-5">
+            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
+              Secure checkout
+            </p>
+            <div className="space-y-3">
               {[
-                { icon: Lock, text: "256-bit SSL secured checkout" },
-                mockEnabled
-                  ? { icon: FlaskConical, text: "TEST MODE — simulated payment, no real charges" }
-                  : { icon: CheckCircle2, text: "Verified by Razorpay payment gateway" },
-                { icon: Truck, text: `Delivery estimate: ${gstoreDeliveryEstimateLabel(shippingMethod)}` },
-              ].map(({ icon: Icon, text }) => (
-                <div key={text} className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                  <span className="text-xs text-[#6B7280]">{text}</span>
+                {
+                  icon: Lock,
+                  iconClass: "bg-emerald-50 text-emerald-600",
+                  title: "256-bit SSL secured checkout",
+                  body: "Your connection is encrypted in transit.",
+                },
+                {
+                  icon: ShieldCheck,
+                  iconClass: "bg-sky-50 text-sky-600",
+                  title: "Secure payment processing",
+                  body: mockEnabled
+                    ? "TEST MODE — simulated payment, no real charges."
+                    : selectedGateway === "cashfree"
+                      ? "Card and UPI payments are processed by Cashfree."
+                      : "Payments are processed by Razorpay. Card numbers never touch GVRZE servers.",
+                },
+                {
+                  icon: CheckCircle2,
+                  iconClass: "bg-indigo-50 text-indigo-600",
+                  title: "Protected customer information",
+                  body: "Account and order details stay on authenticated GVRZE systems.",
+                },
+                {
+                  icon: Truck,
+                  iconClass: "bg-amber-50 text-amber-600",
+                  title: gstoreDeliveryEstimateLabel(shippingMethod),
+                  body: "An estimate only — courier timing can vary by PIN code.",
+                },
+              ].map(({ icon: Icon, iconClass, title, body }) => (
+                <div key={title} className="flex items-start gap-3 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] px-3 py-3">
+                  <span className={cn("inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full", iconClass)}>
+                    <Icon className="h-5 w-5" strokeWidth={2.1} aria-hidden />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold leading-snug text-[#111827]">{title}</span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-[#6B7280]">{body}</span>
+                  </span>
                 </div>
               ))}
             </div>

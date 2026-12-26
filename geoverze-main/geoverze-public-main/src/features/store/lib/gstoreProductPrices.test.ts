@@ -27,6 +27,7 @@ import {
   gstoreTeeSellingPriceMinorForSlug,
   staticPresentationPriceMinor,
   resolveGstoreCreditPrice,
+  gstoreDeliveryEstimateLabel,
   GSTORE_BASICS_TEE_CREDITS,
   GSTORE_PRIME_TEE_CREDITS,
 } from "./gstoreProductPrices.ts";
@@ -204,4 +205,9 @@ test("staticPresentationPriceMinor prefers authoritative catalogue over legacy p
     549_900,
   );
   assert.equal(staticPresentationPriceMinor("eclipse", 229_900), GSTORE_PRIME_TEE_LAUNCH_PRICE_MINOR);
+});
+
+test("gstoreDeliveryEstimateLabel is customer-facing copy only", () => {
+  assert.equal(gstoreDeliveryEstimateLabel("standard"), "Estimated delivery: 5–7 days");
+  assert.equal(gstoreDeliveryEstimateLabel("express"), "Priority delivery within 3–4 days");
 });

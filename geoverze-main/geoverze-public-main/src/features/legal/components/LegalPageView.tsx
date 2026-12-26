@@ -78,6 +78,10 @@ export function LegalPageView({
                               <li key={item}>{item}</li>
                             ))}
                           </ul>
+                        ) : block.kind === "callout" ? (
+                          <p key={blockIndex} className="gvrze-info-callout" role="note">
+                            {block.text}
+                          </p>
                         ) : (
                           <p key={blockIndex}>{block.text}</p>
                         ),

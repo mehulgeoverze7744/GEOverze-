@@ -44,26 +44,25 @@ export const PlanCard = memo(function PlanCard({
 
   const cardInner = (
   <>
-      {isCurrentPlan || plan.badge ? (
-        <div
-          className="pricing-plan-card__badge-row mb-3 w-full min-w-0 sm:mb-3.5"
-          role="group"
-          aria-label="Plan status"
-        >
-          <div className="pricing-plan-card__badge-slot pricing-plan-card__badge-slot--current">
-            {isCurrentPlan ? (
-              <span className="pricing-plan-card__current-badge">Current plan</span>
-            ) : null}
-          </div>
-          <div className="pricing-plan-card__badge-slot pricing-plan-card__badge-slot--promo">
-            {plan.badge ? (
-              <AnimatedBadge className="pricing-plan-card__badge relative right-auto top-auto z-[1] max-w-full">
-                {plan.badge}
-              </AnimatedBadge>
-            ) : null}
-          </div>
+      <div
+        className="pricing-plan-card__badge-row"
+        role={isCurrentPlan || plan.badge ? "group" : undefined}
+        aria-label={isCurrentPlan || plan.badge ? "Plan status" : undefined}
+        aria-hidden={!(isCurrentPlan || plan.badge) || undefined}
+      >
+        <div className="pricing-plan-card__badge-slot pricing-plan-card__badge-slot--current">
+          {isCurrentPlan ? (
+            <span className="pricing-plan-card__current-badge">Current plan</span>
+          ) : null}
         </div>
-      ) : null}
+        <div className="pricing-plan-card__badge-slot pricing-plan-card__badge-slot--promo">
+          {plan.badge ? (
+            <AnimatedBadge className="pricing-plan-card__badge relative right-auto top-auto z-[1] max-w-full">
+              {plan.badge}
+            </AnimatedBadge>
+          ) : null}
+        </div>
+      </div>
 
       <div className="relative min-w-0">
         <p className="text-[0.66rem] uppercase tracking-[0.3em] text-bronze">{plan.name}</p>

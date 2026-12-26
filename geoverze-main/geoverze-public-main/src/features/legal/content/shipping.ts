@@ -21,6 +21,10 @@ export const shippingSections: LegalSection[] = [
     title: "Shipping availability — India only",
     blocks: [
       {
+        kind: "callout",
+        text: "Free Deliveries PAN India",
+      },
+      {
         kind: "p",
         text: "GVRZE currently delivers within India only. International shipping is not available at this time.",
       },

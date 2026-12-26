@@ -121,6 +121,77 @@
     0 0 36px color-mix(in oklab, var(--bronze-glow) 14%, transparent);
 }
 
+.pricing-plan-card__badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2rem;
+  margin: 0 0 0.75rem;
+  overflow: visible;
+}
+
+.pricing-plan-card__badge-slot {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.pricing-plan-card__badge-slot--current {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+}
+
+.pricing-plan-card__badge-slot--promo {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+
+.pricing-plan-card__current-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--bronze) 28%, transparent);
+  background: color-mix(in oklab, var(--bronze) 10%, transparent);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--bronze);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.pricing-plan-card__badge {
+  position: relative;
+  right: auto;
+  top: auto;
+  max-width: 100%;
+}
+
+@media (max-width: 380px) {
+  .pricing-plan-card__badge-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pricing-plan-card__badge-slot--promo {
+    justify-content: flex-start;
+  }
+
+  .pricing-plan-card__current-badge {
+    white-space: normal;
+  }
+}
+
 .pricing-tiers-grid {
   display: grid;
   min-width: 0;
@@ -140,22 +211,19 @@
   .pricing-tiers-grid {
     gap: 1.25rem;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: auto auto auto auto auto auto auto minmax(0, 1fr) auto;
+    /* badge · name · positioning · price · note · summary · perk · features · spacer · cta */
+    grid-template-rows: auto auto auto auto auto auto auto auto minmax(0, 1fr) auto;
     align-items: stretch;
   }
 
   /* Align Basic / Pro perk controls to the same row (Pro sets the height). */
-  .pricing-tiers-grid > * {
-    display: grid;
+  .pricing-tiers-grid > *,
+  .pricing-tiers-grid .pricing-plan-card-action,
+  .pricing-tiers-grid .pricing-plan-card {
+    display: grid !important;
     grid-template-rows: subgrid;
-    grid-row: 1 / span 9;
+    grid-row: 1 / span 10;
     min-width: 0;
-  }
-
-  .pricing-plan-card {
-    display: grid;
-    grid-template-rows: subgrid;
-    grid-row: 1 / span 9;
     min-height: 100%;
   }
 
@@ -163,6 +231,12 @@
     margin-top: 1.5rem;
     height: auto;
     overflow: visible;
+  }
+
+  .pricing-plan-card__badge-row {
+    margin-bottom: 0;
+    padding-bottom: 0.45rem;
+    align-self: start;
   }
 }
 
@@ -356,6 +430,12 @@
     margin-top: 0 !important;
     min-height: 0.95rem;
     line-height: 1.4;
+  }
+
+  .pricing-card-stack .pricing-plan-card__badge-row {
+    flex-shrink: 0;
+    margin-bottom: 0.65rem !important;
+    min-height: 1.85rem;
   }
 
   .pricing-card-stack .pricing-plan-store-perk-slot {
