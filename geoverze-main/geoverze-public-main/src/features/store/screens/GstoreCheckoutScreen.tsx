@@ -1269,7 +1269,7 @@ export function GstoreCheckoutScreen() {
             </h2>
             <p className="text-[#6B7280] text-xs mb-4 ml-8">{INDIA_SHIPPING_ONLY_MESSAGE}</p>
             {hasPhysical ? (
-              <p className="gvrze-checkout-delivery-estimate mb-5" role="status">
+              <p className="gvrze-checkout-delivery-estimate" role="status">
                 <Truck className="h-4 w-4 shrink-0 text-[#6B7280]" aria-hidden />
                 <span>{gstoreDeliveryEstimateLabel(shippingMethod)}</span>
               </p>
@@ -1415,7 +1415,7 @@ export function GstoreCheckoutScreen() {
               Delivery Method
             </h2>
 
-            <p className="gvrze-checkout-delivery-estimate mb-4" role="status">
+            <p className="gvrze-checkout-delivery-estimate" role="status">
               <Truck className="h-4 w-4 shrink-0 text-[#6B7280]" aria-hidden />
               <span>{gstoreDeliveryEstimateLabel(shippingMethod)}</span>
             </p>
@@ -1605,7 +1605,7 @@ export function GstoreCheckoutScreen() {
                     </p>
                   </div>
                 ) : gatewayAvailable ? (
-                  <div className="space-y-3">
+                  <div className="gvrze-checkout-payment-stack">
                     {testMode ? (
                       <p className="text-xs font-semibold uppercase tracking-[0.12em] text-amber-700">
                         SANDBOX TEST MODE — no live charges

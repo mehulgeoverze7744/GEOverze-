@@ -324,10 +324,14 @@
   flex: 1 1 180px;
 }
 
+#gvrze-storefront.gvrze-gstore-account .gstore-profile-actions .gstore-account-ghost {
+  flex: 1 1 120px;
+}
+
 #gvrze-storefront.gvrze-gstore-account .gstore-account-ghost {
   display: inline-flex;
+  box-sizing: border-box;
   min-height: 42px;
-  flex: 1 1 120px;
   align-items: center;
   justify-content: center;
   border: 1px solid #d0d0d0;
@@ -571,6 +575,16 @@
   flex-direction: column;
   gap: 8px;
   margin-top: 12px;
+}
+
+#gvrze-storefront.gvrze-gstore-account .gstore-payment-add .gstore-account-submit,
+#gvrze-storefront.gvrze-gstore-account .gstore-payment-add .gstore-account-ghost {
+  flex: none;
+  width: 100%;
+  height: 42px;
+  min-height: 42px;
+  margin-top: 0;
+  padding: 0 16px;
 }
 
 #gvrze-storefront.gvrze-gstore-account .gstore-payment-add .gstore-account-submit {

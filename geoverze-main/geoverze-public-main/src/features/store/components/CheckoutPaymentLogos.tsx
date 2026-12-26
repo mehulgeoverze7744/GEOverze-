@@ -102,7 +102,10 @@ function LogoMark({ id, label }: GstoreCheckoutPaymentLogo) {
 export function CheckoutPaymentLogos({ logos }: { logos: readonly GstoreCheckoutPaymentLogo[] }) {
   if (logos.length === 0) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2" aria-label="Accepted payment methods">
+    <div
+      className="gvrze-checkout-payment-logos flex flex-wrap items-center gap-2"
+      aria-label="Accepted payment methods"
+    >
       {logos.map((logo) => (
         <LogoMark key={logo.id} {...logo} />
       ))}

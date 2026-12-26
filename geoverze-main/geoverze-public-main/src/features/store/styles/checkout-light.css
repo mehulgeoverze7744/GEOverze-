@@ -39,6 +39,7 @@
    */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 /* ─── Inputs / selects ───────────────────────────────────────────────────────
@@ -91,6 +92,10 @@
   margin: 0;
   padding: 0;
   border: none;
+  display: flow-root;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .gvrze-checkout .checkout-gateway__legend {
@@ -155,7 +160,7 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
-  margin: 0;
+  margin: 0 0 1.25rem;
   padding: 0.75rem 0.9rem;
   border-radius: 0.85rem;
   border: 1px solid #dbe3ee;
@@ -165,6 +170,40 @@
   font-weight: 650;
   letter-spacing: 0.01em;
   line-height: 1.4;
+}
+
+/* Payment gateway selector + accepted-method badges (Razorpay / Cashfree) */
+.gvrze-checkout .gvrze-checkout-payment-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.gvrze-checkout .gvrze-checkout-payment-stack > .checkout-gateway,
+.gvrze-checkout .gvrze-checkout-payment-stack > .gvrze-checkout-payment-logos,
+.gvrze-checkout .gvrze-checkout-payment-stack > p {
+  margin: 0;
+}
+
+.gvrze-checkout .gvrze-checkout-payment-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.gvrze-checkout .gvrze-checkout-payment-logos > span {
+  flex: 0 0 auto;
+  max-width: 100%;
 }
 
 @media (max-width: 479px) {
