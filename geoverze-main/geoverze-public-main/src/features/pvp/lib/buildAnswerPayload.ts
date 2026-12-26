@@ -1,5 +1,5 @@
 import type { QuizQuestion } from "@/features/quiz/data/types";
-import { normalizeTypedAnswerForServer } from "@/features/quiz/lib/emojiLifeline";
+import { normalizeCompetitiveAnswerForServer } from "@/features/quiz/lib/emojiLifeline";
 
 /** Build the answer payload sent to submit_pvp_attempt() / submit_multiplayer_attempt(). */
 export function buildAnswerPayload(
@@ -23,7 +23,7 @@ export function buildAnswerPayload(
         const question = questionsById.get(answer.questionId);
         const raw = answer.skipped ? null : answer.value;
         if (!question) return raw;
-        return normalizeTypedAnswerForServer(raw, question, questions);
+        return normalizeCompetitiveAnswerForServer(raw, question, questions);
       })(),
       skipped: answer.skipped,
     }));

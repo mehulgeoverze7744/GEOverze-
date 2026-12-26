@@ -13,7 +13,11 @@ import { useQuizStore, type QuizMode } from "@/stores/quizStore";
 import { activateEmojiQuizLifeline } from "../data/activateEmojiLifeline";
 import type { Choice, QuizSet } from "../data/types";
 import { isEmojiRebusMedia } from "../lib/emojiMedia";
-import { gradeEmojiLifelineAnswer, lifelineOptionsForQuestion } from "../lib/emojiLifeline";
+import {
+  gradeEmojiLifelineAnswer,
+  lifelineOptionsForQuestion,
+  normalizeCompetitiveAnswerForServer,
+} from "../lib/emojiLifeline";
 import {
   SOLO_GUIDED_QUESTION_COUNT,
   isSoloQuizPlayMode,
@@ -234,16 +238,9 @@ export function QuizPlay({
   const commit = useCallback(
     (skipped: boolean) => {
       if (useQuizStore.getState().status !== "active") return;
-      let storedValue = skipped ? null : value;
-      if (
-        !skipped &&
-        question.type === "typed" &&
-        optionsVisible &&
-        storedValue?.[0]?.startsWith("lifeline-")
-      ) {
-        const picked = (displayOptions ?? []).find((o) => o.id === storedValue![0]);
-        if (picked?.label) storedValue = [picked.label];
-      }
+      let storedValue = skipped
+        ? null
+        : normalizeCompetitiveAnswerForServer(value, question, set.questions);
       record({
         questionId: question.id,
         value: storedValue,

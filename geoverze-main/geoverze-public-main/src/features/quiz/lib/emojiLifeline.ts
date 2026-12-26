@@ -24,6 +24,50 @@ export function shuffleChoices<T>(items: T[]): T[] {
   return copy;
 }
 
+function normaliseCompetitiveText(text: string) {
+  return normalise(text);
+}
+
+/**
+ * Map emoji-style answers (typed labels, lifeline ids) to canonical option ids for
+ * server grading on single/image questions.
+ */
+export function normalizeCompetitiveAnswerForServer(
+  value: string[] | null,
+  question: QuizQuestion,
+  pool?: readonly QuizQuestion[],
+): string[] | null {
+  if (!value?.length) return value;
+
+  if (question.type === "single" || question.type === "image") {
+    const picked = value[0]!;
+    if (question.options.some((o) => o.id === picked)) return value;
+
+    if (picked.startsWith("lifeline-")) {
+      const lifeline = lifelineOptionsForQuestion(question, pool ? [...pool] : undefined);
+      const choice = lifeline.find((o) => o.id === picked);
+      const label = choice?.label;
+      if (label) {
+        const canonical = question.options.find(
+          (o) => normaliseCompetitiveText(o.label) === normaliseCompetitiveText(label),
+        );
+        if (canonical) return [canonical.id];
+      }
+    }
+
+    const byLabel = question.options.find(
+      (o) => normaliseCompetitiveText(o.label) === normaliseCompetitiveText(picked),
+    );
+    if (byLabel) return [byLabel.id];
+  }
+
+  if (question.type === "typed") {
+    return normalizeTypedAnswerForServer(value, question, pool);
+  }
+
+  return value;
+}
+
 /** Map lifeline MC ids to typed labels before competitive submit RPCs grade on the server. */
 export function normalizeTypedAnswerForServer(
   value: string[] | null,

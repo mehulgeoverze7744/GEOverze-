@@ -209,7 +209,7 @@ export function MultiplayerMatchComplete({
                 <div>
                   <dt className={matchResultsTokens.muted}>Best streak</dt>
                   <dd className="mt-0.5 font-semibold tabular-nums text-[#111827]">
-                    {participant.best_streak ?? 0}
+                    {formatStatOrDash(participant.best_streak, resultsReady)}
                   </dd>
                 </div>
               </dl>

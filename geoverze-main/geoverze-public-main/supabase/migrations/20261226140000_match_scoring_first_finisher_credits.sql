@@ -94,6 +94,98 @@ $$;
 
 revoke all on function public.grade_typed_lifeline_pick(text[], text, jsonb) from public, anon;
 
+create or replace function public.grade_lifeline_mc_pick(
+  p_correct_option_id text,
+  p_picked            text,
+  p_options           jsonb
+)
+returns boolean
+language plpgsql
+immutable
+set search_path = public
+as $$
+declare
+  v_label text;
+  v_opt   jsonb;
+begin
+  if p_picked is null or btrim(p_picked) = '' or p_correct_option_id is null then
+    return false;
+  end if;
+  if p_picked = p_correct_option_id then
+    return true;
+  end if;
+  if p_options is null or jsonb_typeof(p_options) <> 'array' then
+    return false;
+  end if;
+
+  v_label := null;
+  for v_opt in select value from jsonb_array_elements(p_options) loop
+    if v_opt->>'id' = p_picked then
+      v_label := v_opt->>'label';
+      exit;
+    end if;
+  end loop;
+
+  if v_label is null then
+    return false;
+  end if;
+
+  for v_opt in select value from jsonb_array_elements(p_options) loop
+    if (v_opt->>'id') = p_correct_option_id
+       and public.normalize_typed_answer(v_opt->>'label')
+           = public.normalize_typed_answer(v_label) then
+      return true;
+    end if;
+  end loop;
+
+  return false;
+end;
+$$;
+
+revoke all on function public.grade_lifeline_mc_pick(text, text, jsonb) from public, anon;
+
+create or replace function public.grade_single_image_text_pick(
+  p_options     jsonb,
+  p_answer_id   text,
+  p_picked      text
+)
+returns boolean
+language plpgsql
+immutable
+set search_path = public
+as $$
+declare
+  v_norm  text;
+  v_opt   jsonb;
+begin
+  if p_picked is null or btrim(p_picked) = '' or p_answer_id is null then
+    return false;
+  end if;
+  if p_picked = p_answer_id then
+    return true;
+  end if;
+  if p_options is null or jsonb_typeof(p_options) <> 'array' then
+    return false;
+  end if;
+
+  v_norm := public.normalize_typed_answer(p_picked);
+  if v_norm = '' then
+    return false;
+  end if;
+
+  for v_opt in select value from jsonb_array_elements(p_options) loop
+    if (v_opt->>'id') = p_answer_id
+       and public.normalize_typed_answer(v_opt->>'label') = v_norm then
+      return true;
+    end if;
+  end loop;
+
+  return false;
+end;
+$$;
+
+revoke all on function public.grade_single_image_text_pick(jsonb, text, text) from public, anon;
+
 drop function if exists public.grade_quiz_submission(text, jsonb, integer, boolean);
 
 create or replace function public.grade_quiz_submission(
@@ -182,7 +274,7 @@ begin
   end if;
 
   for v_question in
-    select qq.id, qq.type, qq.answer_id, qq.answer_ids, qq.answer_bool, qq.accepted
+    select qq.id, qq.type, qq.answer_id, qq.answer_ids, qq.answer_bool, qq.accepted, qq.options
     from public.quiz_questions qq
     where qq.quiz_id = _quiz_id
       and qq.type in ('single', 'multiple', 'boolean', 'typed', 'image', 'map')
@@ -208,7 +300,18 @@ begin
     );
 
     if not v_is_correct
-       and v_question.type = 'typed'
+       and v_question.type in ('single', 'image')
+       and v_sub_value is not null
+       and not (case when not v_has_answer then true else v_sub_skipped end) then
+      v_is_correct := public.grade_single_image_text_pick(
+        v_question.options,
+        v_question.answer_id,
+        v_sub_value->>0
+      );
+    end if;
+
+    if not v_is_correct
+       and v_question.type in ('single', 'image', 'typed')
        and _attempt_id is not null
        and _grading_user_id is not null
        and v_sub_value is not null then
@@ -220,11 +323,19 @@ begin
         and qla.question_id = v_question.id;
 
       if found then
-        v_is_correct := public.grade_typed_lifeline_pick(
-          v_question.accepted,
-          v_sub_value->>0,
-          v_lifeline_opts
-        );
+        if v_question.type = 'typed' then
+          v_is_correct := public.grade_typed_lifeline_pick(
+            v_question.accepted,
+            v_sub_value->>0,
+            v_lifeline_opts
+          );
+        else
+          v_is_correct := public.grade_lifeline_mc_pick(
+            v_question.answer_id,
+            v_sub_value->>0,
+            v_lifeline_opts
+          );
+        end if;
       end if;
     end if;
 
