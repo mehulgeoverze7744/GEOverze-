@@ -33,7 +33,7 @@ export const whyCarouselCards: HomeFeature[] = [
     to: "/glibrary",
   },
   {
-    title: "GStore",
+    title: "Gstore",
     description: "Explore GVRZE merchandise, collections and rewards.",
     imageSrc: "/assets/home/pages/gstore-streetwear.jpg",
     imageAlt: "Folded GVRZE ECLIPSE, BLOOM, TERRA and ORBIT t-shirts in a studio",
@@ -100,7 +100,7 @@ export const ecosystem: HomeFeature[] = [
     to: "/glibrary",
   },
   {
-    title: "GStore",
+    title: "Gstore",
     description: "Discover GVRZE merchandise, apparel and exclusive collections.",
     imageSrc: "/assets/home/ecosystem/visual-gstore.jpg",
     imageAlt: "Black GVRZE t-shirt and hoodies with geographical artwork in a dark studio",

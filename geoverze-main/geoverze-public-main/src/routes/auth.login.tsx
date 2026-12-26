@@ -1,26 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { LoginPage } from "@/features/auth/pages/LoginPage";
+import { buildPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/auth/login")({
   validateSearch: (search: Record<string, unknown>) => ({
     redirect: typeof search["redirect"] === "string" ? search["redirect"] : undefined,
   }),
-  head: () => ({
-    meta: [
-      { title: "Sign In — GVRZE" },
-      {
-        name: "description",
-        content: "Sign in to GVRZE to continue your progress across the geography universe.",
-      },
-      { property: "og:title", content: "Sign In — GVRZE" },
-      { property: "og:description", content: "Sign in to GVRZE to continue your progress." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://gvrze.com/auth/login" },
-    ],
-    links: [{ rel: "canonical", href: "https://gvrze.com/auth/login" }],
-  }),
+  head: () =>
+    buildPageHead({
+      title: "Sign In — GVRZE",
+      description: "Sign in to GVRZE to continue your progress across the geography universe.",
+      pathname: "/auth/login",
+      robots: "noindex, nofollow",
+    }),
   component: LoginRoute,
 });
 

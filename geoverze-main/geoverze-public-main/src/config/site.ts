@@ -41,9 +41,9 @@ export const mainNav: NavItem[] = [
   { label: "Home", to: "/" },
   { label: "Gaming", to: "/gaming" },
   { label: "Gstore", to: "/gstore" },
-  { label: "Community", to: "/community" },
   { label: "Glibrary", to: "/glibrary" },
   { label: "Pricing", to: "/pricing" },
+  { label: "Community", to: "/community" },
 ];
 
 export const footerNav: { title: string; items: NavItem[] }[] = [
@@ -51,10 +51,11 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     title: "Quicklinks",
     items: [
       { label: "Gaming", to: "/gaming" },
-      { label: "Glibrary", to: "/glibrary" },
       { label: "Gstore", to: "/gstore" },
-      { label: "Community", to: "/community" },
+      { label: "Glibrary", to: "/glibrary" },
       { label: "Pricing", to: "/pricing" },
+      { label: "Create Account", to: "/auth/signup" },
+      { label: "Community", to: "/community" },
       { label: "Leaderboard", to: "/leaderboard", comingSoon: true },
     ],
   },

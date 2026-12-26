@@ -21,6 +21,7 @@ Disallow: /billing
 Disallow: /bookmarks
 Disallow: /notifications
 Disallow: /auth/
+Allow: /auth/signup
 Disallow: /gstore/checkout
 Disallow: /gstore/cart
 Disallow: /gstore/account

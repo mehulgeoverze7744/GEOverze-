@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { PageShell } from "@/components/layout/PageShell";
+import { Breadcrumb } from "@/components/shared";
 import {
   AuthCheckbox,
   AuthDivider,
@@ -115,7 +116,7 @@ export function SignupPage() {
     <PageShell className="pb-0">
       <AuthLayout
         width="wide"
-        eyebrow="Create your account"
+        eyebrow="Create Account"
         title="Join GVRZE"
         description="Know Earth. Think Global. Build your explorer profile in under a minute."
         footer={
@@ -127,6 +128,10 @@ export function SignupPage() {
           </p>
         }
       >
+        <Breadcrumb
+          items={[{ label: "Home", to: "/" }, { label: "Create Account" }]}
+          className="mb-6"
+        />
         <form className="space-y-6" onSubmit={onSubmit} noValidate>
           {error ? <ValidationMessage>{error}</ValidationMessage> : null}
 

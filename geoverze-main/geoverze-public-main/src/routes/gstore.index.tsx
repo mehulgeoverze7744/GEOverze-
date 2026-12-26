@@ -3,19 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { gstoreAbsoluteUrl } from "@/features/store/lib/gstoreStorefrontPath";
 import { GvrzeStorefront } from "@/features/store/storefront/GvrzeStorefront";
 import { SF_FONTS_HREF, SF_HERO_PICTURE } from "@/features/store/storefront/storefront-assets";
-import { buildPageHead } from "@/lib/seo";
-
-const pageSeo = buildPageHead({
-  title: "GVRZE Store — Premium Streetwear & Merch | Gstore",
-  description:
-    "Shop the GVRZE store for premium streetwear, tees and merch. GVRZE streetwear blends geography culture with limited drops and member rewards on gvrze.com.",
-  pathname: "/gstore",
-  ogDescription:
-    "GVRZE streetwear and merch — browse the official Gstore at gvrze.com.",
-});
+import { buildSectionPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/gstore/")({
-  head: () => ({
+  head: () => {
+    const pageSeo = buildSectionPageHead("gstore");
+    return {
     meta: pageSeo.meta,
     // Storefront typography (Montserrat + Inter) loads only with this route.
     links: [
@@ -34,6 +27,7 @@ export const Route = createFileRoute("/gstore/")({
       ...pageSeo.links,
     ],
     scripts: [
+      ...(pageSeo.scripts ?? []),
       {
         type: "application/ld+json",
         children: JSON.stringify({
@@ -49,6 +43,7 @@ export const Route = createFileRoute("/gstore/")({
         }),
       },
     ],
-  }),
+  };
+  },
   component: GvrzeStorefront,
 });

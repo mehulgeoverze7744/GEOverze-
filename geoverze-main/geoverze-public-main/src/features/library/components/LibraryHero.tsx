@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Library } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { SectionContainer } from "@/components/shared";
+import { Breadcrumb, SectionContainer } from "@/components/shared";
 
 import { LibrarySegmentNav } from "./LibrarySegmentNav";
 import "../styles/library-fashion.css";
@@ -22,6 +22,10 @@ export function LibraryHero({ bookmarkCount }: LibraryHeroProps) {
       <div className="geolibrary-hero__overlay" aria-hidden />
 
       <SectionContainer className="relative z-10 flex min-h-[inherit] flex-col justify-start pb-16 pt-10 sm:pb-20 sm:pt-12">
+        <Breadcrumb
+          items={[{ label: "Home", to: "/" }, { label: "Glibrary" }]}
+          className="mb-4 text-white/70 [&_a]:text-white/60 [&_a:hover]:text-white [&_span.text-bronze]:text-white"
+        />
         <LibrarySegmentNav active="geography" tone="on-light" />
         <p className="geolibrary-hero__eyebrow mt-8">Glibrary</p>
 

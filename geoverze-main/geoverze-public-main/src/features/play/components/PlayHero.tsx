@@ -1,6 +1,6 @@
 import { Shuffle } from "lucide-react";
 
-import { AnimatedCounter, GeoButton, SectionContainer } from "@/components/shared";
+import { AnimatedCounter, Breadcrumb, GeoButton, SectionContainer } from "@/components/shared";
 import { useStreakStats } from "@/features/progression/hooks/useStreakStats";
 import { useAccountPlayer } from "@/lib/account/useAccountData";
 import { GameCard } from "./GameCard";
@@ -24,6 +24,10 @@ export function PlayHero({ onRandom }: { onRandom: () => void }) {
   return (
     <section className="pt-10 pb-[var(--space-section-sm)]">
       <SectionContainer size="wide">
+        <Breadcrumb
+          items={[{ label: "Home", to: "/" }, { label: "Gaming" }]}
+          className="mb-4"
+        />
         <p className="eyebrow">Quiz hub</p>
         <h1 className="mt-3 font-black leading-[1] tracking-tight text-foreground text-[clamp(2.4rem,6vw,4.2rem)]">
           Let&apos;s <span className="text-gradient-bronze">Play</span>

@@ -36,6 +36,50 @@ export function jsonLdScript(data: Record<string, unknown>) {
   };
 }
 
+function sectionAbsoluteUrl(pathname: string): string {
+  const path = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  if (path === "/") return `${SITE_ORIGIN}/`;
+  return `${SITE_ORIGIN}${path.replace(/\/+$/, "") || "/"}`;
+}
+
+export type BreadcrumbJsonLdItem = {
+  name: string;
+  pathname: string;
+};
+
+export function breadcrumbJsonLd(items: BreadcrumbJsonLdItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: sectionAbsoluteUrl(item.pathname),
+    })),
+  };
+}
+
+export function webPageJsonLd(input: {
+  name: string;
+  description: string;
+  pathname: string;
+}) {
+  const url = sectionAbsoluteUrl(input.pathname);
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: input.name,
+    description: input.description,
+    url,
+    isPartOf: {
+      "@type": "WebSite",
+      name: site.name,
+      url: `${SITE_ORIGIN}/`,
+    },
+  };
+}
+
 export type ProductJsonLdInput = {
   name: string;
   url: string;

@@ -228,7 +228,7 @@ export function Navbar() {
           </GeoDropdown>
           {signedIn ? null : (
             <GeoButton asChild variant="primary" size="sm">
-              <Link to="/auth/signup">Get Started</Link>
+              <Link to="/auth/signup">Create Account</Link>
             </GeoButton>
           )}
         </div>
@@ -294,7 +294,7 @@ export function Navbar() {
                 <Link to="/auth/login">Sign in</Link>
               </GeoButton>
               <GeoButton asChild variant="primary" size="lg" className="w-full">
-                <Link to="/auth/signup">Get Started</Link>
+                <Link to="/auth/signup">Create Account</Link>
               </GeoButton>
             </>
           )}
