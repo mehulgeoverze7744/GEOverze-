@@ -1324,11 +1324,27 @@ body:has(#ggaming-page) footer .mt-16.border-t {
 
   #ggaming-page .play-lobby-room .play-lobby-header,
   #ggaming-page .play-lobby-room .play-lobby-header__copy,
+  #ggaming-page .play-lobby-room .play-lobby-header__code,
   #ggaming-page .play-lobby-room .play-lobby-layout,
   #ggaming-page .play-lobby-room .play-lobby-roster,
   #ggaming-page .play-lobby-room .game-surface {
     min-width: 0;
     width: 100%;
+    max-width: 100%;
+  }
+
+  #ggaming-page .play-lobby-room .play-lobby-room-code {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  #ggaming-page .gvrze-credit-ledger {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #ggaming-page .gvrze-credit-ledger > li {
+    min-width: 0;
     max-width: 100%;
   }
 

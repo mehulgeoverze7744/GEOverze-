@@ -124,7 +124,7 @@ export function CreditHistoryPage() {
         </AnimatedSection>
 
         <AnimatedSection className="mt-7">
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <div className="flex flex-wrap gap-2">
             {CREDIT_HISTORY_FILTERS.map((item) => (
               <button
                 key={item}
@@ -178,7 +178,7 @@ export function CreditHistoryPage() {
               />
             </GameCard>
           ) : (
-            <ul className="grid gap-3">
+            <ul className="gvrze-credit-ledger grid min-w-0 gap-3">
               {filtered.map((entry) => (
                 <CreditHistoryCard key={entry.id} entry={entry} />
               ))}

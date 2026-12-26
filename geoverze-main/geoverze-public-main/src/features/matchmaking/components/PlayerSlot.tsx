@@ -19,8 +19,8 @@ export function PlayerSlot({
   className?: string;
 }) {
   return (
-    <div className={cn("game-surface overflow-hidden rounded-2xl", className)}>
-      <div className="relative">
+    <div className={cn("game-surface min-w-0 max-w-full overflow-hidden rounded-2xl", className)}>
+      <div className="relative min-w-0">
         {player.avatarId !== undefined || player.avatarUrl !== undefined ? (
           <RoomPlayerAvatar
             variant="banner"
@@ -35,8 +35,8 @@ export function PlayerSlot({
           {player.you ? <MetaChip tone="bronze">You</MetaChip> : null}
           {player.rankTitle === "Host" ? <MetaChip tone="bronze">Host</MetaChip> : null}
         </div>
-        <span className="absolute right-3 top-3">
-          <MetaChip>
+        <span className="absolute right-3 top-3 max-w-[calc(100%-5.5rem)]">
+          <MetaChip className="max-w-full truncate">
             <Crown className="h-3 w-3 text-bronze" strokeWidth={2.2} aria-hidden />
             {MEMBERSHIP_LABEL[player.membership]}
           </MetaChip>

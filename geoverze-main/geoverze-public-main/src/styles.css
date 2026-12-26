@@ -2,6 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "./styles/gvrze-light-system.css";
+@import "./styles/responsive-layout.css";
 
 @custom-variant dark (&:is(.dark *));
 

@@ -83,8 +83,8 @@ function ShellFrame({ children }: { children: ReactNode }) {
           theme={theme}
           onToggleTheme={toggleTheme}
         />
-        <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1600px] space-y-5 p-4 lg:p-6">{children}</div>
+        <main className="min-w-0 flex-1 overflow-x-clip overflow-y-auto">
+          <div className="mx-auto w-full min-w-0 max-w-[1600px] space-y-5 p-4 lg:p-6">{children}</div>
         </main>
       </div>
 

@@ -141,9 +141,9 @@ export function MultiplayerLobbyScreen({
     <PageShell>
       <SectionContainer
         size="wide"
-        className="pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]"
+        className="play-lobby-room pt-[var(--space-section-sm)] pb-[var(--space-section-sm)]"
       >
-        <AnimatedSection>
+        <AnimatedSection className="min-w-0">
           <Link
             to="/ggaming/multiplayer"
             className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-bronze hover:text-bronze-glow"
@@ -151,10 +151,10 @@ export function MultiplayerLobbyScreen({
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden />
             Multiplayer hub
           </Link>
-          <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
-            <div>
+          <div className="play-lobby-header mt-5 flex min-w-0 flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+            <div className="play-lobby-header__copy min-w-0 flex-1">
               <MetaChip tone="bronze">Private multiplayer lobby</MetaChip>
-              <h1 className="mt-4 text-[clamp(1.8rem,4vw,2.7rem)] font-semibold tracking-tight text-foreground">
+              <h1 className="mt-4 break-words text-[clamp(1.8rem,4vw,2.7rem)] font-semibold leading-[1.08] tracking-tight text-foreground">
                 Room {state.room.room_code}
               </h1>
               <p className="mt-3 max-w-xl text-[0.9rem] leading-relaxed text-foreground/60">
@@ -162,11 +162,11 @@ export function MultiplayerLobbyScreen({
                 {minPlayers} players must be ready before the host can start.
               </p>
             </div>
-            <div className="game-surface rounded-2xl px-5 py-4 text-center">
+            <div className="play-lobby-header__code game-surface w-full min-w-0 shrink-0 rounded-2xl px-5 py-4 text-center sm:w-auto">
               <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-foreground/50">
                 Room code
               </p>
-              <p className="mt-2 text-[1.5rem] font-semibold tracking-[0.28em] text-foreground">
+              <p className="play-lobby-room-code mt-2 text-[clamp(1.15rem,5vw,1.5rem)] font-semibold tracking-[0.12em] text-foreground sm:tracking-[0.28em]">
                 {state.room.room_code}
               </p>
               <GeoButton variant="ghost" size="sm" className="mt-3" onClick={() => void copyCode()}>
@@ -177,13 +177,13 @@ export function MultiplayerLobbyScreen({
           </div>
         </AnimatedSection>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-          <AnimatedSection>
+        <div className="play-lobby-layout mt-10 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          <AnimatedSection className="min-w-0">
             <h2 className="flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-foreground/50">
               <Users className="h-3.5 w-3.5" aria-hidden />
               Players ({seats.length}/{state.room.max_players})
             </h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="play-lobby-roster mt-4 grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {seats.map((player) => (
                 <PlayerSlot
                   key={player.id}
@@ -223,8 +223,8 @@ export function MultiplayerLobbyScreen({
             </section>
           </AnimatedSection>
 
-          <AnimatedSection>
-            <div className="game-surface overflow-hidden rounded-2xl">
+          <AnimatedSection className="min-w-0">
+            <div className="game-surface min-w-0 overflow-hidden rounded-2xl">
               <SessionHero
                 art={set.art}
                 thumbnail={thumbnailForQuizSession(set.id)}

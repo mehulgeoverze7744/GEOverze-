@@ -292,3 +292,17 @@
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* --- responsive admin shell ------------------------------------------------ */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+@media (max-width: 767px) {
+  :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-size: max(16px, 1rem);
+  }
+}

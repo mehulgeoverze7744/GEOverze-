@@ -12,11 +12,11 @@ export function SectionContainer({
   return (
     <div
       className={cn(
-        "mx-auto w-full px-6 md:px-10",
+        "mx-auto w-full min-w-0 max-w-full px-4 sm:px-6 md:px-10",
         size === "narrow" && "max-w-3xl",
         size === "default" && "max-w-6xl",
         size === "wide" && "max-w-7xl",
-        size === "dashboard" && "max-w-[min(94vw,1500px)]",
+        size === "dashboard" && "max-w-[min(100%,1500px)]",
         className,
       )}
       {...props}

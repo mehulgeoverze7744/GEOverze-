@@ -1,0 +1,35 @@
+/*
+ * Platform-wide responsive layout safeguards.
+ * Prefer fixing overflowing elements directly; these rules keep the document
+ * canvas and main shell within the visual viewport on phones and tablets.
+ */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.gvrze-site-layout {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.gvrze-site-main {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* iOS Safari: 16px+ controls avoid focus zoom without blocking user scaling */
+@media (max-width: 767px) {
+  .gvrze-site-main :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-size: max(16px, 1rem);
+  }
+}
+
+.break-anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
