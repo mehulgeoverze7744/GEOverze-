@@ -78,7 +78,7 @@ export function ImposterCreateScreen() {
               <Settings className="h-4 w-4 text-[#2563EB]" strokeWidth={1.9} aria-hidden />
               Max players
             </h2>
-            <p className={`mt-1.5 text-[0.78rem] ${geosus.muted}`}>Minimum 3 · Maximum 16</p>
+            <p className={`mt-1.5 text-[0.78rem] ${geosus.muted}`}>Minimum 2 · Maximum 16</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {IMP_CAPACITY_OPTIONS.map((n) => (
                 <GeoButton

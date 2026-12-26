@@ -13,6 +13,7 @@ import { selectUser, useAuthStore } from "@/stores/authStore";
 import { useGameExit } from "@/features/play/exit";
 import { leaveDrawRoom } from "../data/drawRoomApi";
 import type { DrawRoomState } from "../types";
+import { PARTY_GAME_MIN_PLAYERS } from "@/features/play/lib/partyGameMinPlayers";
 import { cn } from "@/lib/utils";
 
 type DrawGuessLobbyScreenProps = {
@@ -105,6 +106,8 @@ export function DrawGuessLobbyScreen({
   }
 
   const { room, participants } = state;
+  const playersNeeded = Math.max(0, PARTY_GAME_MIN_PLAYERS - participants.length);
+  const canHostStart = allReady && playersNeeded === 0;
 
   const settingsSummary = [
     `${room.rounds} ${room.rounds === 1 ? "round" : "rounds"}`,
@@ -225,15 +228,17 @@ export function DrawGuessLobbyScreen({
           </div>
 
           <div className="mt-6 rounded-2xl border border-bronze/20 bg-bronze/5 px-5 py-4 text-[0.82rem] leading-relaxed text-foreground/60">
-            {allReady
-              ? isHost
-                ? "Everyone is ready. Start the game when you are set!"
-                : "Everyone is ready. Waiting for the host to start."
-              : "Mark yourself ready once everyone has joined. The host can start once all players are ready."}
+            {playersNeeded > 0
+              ? `Share the room code — you need ${playersNeeded} more player${playersNeeded === 1 ? "" : "s"} to start (minimum ${PARTY_GAME_MIN_PLAYERS}).`
+              : allReady
+                ? isHost
+                  ? "Everyone is ready. Start the game when you are set!"
+                  : "Everyone is ready. Waiting for the host to start."
+                : "Mark yourself ready once everyone has joined. The host can start once all players are ready."}
           </div>
 
           <div className="mt-5 flex flex-wrap gap-3">
-            {you && allReady && isHost ? (
+            {you && canHostStart && isHost ? (
               <GeoButton
                 variant="solid"
                 size="lg"

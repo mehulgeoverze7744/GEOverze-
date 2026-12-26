@@ -10,6 +10,7 @@ import { ParticipantAvatar } from "@/features/matchmaking/components/RoomPlayerA
 import { SessionHero } from "@/features/play/components/SessionHero";
 import { thumbnailForGameType } from "@/features/play/data/sessionArtwork";
 import { selectUser, useAuthStore } from "@/stores/authStore";
+import { PARTY_GAME_MIN_PLAYERS } from "@/features/play/lib/partyGameMinPlayers";
 import type { ImpRoomState } from "../types";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -54,7 +55,7 @@ export function ImposterLobbyScreen({
     [state?.participants],
   );
   const notReady = useMemo(() => eligible.filter((p) => !p.is_ready), [eligible]);
-  const playersNeeded = Math.max(0, 3 - eligible.length);
+  const playersNeeded = Math.max(0, PARTY_GAME_MIN_PLAYERS - eligible.length);
   const canStart = isHost && playersNeeded === 0 && notReady.length === 0;
 
   const copyCode = () => {
@@ -262,7 +263,7 @@ export function ImposterLobbyScreen({
         {isHost && !canStart ? (
           <p className="mt-3 text-center text-[0.75rem] text-foreground/40">
             {playersNeeded > 0
-              ? `Need at least 3 players (${playersNeeded} more)`
+              ? `Need at least ${PARTY_GAME_MIN_PLAYERS} players (${playersNeeded} more)`
               : notReady.length === 1
                 ? `Waiting for ${notReady[0]?.display_name ?? "a player"} to ready up`
                 : `Waiting for ${notReady.map((p) => p.display_name).join(", ")} to ready up`}

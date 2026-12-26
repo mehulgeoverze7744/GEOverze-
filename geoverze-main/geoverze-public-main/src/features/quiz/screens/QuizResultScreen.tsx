@@ -70,7 +70,7 @@ export function QuizResultScreen() {
   const attemptId = useQuizStore((s) => s.attemptId);
   const quizId = useQuizStore((s) => s.quizId);
   const user = useAuthStore((s) => s.user);
-  const { set, loading: setLoading } = useQuizSet(quiz);
+  const { set, loading: setLoading } = useQuizSet(quiz, { allowSuspended: true });
 
   const liveForThisQuiz =
     Object.keys(answers).length > 0 &&

@@ -12,6 +12,10 @@ import { supabase } from "@/lib/supabase/client";
 import type { Tables } from "@/lib/supabase/database.types";
 import { sanitizeQuestionForPlay } from "../lib/quizAnswerLeakage";
 import {
+  isQuizPlaySuspended,
+  quizPlayUnavailableMessage,
+} from "../lib/quizPlaySuspension";
+import {
   type Choice,
   type MapRegion,
   type QuestionMedia,
@@ -136,7 +140,12 @@ function mapQuizSet(quiz: QuizRow, questions: QuestionRow[]): QuizSet {
  * error.  The caller (useQuizSet) catches this and surfaces an error state
  * to the UI.
  */
-export async function fetchQuizSet(id: string): Promise<QuizSet> {
+export type FetchQuizSetOptions = {
+  /** When true, loads content for results/history even if play is suspended. */
+  allowSuspended?: boolean;
+};
+
+export async function fetchQuizSet(id: string, options?: FetchQuizSetOptions): Promise<QuizSet> {
   const { data: quiz, error: quizError } = await supabase
     .from("quizzes")
     .select("*")
@@ -147,6 +156,22 @@ export async function fetchQuizSet(id: string): Promise<QuizSet> {
     throw new Error(
       `Quiz "${id}" could not be loaded: ${quizError?.message ?? "not found"}`,
     );
+  }
+
+  if (!quiz.is_published) {
+    throw new Error(quizPlayUnavailableMessage());
+  }
+
+  if (
+    !options?.allowSuspended &&
+    (quiz.play_enabled === false ||
+      isQuizPlaySuspended({
+        id: quiz.id,
+        title: quiz.title,
+        difficulty: quiz.difficulty,
+      }))
+  ) {
+    throw new Error(quizPlayUnavailableMessage());
   }
 
   const { data: questions, error: questionsError } = await supabase

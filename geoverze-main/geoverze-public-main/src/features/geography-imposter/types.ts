@@ -175,6 +175,6 @@ export const IMP_DIFFICULTIES: { value: ImpDifficulty; label: string }[] = [
   { value: "hard", label: "Hard" },
 ];
 
-export const IMP_CAPACITY_OPTIONS = [3, 4, 5, 6, 7, 8, 10, 12, 16] as const;
+export const IMP_CAPACITY_OPTIONS = [2, 3, 4, 5, 6, 7, 8, 10, 12, 16] as const;
 export type ImpCapacity = (typeof IMP_CAPACITY_OPTIONS)[number];
 export const DEFAULT_IMP_CAPACITY: ImpCapacity = 6;

@@ -3733,6 +3733,8 @@ export type Database = {
           language: string
           min_access_tier: string | null
           minutes: number
+          play_enabled: boolean
+          play_suspended_reason: string | null
           reward_credits: number
           title: string
           updated_at: string
@@ -3750,6 +3752,8 @@ export type Database = {
           language?: string
           min_access_tier?: string | null
           minutes?: number
+          play_enabled?: boolean
+          play_suspended_reason?: string | null
           reward_credits?: number
           title: string
           updated_at?: string
@@ -3766,6 +3770,8 @@ export type Database = {
           language?: string
           min_access_tier?: string | null
           minutes?: number
+          play_enabled?: boolean
+          play_suspended_reason?: string | null
           reward_credits?: number
           title?: string
           updated_at?: string
@@ -6194,6 +6200,18 @@ export type Database = {
         | "maps_physical"
         | "space_astronomy"
         | "planets_universe"
+        | "everyday_objects"
+        | "food_drinks"
+        | "animals_nature"
+        | "entertainment_pop"
+        | "lifestyle_activities"
+        | "professions_people"
+        | "technology_gaming"
+        | "funny_concepts"
+        | "sports_games"
+        | "transport_vehicles"
+        | "science_inventions"
+        | "history_culture"
       imp_chat_kind: "text" | "emoji" | "sticker" | "reply"
       imp_difficulty: "easy" | "medium" | "hard"
       imp_game_phase: "clue" | "discussion" | "voting" | "finalizing" | "reveal"
@@ -6211,6 +6229,18 @@ export type Database = {
         | "maps_physical"
         | "space_astronomy"
         | "planets_universe"
+        | "everyday_objects"
+        | "food_drinks"
+        | "animals_nature"
+        | "entertainment_pop"
+        | "lifestyle_activities"
+        | "professions_people"
+        | "technology_gaming"
+        | "funny_concepts"
+        | "sports_games"
+        | "transport_vehicles"
+        | "science_inventions"
+        | "history_culture"
       library_block_kind:
         | "heading"
         | "paragraph"
@@ -6398,6 +6428,18 @@ export const Constants = {
         "maps_physical",
         "space_astronomy",
         "planets_universe",
+        "everyday_objects",
+        "food_drinks",
+        "animals_nature",
+        "entertainment_pop",
+        "lifestyle_activities",
+        "professions_people",
+        "technology_gaming",
+        "funny_concepts",
+        "sports_games",
+        "transport_vehicles",
+        "science_inventions",
+        "history_culture",
       ],
       imp_chat_kind: ["text", "emoji", "sticker", "reply"],
       imp_difficulty: ["easy", "medium", "hard"],
@@ -6417,6 +6459,18 @@ export const Constants = {
         "maps_physical",
         "space_astronomy",
         "planets_universe",
+        "everyday_objects",
+        "food_drinks",
+        "animals_nature",
+        "entertainment_pop",
+        "lifestyle_activities",
+        "professions_people",
+        "technology_gaming",
+        "funny_concepts",
+        "sports_games",
+        "transport_vehicles",
+        "science_inventions",
+        "history_culture",
       ],
       library_block_kind: [
         "heading",

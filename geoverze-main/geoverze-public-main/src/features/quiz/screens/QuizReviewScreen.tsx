@@ -48,7 +48,7 @@ export function QuizReviewScreen() {
   const quizId = useQuizStore((s) => s.quizId);
   const hydrate = useQuizStore((s) => s.hydrate);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
-  const { set, loading, error } = useQuizSet(quiz);
+  const { set, loading, error } = useQuizSet(quiz, { allowSuspended: true });
 
   useEffect(() => {
     if (Object.keys(answers).length > 0 && (!quiz || quizId === quiz)) return;

@@ -5,6 +5,8 @@
  */
 import { supabase } from "@/lib/supabase/client";
 
+import { filterPlayablePublishedQuizzes } from "@/features/quiz/lib/quizPlaySuspension";
+
 import {
   mapPublishedQuizRows,
   type PublishedQuizRow,
@@ -22,11 +24,13 @@ export async function fetchPublishedQuizzes(): Promise<Quiz[]> {
     .from("quizzes")
     .select("*, quiz_questions(id)")
     .eq("is_published", true)
+    .eq("play_enabled", true)
     .order("updated_at", { ascending: false });
 
   if (error) {
     throw new Error(`Failed to load published quizzes: ${error.message}`);
   }
 
-  return mapPublishedQuizRows((data ?? []) as PublishedQuizRow[]);
+  const rows = mapPublishedQuizRows((data ?? []) as PublishedQuizRow[]);
+  return filterPlayablePublishedQuizzes(rows);
 }

@@ -52,7 +52,7 @@ export function PvpLobbyScreen({
 }: PvpLobbyScreenProps) {
   const { requestExit } = useGameExit();
   const user = useAuthStore(selectUser);
-  const { set, loading: setLoading } = useQuizSet(state?.room.quiz_id);
+  const { set, loading: setLoading } = useQuizSet(state?.room.quiz_id, { allowSuspended: true });
   const [copied, setCopied] = useState(false);
 
   const you = useMemo(

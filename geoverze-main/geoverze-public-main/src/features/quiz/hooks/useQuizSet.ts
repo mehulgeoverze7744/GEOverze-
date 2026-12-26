@@ -3,6 +3,10 @@ import { useEffect, useState } from "react";
 import { fetchQuizSet } from "../data/fetchQuizSet";
 import type { QuizSet } from "../data/types";
 
+export type UseQuizSetOptions = {
+  allowSuspended?: boolean;
+};
+
 export type UseQuizSetResult = {
   set: QuizSet | null;
   loading: boolean;
@@ -17,7 +21,10 @@ export type UseQuizSetResult = {
  * static in-memory resolver via fetchQuizSet() so the hook never
  * returns an empty quiz even when the database is unreachable.
  */
-export function useQuizSet(id: string | undefined): UseQuizSetResult {
+export function useQuizSet(
+  id: string | undefined,
+  options?: UseQuizSetOptions,
+): UseQuizSetResult {
   const [set, setSet] = useState<QuizSet | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +42,7 @@ export function useQuizSet(id: string | undefined): UseQuizSetResult {
     setLoading(true);
     setError(null);
 
-    fetchQuizSet(id)
+    fetchQuizSet(id, options)
       .then((result) => {
         if (cancelled) return;
         setSet(result);
@@ -51,7 +58,7 @@ export function useQuizSet(id: string | undefined): UseQuizSetResult {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, options?.allowSuspended]);
 
   return { set, loading, error };
 }

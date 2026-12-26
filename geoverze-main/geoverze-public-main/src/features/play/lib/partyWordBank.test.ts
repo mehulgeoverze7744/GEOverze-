@@ -31,13 +31,13 @@ describe("party word bank", () => {
     }
   });
 
-  it("includes everyday objects, food, animals, professions, and activities", () => {
+  it("includes varied non-geography prompts across active categories", () => {
     const drawWords = DRAW_PROMPTS.map((word) => word.word.toLowerCase());
-    for (const expected of ["smartphone", "pizza", "penguin", "chef", "camping", "detective"]) {
+    for (const expected of ["smartphone", "pizza", "penguin", "football", "bicycle", "detective"]) {
       assert.ok(drawWords.includes(expected), `draw missing ${expected}`);
     }
     const secrets = IMP_WORD_PAIRS.map((pair) => pair.actualWord);
-    for (const expected of ["SUNGLASSES", "PIZZA", "PENGUIN", "ROCKSTAR", "CAMPING", "CHEF"]) {
+    for (const expected of ["SUNGLASSES", "PIZZA", "PENGUIN", "ROCKSTAR", "FOOTBALL", "VIKING"]) {
       assert.ok(secrets.includes(expected), `imposter missing ${expected}`);
     }
   });

@@ -17,7 +17,7 @@ export function ReplayPage() {
 
   // useQuizSet must be called unconditionally (Rules of Hooks).
   // When match is undefined the hook receives undefined and returns loading=false, error set.
-  const { set, loading: setLoading } = useQuizSet(match?.quizId);
+  const { set, loading: setLoading } = useQuizSet(match?.quizId, { allowSuspended: true });
 
   useEffect(() => {
     if (match) setPlayedLabel(new Date(match.playedAt).toLocaleString());

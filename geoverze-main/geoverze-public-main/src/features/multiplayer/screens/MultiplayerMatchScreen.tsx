@@ -46,7 +46,7 @@ export function MultiplayerMatchScreen({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const user = useAuthStore(selectUser);
-  const { set, loading: setLoading } = useQuizSet(state?.room.quiz_id);
+  const { set, loading: setLoading } = useQuizSet(state?.room.quiz_id, { allowSuspended: true });
 
   const quizStatus = useQuizStore((s) => s.status);
   const answers = useQuizStore((s) => s.answers);

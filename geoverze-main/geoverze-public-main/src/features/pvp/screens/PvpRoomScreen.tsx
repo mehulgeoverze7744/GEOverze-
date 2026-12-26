@@ -19,7 +19,7 @@ export function PvpRoomScreen() {
   const navigate = useNavigate();
   const { syncStatus, ...roomState } = usePvpRoom(room);
   const roomStatus = roomState.state?.room.status;
-  const { set } = useQuizSet(roomState.state?.room.quiz_id);
+  const { set } = useQuizSet(roomState.state?.room.quiz_id, { allowSuspended: true });
   const resolvedCategory =
     parsePlayCategoryParam(category) ?? parsePlayCategoryParam(set?.categoryId);
 
