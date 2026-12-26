@@ -12,13 +12,13 @@
  * DB-backed cache rather than the source of truth.
  *
  * Phase 2C: hydrates progressionStore from `user_progression` so the player
- * snapshot shows real XP, level, credits, and streak data.
+ * snapshot shows real level, credits, and streak data.
  */
 import type { QueryClient } from "@tanstack/react-query";
 import type { Session, User } from "@supabase/supabase-js";
 
 import type { SkillLevelId } from "@/features/auth/data/onboarding";
-import { getLevelTitle, getXpProgress } from "@/features/progression/lib/progress";
+import { getLevelTitle } from "@/features/progression/lib/progress";
 import { calendarDateInZone, liveCurrentStreak } from "@/features/progression/lib/streakStats";
 import { decideAuthTransition } from "@/lib/supabase/authLifecycle";
 import { useAuthStore } from "@/stores/authStore";
@@ -78,14 +78,14 @@ let notificationRealtimeCleanup: (() => void) | null = null;
 
 /**
  * Best-effort progression hydration. Fetches user_progression and seeds
- * progressionStore so XP, level, credits and streaks show real values.
+ * progressionStore so level, credits and streaks show real values.
  * Never throws — auth must not break if this fails.
  */
 async function hydrateProgression(user: User) {
   const { data, error } = await supabase
     .from("user_progression")
     .select(
-      "xp, level, credits, total_quizzes, total_correct, total_answered, current_streak, longest_streak, last_played_date",
+      "level, credits, total_quizzes, total_correct, total_answered, current_streak, longest_streak, last_played_date",
     )
     .eq("user_id", user.id)
     .maybeSingle();
@@ -107,14 +107,9 @@ async function hydrateProgression(user: User) {
       ? Math.round((data.total_correct / data.total_answered) * 1000) / 10
       : 0;
 
-  const { xpIntoLevel, xpForLevel } = getXpProgress(data.xp, data.level);
-
   useProgressionStore.getState().setPlayer({
     level: data.level,
     levelTitle: getLevelTitle(data.level),
-    xp: data.xp,
-    xpIntoLevel,
-    xpForLevel,
     credits: data.credits,
     monthlyGoal: 100,
     currentStreak: liveCurrentStreak(

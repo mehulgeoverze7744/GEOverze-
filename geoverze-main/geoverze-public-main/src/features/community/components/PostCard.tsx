@@ -141,7 +141,7 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
           score={post.score}
           total={post.total}
           accuracy={post.accuracy}
-          xp={post.xp}
+          credits={post.credits}
           durationSeconds={post.durationSeconds}
         />
       ) : null}

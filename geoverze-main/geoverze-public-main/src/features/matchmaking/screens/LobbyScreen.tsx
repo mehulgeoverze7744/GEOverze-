@@ -237,7 +237,7 @@ export function LobbyScreen() {
                   {set.description}
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <MetaChip tone="bronze">+{set.rewards.xp} XP</MetaChip>
+                  <MetaChip tone="bronze">+{set.rewards.credits} credits</MetaChip>
                   <MetaChip tone="bronze">+{set.rewards.credits} credits</MetaChip>
                 </div>
                 <GeoButton variant="solid" size="lg" className="mt-6 w-full" onClick={launch}>

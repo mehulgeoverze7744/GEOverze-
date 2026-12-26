@@ -95,7 +95,7 @@ export function WeeklyChallenge({ onPlay }: { onPlay: () => void }) {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Gift className="h-3.5 w-3.5 text-bronze" strokeWidth={1.8} aria-hidden />
-              Reward: +600 XP, +12 credits
+              Reward: +12 credits
             </span>
             <Link
               to="/ggaming/weekly-challenges"

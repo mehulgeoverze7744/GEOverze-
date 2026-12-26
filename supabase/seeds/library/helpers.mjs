@@ -1,9 +1,9 @@
 export const CREATOR = "GEOverze Studio";
 
 export const REWARDS = {
-  Easy: { minutes: 6, xp: 240, credits: 60 },
-  Medium: { minutes: 7, xp: 320, credits: 80 },
-  Hard: { minutes: 9, xp: 400, credits: 100 },
+  Easy: { minutes: 6, credits: 60 },
+  Medium: { minutes: 7, credits: 80 },
+  Hard: { minutes: 9, credits: 100 },
 };
 
 export function slugify(title) {

@@ -45,10 +45,7 @@ const selectFields = [
   },
 ];
 
-const rangeFields = [
-  { min: "creditsMin" as const, max: "creditsMax" as const, label: "Credits" },
-  { min: "xpMin" as const, max: "xpMax" as const, label: "XP" },
-];
+const rangeFields = [{ min: "creditsMin" as const, max: "creditsMax" as const, label: "Credits" }];
 
 export function countActiveFilters(value: UserFilterState) {
   return Object.entries(value).filter(([key, v]) =>

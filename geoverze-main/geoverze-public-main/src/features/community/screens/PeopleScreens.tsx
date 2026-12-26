@@ -123,7 +123,7 @@ export function MemberProfileScreen({ handle }: { handle: string }) {
 
   const posts = POSTS.filter((p) => p.author === handle);
   const stats = [
-    { label: "Total XP", value: compactCount(member.xp) },
+    { label: "Credits", value: compactCount(member.credits) },
     { label: "Accuracy", value: `${member.accuracy}%` },
     { label: "Streak", value: `${member.streak}d` },
     { label: "Quizzes", value: compactCount(member.quizzes) },

@@ -22,7 +22,7 @@ export function DailyChallenge({ onPlay }: { onPlay: () => void }) {
               <Flame className="h-3 w-3" strokeWidth={2.4} /> Daily challenge
             </MetaChip>
             <MetaChip>
-              <Trophy className="h-3 w-3" strokeWidth={2.2} /> Double XP
+              <Trophy className="h-3 w-3" strokeWidth={2.2} /> Bonus credits
             </MetaChip>
           </div>
           <h2 className="mt-4 text-xl font-semibold tracking-tight text-foreground md:text-2xl">

@@ -23,7 +23,6 @@ export type MatchRecord = {
   playedAt: string;
   /** Seconds. */
   durationSec: number;
-  xp: number;
   credits: number;
 };
 
@@ -60,7 +59,6 @@ export const MATCHES: readonly MatchRecord[] = [
     outcome: "win",
     playedAt: ago(3),
     durationSec: 284,
-    xp: 320,
     credits: 4,
   },
   {
@@ -76,7 +74,6 @@ export const MATCHES: readonly MatchRecord[] = [
     outcome: "complete",
     playedAt: ago(9),
     durationSec: 412,
-    xp: 240,
     credits: 3,
   },
   {
@@ -92,7 +89,6 @@ export const MATCHES: readonly MatchRecord[] = [
     outcome: "loss",
     playedAt: ago(27),
     durationSec: 498,
-    xp: 120,
     credits: 1,
   },
   {
@@ -108,7 +104,6 @@ export const MATCHES: readonly MatchRecord[] = [
     outcome: "complete",
     playedAt: ago(31),
     durationSec: 143,
-    xp: 180,
     credits: 5,
   },
   {
@@ -124,7 +119,6 @@ export const MATCHES: readonly MatchRecord[] = [
     outcome: "win",
     playedAt: ago(52),
     durationSec: 626,
-    xp: 410,
     credits: 6,
   },
   {
@@ -140,7 +134,6 @@ export const MATCHES: readonly MatchRecord[] = [
     outcome: "complete",
     playedAt: ago(74),
     durationSec: 505,
-    xp: 0,
     credits: 0,
   },
   {
@@ -156,7 +149,6 @@ export const MATCHES: readonly MatchRecord[] = [
     outcome: "draw",
     playedAt: ago(96),
     durationSec: 361,
-    xp: 200,
     credits: 2,
   },
   {
@@ -172,7 +164,6 @@ export const MATCHES: readonly MatchRecord[] = [
     outcome: "complete",
     playedAt: ago(140),
     durationSec: 742,
-    xp: 520,
     credits: 8,
   },
   {
@@ -188,7 +179,6 @@ export const MATCHES: readonly MatchRecord[] = [
     outcome: "complete",
     playedAt: ago(168),
     durationSec: 455,
-    xp: 150,
     credits: 2,
   },
   {
@@ -204,7 +194,6 @@ export const MATCHES: readonly MatchRecord[] = [
     outcome: "win",
     playedAt: ago(210),
     durationSec: 322,
-    xp: 300,
     credits: 4,
   },
 ];
@@ -233,11 +222,10 @@ export function filterMatches(rows: readonly MatchRecord[], f: MatchFilterState)
 
 export function summariseMatches(rows: readonly MatchRecord[]) {
   const wins = rows.filter((r) => r.outcome === "win").length;
-  const xp = rows.reduce((n, r) => n + r.xp, 0);
   const credits = rows.reduce((n, r) => n + r.credits, 0);
   const accuracy =
     rows.length === 0 ? 0 : Math.round(rows.reduce((n, r) => n + r.accuracy, 0) / rows.length);
-  return { played: rows.length, wins, xp, credits, accuracy };
+  return { played: rows.length, wins, credits, accuracy };
 }
 
 export function formatMatchDate(iso: string) {

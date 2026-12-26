@@ -47,7 +47,6 @@ export type MultiplayerParticipant = {
   best_streak: number | null;
   duration_ms?: number | null;
   finish_rank: number | null;
-  xp_earned: number | null;
   credits_earned: number | null;
 };
 

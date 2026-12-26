@@ -609,7 +609,7 @@ body:has(header[data-surface="account"]):not(:has(div.bm)) footer span[aria-labe
   color: #17191d;
 }
 
-/* Progress / XP — restrained electric blue */
+/* Progress — restrained electric blue */
 #gvrze-account [class*="progress"] [class*="bg-bronze"],
 #gvrze-account .bg-gradient-to-r.from-bronze\/80 {
   background-image: linear-gradient(to right, #3d6d8f, #6ea3c7);

@@ -5,7 +5,6 @@ import { GUEST_HISTORY_REWARDS_SUMMARY, GUEST_PLAYER_SNAPSHOT } from "./guestDef
 
 test("guest player snapshot uses zero account statistics", () => {
   assert.equal(GUEST_PLAYER_SNAPSHOT.credits, 0);
-  assert.equal(GUEST_PLAYER_SNAPSHOT.xp, 0);
   assert.equal(GUEST_PLAYER_SNAPSHOT.totalQuizzes, 0);
   assert.equal(GUEST_PLAYER_SNAPSHOT.accuracy, 0);
   assert.equal(GUEST_PLAYER_SNAPSHOT.currentStreak, 0);

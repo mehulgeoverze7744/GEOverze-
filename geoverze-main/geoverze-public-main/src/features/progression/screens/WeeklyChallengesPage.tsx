@@ -35,8 +35,8 @@ export function WeeklyChallengesPage() {
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-relaxed text-foreground/60 md:text-base">
             {locked
-              ? "Weekly expeditions stay hidden until this module opens. Objective sets and bonus XP remain in place for launch."
-              : "Weekly objectives run Monday to Sunday and pay significantly more XP than dailies."}
+              ? "Weekly expeditions stay hidden until this module opens. Objective sets remain in place for launch."
+              : "Weekly objectives run Monday to Sunday and pay significantly more credits than dailies."}
           </p>
         </AnimatedSection>
         <div className="mt-8">

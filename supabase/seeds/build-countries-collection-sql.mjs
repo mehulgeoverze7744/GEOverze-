@@ -89,7 +89,7 @@ const quizValues = QUIZZES.map(
     ${sqlStr(quiz.title)},
     ${sqlStr(quiz.description)},
     'countries', ${sqlStr(CREATOR)}, ${sqlStr(quiz.art)},
-    ${sqlStr(quiz.difficulty)}, ${quiz.minutes}, 'English', ${quiz.xp}, ${quiz.credits}, true
+    ${sqlStr(quiz.difficulty)}, ${quiz.minutes}, 'English', ${quiz.credits}, true
   )`,
 ).join(",\n");
 
@@ -119,7 +119,7 @@ const sql = `-- ================================================================
 
 insert into public.quizzes (
   id, title, description, category_id, creator, art,
-  difficulty, minutes, language, reward_xp, reward_credits, is_published
+  difficulty, minutes, language, reward_credits, is_published
 )
 values
 ${quizValues}

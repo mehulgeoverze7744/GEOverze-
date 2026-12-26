@@ -13,7 +13,6 @@ type AttemptRow = {
   score: number;
   best_streak: number;
   duration_ms: number;
-  xp_earned: number;
   credits_earned: number;
 };
 
@@ -33,7 +32,6 @@ function toView(row: AttemptRow): OwnedQuizAttemptView {
       skipped: 0,
       accuracy,
       score: row.score,
-      xp: row.xp_earned,
       credits: row.credits_earned,
       streak: 0,
       bestStreak: row.best_streak,
@@ -41,9 +39,7 @@ function toView(row: AttemptRow): OwnedQuizAttemptView {
       rating: ratingFor(accuracy),
     },
     serverResult: {
-      xp_earned: row.xp_earned,
       credits_earned: row.credits_earned,
-      new_xp: 0,
       new_level: 0,
       level_up: false,
       new_streak: 0,
@@ -71,7 +67,7 @@ export async function fetchOwnedQuizAttempt(
   let query = supabase
     .from("quiz_attempts")
     .select(
-      "id, attempt_id, quiz_id, user_id, correct, total, score, best_streak, duration_ms, xp_earned, credits_earned",
+      "id, attempt_id, quiz_id, user_id, correct, total, score, best_streak, duration_ms, credits_earned",
     )
     .eq("user_id", userId)
     .eq("quiz_id", quizId)
@@ -84,7 +80,7 @@ export async function fetchOwnedQuizAttempt(
     query = supabase
       .from("quiz_attempts")
       .select(
-        "id, attempt_id, quiz_id, user_id, correct, total, score, best_streak, duration_ms, xp_earned, credits_earned",
+        "id, attempt_id, quiz_id, user_id, correct, total, score, best_streak, duration_ms, credits_earned",
       )
       .eq("user_id", userId)
       .eq("quiz_id", quizId)

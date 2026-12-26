@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Animated progress bar used for XP, credits and challenges.
+ * Animated progress bar used for credits and challenges.
  *
  * The width is written imperatively on reveal, so filling never re-renders
  * React. Honours reduced motion.

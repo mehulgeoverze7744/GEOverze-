@@ -114,7 +114,7 @@ function mapQuizSet(quiz: QuizRow, questions: QuestionRow[]): QuizSet {
     difficulty: quiz.difficulty as QuizSet["difficulty"],
     minutes: quiz.minutes,
     language: quiz.language,
-    rewards: { xp: quiz.reward_xp, credits: quiz.reward_credits },
+    rewards: { credits: quiz.reward_credits },
     // highScore / bestStreak are per-user progression values not yet stored in
     // the quizzes table.  They will be populated from user_progression in a
     // later phase.

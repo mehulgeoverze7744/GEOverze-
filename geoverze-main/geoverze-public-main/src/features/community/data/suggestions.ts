@@ -82,10 +82,9 @@ export const RECENTLY_PLAYED: readonly RecentlyPlayed[] = [
   },
 ];
 
-export type SnapshotBoard = "xp" | "credits" | "streak" | "explorers";
+export type SnapshotBoard = "credits" | "streak" | "explorers";
 
 export const SNAPSHOT_LABEL: Record<SnapshotBoard, string> = {
-  xp: "Top XP",
   credits: "Top credits",
   streak: "Top win streak",
   explorers: "Top explorers",
@@ -96,13 +95,6 @@ export const LEADERBOARD_SNAPSHOT: Record<
   SnapshotBoard,
   readonly { member: Member; value: string }[]
 > = {
-  xp: [
-    { member: byHandle("lucasferreira"), value: "62,140 XP" },
-    { member: byHandle("priyanair"), value: "55,300 XP" },
-    { member: byHandle("amaraokoye"), value: "48,920 XP" },
-    { member: byHandle("hannawinter"), value: "44,800 XP" },
-    { member: byHandle("yukitanaka"), value: "39,600 XP" },
-  ],
   credits: [
     { member: byHandle("lucasferreira"), value: "1,180 cr" },
     { member: byHandle("priyanair"), value: "890 cr" },

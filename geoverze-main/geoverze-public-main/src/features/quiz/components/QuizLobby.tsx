@@ -161,9 +161,6 @@ export function QuizLobby({ set, onStart }: { set: QuizSet; onStart: () => void 
           </h3>
           <div className="mt-3 flex min-w-0 flex-wrap gap-2">
             <span className="inline-flex rounded-full border border-[#2b74c4]/30 bg-[#2b74c4]/10 px-3 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[#2b74c4]">
-              +{set.rewards.xp} XP
-            </span>
-            <span className="inline-flex rounded-full border border-[#2b74c4]/30 bg-[#2b74c4]/10 px-3 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[#2b74c4]">
               +{set.rewards.credits} credits
             </span>
             <span className="inline-flex rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[#111827]">
@@ -171,7 +168,7 @@ export function QuizLobby({ set, onStart }: { set: QuizSet; onStart: () => void 
             </span>
           </div>
           <p className="mt-4 text-[0.75rem] leading-relaxed text-[#64748B]">
-            XP and credits from completed quizzes are recorded on your account when signed in.
+            Credits from completed quizzes are recorded on your account when signed in.
           </p>
         </section>
 

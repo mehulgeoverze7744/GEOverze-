@@ -2541,7 +2541,6 @@ export type Database = {
           submitted_at: string | null
           total: number | null
           user_id: string
-          xp_earned: number | null
         }
         Insert: {
           attempt_id?: string | null
@@ -2559,7 +2558,6 @@ export type Database = {
           submitted_at?: string | null
           total?: number | null
           user_id: string
-          xp_earned?: number | null
         }
         Update: {
           attempt_id?: string | null
@@ -2577,7 +2575,6 @@ export type Database = {
           submitted_at?: string | null
           total?: number | null
           user_id?: string
-          xp_earned?: number | null
         }
         Relationships: [
           {
@@ -2665,7 +2662,6 @@ export type Database = {
           score: number
           total: number
           user_id: string
-          xp_earned: number
         }
         Insert: {
           attempt_id?: string
@@ -2680,7 +2676,6 @@ export type Database = {
           score: number
           total: number
           user_id: string
-          xp_earned?: number
         }
         Update: {
           attempt_id?: string
@@ -2695,7 +2690,6 @@ export type Database = {
           score?: number
           total?: number
           user_id?: string
-          xp_earned?: number
         }
         Relationships: [
           {
@@ -2788,7 +2782,6 @@ export type Database = {
           language: string
           minutes: number
           reward_credits: number
-          reward_xp: number
           title: string
           updated_at: string
         }
@@ -2804,7 +2797,6 @@ export type Database = {
           language?: string
           minutes?: number
           reward_credits?: number
-          reward_xp?: number
           title: string
           updated_at?: string
         }
@@ -2820,7 +2812,6 @@ export type Database = {
           language?: string
           minutes?: number
           reward_credits?: number
-          reward_xp?: number
           title?: string
           updated_at?: string
         }
@@ -3402,7 +3393,6 @@ export type Database = {
           total_quizzes: number
           updated_at: string
           user_id: string
-          xp: number
         }
         Insert: {
           credits?: number
@@ -3416,7 +3406,6 @@ export type Database = {
           total_quizzes?: number
           updated_at?: string
           user_id: string
-          xp?: number
         }
         Update: {
           credits?: number
@@ -3430,7 +3419,6 @@ export type Database = {
           total_quizzes?: number
           updated_at?: string
           user_id?: string
-          xp?: number
         }
         Relationships: []
       }
@@ -3646,7 +3634,6 @@ export type Database = {
           subscription_status: string
           total_quizzes: number
           username: string
-          xp: number
         }[]
       }
       admin_set_platform_setting: {
@@ -3735,7 +3722,6 @@ export type Database = {
           _month_key: string
           _total: number
           _user_id: string
-          _xp_earned: number
         }
         Returns: Json
       }
@@ -4115,7 +4101,6 @@ export type Database = {
       leave_imp_room: { Args: { _room_id: string }; Returns: Json }
       leave_multiplayer_room: { Args: { _room_id: string }; Returns: Json }
       leave_pvp_room: { Args: { _room_id: string }; Returns: Json }
-      level_from_xp: { Args: { _xp: number }; Returns: number }
       library_block_search_text: {
         Args: {
           _kind: Database["public"]["Enums"]["library_block_kind"]

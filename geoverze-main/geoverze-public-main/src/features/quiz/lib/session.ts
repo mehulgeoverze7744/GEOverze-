@@ -108,7 +108,6 @@ export type RunSummary = {
   /** 0-1 */
   accuracy: number;
   score: number;
-  xp: number;
   credits: number;
   streak: number;
   bestStreak: number;
@@ -198,7 +197,6 @@ export function summarise(
     accuracy,
     score: correct * 100 + bestStreak * 25,
     // Placeholder economy until the rewards service lands.
-    xp: Math.round(set.rewards.xp * accuracy),
     credits: Math.round(set.rewards.credits * accuracy),
     streak: endStreak(set, answers),
     bestStreak: Math.max(bestStreak, set.bestStreak),

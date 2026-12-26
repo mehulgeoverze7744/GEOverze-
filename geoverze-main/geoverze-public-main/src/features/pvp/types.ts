@@ -43,7 +43,6 @@ export type PvpParticipant = {
   score: number | null;
   best_streak: number | null;
   duration_ms?: number | null;
-  xp_earned: number | null;
   credits_earned: number | null;
 };
 

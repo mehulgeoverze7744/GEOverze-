@@ -1091,20 +1091,6 @@ export const PRODUCTS: readonly Product[] = [
     features: [],
     tags: ["game", "credits", "coming-soon"],
   }),
-  make({
-    slug: "boost-double-xp",
-    name: "Double XP Boost",
-    tagline: "Two hours of doubled experience.",
-    category: "boosts",
-    price: null,
-    credits: 25,
-    rating: 4.3,
-    reviews: 18,
-    popularity: 38,
-    stock: "sold-out",
-    features: ["Doubles XP for two hours", "Stacks with streak bonuses", "Restocks weekly"],
-    tags: ["gameplay", "credits"],
-  }),
 ];
 
 export function productBySlug(slug: string): Product | undefined {

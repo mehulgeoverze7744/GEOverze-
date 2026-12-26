@@ -89,9 +89,6 @@ export function PvpMatchResult({
               ? "Your score was higher."
               : `${opponent?.username ?? "Opponent"} scored higher.`}
         </p>
-        {you?.xp_earned != null ? (
-          <p className="mt-3 text-[0.85rem] font-medium text-emerald-700">+{you.xp_earned} XP</p>
-        ) : null}
         <MatchCreditsEarned
           className="mt-5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-4"
           credits={you?.credits_earned}
@@ -156,12 +153,6 @@ export function PvpMatchResult({
                     {participant.best_streak ?? 0}
                   </dd>
                 </div>
-                {rewardsSettled && participant.xp_earned != null ? (
-                  <div>
-                    <dt className={matchResultsTokens.muted}>XP</dt>
-                    <dd className="mt-0.5 font-semibold text-emerald-700">+{participant.xp_earned}</dd>
-                  </div>
-                ) : null}
                 {rewardsSettled ? (
                   <div>
                     <dt className={matchResultsTokens.muted}>Credits</dt>

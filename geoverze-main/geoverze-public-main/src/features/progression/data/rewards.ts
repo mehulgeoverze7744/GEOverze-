@@ -1,6 +1,6 @@
 /** Reward catalogue placeholders, grouped by section. */
 import type { LucideIcon } from "lucide-react";
-import { Award, Coins, Gift, Shirt, Sparkles, Snowflake, Wallet, Zap } from "lucide-react";
+import { Award, Coins, Gift, Shirt, Sparkles, Snowflake, Wallet } from "lucide-react";
 
 export type RewardStatus = "available" | "locked" | "coming-soon";
 
@@ -43,30 +43,6 @@ export const REWARD_SECTIONS: readonly RewardSection[] = [
         value: "+5 / +1",
         status: "available",
         art: "reward-duel",
-      },
-    ],
-  },
-  {
-    id: "xp",
-    title: "XP",
-    description: "Experience earned from quizzes, challenges and expeditions.",
-    icon: Zap,
-    rewards: [
-      {
-        id: "xp-daily",
-        title: "Daily challenge XP",
-        description: "Five objectives refresh every midnight.",
-        value: "+100 XP",
-        status: "available",
-        art: "reward-xp-daily",
-      },
-      {
-        id: "xp-perfect",
-        title: "Perfect run bonus",
-        description: "Clear a set without a single mistake.",
-        value: "+150 XP",
-        status: "available",
-        art: "reward-xp-perfect",
       },
     ],
   },

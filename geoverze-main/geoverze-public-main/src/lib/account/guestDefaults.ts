@@ -7,9 +7,6 @@ import type { PlayerSnapshot } from "@/features/progression/data/player";
 export const GUEST_PLAYER_SNAPSHOT: PlayerSnapshot = {
   level: 1,
   levelTitle: "Explorer",
-  xp: 0,
-  xpIntoLevel: 0,
-  xpForLevel: 1_000,
   credits: 0,
   monthlyGoal: 0,
   currentStreak: 0,

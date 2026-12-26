@@ -45,8 +45,8 @@ export const EVENTS: readonly GameEvent[] = [
     art: "flags",
     window: "14 days left",
     summary:
-      "Double XP on every flag round, plus a rotating bonus continent that changes at midnight.",
-    reward: "Double XP + Vexillologist badge",
+      "Bonus credits on every flag round, plus a rotating bonus continent that changes at midnight.",
+    reward: "Bonus credits + Vexillologist badge",
     participants: 18_120,
   },
   {

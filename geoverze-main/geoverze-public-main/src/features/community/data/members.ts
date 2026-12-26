@@ -18,7 +18,6 @@ export type Member = {
   bio: string;
   level: number;
   levelTitle: string;
-  xp: number;
   credits: number;
   streak: number;
   accuracy: number;
@@ -50,7 +49,6 @@ export const MEMBERS: readonly Member[] = [
     bio: "Mapping West African river systems one quiz at a time.",
     level: 27,
     levelTitle: "Cartographer",
-    xp: 48_920,
     credits: 640,
     streak: 42,
     accuracy: 91,
@@ -72,7 +70,6 @@ export const MEMBERS: readonly Member[] = [
     bio: "Writes about the Amazon basin. Long-form geography, weekly.",
     level: 31,
     levelTitle: "Continental Guide",
-    xp: 62_140,
     credits: 1_180,
     streak: 88,
     accuracy: 94,
@@ -94,7 +91,6 @@ export const MEMBERS: readonly Member[] = [
     bio: "Flags, capitals, and the occasional tectonic tangent.",
     level: 22,
     levelTitle: "Navigator",
-    xp: 33_500,
     credits: 410,
     streak: 19,
     accuracy: 88,
@@ -116,7 +112,6 @@ export const MEMBERS: readonly Member[] = [
     bio: "Fjords, glaciers and cold-weather trivia.",
     level: 12,
     levelTitle: "Explorer",
-    xp: 12_060,
     credits: 180,
     streak: 6,
     accuracy: 79,
@@ -138,7 +133,6 @@ export const MEMBERS: readonly Member[] = [
     bio: "Monsoon geography, mountain passes, and Capital Sprint records.",
     level: 29,
     levelTitle: "Cartographer",
-    xp: 55_300,
     credits: 890,
     streak: 63,
     accuracy: 93,
@@ -160,7 +154,6 @@ export const MEMBERS: readonly Member[] = [
     bio: "Mediterranean coastlines and very competitive about Europe rounds.",
     level: 19,
     levelTitle: "Navigator",
-    xp: 27_400,
     credits: 300,
     streak: 24,
     accuracy: 86,
@@ -182,7 +175,6 @@ export const MEMBERS: readonly Member[] = [
     bio: "Learning the world in 15 minutes a day.",
     level: 9,
     levelTitle: "Explorer",
-    xp: 7_240,
     credits: 95,
     streak: 11,
     accuracy: 74,
@@ -204,7 +196,6 @@ export const MEMBERS: readonly Member[] = [
     bio: "Cartography history and border stories. New piece every Thursday.",
     level: 26,
     levelTitle: "Cartographer",
-    xp: 44_800,
     credits: 720,
     streak: 35,
     accuracy: 90,
@@ -226,7 +217,6 @@ export const MEMBERS: readonly Member[] = [
     bio: "Central European rivers, mostly for fun.",
     level: 17,
     levelTitle: "Navigator",
-    xp: 21_900,
     credits: 260,
     streak: 8,
     accuracy: 83,
@@ -248,7 +238,6 @@ export const MEMBERS: readonly Member[] = [
     bio: "Weekend explorer. Flags are my weakness.",
     level: 14,
     levelTitle: "Explorer",
-    xp: 15_800,
     credits: 210,
     streak: 15,
     accuracy: 81,
@@ -270,7 +259,6 @@ export const MEMBERS: readonly Member[] = [
     bio: "Island chains, volcanoes, and precise map pins.",
     level: 24,
     levelTitle: "Cartographer",
-    xp: 39_600,
     credits: 560,
     streak: 51,
     accuracy: 92,
@@ -292,7 +280,6 @@ export const MEMBERS: readonly Member[] = [
     bio: "Oceania advocate. Ask me about atolls.",
     level: 20,
     levelTitle: "Navigator",
-    xp: 29_100,
     credits: 340,
     streak: 27,
     accuracy: 85,

@@ -47,8 +47,8 @@ export function HistoryPage() {
     const accuracy = Math.round(
       MATCHES.reduce((sum, m) => sum + m.accuracy, 0) / Math.max(1, played),
     );
-    const xp = MATCHES.reduce((sum, m) => sum + m.xp, 0);
-    return { played, wins, accuracy, xp };
+    const credits = MATCHES.reduce((sum, m) => sum + m.credits, 0);
+    return { played, wins, accuracy, credits };
   }, []);
 
   return (
@@ -67,7 +67,7 @@ export function HistoryPage() {
           <StatCard label="Matches played" value={String(summary.played)} />
           <StatCard label="Wins" value={String(summary.wins)} />
           <StatCard label="Avg accuracy" value={`${summary.accuracy}%`} />
-          <StatCard label="XP earned" value={summary.xp.toLocaleString()} />
+          <StatCard label="Credits earned" value={summary.credits.toLocaleString()} />
         </AnimatedSection>
 
         <AnimatedSection className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
@@ -131,7 +131,7 @@ export function HistoryPage() {
                         {match.opponent
                           ? `vs ${match.opponentFlag ?? ""} ${match.opponent}`
                           : "Solo run"}{" "}
-                        · {duration(match.durationSec)} · +{match.xp} XP · +{match.credits} credits
+                        · {duration(match.durationSec)} · +{match.credits} credits
                       </p>
                     </div>
                     <div className="shrink-0 text-right">

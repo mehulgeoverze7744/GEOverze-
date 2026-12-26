@@ -131,7 +131,7 @@ export function PlayPage() {
             <SectionHeading
               eyebrow="Game modes"
               title="Choose how you play"
-              description="Same question engine, different pressure. Every mode shares your XP, streak and ranking."
+              description="Same question engine, different pressure. Every mode shares your credits, streak and ranking."
             />
             <div className="play-mode-circles mt-7">
               {GAME_MODES.filter((mode) =>

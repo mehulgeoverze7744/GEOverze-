@@ -1,7 +1,7 @@
 /**
  * Central guest vs authenticated account presentation layer.
  *
- * All UI that shows credits, XP, streaks, quiz stats or histories should read
+ * All UI that shows credits, streaks, quiz stats or histories should read
  * from these hooks instead of placeholder modules or static demo arrays.
  */
 import type { PlayerSnapshot } from "@/features/progression/data/player";
@@ -52,8 +52,4 @@ export function useAccountPlayer(): PlayerSnapshot {
 
 export function useAccountCredits(): number {
   return useAccountData().player.credits;
-}
-
-export function useAccountXp(): number {
-  return useAccountData().player.xp;
 }

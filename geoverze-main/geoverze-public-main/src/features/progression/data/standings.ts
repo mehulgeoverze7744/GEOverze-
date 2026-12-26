@@ -8,7 +8,7 @@ export type StandingRow = {
   country: string;
   flag: string;
   level: number;
-  xp: number;
+  credits: number;
   streak: number;
   accuracy: number;
   you?: boolean;
@@ -31,7 +31,7 @@ const BASE: StandingRow[] = [
     country: "Japan",
     flag: "🇯🇵",
     level: 42,
-    xp: 128_400,
+    credits: 1_280,
     streak: 96,
     accuracy: 96.2,
   },
@@ -42,7 +42,7 @@ const BASE: StandingRow[] = [
     country: "Sweden",
     flag: "🇸🇪",
     level: 39,
-    xp: 119_050,
+    credits: 1_190,
     streak: 61,
     accuracy: 94.8,
   },
@@ -53,7 +53,7 @@ const BASE: StandingRow[] = [
     country: "Morocco",
     flag: "🇲🇦",
     level: 37,
-    xp: 111_700,
+    credits: 1_117,
     streak: 44,
     accuracy: 93.9,
   },
@@ -64,7 +64,7 @@ const BASE: StandingRow[] = [
     country: "India",
     flag: "🇮🇳",
     level: 34,
-    xp: 98_320,
+    credits: 983,
     streak: 38,
     accuracy: 92.4,
   },
@@ -75,7 +75,7 @@ const BASE: StandingRow[] = [
     country: "Germany",
     flag: "🇩🇪",
     level: 31,
-    xp: 90_180,
+    credits: 902,
     streak: 27,
     accuracy: 91.7,
   },
@@ -86,7 +86,7 @@ const BASE: StandingRow[] = [
     country: "Brazil",
     flag: "🇧🇷",
     level: 29,
-    xp: 84_940,
+    credits: 849,
     streak: 22,
     accuracy: 90.5,
   },
@@ -97,7 +97,7 @@ const BASE: StandingRow[] = [
     country: "Canada",
     flag: "🇨🇦",
     level: 26,
-    xp: 74_600,
+    credits: 746,
     streak: 19,
     accuracy: 89.6,
   },
@@ -108,7 +108,7 @@ const BASE: StandingRow[] = [
     country: "Kenya",
     flag: "🇰🇪",
     level: 22,
-    xp: 61_240,
+    credits: 612,
     streak: 15,
     accuracy: 88.8,
   },
@@ -119,7 +119,7 @@ const BASE: StandingRow[] = [
     country: "Explorer",
     flag: "🌍",
     level: 14,
-    xp: 18_420,
+    credits: 184,
     streak: 12,
     accuracy: 87.4,
     you: true,
@@ -131,7 +131,7 @@ const BASE: StandingRow[] = [
     country: "Portugal",
     flag: "🇵🇹",
     level: 13,
-    xp: 17_880,
+    credits: 179,
     streak: 9,
     accuracy: 86.1,
   },
@@ -154,7 +154,7 @@ export function standingsFor(scope: LeaderboardScope): StandingRow[] {
   }
   const divisor = scope === "weekly" ? 14 : 4;
   return [...BASE]
-    .map((row) => ({ ...row, xp: Math.round(row.xp / divisor) }))
-    .sort((a, b) => b.xp - a.xp)
+    .map((row) => ({ ...row, credits: Math.round(row.credits / divisor) }))
+    .sort((a, b) => b.credits - a.credits)
     .map((row, i) => ({ ...row, rank: i + 1 }));
 }

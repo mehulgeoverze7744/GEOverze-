@@ -8,10 +8,6 @@
 export type PlayerSnapshot = {
   level: number;
   levelTitle: string;
-  xp: number;
-  /** XP required to reach the next level, measured from level start. */
-  xpIntoLevel: number;
-  xpForLevel: number;
   credits: number;
   monthlyGoal: number;
   currentStreak: number;

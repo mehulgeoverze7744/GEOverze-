@@ -8,12 +8,12 @@ export const Route = createFileRoute("/ggaming/daily-challenges")({
       { title: "Daily Challenges — GVRZE" },
       {
         name: "description",
-        content: "Five daily geography objectives that reset at midnight, each paying XP.",
+        content: "Five daily geography objectives that reset at midnight.",
       },
       { property: "og:title", content: "Daily Challenges — GVRZE" },
       {
         property: "og:description",
-        content: "Five daily geography objectives that reset at midnight, each paying XP.",
+        content: "Five daily geography objectives that reset at midnight.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -11,9 +11,7 @@ import { storedResultMatches } from "./storedResultMatch";
 
 /** Shape returned by the submit_quiz_attempt RPC (Phase L2 server grading). */
 export type AttemptResult = {
-  xp_earned: number;
   credits_earned: number;
-  new_xp: number;
   new_level: number;
   level_up: boolean;
   new_streak: number;

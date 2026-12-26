@@ -8,12 +8,12 @@ export const Route = createFileRoute("/ggaming/weekly-challenges")({
       { title: "Weekly Challenges — GVRZE" },
       {
         name: "description",
-        content: "Bigger weekly geography objectives with larger XP and credit rewards.",
+        content: "Bigger weekly geography objectives with larger credit rewards.",
       },
       { property: "og:title", content: "Weekly Challenges — GVRZE" },
       {
         property: "og:description",
-        content: "Bigger weekly geography objectives with larger XP and credit rewards.",
+        content: "Bigger weekly geography objectives with larger credit rewards.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

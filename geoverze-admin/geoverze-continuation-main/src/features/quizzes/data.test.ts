@@ -20,7 +20,6 @@ function quiz(partial: Partial<QuizRecord> & Pick<QuizRecord, "id" | "creator">)
     passingScore: 60,
     instructions: "",
     description: "",
-    rewardXp: 0,
     rewardCredits: 0,
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",

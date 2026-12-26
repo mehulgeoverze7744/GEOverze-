@@ -1,4 +1,4 @@
-import { Flame, Globe2, Sparkles, Target, Zap } from "lucide-react";
+import { Coins, Flame, Globe2, Sparkles, Target, Zap } from "lucide-react";
 
 import { AnimatedCounter } from "@/components/shared";
 import { UserAvatar } from "@/features/auth/components/UserAvatar";
@@ -15,7 +15,7 @@ export function PlayerSummaryCard({ player }: { player: PlayerSnapshot }) {
   const currentStreak = streak.current;
 
   const stats = [
-    { icon: Sparkles, label: "Total XP", value: player.xp, suffix: " XP" },
+    { icon: Coins, label: "Credits", value: player.credits, suffix: "" },
     { icon: Zap, label: "Quizzes", value: player.totalQuizzes, suffix: "" },
     { icon: Target, label: "Accuracy", value: player.accuracy, suffix: "%", decimals: 1 },
     {

@@ -149,7 +149,6 @@ export function mapQuizRow(row: QuizRow, options: MapQuizRowOptions = {}): QuizR
     passingScore: 0,
     instructions: "",
     description: row.description ?? "",
-    rewardXp: row.reward_xp,
     rewardCredits: row.reward_credits,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -181,7 +180,6 @@ export function quizRecordToInsert(quiz: QuizRecord, id: string): TablesInsert<"
     difficulty: quiz.difficulty,
     minutes: Math.max(1, quiz.durationMinutes || 5),
     language: quiz.language,
-    reward_xp: Math.max(0, quiz.rewardXp),
     reward_credits: Math.max(0, quiz.rewardCredits),
     is_published: false,
   };
@@ -201,7 +199,6 @@ export function quizRecordToUpdate(quiz: QuizRecord): TablesUpdate<"quizzes"> {
     difficulty: quiz.difficulty,
     minutes: Math.max(1, quiz.durationMinutes || 5),
     language: quiz.language,
-    reward_xp: Math.max(0, quiz.rewardXp),
     reward_credits: Math.max(0, quiz.rewardCredits),
   };
 }

@@ -99,7 +99,7 @@ function UsersPage() {
   const exportUsers = (rows: PlatformUser[]) => {
     downloadCsv(
       "geoverze-users.csv",
-      ["id", "username", "display_name", "email", "role", "status", "membership", "credits", "xp"],
+      ["id", "username", "display_name", "email", "role", "status", "membership", "credits", "level"],
       rows.map((user) => [
         user.id,
         user.username,
@@ -109,7 +109,7 @@ function UsersPage() {
         user.status,
         user.membership,
         user.credits,
-        user.xp,
+        user.level,
       ]),
     );
   };

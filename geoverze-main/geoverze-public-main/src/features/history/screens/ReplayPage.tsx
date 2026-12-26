@@ -95,7 +95,7 @@ export function ReplayPage() {
             label="Duration"
             value={`${Math.floor(match.durationSec / 60)}m ${match.durationSec % 60}s`}
           />
-          <StatCard label="Rewards" value={`+${match.xp} XP`} />
+          <StatCard label="Credits" value={`+${match.credits}`} />
         </AnimatedSection>
 
         <AnimatedSection className="mt-10">

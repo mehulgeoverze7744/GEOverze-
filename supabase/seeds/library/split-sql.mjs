@@ -46,7 +46,7 @@ for (const category of CATEGORIES) {
     ${sqlStr(quiz.title)},
     ${sqlStr(quiz.description)},
     ${sqlStr(quiz.categoryId)}, ${sqlStr(CREATOR)}, ${sqlStr(quiz.art)},
-    ${sqlStr(quiz.difficulty)}, ${quiz.minutes}, 'English', ${quiz.xp}, ${quiz.credits}, true
+    ${sqlStr(quiz.difficulty)}, ${quiz.minutes}, 'English', ${quiz.credits}, true
   )`,
     )
     .join(",\n");
@@ -65,7 +65,7 @@ on conflict (quiz_id, position) do nothing;`;
     .join("\n\n");
   const sql = `insert into public.quizzes (
   id, title, description, category_id, creator, art,
-  difficulty, minutes, language, reward_xp, reward_credits, is_published
+  difficulty, minutes, language, reward_credits, is_published
 )
 values
 ${quizValues}

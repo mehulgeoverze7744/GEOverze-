@@ -7,7 +7,6 @@ export const QUIZZES = [
     title: "Passport to the Planet",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -30,7 +29,6 @@ export const QUIZZES = [
     title: "Flag Frenzy",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -53,7 +51,6 @@ export const QUIZZES = [
     title: "Country Shape Safari",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -76,7 +73,6 @@ export const QUIZZES = [
     title: "Capitals Made Easy",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -99,7 +95,6 @@ export const QUIZZES = [
     title: "Around the World in 10",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -122,7 +117,6 @@ export const QUIZZES = [
     title: "Island Hopping",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -145,7 +139,6 @@ export const QUIZZES = [
     title: "Border Detectives",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -168,7 +161,6 @@ export const QUIZZES = [
     title: "Guess the Country",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -191,7 +183,6 @@ export const QUIZZES = [
     title: "National Wonders",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -214,7 +205,6 @@ export const QUIZZES = [
     title: "The Seven Continents Challenge",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -237,7 +227,6 @@ export const QUIZZES = [
     title: "Country or Not?",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -260,7 +249,6 @@ export const QUIZZES = [
     title: "Rivers, Lakes & Nations",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -283,7 +271,6 @@ export const QUIZZES = [
     title: "The World Neighbourhood",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -306,7 +293,6 @@ export const QUIZZES = [
     title: "Famous Places, Famous Countries",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -329,7 +315,6 @@ export const QUIZZES = [
     title: "World Geography Warm-Up",
     difficulty: "Easy",
     minutes: 6,
-    xp: 240,
     credits: 60,
     art: "countries",
     description:
@@ -352,7 +337,6 @@ export const QUIZZES = [
     title: "Borderline Genius",
     difficulty: "Medium",
     minutes: 7,
-    xp: 320,
     credits: 80,
     art: "countries",
     description:
@@ -375,7 +359,6 @@ export const QUIZZES = [
     title: "Capital Confusion",
     difficulty: "Medium",
     minutes: 7,
-    xp: 320,
     credits: 80,
     art: "countries",
     description:
@@ -398,7 +381,6 @@ export const QUIZZES = [
     title: "Flags Beyond the Obvious",
     difficulty: "Medium",
     minutes: 7,
-    xp: 320,
     credits: 80,
     art: "countries",
     description:
@@ -421,7 +403,6 @@ export const QUIZZES = [
     title: "The Global Explorer's Trial",
     difficulty: "Medium",
     minutes: 7,
-    xp: 320,
     credits: 80,
     art: "countries",
     description:
@@ -444,7 +425,6 @@ export const QUIZZES = [
     title: "Cartographer's Gauntlet",
     difficulty: "Hard",
     minutes: 8,
-    xp: 400,
     credits: 100,
     art: "countries",
     description:
@@ -467,7 +447,6 @@ export const QUIZZES = [
     title: "The Enclave Enigma",
     difficulty: "Hard",
     minutes: 8,
-    xp: 400,
     credits: 100,
     art: "countries",
     description:
@@ -490,7 +469,6 @@ export const QUIZZES = [
     title: "Microstate Mastermind",
     difficulty: "Hard",
     minutes: 8,
-    xp: 400,
     credits: 100,
     art: "countries",
     description:
@@ -513,7 +491,6 @@ export const QUIZZES = [
     title: "Latitude & Longitude Elite",
     difficulty: "Hard",
     minutes: 8,
-    xp: 400,
     credits: 100,
     art: "countries",
     description:
@@ -536,7 +513,6 @@ export const QUIZZES = [
     title: "The Final Atlas",
     difficulty: "Hard",
     minutes: 8,
-    xp: 400,
     credits: 100,
     art: "countries",
     description:

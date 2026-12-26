@@ -7,7 +7,7 @@ import { GeoButton } from "@/components/shared";
 import { dashboardQuizAttemptsQueryKey } from "@/features/dashboard/hooks/useDashboardQuizAttempts";
 import { quizProgressStatsQueryKey } from "@/features/dashboard/hooks/useQuizProgressStats";
 import { streakStatsQueryKey } from "@/features/progression/data/fetchStreakStats";
-import { getLevelTitle, getXpProgress } from "@/features/progression/lib/progress";
+import { getLevelTitle } from "@/features/progression/lib/progress";
 import { supabase } from "@/lib/supabase/client";
 import { useAuthStore } from "@/stores/authStore";
 import { useProgressionStore } from "@/stores/progressionStore";
@@ -48,7 +48,6 @@ function authoritativeSummary(base: RunSummary, result: AttemptResult): RunSumma
     accuracy,
     score: result.score,
     bestStreak: result.best_streak,
-    xp: result.xp_earned,
     rating: ratingFor(accuracy),
   };
 }
@@ -222,18 +221,14 @@ export function QuizResultScreen() {
 
         const store = useProgressionStore.getState();
         const player = store.player;
-        const { xpIntoLevel, xpForLevel } = getXpProgress(result.new_xp, result.new_level);
         const accuracy =
           result.total_answered > 0
             ? Math.round((result.total_correct / result.total_answered) * 1000) / 10
             : player.accuracy;
         store.setPlayer({
           ...player,
-          xp: result.new_xp,
           level: result.new_level,
           levelTitle: getLevelTitle(result.new_level),
-          xpIntoLevel,
-          xpForLevel,
           credits: result.new_credits,
           currentStreak: result.new_streak,
           totalQuizzes: result.total_quizzes,

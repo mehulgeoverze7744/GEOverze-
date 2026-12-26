@@ -37,7 +37,7 @@ export const QUICK_ACTIONS: readonly QuickAction[] = [
   {
     id: "play",
     label: "Play Quiz",
-    description: "Jump into an expedition and start earning XP.",
+    description: "Jump into an expedition and start earning credits.",
     icon: Zap,
     to: "/ggaming",
     badge: "Popular",

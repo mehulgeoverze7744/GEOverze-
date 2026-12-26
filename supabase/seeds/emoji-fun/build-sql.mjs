@@ -58,7 +58,6 @@ QUIZZES.forEach((quiz, quizIndex) => {
     ${sqlString(quiz.difficulty)},
     ${reward.minutes},
     'English',
-    ${reward.xp},
     ${reward.credits},
     true
   )`);
@@ -123,7 +122,7 @@ const sql = `-- ================================================================
 
 insert into public.quizzes (
   id, title, description, category_id, creator, art,
-  difficulty, minutes, language, reward_xp, reward_credits, is_published
+  difficulty, minutes, language, reward_credits, is_published
 )
 values
 ${quizRows.join(",\n")}
@@ -136,7 +135,6 @@ on conflict (id) do update set
   difficulty = excluded.difficulty,
   minutes = excluded.minutes,
   language = excluded.language,
-  reward_xp = excluded.reward_xp,
   reward_credits = excluded.reward_credits,
   is_published = excluded.is_published
 where public.quizzes.category_id = 'emoji-fun';

@@ -36,7 +36,7 @@ export function LevelLadder({ currentLevel }: { currentLevel: number }) {
                     ) : null}
                   </p>
                   <p className="mt-1 text-xs text-foreground/50">
-                    {tier.xpRequired.toLocaleString()} XP · {tier.reward}
+                    Level {tier.level} · {tier.reward}
                   </p>
                 </div>
                 {reached ? (

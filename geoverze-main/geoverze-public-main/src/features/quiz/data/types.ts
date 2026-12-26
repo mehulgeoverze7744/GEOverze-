@@ -83,7 +83,7 @@ export type QuizSet = {
   difficulty: "Easy" | "Medium" | "Hard" | "Expert";
   minutes: number;
   language: string;
-  rewards: { xp: number; credits: number };
+  rewards: { credits: number };
   highScore: number;
   bestStreak: number;
   questions: QuizQuestion[];

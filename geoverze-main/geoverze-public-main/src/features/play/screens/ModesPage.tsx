@@ -34,7 +34,7 @@ export function ModesPage() {
             Choose how you play
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-relaxed text-foreground/60 md:text-base">
-            One question engine, six kinds of pressure. Every mode feeds the same XP, streak and
+            One question engine, six kinds of pressure. Every mode feeds the same credits, streak and
             ranking.
           </p>
         </AnimatedSection>

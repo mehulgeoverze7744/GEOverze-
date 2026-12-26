@@ -50,7 +50,6 @@ export const NEW_QUIZZES = [
       "A beginner tour of national symbols, continents, and country facts from every inhabited region.",
     difficulty: "Easy",
     minutes: 6,
-    reward_xp: 240,
     reward_credits: 60,
     questions: [
       S("Which country is widely associated with the maple leaf as a national emblem?", "Canada's flag and many official emblems feature a red maple leaf.", [o("a", "Canada"), o("b", "Norway"), o("c", "Chile"), o("d", "Japan")], "a"),
@@ -72,7 +71,6 @@ export const NEW_QUIZZES = [
       "Read colours, crosses, and emblems to identify national flags — without repeating Flag Blitz.",
     difficulty: "Easy",
     minutes: 6,
-    reward_xp: 240,
     reward_credits: 60,
     questions: [
       I("Which of these is the flag of Kenya?", "Kenya's flag has black, red, and green bands with a Maasai shield and crossed spears.", [o("a", "Kenya", "🇰🇪"), o("b", "Uganda", "🇺🇬"), o("c", "Malawi", "🇲🇼"), o("d", "Ghana", "🇬🇭")], "a"),
@@ -94,7 +92,6 @@ export const NEW_QUIZZES = [
       "Recognise countries from famous outlines and simple relative positions — no unlabeled mystery maps required.",
     difficulty: "Easy",
     minutes: 6,
-    reward_xp: 240,
     reward_credits: 60,
     questions: [
       S("Which country is famous for a long, thin outline running along the Pacific?", "Chile stretches more than 4,000 km north–south along South America's west coast.", [o("a", "Peru"), o("b", "Chile"), o("c", "Ecuador"), o("d", "Panama")], "b"),
@@ -116,7 +113,6 @@ export const NEW_QUIZZES = [
       "Match well-known countries with their national capitals — a gentle introduction, not a trick-capital exam.",
     difficulty: "Easy",
     minutes: 6,
-    reward_xp: 240,
     reward_credits: 60,
     questions: [
       S("What is the capital of France?", "Paris has been France's political capital for centuries.", [o("a", "Lyon"), o("b", "Marseille"), o("c", "Paris"), o("d", "Nice")], "c"),
@@ -138,7 +134,6 @@ export const NEW_QUIZZES = [
       "Ten beginner stops mixing countries, capitals, flags, and locations across six continents.",
     difficulty: "Easy",
     minutes: 6,
-    reward_xp: 240,
     reward_credits: 60,
     questions: [
       S("Which continent is Nigeria on?", "Nigeria is in West Africa.", [o("a", "Africa"), o("b", "Asia"), o("c", "Europe"), o("d", "South America")], "a"),

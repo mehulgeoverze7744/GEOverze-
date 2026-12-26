@@ -25,7 +25,7 @@ export function StreakPage() {
             Keep the fire alive
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-relaxed text-foreground/60 md:text-base">
-            One completed quiz a day keeps your streak and your daily XP bonus running.
+            One completed quiz a day keeps your streak alive and protects your daily bonus.
           </p>
         </AnimatedSection>
         <div className="mt-8">

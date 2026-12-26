@@ -69,7 +69,6 @@ export interface PlatformUser extends AdminUser {
   avatarUrl?: string | null | undefined;
   membership: Membership;
   level: number;
-  xp: number;
   currentStreak: number;
   creatorStatus: CreatorStatus;
   ageVerified: boolean;
@@ -98,8 +97,6 @@ export interface UserFilterState {
   lastActiveWithin: string;
   creditsMin: string;
   creditsMax: string;
-  xpMin: string;
-  xpMax: string;
 }
 
 export const emptyUserFilters: UserFilterState = {
@@ -113,8 +110,6 @@ export const emptyUserFilters: UserFilterState = {
   lastActiveWithin: "all",
   creditsMin: "",
   creditsMax: "",
-  xpMin: "",
-  xpMax: "",
 };
 
 /** Placeholder handler signature every action uses until a backend exists. */

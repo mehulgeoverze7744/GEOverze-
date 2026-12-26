@@ -5,7 +5,6 @@ export {
   useAccountCredits,
   useAccountData,
   useAccountPlayer,
-  useAccountXp,
   type AccountAuthPhase,
   type UseAccountDataResult,
 } from "./useAccountData";

@@ -10,7 +10,7 @@ export const Route = createFileRoute("/community/member/$handle")({
       ? `${member.name} (@${member.handle}) — GVRZE Community`
       : `@${params.handle} — GVRZE Community`;
     const description = member
-      ? `${member.bio} ${member.xp.toLocaleString()} XP from ${member.country}.`
+      ? `${member.bio} ${member.credits.toLocaleString()} credits from ${member.country}.`
       : `Explorer profile for @${params.handle} on GVRZE.`;
     return {
       meta: [

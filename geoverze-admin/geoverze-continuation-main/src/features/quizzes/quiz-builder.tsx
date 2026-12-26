@@ -53,7 +53,6 @@ export function createBlankQuiz(): QuizRecord {
     passingScore: 60,
     instructions: "Answer every question. You can review explanations after each answer.",
     description: "",
-    rewardXp: 100,
     rewardCredits: 25,
     createdAt: catalogDaysAgo(0, 12),
     updatedAt: catalogDaysAgo(0, 12),
@@ -77,7 +76,6 @@ function issuesFor(draft: QuizRecord, manageQuestions: boolean) {
   if (manageQuestions && draft.questionIds.length < 3) {
     issues.push("Add at least three questions.");
   }
-  if (draft.rewardXp < 0) issues.push("Reward XP must be zero or greater.");
   if (draft.rewardCredits < 0) issues.push("Reward credits must be zero or greater.");
   if (draft.durationMinutes < 1) issues.push("Duration must be at least 1 minute.");
   return issues;
@@ -137,7 +135,6 @@ export function QuizBuilder({
       ...draft,
       questionCount: draft.questionIds.length,
       durationMinutes: Math.max(1, draft.durationMinutes),
-      rewardXp: Math.max(0, draft.rewardXp),
       rewardCredits: Math.max(0, draft.rewardCredits),
     });
   };
@@ -335,16 +332,6 @@ export function QuizBuilder({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="quiz-reward-xp">Reward XP</Label>
-            <Input
-              id="quiz-reward-xp"
-              type="number"
-              min={0}
-              value={draft.rewardXp}
-              onChange={(event) => set("rewardXp", Number(event.target.value))}
-            />
-          </div>
-          <div className="space-y-2">
             <Label htmlFor="quiz-reward-credits">Reward credits</Label>
             <Input
               id="quiz-reward-credits"
@@ -415,7 +402,6 @@ export function QuizBuilder({
                 ["Category", draft.category],
                 ["Difficulty", draft.difficulty],
                 ["Duration", `${draft.durationMinutes} min`],
-                ["Reward XP", String(draft.rewardXp)],
                 ["Reward credits", String(draft.rewardCredits)],
                 ["Questions", manageQuestions ? String(draft.questionIds.length) : "Add on detail page"],
               ].map(([label, value]) => (

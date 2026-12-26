@@ -222,7 +222,6 @@ function QuizDetailPage() {
                 <InspectorField label="Creator" value={quiz.creator} />
                 <InspectorField label="Language" value={quiz.language} />
                 <InspectorField label="Art / thumbnail" value={quiz.thumbnailLabel || "—"} />
-                <InspectorField label="Reward XP" value={num(quiz.rewardXp)} />
                 <InspectorField label="Reward credits" value={num(quiz.rewardCredits)} />
                 <InspectorField label="Created" value={formatDate(quiz.createdAt)} />
                 <InspectorField label="Last updated" value={formatDateTime(quiz.updatedAt)} />

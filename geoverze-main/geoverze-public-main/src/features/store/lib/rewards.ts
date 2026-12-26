@@ -2,7 +2,6 @@
 export const PRODUCTION_REWARD_SLUGS = [
   "badge-continental-sweep",
   "badge-streak-keeper",
-  "boost-double-xp",
 ] as const;
 
 const PRODUCTION_REWARD_SLUG_SET = new Set<string>(PRODUCTION_REWARD_SLUGS);
@@ -11,7 +10,7 @@ export function isProductionRewardSlug(slug: string): boolean {
   return PRODUCTION_REWARD_SLUG_SET.has(slug);
 }
 
-/** Purchasable non-consumable rewards (boost excluded). */
+/** Purchasable non-consumable rewards from the production catalog. */
 export function isPurchasableRewardSlug(slug: string): boolean {
-  return isProductionRewardSlug(slug) && slug !== "boost-double-xp";
+  return isProductionRewardSlug(slug);
 }

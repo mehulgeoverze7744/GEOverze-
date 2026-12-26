@@ -38,10 +38,10 @@ for (const quiz of quizzes) {
 
 const index = [];
 for (const [categoryId, catQuizzes] of byCat) {
-  const quizSql = `insert into public.quizzes (id,title,description,category_id,creator,art,difficulty,minutes,language,reward_xp,reward_credits,is_published) values ${catQuizzes
+  const quizSql = `insert into public.quizzes (id,title,description,category_id,creator,art,difficulty,minutes,language,reward_credits,is_published) values ${catQuizzes
     .map(
       (quiz) =>
-        `(${sqlStr(quiz.id)},${sqlStr(quiz.title)},${sqlStr(quiz.description)},${sqlStr(quiz.categoryId)},${sqlStr(CREATOR)},${sqlStr(quiz.art)},${sqlStr(quiz.difficulty)},${quiz.minutes},'English',${quiz.xp},${quiz.credits},true)`,
+        `(${sqlStr(quiz.id)},${sqlStr(quiz.title)},${sqlStr(quiz.description)},${sqlStr(quiz.categoryId)},${sqlStr(CREATOR)},${sqlStr(quiz.art)},${sqlStr(quiz.difficulty)},${quiz.minutes},'English',${quiz.credits},true)`,
     )
     .join(",") } on conflict (id) do nothing;`;
   const quizFile = `${categoryId}-quizzes.sql`;

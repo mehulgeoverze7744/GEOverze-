@@ -14,7 +14,6 @@ import { QuizLayout } from "./QuizLayout";
 
 /** Server-confirmed values returned by submit_quiz_attempt(). */
 type ServerResult = {
-  xp_earned: number;
   credits_earned: number;
   new_level: number;
   level_up: boolean;
@@ -74,7 +73,6 @@ export function ResultSummary({
   const pct = Math.round(summary.accuracy * 100);
 
   // Use server-confirmed values once available; fall back to local estimates.
-  const xpDisplay = serverResult ? serverResult.xp_earned : summary.xp;
   const creditsDisplay = serverResult ? serverResult.credits_earned : summary.credits;
 
   const share = async () => {
@@ -121,14 +119,13 @@ export function ResultSummary({
         </div>
 
         <div className="relative min-w-0 px-4 pb-6 sm:px-8 sm:pb-8">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Stat label="Correct" value={String(summary.correct)} tone="good" />
             <Stat label="Wrong" value={String(summary.wrong)} tone="bad" />
             <Stat label="Skipped" value={String(summary.skipped)} />
             <Stat label="Time" value={formatDuration(summary.durationMs)} />
             <Stat label="Score" value={String(summary.score)} />
             <Stat label="Best streak" value={String(summary.bestStreak)} />
-            <Stat label="XP earned" value={`+${xpDisplay}`} />
             <Stat label="Credits" value={`+${creditsDisplay}`} />
           </div>
 

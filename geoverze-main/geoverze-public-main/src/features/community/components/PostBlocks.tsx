@@ -1,4 +1,4 @@
-import { Trophy, Target, Timer, Zap } from "lucide-react";
+import { Coins, Trophy, Target, Timer } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -10,20 +10,20 @@ export function QuizResultBlock({
   score,
   total,
   accuracy,
-  xp,
+  credits,
   durationSeconds,
 }: {
   quiz: string;
   score: number;
   total: number;
   accuracy: number;
-  xp: number;
+  credits: number;
   durationSeconds: number;
 }) {
   const perfect = score === total;
   const stats = [
     { icon: Target, label: "Accuracy", value: `${accuracy}%` },
-    { icon: Zap, label: "XP earned", value: `+${xp}` },
+    { icon: Coins, label: "Credits", value: `+${credits}` },
     { icon: Timer, label: "Time", value: duration(durationSeconds) },
   ];
 

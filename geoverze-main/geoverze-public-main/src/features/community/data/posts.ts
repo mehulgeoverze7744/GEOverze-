@@ -33,7 +33,7 @@ export type Post = PostBase &
         score: number;
         total: number;
         accuracy: number;
-        xp: number;
+        credits: number;
         durationSeconds: number;
       }
     | { kind: "achievement"; achievement: string; achievementNote: string; rarity: string }
@@ -67,7 +67,7 @@ export const POSTS: readonly Post[] = [
     score: 24,
     total: 25,
     accuracy: 96,
-    xp: 480,
+    credits: 48,
     durationSeconds: 214,
   },
   {
@@ -168,7 +168,7 @@ export const POSTS: readonly Post[] = [
     score: 20,
     total: 20,
     accuracy: 100,
-    xp: 520,
+    credits: 52,
     durationSeconds: 341,
   },
   {

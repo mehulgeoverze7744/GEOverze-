@@ -107,7 +107,7 @@ export function ChallengesScreen() {
                   Reward
                 </dt>
                 <dd className="mt-1 text-[0.75rem] tabular-nums text-bronze-glow">
-                  +{challenge.rewardXp} XP
+                  +{challenge.rewardCredits} credits
                 </dd>
               </div>
             </dl>

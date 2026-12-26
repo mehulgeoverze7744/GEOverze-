@@ -183,7 +183,7 @@ export function FeaturedExplorersPanel() {
           <li key={member.handle}>
             <MemberIdentity
               handle={member.handle}
-              meta={`${member.xp.toLocaleString()} XP`}
+              meta={`${member.credits.toLocaleString()} credits`}
               showTier
             />
           </li>
@@ -194,7 +194,7 @@ export function FeaturedExplorersPanel() {
 }
 
 export function LeaderboardSnapshotPanel() {
-  const [board, setBoard] = useState<SnapshotBoard>("xp");
+  const [board, setBoard] = useState<SnapshotBoard>("credits");
   const boards = Object.keys(SNAPSHOT_LABEL) as SnapshotBoard[];
   const locked = !isLeaderboardAvailable();
 
@@ -290,7 +290,7 @@ export function ActiveChallengesPanel() {
                 {challenge.window} · {compactCount(challenge.participants)} playing
               </p>
               <p className="mt-1.5 text-[0.66rem] uppercase tracking-[0.16em] text-bronze/90">
-                +{challenge.rewardXp} XP · +{challenge.rewardCredits} cr
+                +{challenge.rewardCredits} credits
               </p>
             </li>
           ))}

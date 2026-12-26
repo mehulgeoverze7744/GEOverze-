@@ -92,13 +92,6 @@ export function buildUserColumns(query: string): DataTableColumn<PlatformUser>[]
     },
     { id: "level", header: "Level", accessor: (u) => u.level, align: "right" },
     {
-      id: "xp",
-      header: "XP",
-      accessor: (u) => u.xp,
-      align: "right",
-      cell: (u) => num(u.xp),
-    },
-    {
       id: "credits",
       header: "Credits",
       accessor: (u) => u.credits,

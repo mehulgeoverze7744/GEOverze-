@@ -171,10 +171,9 @@ export function UserDetailDrawer({
             <Field label="Current streak" value={`${user.currentStreak} days`} />
           </Section>
 
-          <Section title="Credits & XP">
+          <Section title="Credits & level">
             <Field label="Credits" value={num(user.credits)} />
             <Field label="Level" value={user.level} />
-            <Field label="Total XP" value={num(user.xp)} />
           </Section>
         </TabsContent>
 

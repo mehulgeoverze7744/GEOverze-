@@ -46,7 +46,6 @@ export type DirectoryRow = {
   age_bracket: string | null;
   created_at: string;
   last_sign_in_at: string | null;
-  xp: number;
   level: number;
   credits: number;
   total_quizzes: number;
@@ -77,7 +76,6 @@ export function mapDirectoryRow(row: DirectoryRow): PlatformUser {
     avatarSeed: row.id,
     membership: membershipFromTier(row.plan_tier),
     level: row.level ?? 1,
-    xp: row.xp ?? 0,
     currentStreak: row.current_streak ?? 0,
     creatorStatus: creatorStatusFromRoles(roles),
     ageVerified: row.age_bracket != null && row.age_bracket !== "unset",

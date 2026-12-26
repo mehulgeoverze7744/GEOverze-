@@ -972,7 +972,6 @@ begin
           'score', case when pp.user_id = v_uid or v_room.status = 'completed' then pp.score else null end,
           'best_streak', case when pp.user_id = v_uid or v_room.status = 'completed' then pp.best_streak else null end,
           'duration_ms', case when pp.user_id = v_uid or v_room.status = 'completed' then pp.duration_ms else null end,
-          'xp_earned', case when v_room.rewards_settled_at is not null then pp.xp_earned else null end,
           'credits_earned', case when v_room.rewards_settled_at is not null then pp.credits_earned else null end
         )
         order by pp.joined_at
@@ -1085,7 +1084,6 @@ begin
           'best_streak', case when pp.user_id = v_uid or v_results_public then pp.best_streak else null end,
           'duration_ms', case when pp.user_id = v_uid or v_results_public then pp.duration_ms else null end,
           'finish_rank', case when v_results_public then pp.finish_rank else null end,
-          'xp_earned', case when v_rewards_public then pp.xp_earned else null end,
           'credits_earned', case when v_rewards_public then pp.credits_earned else null end
         )
         order by

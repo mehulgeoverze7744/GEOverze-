@@ -34,8 +34,8 @@ export function DashboardHero({ className }: { className?: string }) {
   const { tier, displayName, loading: planLoading, signedIn } = useLibrarySubscriptionTier();
   const planName =
     displayName.trim() && displayName.toLowerCase() !== tier ? displayName : libraryTierLabel(tier);
-  const totalXp = Number.isFinite(player.xp) ? Math.max(0, player.xp) : 0;
   const geoCredits = Number.isFinite(player.credits) ? Math.max(0, player.credits) : 0;
+  const quizzesPlayed = Number.isFinite(player.totalQuizzes) ? Math.max(0, player.totalQuizzes) : 0;
   const monthlyProgress = Number.isFinite(monthlyEarned) ? Math.max(0, monthlyEarned) : 0;
   const monthlyGoal = REDEMPTION.goal;
   const planPending = signedIn && planLoading;
@@ -158,10 +158,9 @@ export function DashboardHero({ className }: { className?: string }) {
                 </dd>
               </div>
               <div className="dashboard-quick-status__item">
-                <dt>Total XP</dt>
+                <dt>Quizzes played</dt>
                 <dd>
-                  <AnimatedCounter value={totalXp} />
-                  <span className="dashboard-quick-status__meta">XP</span>
+                  <AnimatedCounter value={quizzesPlayed} />
                 </dd>
               </div>
               <div className="dashboard-quick-status__item">

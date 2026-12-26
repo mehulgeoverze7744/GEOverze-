@@ -9,13 +9,13 @@ export const Route = createFileRoute("/ggaming/credit-history")({
       {
         name: "description",
         content:
-          "Your full credit ledger and how XP is earned — wallet balance, gameplay earns, Gstore spending, and the XP award table.",
+          "Your full credit ledger — wallet balance, gameplay earns, Gstore spending, and earning rules.",
       },
       { property: "og:title", content: "Credit History — GVRZE" },
       {
         property: "og:description",
         content:
-          "Your full credit ledger and how XP is earned — wallet balance, gameplay earns, Gstore spending, and the XP award table.",
+          "Your full credit ledger — wallet balance, gameplay earns, Gstore spending, and earning rules.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

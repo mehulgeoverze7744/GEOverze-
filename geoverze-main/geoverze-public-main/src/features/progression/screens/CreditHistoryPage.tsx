@@ -21,7 +21,6 @@ import { CreditHistoryCard } from "../components/CreditHistoryCard";
 import { CreditRulesCard } from "../components/CreditRulesCard";
 import { MonthlyProgressCard } from "../components/MonthlyProgressCard";
 import { ProgressionNav } from "../components/ProgressionNav";
-import { XpEarningSection } from "../components/XpEarningSection";
 import { CREDIT_HISTORY_FILTERS, type CreditHistoryFilter } from "../data/credits";
 import { useCreditHistory } from "../hooks/useCreditHistory";
 import { filterLedgerEntries } from "../lib/mapCreditLedgerEntry";
@@ -64,7 +63,6 @@ export function CreditHistoryPage() {
             </div>
           </AnimatedSection>
         </SectionContainer>
-        <XpEarningSection className="mt-[var(--space-section)]" />
       </PageShell>
     );
   }
@@ -189,7 +187,6 @@ export function CreditHistoryPage() {
         </div>
       </SectionContainer>
 
-      <XpEarningSection className="mt-[var(--space-section)]" />
     </PageShell>
   );
 }

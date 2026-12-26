@@ -13,7 +13,6 @@ export type CommunityChallenge = {
   /** Human-readable window, e.g. "Ends in 2 days". */
   window: string;
   participants: number;
-  rewardXp: number;
   rewardCredits: number;
   difficulty: "casual" | "standard" | "hard";
 };
@@ -27,7 +26,6 @@ export const COMMUNITY_CHALLENGES: readonly CommunityChallenge[] = [
     status: "live",
     window: "Ends in 2 days",
     participants: 6_482,
-    rewardXp: 900,
     rewardCredits: 40,
     difficulty: "standard",
   },
@@ -39,7 +37,6 @@ export const COMMUNITY_CHALLENGES: readonly CommunityChallenge[] = [
     status: "live",
     window: "Ends in 5 days",
     participants: 9_104,
-    rewardXp: 1_200,
     rewardCredits: 60,
     difficulty: "hard",
   },
@@ -51,7 +48,6 @@ export const COMMUNITY_CHALLENGES: readonly CommunityChallenge[] = [
     status: "live",
     window: "Resets daily",
     participants: 14_760,
-    rewardXp: 400,
     rewardCredits: 15,
     difficulty: "casual",
   },
@@ -63,7 +59,6 @@ export const COMMUNITY_CHALLENGES: readonly CommunityChallenge[] = [
     status: "upcoming",
     window: "Starts Saturday",
     participants: 3_290,
-    rewardXp: 1_500,
     rewardCredits: 75,
     difficulty: "standard",
   },
@@ -75,7 +70,6 @@ export const COMMUNITY_CHALLENGES: readonly CommunityChallenge[] = [
     status: "live",
     window: "25 days remaining",
     participants: 21_540,
-    rewardXp: 4_000,
     rewardCredits: 250,
     difficulty: "hard",
   },
@@ -89,7 +83,7 @@ export const FUTURE_TOURNAMENTS: readonly { name: string; blurb: string }[] = [
   },
   {
     name: "Guild Wars",
-    blurb: "Community versus community, scored on aggregate XP over a fortnight.",
+    blurb: "Community versus community, scored on aggregate accuracy over a fortnight.",
   },
   { name: "World Series", blurb: "An annual invitational for the top one hundred explorers." },
 ];

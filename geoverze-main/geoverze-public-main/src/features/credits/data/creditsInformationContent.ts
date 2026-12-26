@@ -43,7 +43,7 @@ export const CREDITS_IMPORTANT_RULES = [
   "PvP and multiplayer rewards are calculated server-side.",
   "Rewards are subject to the existing monthly limits and eligibility rules.",
   "Credits are associated with the authenticated user's wallet.",
-  "Daily and weekly XP challenges are not necessarily credit-earning activities.",
+  "Daily and weekly challenges are not necessarily credit-earning activities.",
 ] as const;
 
 export type CreditsEarningMethod = {
@@ -89,7 +89,7 @@ export const CREDITS_EARNING_METHODS: readonly CreditsEarningMethod[] = [
   {
     id: "daily",
     title: "Daily or weekly challenges",
-    description: "These objectives award XP in the current engine — not gameplay credits.",
+    description: "These objectives are separate from standard gameplay credits when unavailable.",
     status: "unavailable",
   },
   {

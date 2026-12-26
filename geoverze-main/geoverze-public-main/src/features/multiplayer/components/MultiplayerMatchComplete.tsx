@@ -130,9 +130,6 @@ export function MultiplayerMatchComplete({
             Waiting for the server to publish final rankings.
           </p>
         )}
-        {rewardsSettled && you?.xp_earned != null ? (
-          <p className="mt-3 text-[0.85rem] font-medium text-emerald-700">+{you.xp_earned} XP</p>
-        ) : null}
         <MatchCreditsEarned
           className="mt-5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-4"
           credits={you?.credits_earned}
@@ -182,10 +179,9 @@ export function MultiplayerMatchComplete({
                   <p className="mt-1 truncate text-lg font-semibold text-[#111827]">
                     {participant.display_name || participant.username}
                   </p>
-                  {rewardsSettled && participant.xp_earned != null ? (
+                  {rewardsSettled && participantCreditLabel ? (
                     <p className={`mt-1 text-[0.78rem] ${matchResultsTokens.muted}`}>
-                      +{participant.xp_earned} XP
-                      {participantCreditLabel ? ` · ${participantCreditLabel}` : ""}
+                      {participantCreditLabel}
                     </p>
                   ) : null}
                 </div>

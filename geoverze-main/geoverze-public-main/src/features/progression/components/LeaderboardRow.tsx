@@ -33,7 +33,7 @@ export function LeaderboardRow({ row }: { row: StandingRow }) {
         </div>
       </td>
       <td className="px-4 py-4 text-sm text-foreground/70 tabular-nums">
-        {row.xp.toLocaleString()}
+        {row.credits.toLocaleString()}
       </td>
       <td className="px-4 py-4 text-sm text-foreground/70 tabular-nums">
         <span className="inline-flex items-center gap-1.5">

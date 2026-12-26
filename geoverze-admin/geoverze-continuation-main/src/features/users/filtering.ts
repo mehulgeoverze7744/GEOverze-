@@ -61,7 +61,6 @@ export function filterUsers(
     }
     if (!matchesLastActive(user, filters.lastActiveWithin)) return false;
     if (!inRange(user.credits, filters.creditsMin, filters.creditsMax)) return false;
-    if (!inRange(user.xp, filters.xpMin, filters.xpMax)) return false;
     return true;
   });
 }

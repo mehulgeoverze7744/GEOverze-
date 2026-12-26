@@ -574,7 +574,6 @@ export type Database = {
           score: number
           total: number
           user_id: string
-          xp_earned: number
         }
         Insert: {
           best_streak?: number
@@ -588,7 +587,6 @@ export type Database = {
           score: number
           total: number
           user_id: string
-          xp_earned?: number
         }
         Update: {
           best_streak?: number
@@ -602,7 +600,6 @@ export type Database = {
           score?: number
           total?: number
           user_id?: string
-          xp_earned?: number
         }
         Relationships: [
           {
@@ -726,7 +723,6 @@ export type Database = {
           min_access_tier: string | null
           minutes: number
           reward_credits: number
-          reward_xp: number
           title: string
           updated_at: string
         }
@@ -743,7 +739,6 @@ export type Database = {
           min_access_tier?: string | null
           minutes?: number
           reward_credits?: number
-          reward_xp?: number
           title: string
           updated_at?: string
         }
@@ -760,7 +755,6 @@ export type Database = {
           min_access_tier?: string | null
           minutes?: number
           reward_credits?: number
-          reward_xp?: number
           title?: string
           updated_at?: string
         }
@@ -1233,7 +1227,6 @@ export type Database = {
           total_quizzes: number
           updated_at: string
           user_id: string
-          xp: number
         }
         Insert: {
           credits?: number
@@ -1246,7 +1239,6 @@ export type Database = {
           total_quizzes?: number
           updated_at?: string
           user_id: string
-          xp?: number
         }
         Update: {
           credits?: number
@@ -1259,7 +1251,6 @@ export type Database = {
           total_quizzes?: number
           updated_at?: string
           user_id?: string
-          xp?: number
         }
         Relationships: []
       }

@@ -148,7 +148,6 @@ export function assembleLibrary() {
         art: category.art,
         difficulty,
         minutes: rewards.minutes,
-        xp: rewards.xp,
         credits: rewards.credits,
         thumbnailFile: `${id.replace(/^q-/, "")}-quiz.jpg`,
         questions,

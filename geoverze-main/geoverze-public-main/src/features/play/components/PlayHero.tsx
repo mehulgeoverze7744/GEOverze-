@@ -17,7 +17,7 @@ export function PlayHero({ onRandom }: { onRandom: () => void }) {
       suffix: streak.current === 1 ? " day" : " days",
       emoji: "🔥",
     },
-    { id: "xp", label: "Total XP", value: player.xp, emoji: "✨" },
+    { id: "quizzes", label: "Quizzes", value: player.totalQuizzes, emoji: "🎯" },
     { id: "credits", label: "Credits", value: player.credits, emoji: "🪙" },
   ] as const;
 
