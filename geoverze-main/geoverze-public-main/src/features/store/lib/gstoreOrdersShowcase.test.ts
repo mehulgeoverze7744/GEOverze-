@@ -24,6 +24,7 @@ describe("gstoreOrdersShowcaseProducts", () => {
     assert.ok(items.length >= 8, `expected a full catalogue showcase, got ${items.length}`);
     assert.ok(slugs.includes("eclipse"));
     assert.ok(slugs.includes("ignite"));
+    assert.equal(slugs.includes("eden"), false);
     assert.ok(slugs.includes("vanta-midnight"));
     assert.ok(!slugs.includes("monogram-starlight"));
     assert.ok(!slugs.includes("monogram-espresso"));

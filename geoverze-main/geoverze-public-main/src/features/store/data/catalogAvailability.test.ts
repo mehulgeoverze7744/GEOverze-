@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import {
   ACCESSORIES_STICKER_SLUGS,
   comingSoonRewardPurchaseMessage,
+  EDEN_TEE_PRODUCT_SLUG,
   GTA_VI_REWARD_CREDITS,
   isCatalogueRewardPurchasable,
   isComingSoonRewardSlug,
@@ -16,6 +17,7 @@ import {
   isStorefrontUnlistedSlug,
   RETIRED_PRODUCT_SLUGS,
   TEMPORARILY_DISCOVERY_HIDDEN_PRODUCT_SLUGS,
+  TEMPORARILY_UNLISTED_PRODUCT_SLUGS,
 } from "./catalogAvailability.ts";
 import { STOREFRONT_TEES } from "../storefront/storefront-product-data.ts";
 
@@ -49,6 +51,19 @@ describe("Gstore catalog availability", () => {
       assert.equal(isPurchaseLockedProduct({ slug, category: "stickers" }), false);
       assert.equal(isSlugAvailableForSale(slug, "accessories"), true);
     }
+  });
+
+  it("temporarily unlists the EDEN PRIME tee from the public storefront", () => {
+    assert.equal(EDEN_TEE_PRODUCT_SLUG, "eden");
+    assert.ok(TEMPORARILY_UNLISTED_PRODUCT_SLUGS.includes(EDEN_TEE_PRODUCT_SLUG));
+    assert.equal(isStorefrontUnlistedSlug("eden"), true);
+    assert.equal(isStorefrontDiscoverableSlug("eden"), false);
+    assert.equal(isPurchaseLockedProduct({ slug: "eden", category: "tshirts" }), true);
+    assert.equal(isSlugAvailableForSale("eden", "tshirts"), false);
+    assert.equal(isRetiredProductSlug("eden"), false);
+    const eden = STOREFRONT_TEES.find((tee) => tee.id === "eden");
+    assert.ok(eden);
+    assert.equal(eden!.name, "EDEN");
   });
 
   it("does not lock storefront T-shirts except temporarily discovery-hidden Monogram colourways", () => {

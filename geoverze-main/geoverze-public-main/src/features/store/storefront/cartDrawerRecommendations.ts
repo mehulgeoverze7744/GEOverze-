@@ -2,13 +2,13 @@ import { isStorefrontDiscoverableSlug } from "../data/catalogAvailability.ts";
 import { STOREFRONT_TEES, type StorefrontTeeProduct } from "./storefront-product-data.ts";
 
 /**
- * Figma Frame 11 thumbnail order: Eclipse, Bloom, Eden, Ignite, Orbit.
+ * Figma Frame 11 thumbnail order (EDEN slot uses TERRA while Eden is unlisted).
  * Remaining live catalogue tees fill any gaps when a featured slug is in the bag.
  */
 export const CART_DRAWER_FEATURED_SLUGS = [
   "eclipse",
   "cherry-blossom-tshirt",
-  "eden",
+  "golden-arc-tshirt",
   "ignite",
   "orbit-tshirt",
 ] as const;

@@ -82,7 +82,11 @@ export const SHOPPABLE_STICKER_SLUGS = new Set<string>(ACCESSORIES_STICKER_SLUGS
  * Product records, assets, and pricing stay in the catalogue for admin and restore.
  */
 /** Customer storefront off — remove a slug here to re-publish. */
+/** PRIME ivory/cream EDEN tee — restore by removing slug from this list. */
+export const EDEN_TEE_PRODUCT_SLUG = "eden" as const;
+
 export const TEMPORARILY_UNLISTED_PRODUCT_SLUGS = [
+  EDEN_TEE_PRODUCT_SLUG,
   "old-world-mug",
   "expedition-enamel-mug",
   "desk-globe-mini",
