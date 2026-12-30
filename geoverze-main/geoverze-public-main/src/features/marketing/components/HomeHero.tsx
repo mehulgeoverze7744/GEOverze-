@@ -365,7 +365,7 @@ export function HomeHero() {
       {/* Scroll-synced copy — visible on mobile; desktop placement unchanged. */}
       <div
         ref={panel1}
-        className="home-hero-intro pointer-events-none absolute left-5 right-5 z-10 min-w-0 will-change-transform md:inset-x-auto md:left-12 md:right-auto md:max-w-[34rem]"
+        className="home-hero-intro pointer-events-none absolute left-5 right-5 z-10 min-w-0 will-change-transform md:inset-x-auto md:left-12 md:right-auto md:max-w-[38rem]"
       >
         <h1 className="home-hero-intro__headline max-w-full break-words font-semibold tracking-tight text-foreground">
           Play Games.
@@ -376,10 +376,7 @@ export function HomeHero() {
           {" "}
           Shop Culture.
         </h1>
-        <p className="home-hero-intro__subheading mt-5 max-w-lg font-light text-foreground/65 md:hidden">
-          Built by Gen Z, for Gen Z
-        </p>
-        <p className="home-hero-intro__subheading mt-5 hidden max-w-lg font-light text-foreground/65 md:mt-7 md:block">
+        <p className="home-hero-intro__subheading mt-5 max-w-full font-light text-foreground/65 md:mt-7">
           Built by Gen Z, for Gen Z - play games, take on challenges, earn rewards, and explore
           streetwear fashion and culture.
         </p>

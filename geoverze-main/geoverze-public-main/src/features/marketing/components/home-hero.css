@@ -125,14 +125,14 @@
     font-size: clamp(2.35rem, 3.35vw, 3.2rem);
     line-height: 1.12;
     letter-spacing: -0.028em;
-    max-width: 29rem;
+    max-width: 100%;
   }
 }
 
 @media (min-width: 1280px) {
   .home-hero-intro__headline {
     font-size: clamp(2.55rem, 2.9vw, 3.45rem);
-    max-width: 30.5rem;
+    max-width: 100%;
   }
 }
 
@@ -147,7 +147,7 @@
   .home-hero-intro__subheading {
     font-size: 1rem;
     line-height: 1.72;
-    max-width: 34rem;
+    max-width: 36rem;
   }
 }
 
@@ -228,6 +228,8 @@
   /* Optical lift (~50px) while staying centered below the navbar. */
   #home-hero .home-hero-intro {
     padding-bottom: 6.25rem;
+    /* Room for two-line headline + subheading without crowding the rewards card */
+    max-width: min(38rem, calc(100vw - 36rem));
   }
 }
 
