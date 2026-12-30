@@ -368,7 +368,10 @@ export function HomeHero() {
         className="home-hero-intro pointer-events-none absolute left-5 right-5 z-10 min-w-0 will-change-transform md:inset-x-auto md:left-12 md:right-auto md:max-w-[34rem]"
       >
         <h1 className="home-hero-intro__headline max-w-full break-words font-semibold tracking-tight text-foreground">
-          Play Games. Earn Rewards.
+          Play Games.
+          <br className="md:hidden" aria-hidden="true" />
+          {" "}
+          Earn Rewards.
           <br className="hidden md:block" aria-hidden="true" />
           {" "}
           Shop Culture.
