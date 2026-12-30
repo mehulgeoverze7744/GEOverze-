@@ -112,18 +112,28 @@
   }
 }
 
-/* Intro headline — smaller than the legacy “Discover Earth…” scale, still hero-primary */
+/* Intro headline — mobile-first prominence; desktop locks to two balanced lines */
 .home-hero-intro__headline {
-  font-size: clamp(1.55rem, 6.2vw, 2.15rem);
-  line-height: 1.14;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.85rem, 7.35vw, 2.5rem);
+  line-height: 1.13;
+  letter-spacing: -0.024em;
+  text-wrap: balance;
 }
 
 @media (min-width: 768px) {
   .home-hero-intro__headline {
-    font-size: clamp(1.9rem, 3.4vw, 3.1rem);
-    line-height: 1.1;
-    max-width: 28rem;
+    font-size: clamp(1.95rem, 2.75vw, 2.8rem);
+    line-height: 1.14;
+    letter-spacing: -0.026em;
+    max-width: 26.5rem;
+    text-wrap: wrap;
+  }
+}
+
+@media (min-width: 1280px) {
+  .home-hero-intro__headline {
+    font-size: clamp(2.05rem, 2.35vw, 2.875rem);
+    max-width: 27.5rem;
   }
 }
 
