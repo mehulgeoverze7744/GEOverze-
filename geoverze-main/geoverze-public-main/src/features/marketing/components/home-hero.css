@@ -112,6 +112,21 @@
   }
 }
 
+/* Intro headline — smaller than the legacy “Discover Earth…” scale, still hero-primary */
+.home-hero-intro__headline {
+  font-size: clamp(1.55rem, 6.2vw, 2.15rem);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 768px) {
+  .home-hero-intro__headline {
+    font-size: clamp(1.9rem, 3.4vw, 3.1rem);
+    line-height: 1.1;
+    max-width: 28rem;
+  }
+}
+
 /* Hero scroll cue — replaces the legacy “Scroll” label */
 .home-hero-scroll-cue {
   display: flex;
@@ -262,7 +277,7 @@
   }
 
   #home-hero .home-hero-intro h1 {
-    margin-top: 0.55rem;
+    margin-top: 0;
   }
 
   #home-hero .home-hero-intro p:not(.eyebrow) {
