@@ -3,10 +3,19 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { useCartStore } from "@/stores/cartStore";
+import { useGstoreAddToCartUi } from "@/stores/gstoreAddToCartUi";
 import { useStoreStore } from "@/stores/storeStore";
 
 import { isPurchaseLocked, type Product } from "../data/products";
+import { productImageForSlug } from "../data/productImages";
 import { cartLineIdForProduct, defaultOptions, toCartLine } from "./cart";
+import { money } from "./format";
+import {
+  optionsWithoutTshirtSize,
+  optionsWithoutTshirtSizeFrom,
+  productRequiresTshirtSizeSelection,
+  shouldOpenTshirtSizeModal,
+} from "./gstoreTshirtAddToCart";
 import {
   GSTORE_PAYMENT_CREDITS,
   gstorePaymentMethodFromOptions,
@@ -32,17 +41,18 @@ export function useStoreActions() {
     options?: Record<string, string>,
     quantity = 1,
     hybridPayment?: GstorePaymentMethod,
-  ) => {
+    extras?: { feedback?: "toast" | "popup" },
+  ): boolean => {
     if (isPurchaseLocked(product)) {
       toast.message("Coming soon", {
         description: `${product.name} isn’t available to purchase yet.`,
       });
-      return;
+      return false;
     }
 
     if (product.stock === "sold-out") {
       toast.error(`${product.name} is sold out`, { description: "We restock most items weekly." });
-      return;
+      return false;
     }
 
     if (product.price === null && isProductionRewardSlug(product.slug)) {
@@ -54,19 +64,50 @@ export function useStoreActions() {
             void navigate({ to: "/gstore/product/$slug", params: { slug: product.slug } }),
         },
       });
-      return;
+      return false;
     }
 
+    if (shouldOpenTshirtSizeModal(product, options)) {
+      useGstoreAddToCartUi.getState().openSizeModal({
+        slug: product.slug,
+        quantity,
+        extraOptions: {
+          ...optionsWithoutTshirtSize(product),
+          ...optionsWithoutTshirtSizeFrom(options),
+        },
+        ...(hybridPayment ? { hybridPayment } : {}),
+      });
+      return false;
+    }
+
+    const resolvedOptions = options ?? defaultOptions(product);
+
     const line = productSupportsDualPayment(product)
-      ? toGstoreDualPaymentCartLine(
-          product,
-          options ?? defaultOptions(product),
-          quantity,
-          hybridPayment ?? "inr",
-        )
-      : toCartLine(product, options ?? defaultOptions(product), quantity);
+      ? toGstoreDualPaymentCartLine(product, resolvedOptions, quantity, hybridPayment ?? "inr")
+      : toCartLine(product, resolvedOptions, quantity);
 
     add(line);
+
+    const showPopup =
+      extras?.feedback === "popup" ||
+      (extras?.feedback !== "toast" && productRequiresTshirtSizeSelection(product));
+
+    if (showPopup) {
+      const image = productImageForSlug(product.slug)?.src ?? "";
+      const priceLabel =
+        line.unitAmount === null ? `${line.unitCredits ?? 0} credits` : money(line.unitAmount);
+      const added = useCartStore.getState().lines.find((row) => row.id === line.id);
+      useGstoreAddToCartUi.getState().showAddedNotice({
+        slug: product.slug,
+        name: product.name,
+        image,
+        size: resolvedOptions["Size"] ?? "",
+        quantity: added?.quantity ?? quantity,
+        priceLabel,
+      });
+      return true;
+    }
+
     const paymentNote =
       line.unitAmount === null
         ? "Ready to checkout with credits."
@@ -91,6 +132,7 @@ export function useStoreActions() {
         },
       },
     });
+    return true;
   };
 
   const removeProduct = (product: Product, options?: Record<string, string>) => {
@@ -125,8 +167,7 @@ export function useStoreActions() {
     const item = wishlistItems.find((row) => row.id === itemId);
     if (!item) return;
     const product =
-      resolveStoreProduct(item.slug) ??
-      resolveStoreProduct(item.slug.replace(/^gstore-/, ""));
+      resolveStoreProduct(item.slug) ?? resolveStoreProduct(item.slug.replace(/^gstore-/, ""));
     if (!product) {
       toast.error("This product is no longer available.");
       removeWishlistItem(itemId);
@@ -170,8 +211,7 @@ export function useStoreActions() {
     const item = wishlistItems.find((row) => row.id === itemId);
     if (!item) return;
     const product =
-      resolveStoreProduct(item.slug) ??
-      resolveStoreProduct(item.slug.replace(/^gstore-/, ""));
+      resolveStoreProduct(item.slug) ?? resolveStoreProduct(item.slug.replace(/^gstore-/, ""));
     if (!product) {
       toast.error("This product is no longer available.");
       void removeWishlistItem(itemId);

@@ -1,6 +1,8 @@
 /**
  * T-Shirts category shelf — PRIME signature graphics and BASICS essentials.
  */
+import "./storefront.css";
+
 import { cn } from "@/lib/utils";
 
 import { categoryLabel } from "../data/taxonomy";
@@ -39,11 +41,7 @@ function CollectionSection({
         <p className="text-sm text-black/55">{description}</p>
       </div>
       <div className="mt-5">
-        <StorefrontCategoryGrid
-          items={items}
-          onAdd={(item) => onAdd?.(item)}
-          columns={columns}
-        />
+        <StorefrontCategoryGrid items={items} onAdd={(item) => onAdd?.(item)} columns={columns} />
       </div>
     </section>
   );

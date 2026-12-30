@@ -24,7 +24,7 @@ import { useStoreStore } from "@/stores/storeStore";
 import { membershipDiscountLabel } from "../lib/membershipDiscount";
 
 import { productDetailShowsWashcareTab, type StoreCategoryId } from "../data/taxonomy";
-import { defaultOptions } from "../lib/cart";
+import { productRequiresTshirtSizeSelection } from "../lib/gstoreTshirtAddToCart";
 import { resolveStoreProduct } from "../lib/resolveStoreProduct";
 import { useStoreActions } from "../lib/useStoreActions";
 import { ComingSoonImageOverlay } from "./ComingSoonImageOverlay";
@@ -303,7 +303,7 @@ function RelatedCard({ product }: { product: SFRelatedProduct }) {
     event.stopPropagation();
     const resolved = resolveStoreProduct(product.slug);
     if (!resolved || product.comingSoon) return;
-    addProduct(resolved, defaultOptions(resolved));
+    addProduct(resolved);
   }
 
   return (
@@ -614,16 +614,24 @@ export function StorefrontProductPage({
 
   function handleAddToCart() {
     if (comingSoon || purchaseLocked) return;
-    if (!assertSelectableSize()) return;
     if (!product) {
       toast.error("This product isn’t available to add yet.");
       return;
     }
     const options: Record<string, string> = {};
-    if (selectedSize) options["Size"] = selectedSize;
     const colorLabel =
       colorPickerColors?.find((entry) => entry.id === selectedColorId)?.label ?? defaultColourLabel;
     if (colorLabel) options["Colour"] = colorLabel;
+    if (!hideSizes && !selectedSize) {
+      if (productRequiresTshirtSizeSelection(product)) {
+        addProduct(product, options, quantity, dualPayment ? paymentMethod : undefined);
+        return;
+      }
+      toast.error("Please select a size first.");
+      return;
+    }
+    if (!assertSelectableSize()) return;
+    if (selectedSize) options["Size"] = selectedSize;
     addProduct(product, options, quantity, dualPayment ? paymentMethod : undefined);
   }
 
@@ -1160,9 +1168,7 @@ export function StorefrontTeeProductPage({ tee }: { tee: StorefrontTeeProduct })
     : false;
   const purchaseLocked =
     !comingSoon &&
-    (catalog
-      ? isPurchaseLocked(catalog)
-      : isPurchaseLocked({ slug: tee.id, category: "tshirts" }));
+    (catalog ? isPurchaseLocked(catalog) : isPurchaseLocked({ slug: tee.id, category: "tshirts" }));
   const related = relatedStorefrontTees(tee.id);
   const showColorSelector = teeShowsColorSelector(tee);
 

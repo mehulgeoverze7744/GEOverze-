@@ -185,6 +185,7 @@ export function StorefrontNav({ variant = "overlay", chrome = "default" }: Store
             </Link>
             <button
               type="button"
+              id="gstore-nav-cart"
               onClick={() => setCartDrawerOpen(true)}
               aria-label={cartCount > 0 ? `Cart, ${cartCount} items` : "Cart"}
               className={CART_ICON_BUTTON}

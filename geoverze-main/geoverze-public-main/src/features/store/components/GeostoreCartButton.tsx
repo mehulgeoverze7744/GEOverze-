@@ -21,6 +21,7 @@ export function GeostoreCartButton({ className }: { className?: string }) {
       aria-label={cartCount > 0 ? `Cart, ${cartCount} items` : "Cart"}
       aria-current={onCartPage ? "page" : undefined}
       title="Cart"
+      id="gstore-floating-cart"
       className={cn("relative", geostoreCartLinkClass(onCartPage), className)}
     >
       <ShoppingBag className="h-4 w-4" strokeWidth={1.8} aria-hidden />

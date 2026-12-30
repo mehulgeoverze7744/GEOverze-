@@ -59,11 +59,7 @@ import { RatingStars } from "./RatingStars";
 import { StockPill } from "./StockPill";
 import { PriceTag } from "./PriceTag";
 import { VariantPicker } from "./VariantPicker";
-import {
-  BROWSE_CATEGORY_IDS,
-  BROWSE_PRODUCTS,
-  browseMerchForSlug,
-} from "../data/browseCatalogue";
+import { BROWSE_CATEGORY_IDS, BROWSE_PRODUCTS, browseMerchForSlug } from "../data/browseCatalogue";
 import {
   isAccessoryLookbookCategory,
   isRetiredProductSlug,
@@ -147,16 +143,11 @@ function productToEditorial(p: Product): EditorialItem {
   const mrpMinor = gstoreTeeCompareAtMinorForSlug(p.slug);
   const isSignatureTee = GSTORE_SIGNATURE_TEE_SLUGS.has(p.slug);
   const launchOffer =
-    !comingSoon && sellingMinor !== null && isSignatureTee
-      ? { sellingMinor, mrpMinor }
-      : null;
+    !comingSoon && sellingMinor !== null && isSignatureTee ? { sellingMinor, mrpMinor } : null;
   const hybridCredits =
     launchOffer && hybridStacked && !comingSoon ? resolveGstoreCreditPrice(p.slug) : null;
   const inlineHybrid =
-    launchOffer &&
-    hybridCredits != null &&
-    hybridCredits > 0 &&
-    sellingMinor !== null
+    launchOffer && hybridCredits != null && hybridCredits > 0 && sellingMinor !== null
       ? formatDualPriceInline(sellingMinor, hybridCredits)
       : null;
   const livePrice =
@@ -379,7 +370,7 @@ export function StoreBrowse() {
   function handleAdd(item: EditorialItem) {
     const product = BROWSE_PRODUCTS.find((p) => p.slug === item.slug);
     if (product && !isPurchaseLocked(product)) {
-      addProduct(product, defaultOptions(product));
+      addProduct(product);
     }
   }
 
@@ -572,7 +563,7 @@ function MerchCategoryShelf({ slug }: { slug: "tshirts" | "hoodies" }) {
 
   function handleAdd(item: EditorialItem) {
     const product = resolveStoreProduct(item.slug);
-    if (product && !isPurchaseLocked(product)) addProduct(product, defaultOptions(product));
+    if (product && !isPurchaseLocked(product)) addProduct(product);
   }
 
   const notice = locked ? (
@@ -693,7 +684,7 @@ function AccessoriesCategoryShelf() {
 
   function handleAdd(item: EditorialItem) {
     const product = productBySlug(item.slug);
-    if (product && !isPurchaseLocked(product)) addProduct(product, defaultOptions(product));
+    if (product && !isPurchaseLocked(product)) addProduct(product);
   }
 
   return (
@@ -743,9 +734,7 @@ function StorefrontStickerProductPage({ product }: { product: Product }) {
         name: item.name,
         priceLabel:
           hybridStackedPriceLabel(item, isPurchaseLocked(item)) ??
-          (relatedPrice
-            ? formatInrPaise(relatedPrice.priceMinor)
-            : money(item.price)),
+          (relatedPrice ? formatInrPaise(relatedPrice.priceMinor) : money(item.price)),
         image: relatedImg.src,
         imageAlt: relatedImg.alt,
         imageContain: true,
@@ -763,9 +752,7 @@ function StorefrontStickerProductPage({ product }: { product: Product }) {
       galleryImageFit="contain"
       galleryAspectClassName="aspect-square max-h-[min(88vw,640px)] sm:max-h-[640px]"
       gallerySurfaceClassName="bg-white"
-      priceLabel={
-        checkoutPrice ? formatInrPaise(checkoutPrice.priceMinor) : money(product.price)
-      }
+      priceLabel={checkoutPrice ? formatInrPaise(checkoutPrice.priceMinor) : money(product.price)}
       images={[{ src: img?.src ?? "", alt: img?.alt ?? product.name }]}
       hideSizes
       showQuantity
@@ -805,7 +792,7 @@ function TshirtsCategoryShelf() {
 
   function handleAdd(item: EditorialItem) {
     const product = productBySlug(item.slug);
-    if (product && !isPurchaseLocked(product)) addProduct(product, defaultOptions(product));
+    if (product && !isPurchaseLocked(product)) addProduct(product);
   }
 
   return (
@@ -827,7 +814,7 @@ function CatalogCategoryShelf({ slug }: { slug: string }) {
 
   function handleAdd(item: EditorialItem) {
     const product = productBySlug(item.slug);
-    if (product && !isPurchaseLocked(product)) addProduct(product, defaultOptions(product));
+    if (product && !isPurchaseLocked(product)) addProduct(product);
   }
 
   const notice = locked ? (

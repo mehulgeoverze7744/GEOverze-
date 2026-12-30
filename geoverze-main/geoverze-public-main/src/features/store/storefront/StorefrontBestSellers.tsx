@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import type { CSSProperties, MouseEvent } from "react";
 
-import { defaultOptions } from "../lib/cart";
 import {
   formatInrPaise,
   getProductPrice,
@@ -19,12 +18,14 @@ import {
   StorefrontLaunchOfferBadge,
   StorefrontLaunchOfferPrice,
 } from "./StorefrontLaunchOfferPrice";
-import {
-  storefrontTeeById,
-  teeHasSpecialColourBadge,
-} from "./storefront-product-data";
+import { storefrontTeeById, teeHasSpecialColourBadge } from "./storefront-product-data";
 import { GstoreWishlistBookmark } from "./GstoreWishlistBookmark";
-import { SF_SHELL, SF_UI_FONT, StorefrontCardPrice, StorefrontSectionHeader } from "./storefront-ui";
+import {
+  SF_SHELL,
+  SF_UI_FONT,
+  StorefrontCardPrice,
+  StorefrontSectionHeader,
+} from "./storefront-ui";
 
 type BestSeller = {
   /** Exact product name from the Figma "Best Sellers" frame. */
@@ -111,7 +112,7 @@ function BestSellerCard({ item }: { item: BestSeller }) {
     event.stopPropagation();
     const product = resolveStoreProduct(item.slug);
     if (!product) return;
-    addProduct(product, defaultOptions(product));
+    addProduct(product);
   }
 
   // ── Full-bleed cover path ──────────────────────────────────────────────────
@@ -166,12 +167,7 @@ function BestSellerCard({ item }: { item: BestSeller }) {
         style={{ backgroundColor: item.tone }}
       >
         {/* The title link below is the accessible link. This one makes the photo clickable. */}
-        <Link
-          {...productLink}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="absolute inset-0 block"
-        >
+        <Link {...productLink} tabIndex={-1} aria-hidden="true" className="absolute inset-0 block">
           {coverImage}
           {framedImage}
         </Link>
@@ -200,7 +196,9 @@ function BestSellerCard({ item }: { item: BestSeller }) {
               />
             </div>
           ) : (
-            <StorefrontCardPrice variant="promo">{formatInrPaise(sellingMinor)}</StorefrontCardPrice>
+            <StorefrontCardPrice variant="promo">
+              {formatInrPaise(sellingMinor)}
+            </StorefrontCardPrice>
           )}
         </div>
         <button

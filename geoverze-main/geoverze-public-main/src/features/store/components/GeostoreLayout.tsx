@@ -1,6 +1,7 @@
 import { Outlet, useRouterState } from "@tanstack/react-router";
 
 import { isStorefrontRewardSlug } from "../data/storefrontRewards";
+import { GstoreAddToCartHost } from "../storefront/GstoreAddToCartHost";
 import { GeostoreCartButton } from "./GeostoreCartButton";
 import { GeostoreSearchButton } from "./GeostoreSearchButton";
 import { GeostoreWishlistButton } from "./GeostoreWishlistButton";
@@ -59,6 +60,7 @@ export function GeostoreLayout() {
           <Outlet />
         </div>
       )}
+      <GstoreAddToCartHost />
     </>
   );
 }

@@ -1,0 +1,62 @@
+/*
+ * Size-selection modal glass — matches Gstore Search (geostore-search.css):
+ * rgb(255 255 255 / 0.51) + blur(20px) saturate(1.2). Overlay stays the
+ * existing Dialog scrim; do not copy Search’s page-blur treatment.
+ *
+ * Glass lives on an inner panel so Dialog’s centering transform does not
+ * disable backdrop-filter in Chromium.
+ */
+.gstore-size-shell {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.gstore-size-modal {
+  background: rgb(255 255 255 / 0.51);
+  background-color: rgb(255 255 255 / 0.51);
+  background-image: none;
+  border: 1px solid rgb(255 255 255 / 0.58);
+  border-radius: 22px;
+  box-shadow:
+    0 4px 4px rgb(0 0 0 / 0.25),
+    0 8px 18px -6px rgb(24 39 75 / 0.12);
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+}
+
+@media (max-width: 767px) {
+  .gstore-size-modal {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gstore-size-modal {
+    background: rgb(255 255 255 / 0.94) !important;
+    background-color: rgb(255 255 255 / 0.94) !important;
+  }
+}
+
+@keyframes gstore-added-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.gstore-added-popup {
+  animation: gstore-added-popup-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gstore-added-popup {
+    animation: none;
+  }
+}
