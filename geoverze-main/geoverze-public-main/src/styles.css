@@ -1042,6 +1042,54 @@
 }
 
 /* ---------------------------------------------------------------------------
+ * Skip navigation — off-screen by default; keyboard-only reveal (no logo overlap).
+ * ------------------------------------------------------------------------- */
+
+.gvrze-skip-link {
+  position: fixed;
+  top: calc(var(--nav-height) + 0.5rem);
+  left: 50%;
+  z-index: var(--z-skip);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.gvrze-skip-link:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.gvrze-skip-link:focus-visible {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.65rem 1.15rem;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+  transform: translateX(-50%);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  background: oklch(1 0 0 / 0.98);
+  border: 1px solid oklch(0.88 0.02 255);
+  border-radius: 9999px;
+  box-shadow:
+    var(--focus-ring),
+    0 8px 28px oklch(0.25 0.02 255 / 0.14);
+}
+
+/* ---------------------------------------------------------------------------
  * Global accessibility + motion baselines.
  * ------------------------------------------------------------------------- */
 

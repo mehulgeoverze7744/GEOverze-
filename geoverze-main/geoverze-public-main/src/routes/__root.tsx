@@ -138,10 +138,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         {isAuthRoute ? null : <UniverseBackground />}
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-6 focus:z-[var(--z-skip)] focus:rounded-full focus:border focus:border-bronze/50 focus:bg-charcoal focus:px-5 focus:py-3 focus:text-[0.7rem] focus:uppercase focus:tracking-[var(--tracking-button)] focus:text-bronze"
-        >
+        <a href="#main" className="gvrze-skip-link">
           Skip to content
         </a>
         <div className="gvrze-site-layout relative flex min-h-dvh flex-col">
