@@ -65,7 +65,9 @@ export function OrderShipmentPanel({
 }) {
   const [loading, setLoading] = useState(true);
   const [actionBusy, setActionBusy] = useState<string | null>(null);
-  const [detail, setDetail] = useState<Awaited<ReturnType<typeof fetchGstoreOrderShippingDetail>> | null>(null);
+  const [detail, setDetail] = useState<Awaited<
+    ReturnType<typeof fetchGstoreOrderShippingDetail>
+  > | null>(null);
   const [fulfillmentDrafts, setFulfillmentDrafts] = useState<FulfillmentDraft[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const liveQuery = useAdminQuery(adminKeys.gstoreShiprocketLive, fetchGstoreShiprocketLiveMode);
@@ -95,7 +97,9 @@ export function OrderShipmentPanel({
       order["shipping_name"],
       order["shipping_line1"],
       order["shipping_line2"],
-      [order["shipping_city"], order["shipping_state"], order["shipping_pincode"]].filter(Boolean).join(" "),
+      [order["shipping_city"], order["shipping_state"], order["shipping_pincode"]]
+        .filter(Boolean)
+        .join(" "),
       order["shipping_country"],
     ].filter(Boolean);
     return parts.join(", ");
@@ -136,7 +140,9 @@ export function OrderShipmentPanel({
     onChanged?.();
   };
 
-  const logisticsIncomplete = fulfillmentDrafts.some((f) => f.requires_shipping && !f.logistics_ready);
+  const logisticsIncomplete = fulfillmentDrafts.some(
+    (f) => f.requires_shipping && !f.logistics_ready,
+  );
   const providerOrderId = shipment?.["provider_order_id"];
   const providerShipmentId = shipment?.["provider_shipment_id"];
   const awbValue = shipment?.["awb"] != null ? String(shipment["awb"]) : null;
@@ -213,18 +219,22 @@ export function OrderShipmentPanel({
           <AlertTriangle className="size-4" aria-hidden="true" />
           <AlertTitle>Logistics incomplete</AlertTitle>
           <AlertDescription>
-            Weight and dimensions are required before Shiprocket can accept this order. Enter accurate values below — do
-            not guess.
+            Weight and dimensions are required before Shiprocket can accept this order. Enter
+            accurate values below — do not guess.
           </AlertDescription>
         </Alert>
       )}
 
       {message && (
-        <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">{message}</p>
+        <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+          {message}
+        </p>
       )}
 
       <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Shipping label</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          Shipping label
+        </p>
         {labelDisplay.url ? (
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Button size="sm" asChild>
@@ -257,8 +267,8 @@ export function OrderShipmentPanel({
               </Button>
             ) : null}
             <p className="text-xs text-muted-foreground">
-              Regenerates only the label for the existing Shiprocket shipment — it does not create a new
-              shipment or AWB.
+              Regenerates only the label for the existing Shiprocket shipment — it does not create a
+              new shipment or AWB.
             </p>
           </div>
         )}
@@ -281,17 +291,15 @@ export function OrderShipmentPanel({
                   shipmentStatus,
                   awb: awbValue,
                   providerOrderId: providerOrderId != null ? String(providerOrderId) : null,
-                  providerShipmentId: providerShipmentId != null ? String(providerShipmentId) : null,
+                  providerShipmentId:
+                    providerShipmentId != null ? String(providerShipmentId) : null,
                 })}
               </span>
             </div>
           }
         />
         <InspectorField label="Courier" value={String(shipment?.["courier_name"] ?? "—")} />
-        <InspectorField
-          label="AWB"
-          value={awbValue?.trim() ? awbValue : "—"}
-        />
+        <InspectorField label="AWB" value={awbValue?.trim() ? awbValue : "—"} />
         <InspectorField
           label="Shiprocket order ID"
           value={
@@ -372,13 +380,17 @@ export function OrderShipmentPanel({
         {shipment?.["last_error"] ? (
           <InspectorField
             label="Last error"
-            value={<span className="text-xs text-destructive">{String(shipment["last_error"])}</span>}
+            value={
+              <span className="text-xs text-destructive">{String(shipment["last_error"])}</span>
+            }
           />
         ) : null}
       </div>
 
       <div>
-        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Line items</p>
+        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          Line items
+        </p>
         <ul className="divide-y divide-border rounded-lg border border-border text-sm">
           {(detail?.items ?? []).map((item) => (
             <li key={String(item["id"])} className="flex flex-wrap items-center gap-2 p-3">
@@ -386,7 +398,9 @@ export function OrderShipmentPanel({
               <span className="min-w-0 flex-1 font-medium">
                 {formatShipmentDetailItemLabel(item)}
               </span>
-              <code className="text-xs text-muted-foreground">{String(item["sku"] || item["product_slug"])}</code>
+              <code className="text-xs text-muted-foreground">
+                {String(item["sku"] || item["product_slug"])}
+              </code>
               <span className="text-xs text-muted-foreground">×{String(item["quantity"])}</span>
             </li>
           ))}
@@ -438,7 +452,9 @@ export function OrderShipmentPanel({
       </div>
 
       <div className="space-y-3">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Product fulfillment</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          Product fulfillment
+        </p>
         {fulfillmentDrafts.map((row, index) => (
           <div key={row.product_slug} className="space-y-2 rounded-lg border border-border p-3">
             <div className="flex items-center justify-between gap-2">
@@ -447,7 +463,7 @@ export function OrderShipmentPanel({
                 {row.logistics_ready ? "Ready" : "Incomplete"}
               </Badge>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <NumberField
                 label="Weight (g)"
                 value={row.weight_g}
@@ -474,7 +490,11 @@ export function OrderShipmentPanel({
                 onChange={(v) => patchDraft(setFulfillmentDrafts, index, { height_cm: v })}
               />
             </div>
-            <Button size="sm" variant="outline" onClick={() => void saveFulfillment(fulfillmentDrafts[index])}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void saveFulfillment(fulfillmentDrafts[index])}
+            >
               Save logistics
             </Button>
           </div>
@@ -482,20 +502,26 @@ export function OrderShipmentPanel({
       </div>
 
       <div>
-        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Shipment timeline</p>
+        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          Shipment timeline
+        </p>
         <ActivityTimeline
           events={(detail?.shipment_events ?? []).map((event) => ({
             id: event.id,
             actor: "shiprocket",
             action: event.event_description ?? event.status ?? "Update",
             target: event.status ?? "",
-            time: event.event_timestamp ? formatDate(event.event_timestamp) : formatDate(event.created_at),
+            time: event.event_timestamp
+              ? formatDate(event.event_timestamp)
+              : formatDate(event.created_at),
           }))}
         />
       </div>
 
       <div>
-        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Email notifications</p>
+        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          Email notifications
+        </p>
         <ul className="divide-y divide-border rounded-lg border border-border text-sm">
           {(detail?.notifications ?? []).map((n) => (
             <li key={n.id} className="space-y-1 p-3">

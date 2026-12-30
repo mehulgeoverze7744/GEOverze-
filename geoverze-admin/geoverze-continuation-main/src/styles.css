@@ -306,3 +306,55 @@ body {
     font-size: max(16px, 1rem);
   }
 }
+
+/* --- mobile admin UX ----------------------------------------------------- */
+
+.admin-touch-target {
+  min-height: 2.75rem;
+}
+
+.admin-section-nav {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.admin-form-sticky-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  margin-top: 1rem;
+  padding: 0.75rem 0;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in oklch, var(--background) 88%, transparent) 28%,
+    var(--background) 100%
+  );
+}
+
+@media (min-width: 640px) {
+  .admin-form-sticky-actions {
+    position: static;
+    margin-top: 0.5rem;
+    padding: 0;
+    background: none;
+  }
+}
+
+.admin-form-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .admin-form-grid.cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .admin-responsive-table-fallback {
+    display: block;
+  }
+}

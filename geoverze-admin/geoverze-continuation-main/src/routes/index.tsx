@@ -76,28 +76,59 @@ function DashboardPage() {
               Live
             </Badge>
             <Button variant="outline" size="sm" onClick={() => refetch()} disabled={loading}>
-              <RefreshCw className={loading ? "size-4 animate-spin" : "size-4"} aria-hidden="true" />
+              <RefreshCw
+                className={loading ? "size-4 animate-spin" : "size-4"}
+                aria-hidden="true"
+              />
               Refresh
             </Button>
           </>
         }
       />
 
-      {error ? (
-        <p className="mb-4 text-sm text-destructive">{error}</p>
-      ) : null}
+      {error ? <p className="mb-4 text-sm text-destructive">{error}</p> : null}
 
       <section aria-label="Key metrics">
         <SectionHeader
           title="Key metrics"
           description={`Period metrics use ${period}. Totals (users, catalogue, open queues) are all-time. Revenue counts paid Gstore (excluding mock) plus succeeded billing.`}
         />
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          <StatCard label="Total Users" value={num(metrics?.total_users ?? 0)} hint="profiles" icon={Users} state={state} />
-          <StatCard label="Active Users" value={num(metrics?.active_users ?? 0)} hint="status = active" icon={UserCheck} state={state} />
-          <StatCard label="New registrations" value={num(metrics?.new_users ?? 0)} hint={period} icon={Users} state={state} />
-          <StatCard label="Active in range" value={num(metrics?.dau ?? 0)} hint="distinct quiz attempts" icon={UserCheck} state={state} />
-          <StatCard label="Explorer users" value={num(metrics?.explorer_users ?? 0)} hint="no paid plan" icon={Users} state={state} />
+        <div className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <StatCard
+            label="Total Users"
+            value={num(metrics?.total_users ?? 0)}
+            hint="profiles"
+            icon={Users}
+            state={state}
+          />
+          <StatCard
+            label="Active Users"
+            value={num(metrics?.active_users ?? 0)}
+            hint="status = active"
+            icon={UserCheck}
+            state={state}
+          />
+          <StatCard
+            label="New registrations"
+            value={num(metrics?.new_users ?? 0)}
+            hint={period}
+            icon={Users}
+            state={state}
+          />
+          <StatCard
+            label="Active in range"
+            value={num(metrics?.dau ?? 0)}
+            hint="distinct quiz attempts"
+            icon={UserCheck}
+            state={state}
+          />
+          <StatCard
+            label="Explorer users"
+            value={num(metrics?.explorer_users ?? 0)}
+            hint="no paid plan"
+            icon={Users}
+            state={state}
+          />
           <StatCard
             label="Creators"
             value={num(metrics?.creators ?? 0)}
@@ -112,7 +143,13 @@ function DashboardPage() {
             icon={ListChecks}
             state={state}
           />
-          <StatCard label="Question bank" value={num(metrics?.question_bank ?? 0)} hint="quiz_questions" icon={ListChecks} state={state} />
+          <StatCard
+            label="Question bank"
+            value={num(metrics?.question_bank ?? 0)}
+            hint="quiz_questions"
+            icon={ListChecks}
+            state={state}
+          />
           <StatCard
             label="glibrary"
             value={num(metrics?.published_library_resources ?? 0)}
@@ -138,8 +175,11 @@ function DashboardPage() {
       </section>
 
       <section aria-label="Community and economy">
-        <SectionHeader title="Community & economy" description="Credits, subscriptions, reports and tickets." />
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <SectionHeader
+          title="Community & economy"
+          description="Credits, subscriptions, reports and tickets."
+        />
+        <div className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <StatCard
             label="Active Subscribers"
             value={num(metrics?.active_subscriptions ?? 0)}
@@ -147,8 +187,20 @@ function DashboardPage() {
             hint="active + trialing"
             state={state}
           />
-          <StatCard label="Credits issued" value={num(metrics?.credits_issued ?? 0)} icon={Coins} hint={period} state={state} />
-          <StatCard label="Credits redeemed" value={num(metrics?.credits_redeemed ?? 0)} icon={Gift} hint={period} state={state} />
+          <StatCard
+            label="Credits issued"
+            value={num(metrics?.credits_issued ?? 0)}
+            icon={Coins}
+            hint={period}
+            state={state}
+          />
+          <StatCard
+            label="Credits redeemed"
+            value={num(metrics?.credits_redeemed ?? 0)}
+            icon={Gift}
+            hint={period}
+            state={state}
+          />
           <StatCard
             label="Credits in circulation"
             value={num(metrics?.credits_in_circulation ?? 0)}
@@ -163,8 +215,20 @@ function DashboardPage() {
             hint={`${num(metrics?.gstore_failed_count ?? 0)} failed · ${num(metrics?.gstore_pending_count ?? 0)} pending`}
             state={state}
           />
-          <StatCard label="Pending Reports" value={num(metrics?.open_reports ?? 0)} icon={Flag} hint="open + pending" state={state} />
-          <StatCard label="Support Tickets" value={num(metrics?.open_tickets ?? 0)} icon={LifeBuoy} hint="open + pending" state={state} />
+          <StatCard
+            label="Pending Reports"
+            value={num(metrics?.open_reports ?? 0)}
+            icon={Flag}
+            hint="open + pending"
+            state={state}
+          />
+          <StatCard
+            label="Support Tickets"
+            value={num(metrics?.open_tickets ?? 0)}
+            icon={LifeBuoy}
+            hint="open + pending"
+            state={state}
+          />
         </div>
       </section>
 
@@ -188,16 +252,34 @@ function DashboardPage() {
         <Widget title="Queues" description="Work waiting on an operator." state={state}>
           <ul className="divide-y divide-border text-sm">
             {[
-              { label: "Unverified library creators", value: metrics?.unverified_library_creators ?? 0, url: "/library/creators" as const },
-              { label: "Moderation queue", value: metrics?.open_reports ?? 0, url: "/moderation" as const },
-              { label: "Open reports", value: metrics?.open_reports ?? 0, url: "/reports" as const },
-              { label: "Support tickets", value: metrics?.open_tickets ?? 0, url: "/support" as const },
+              {
+                label: "Unverified library creators",
+                value: metrics?.unverified_library_creators ?? 0,
+                url: "/library/creators" as const,
+              },
+              {
+                label: "Moderation queue",
+                value: metrics?.open_reports ?? 0,
+                url: "/moderation" as const,
+              },
+              {
+                label: "Open reports",
+                value: metrics?.open_reports ?? 0,
+                url: "/reports" as const,
+              },
+              {
+                label: "Support tickets",
+                value: metrics?.open_tickets ?? 0,
+                url: "/support" as const,
+              },
             ].map((row) => (
               <li key={row.label} className="flex items-center justify-between gap-2 py-2">
                 <Link to={row.url} className="truncate text-foreground hover:text-primary">
                   {row.label}
                 </Link>
-                <span className="shrink-0 font-mono text-sm text-muted-foreground">{num(row.value)}</span>
+                <span className="shrink-0 font-mono text-sm text-muted-foreground">
+                  {num(row.value)}
+                </span>
               </li>
             ))}
           </ul>
@@ -237,7 +319,12 @@ function DashboardPage() {
             </li>
           </ul>
         </Widget>
-        <Widget title="Quiz activity" description="Attempts in the last 7 days." state={state} className="lg:col-span-2">
+        <Widget
+          title="Quiz activity"
+          description="Attempts in the last 7 days."
+          state={state}
+          className="lg:col-span-2"
+        >
           <div className="flex items-center gap-3">
             <Award className="size-5 text-primary" aria-hidden="true" />
             <p className="text-sm text-foreground">

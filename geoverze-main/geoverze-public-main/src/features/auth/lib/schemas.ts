@@ -5,13 +5,31 @@
 import { z } from "zod";
 
 import { isPasswordValid } from "./password";
+import {
+  isValidPersonName,
+  isValidRegistrationEmail,
+  PERSON_NAME_ERROR,
+  REGISTRATION_EMAIL_ERROR,
+  trimPersonName,
+} from "./registrationFields";
 
-const email = z
+const registrationEmail = z
   .string()
   .trim()
-  .min(1, { message: "Email is required" })
-  .email({ message: "Enter a valid email address" })
-  .max(255, { message: "Email is too long" });
+  .min(1, { message: REGISTRATION_EMAIL_ERROR })
+  .max(255, { message: REGISTRATION_EMAIL_ERROR })
+  .refine((value) => isValidRegistrationEmail(value), { message: REGISTRATION_EMAIL_ERROR });
+
+const email = registrationEmail;
+
+const personName = (requiredMessage: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, { message: requiredMessage })
+    .max(60, { message: PERSON_NAME_ERROR })
+    .transform(trimPersonName)
+    .refine((value) => isValidPersonName(value), { message: PERSON_NAME_ERROR });
 
 const strongPassword = z
   .string()
@@ -19,15 +37,13 @@ const strongPassword = z
   .max(72, { message: "Password is too long" })
   .refine(isPasswordValid, { message: "Password does not meet all requirements" });
 
-const name = (field: string) =>
-  z
+export const loginSchema = z.object({
+  email: z
     .string()
     .trim()
-    .min(1, { message: `${field} is required` })
-    .max(60, { message: `${field} must be under 60 characters` });
-
-export const loginSchema = z.object({
-  email,
+    .min(1, { message: "Email is required" })
+    .email({ message: "Enter a valid email address" })
+    .max(255, { message: "Email is too long" }),
   password: z.string().min(1, { message: "Password is required" }),
   remember: z.boolean(),
 });
@@ -35,8 +51,8 @@ export type LoginValues = z.infer<typeof loginSchema>;
 
 export const signupSchema = z
   .object({
-    firstName: name("First name"),
-    lastName: name("Last name"),
+    firstName: personName(PERSON_NAME_ERROR),
+    lastName: personName(PERSON_NAME_ERROR),
     username: z
       .string()
       .trim()

@@ -32,8 +32,8 @@ export function DateRangeFilter({
           onClick={() => onPreset(preset)}
           className={
             range.preset === preset
-              ? "rounded-full border border-foreground bg-foreground px-2.5 py-1 text-[11px] font-medium text-background"
-              : "rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+              ? "admin-touch-target rounded-full border border-foreground bg-foreground px-3 text-[11px] font-medium text-background"
+              : "admin-touch-target rounded-full border border-border px-3 text-[11px] text-muted-foreground hover:border-foreground/40 hover:text-foreground"
           }
         >
           {PRESET_LABEL[preset]}
@@ -44,8 +44,8 @@ export function DateRangeFilter({
         onClick={() => onPreset("custom")}
         className={
           range.preset === "custom"
-            ? "rounded-full border border-foreground bg-foreground px-2.5 py-1 text-[11px] font-medium text-background"
-            : "rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+            ? "admin-touch-target rounded-full border border-foreground bg-foreground px-3 text-[11px] font-medium text-background"
+            : "admin-touch-target rounded-full border border-border px-3 text-[11px] text-muted-foreground hover:border-foreground/40 hover:text-foreground"
         }
       >
         Custom

@@ -15,11 +15,16 @@ import {
 } from "@/features/auth/components";
 import { PasswordField, PasswordStrengthMeter } from "@/features/auth/components/PasswordField";
 import {
+  personNameFieldError,
+  registrationEmailFieldError,
+} from "@/features/auth/lib/registrationFields";
+import {
   collectErrors,
   signupSchema,
   type FieldErrors,
   type SignupValues,
 } from "@/features/auth/lib/schemas";
+import { validateSignupRegistrationFn } from "@/features/auth/lib/signupRegistration.server";
 import { oauthCallbackUrl } from "@/features/auth/lib/oauth";
 import {
   interpretSignupResult,
@@ -59,27 +64,59 @@ export function SignupPage() {
     if (state === "error") reset();
   };
 
+  const onFirstNameChange = (value: string) => {
+    update("firstName", value);
+    const message = personNameFieldError(value);
+    setErrors((prev) => ({ ...prev, firstName: message }));
+  };
+
+  const onLastNameChange = (value: string) => {
+    update("lastName", value);
+    const message = personNameFieldError(value);
+    setErrors((prev) => ({ ...prev, lastName: message }));
+  };
+
+  const onNameBlur = (key: "firstName" | "lastName") => {
+    const trimmed = values[key].trim();
+    if (trimmed !== values[key]) update(key, trimmed);
+    const message = personNameFieldError(trimmed);
+    setErrors((prev) => ({ ...prev, [key]: message }));
+  };
+
+  const onEmailBlur = () => {
+    const trimmed = values.email.trim();
+    if (trimmed !== values.email) update("email", trimmed);
+    const message = registrationEmailFieldError(trimmed);
+    setErrors((prev) => ({ ...prev, email: message }));
+  };
+
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const parsed = signupSchema.safeParse(values);
-    if (!parsed.success) {
-      setErrors(collectErrors<SignupValues>(parsed.error));
+    const clientParsed = signupSchema.safeParse(values);
+    if (!clientParsed.success) {
+      setErrors(collectErrors<SignupValues>(clientParsed.error));
       return;
     }
+    const serverValidated = await validateSignupRegistrationFn({ data: values });
+    if (!serverValidated.ok) {
+      setErrors(serverValidated.errors);
+      return;
+    }
+    const registration = serverValidated.data;
     setErrors({});
     const ok = await run({
       action: async () => {
         const { data, error: signUpError } = await supabase.auth.signUp({
-          email: parsed.data.email,
-          password: parsed.data.password,
+          email: registration.email,
+          password: registration.password,
           options: {
             data: {
-              username: parsed.data.username,
-              display_name: `${parsed.data.firstName} ${parsed.data.lastName}`.trim(),
-              first_name: parsed.data.firstName,
-              last_name: parsed.data.lastName,
-              country_code: parsed.data.country.toUpperCase(),
-              newsletter: parsed.data.newsletter,
+              username: registration.username,
+              display_name: `${registration.firstName} ${registration.lastName}`.trim(),
+              first_name: registration.firstName,
+              last_name: registration.lastName,
+              country_code: registration.country.toUpperCase(),
+              newsletter: registration.newsletter,
             },
             ...(typeof window !== "undefined" ? { emailRedirectTo: oauthCallbackUrl() } : {}),
           },
@@ -99,7 +136,7 @@ export function SignupPage() {
       },
     });
     if (ok) {
-      rememberVerifyEmail(parsed.data.email);
+      rememberVerifyEmail(registration.email);
       const { data: sessionData } = await supabase.auth.getSession();
       if (sessionData.session?.user.email_confirmed_at) {
         navigate({ to: "/auth/onboarding" });
@@ -108,7 +145,7 @@ export function SignupPage() {
       if (sessionData.session && !sessionData.session.user.email_confirmed_at) {
         await supabase.auth.signOut();
       }
-      navigate({ to: "/auth/verify-email", search: { email: parsed.data.email } });
+      navigate({ to: "/auth/verify-email", search: { email: registration.email } });
     }
   };
 
@@ -142,7 +179,8 @@ export function SignupPage() {
               autoComplete="given-name"
               placeholder="Ada"
               value={values.firstName}
-              onChange={(e) => update("firstName", e.target.value)}
+              onChange={(e) => onFirstNameChange(e.target.value)}
+              onBlur={() => onNameBlur("firstName")}
               {...(errors.firstName ? { error: errors.firstName } : {})}
               required
             />
@@ -152,7 +190,8 @@ export function SignupPage() {
               autoComplete="family-name"
               placeholder="Lovelace"
               value={values.lastName}
-              onChange={(e) => update("lastName", e.target.value)}
+              onChange={(e) => onLastNameChange(e.target.value)}
+              onBlur={() => onNameBlur("lastName")}
               {...(errors.lastName ? { error: errors.lastName } : {})}
               required
             />
@@ -175,6 +214,7 @@ export function SignupPage() {
               placeholder="you@example.com"
               value={values.email}
               onChange={(e) => update("email", e.target.value)}
+              onBlur={onEmailBlur}
               {...(errors.email ? { error: errors.email } : {})}
               required
             />

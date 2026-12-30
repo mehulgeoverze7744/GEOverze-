@@ -1,5 +1,5 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronRight, Globe2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { ChevronRight, Globe2, LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isItemActive, navigation, type NavGroup } from "@/lib/nav";
+import { signOut } from "@/lib/supabase/auth-sync";
 import { cn } from "@/lib/utils";
 
 export interface AppSidebarProps {
@@ -22,7 +23,9 @@ export interface AppSidebarProps {
 }
 
 export function AppSidebar({ collapsed, onToggle, onNavigate }: AppSidebarProps) {
+  const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const mobileDrawer = Boolean(onNavigate);
 
   const activeGroupId = useMemo(
     () =>
@@ -95,30 +98,45 @@ export function AppSidebar({ collapsed, onToggle, onNavigate }: AppSidebarProps)
       </div>
 
       <div className="border-t border-sidebar-border p-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onToggle}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className={cn(
-            "w-full justify-start text-muted-foreground",
-            collapsed && "justify-center px-0",
-          )}
-        >
-          {collapsed ? (
-            <PanelLeftOpen className="size-4" aria-hidden="true" />
-          ) : (
-            <PanelLeftClose className="size-4" aria-hidden="true" />
-          )}
-          {!collapsed && <span>Collapse</span>}
-        </Button>
+        {mobileDrawer ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="admin-touch-target w-full justify-start text-muted-foreground"
+            onClick={() => {
+              onNavigate?.();
+              void signOut().then(() => navigate({ to: "/login" }));
+            }}
+          >
+            <LogOut className="size-4" aria-hidden="true" />
+            Sign out
+          </Button>
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onToggle}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className={cn(
+              "w-full justify-start text-muted-foreground",
+              collapsed && "justify-center px-0",
+            )}
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="size-4" aria-hidden="true" />
+            ) : (
+              <PanelLeftClose className="size-4" aria-hidden="true" />
+            )}
+            {!collapsed && <span>Collapse</span>}
+          </Button>
+        )}
       </div>
     </nav>
   );
 }
 
 const rowBase =
-  "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none";
+  "admin-touch-target flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none";
 const rowIdle =
   "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground";
 const rowActive = "bg-sidebar-accent font-medium text-sidebar-accent-foreground";

@@ -63,7 +63,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
       </div>
 
       <Sheet open={mobileNav} onOpenChange={setMobileNav}>
-        <SheetContent side="left" className="w-60 p-0">
+        <SheetContent side="left" className="w-[min(100vw-3rem,18rem)] max-w-sm p-0">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <AppSidebar
             collapsed={false}
@@ -83,8 +83,10 @@ function ShellFrame({ children }: { children: ReactNode }) {
           theme={theme}
           onToggleTheme={toggleTheme}
         />
-        <main className="min-w-0 flex-1 overflow-x-clip overflow-y-auto">
-          <div className="mx-auto w-full min-w-0 max-w-[1600px] space-y-5 p-4 lg:p-6">{children}</div>
+        <main className="min-w-0 flex-1 overflow-x-clip overflow-y-auto pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="mx-auto w-full min-w-0 max-w-[1600px] space-y-5 p-3 sm:p-4 lg:p-6">
+            {children}
+          </div>
         </main>
       </div>
 

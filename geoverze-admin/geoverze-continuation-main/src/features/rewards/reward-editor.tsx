@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { FormStickyActions } from "@/components/shared/form-sticky-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -208,16 +209,16 @@ export function RewardEditor({
         </ul>
       )}
 
-      <div className="flex justify-end gap-2">
+      <FormStickyActions>
         {onCancel && (
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={onCancel}>
             Cancel
           </Button>
         )}
-        <Button type="submit" disabled={errors.length > 0}>
+        <Button type="submit" className="w-full sm:w-auto" disabled={errors.length > 0}>
           Save reward
         </Button>
-      </div>
+      </FormStickyActions>
     </form>
   );
 }

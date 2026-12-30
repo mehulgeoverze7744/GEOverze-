@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Save } from "lucide-react";
 
+import { FormStickyActions } from "@/components/shared/form-sticky-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -143,17 +144,17 @@ export function CouponEditor({
         </ul>
       )}
 
-      <div className="flex justify-end gap-2">
+      <FormStickyActions>
         {onCancel && (
-          <Button type="button" variant="ghost" onClick={onCancel}>
+          <Button type="button" variant="ghost" className="w-full sm:w-auto" onClick={onCancel}>
             Cancel
           </Button>
         )}
-        <Button type="submit" disabled={errors.length > 0}>
+        <Button type="submit" className="w-full sm:w-auto" disabled={errors.length > 0}>
           <Save className="size-4" aria-hidden="true" />
           Save coupon
         </Button>
-      </div>
+      </FormStickyActions>
     </form>
   );
 }

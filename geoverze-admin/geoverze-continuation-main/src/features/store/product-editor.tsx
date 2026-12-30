@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Plus, Save, Trash2, X } from "lucide-react";
 
+import { FormStickyActions } from "@/components/shared/form-sticky-actions";
 import { SectionHeader } from "@/components/shared/section-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -446,17 +447,17 @@ export function ProductEditor({
         </ul>
       )}
 
-      <div className="flex justify-end gap-2">
+      <FormStickyActions>
         {onCancel && (
-          <Button type="button" variant="ghost" onClick={onCancel}>
+          <Button type="button" variant="ghost" className="w-full sm:w-auto" onClick={onCancel}>
             Cancel
           </Button>
         )}
-        <Button type="submit" disabled={errors.length > 0}>
+        <Button type="submit" className="w-full sm:w-auto" disabled={errors.length > 0}>
           <Save className="size-4" aria-hidden="true" />
           {submitLabel}
         </Button>
-      </div>
+      </FormStickyActions>
     </form>
   );
 }

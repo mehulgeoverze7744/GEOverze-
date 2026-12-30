@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { Bold, Eye, Italic, List, Plus, Save, X } from "lucide-react";
 
+import { FormStickyActions } from "@/components/shared/form-sticky-actions";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -198,9 +200,7 @@ export function ResourceEditor({
               label="Access tier"
               value={draft.minAccessTier ?? "free"}
               options={["free", "basic", "pro", "advance"]}
-              onChange={(value) =>
-                set("minAccessTier", value === "free" ? null : value)
-              }
+              onChange={(value) => set("minAccessTier", value === "free" ? null : value)}
             />
             <EditorSelect
               label="Language"
@@ -409,53 +409,55 @@ export function ResourceEditor({
         </TabsContent>
       </Tabs>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-3">
-        <div className="flex items-center gap-2">
-          <Switch
-            id="res-featured"
-            checked={draft.featured}
-            onCheckedChange={(checked) => set("featured", checked)}
-          />
-          <Label htmlFor="res-featured">Featured</Label>
+      <div className="space-y-3 rounded-lg border border-border bg-card p-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <Switch
+              id="res-featured"
+              checked={draft.featured}
+              onCheckedChange={(checked) => set("featured", checked)}
+            />
+            <Label htmlFor="res-featured">Featured</Label>
+          </div>
+          <div className="w-full min-w-0 sm:w-40">
+            <EditorSelect
+              label="Status"
+              value={draft.status}
+              options={libraryStatuses}
+              onChange={(value) => set("status", value as LibraryStatus)}
+            />
+          </div>
         </div>
-        <div className="w-40">
-          <EditorSelect
-            label="Status"
-            value={draft.status}
-            options={libraryStatuses}
-            onChange={(value) => set("status", value as LibraryStatus)}
-          />
-        </div>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          {errors.length > 0 && (
-            <span className="text-xs text-destructive" role="alert">
-              {errors[0]}
-            </span>
-          )}
+        {errors.length > 0 && (
+          <span className="text-xs text-destructive" role="alert">
+            {errors[0]}
+          </span>
+        )}
+        <FormStickyActions>
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            className="w-full sm:w-auto"
             onClick={() => notReadyNow("Live preview opens once the reader app is connected.")}
           >
             <Eye className="size-4" aria-hidden="true" />
             Open preview
           </Button>
           {onCancel && (
-            <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+            <Button type="button" variant="ghost" className="w-full sm:w-auto" onClick={onCancel}>
               Cancel
             </Button>
           )}
           <Button
             type="button"
-            size="sm"
+            className="w-full sm:w-auto"
             disabled={errors.length > 0}
             onClick={() => onSave({ ...draft, updatedAt: catalogDaysAgo(0, 12) })}
           >
             <Save className="size-4" aria-hidden="true" />
             {submitLabel}
           </Button>
-        </div>
+        </FormStickyActions>
       </div>
     </div>
   );

@@ -73,26 +73,37 @@ export function TopBar({
   };
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface/80 px-3 backdrop-blur">
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface/80 px-2 pt-[env(safe-area-inset-top)] backdrop-blur sm:px-3">
       <Button
         variant="ghost"
         size="icon"
-        className="lg:hidden"
+        className="size-11 shrink-0 lg:hidden"
         onClick={onOpenMobileNav}
         aria-label="Open navigation"
       >
         <Menu className="size-4" aria-hidden="true" />
       </Button>
 
+      <Link
+        to="/"
+        className="flex shrink-0 items-center gap-1.5 lg:hidden"
+        aria-label="GVRZE Admin home"
+      >
+        <span className="flex size-7 items-center justify-center rounded-md bg-primary/15 text-primary">
+          <span className="text-xs font-bold">G</span>
+        </span>
+        <span className="text-sm font-semibold tracking-tight">GVRZE</span>
+      </Link>
+
       <button
         type="button"
         onClick={onOpenSearch}
-        className="focus-visible:ring-ring/50 group flex h-9 max-w-md min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-background/60 px-2.5 text-left text-sm text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground focus-visible:ring-2 focus-visible:outline-none"
+        className="focus-visible:ring-ring/50 group flex h-10 max-w-md min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-background/60 px-2.5 text-left text-sm text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground focus-visible:ring-2 focus-visible:outline-none sm:h-9"
         aria-label="Open global search"
       >
         <Search className="size-4 shrink-0" aria-hidden="true" />
-        <span className="truncate">Search users, quizzes, orders…</span>
-        <kbd className="ml-auto hidden shrink-0 rounded border border-border px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+        <span className="truncate max-sm:sr-only">Search users, quizzes, orders…</span>
+        <kbd className="ml-auto hidden shrink-0 rounded border border-border px-1.5 py-0.5 font-mono text-[10px] md:inline">
           /
         </kbd>
       </button>

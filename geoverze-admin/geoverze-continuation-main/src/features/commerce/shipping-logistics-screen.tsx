@@ -33,10 +33,7 @@ import { adminKeys } from "@/lib/admin/keys";
 import { useAdminQuery } from "@/lib/admin/hooks";
 import { formatDate } from "@/features/users/format";
 
-import {
-  fetchGstoreShippingLogisticsCatalog,
-  upsertGstoreProductFulfillment,
-} from "./shippingApi";
+import { fetchGstoreShippingLogisticsCatalog, upsertGstoreProductFulfillment } from "./shippingApi";
 import {
   assertAdminRpcShape,
   filterShippingLogisticsRows,
@@ -375,12 +372,32 @@ export function ShippingLogisticsScreen() {
                   </AlertDescription>
                 </Alert>
               ) : null}
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Packed weight (g)" value={draft.weight_g} onChange={(v) => setDraft({ ...draft, weight_g: v })} />
-                <Field label="HSN (optional)" value={draft.hsn_code} onChange={(v) => setDraft({ ...draft, hsn_code: v })} />
-                <Field label="Length (cm)" value={draft.length_cm} onChange={(v) => setDraft({ ...draft, length_cm: v })} />
-                <Field label="Breadth (cm)" value={draft.breadth_cm} onChange={(v) => setDraft({ ...draft, breadth_cm: v })} />
-                <Field label="Height (cm)" value={draft.height_cm} onChange={(v) => setDraft({ ...draft, height_cm: v })} />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field
+                  label="Packed weight (g)"
+                  value={draft.weight_g}
+                  onChange={(v) => setDraft({ ...draft, weight_g: v })}
+                />
+                <Field
+                  label="HSN (optional)"
+                  value={draft.hsn_code}
+                  onChange={(v) => setDraft({ ...draft, hsn_code: v })}
+                />
+                <Field
+                  label="Length (cm)"
+                  value={draft.length_cm}
+                  onChange={(v) => setDraft({ ...draft, length_cm: v })}
+                />
+                <Field
+                  label="Breadth (cm)"
+                  value={draft.breadth_cm}
+                  onChange={(v) => setDraft({ ...draft, breadth_cm: v })}
+                />
+                <Field
+                  label="Height (cm)"
+                  value={draft.height_cm}
+                  onChange={(v) => setDraft({ ...draft, height_cm: v })}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="admin-notes">Admin notes</Label>

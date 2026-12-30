@@ -33,6 +33,7 @@ export function ChartCard({
   children,
 }: ChartCardProps) {
   const hasSeries = series.some((value) => value > 0);
+  const chartMinHeight = `max(9rem, ${height}px)`;
 
   return (
     <Widget
@@ -48,19 +49,22 @@ export function ChartCard({
         <>
           {hasSeries ? (
             <div
-              className="flex items-end gap-1.5"
-              style={{ height }}
+              className="flex min-h-36 items-end gap-0.5 overflow-x-auto pb-1 sm:gap-1.5 sm:min-h-0"
+              style={{ height: `clamp(9rem, 32vw, ${height}px)` }}
               role="img"
               aria-label={`${title} chart`}
             >
               {series.map((value, index) => (
-                <div key={index} className="flex h-full flex-1 flex-col justify-end gap-1.5">
+                <div
+                  key={index}
+                  className="flex h-full min-w-[0.65rem] flex-1 flex-col justify-end gap-1 sm:min-w-0"
+                >
                   <div
                     className="rounded-t-sm bg-primary/25 transition-colors hover:bg-primary/45"
                     style={{ height: `${value}%` }}
                   />
                   {labels?.[index] && (
-                    <span className="truncate text-center text-[10px] text-muted-foreground">
+                    <span className="truncate text-center text-[9px] text-muted-foreground sm:text-[10px]">
                       {labels[index]}
                     </span>
                   )}
@@ -68,7 +72,10 @@ export function ChartCard({
               ))}
             </div>
           ) : (
-            <p className="flex items-center text-sm text-muted-foreground" style={{ minHeight: height }}>
+            <p
+              className="flex min-h-36 items-center text-sm text-muted-foreground sm:min-h-0"
+              style={{ minHeight: chartMinHeight }}
+            >
               No data available yet.
             </p>
           )}

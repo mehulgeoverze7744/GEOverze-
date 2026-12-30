@@ -39,6 +39,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { DefaultMobileDataCard } from "@/components/shared/data-table-default-mobile";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Highlight } from "@/components/shared/highlight";
 import { cn } from "@/lib/utils";
@@ -195,11 +196,20 @@ export function DataTable<T>({
 
   const activeFilterCount = Object.values(filterValues).filter((v) => v && v !== "__all").length;
 
+  const mobileCardRenderer = useMemo(
+    () =>
+      renderMobileCard ??
+      ((row: T) => (
+        <DefaultMobileDataCard row={row} columns={visibleColumns} highlight={highlight} />
+      )),
+    [renderMobileCard, visibleColumns, highlight],
+  );
+
   return (
     <section className="rounded-lg border border-border bg-card">
       {!hideToolbar && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
-          <div className="relative min-w-52 flex-1">
+        <div className="flex flex-col gap-2 border-b border-border p-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="relative min-w-0 w-full flex-1 sm:min-w-52">
             <Search
               className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
@@ -225,7 +235,7 @@ export function DataTable<T>({
                 setPage(1);
               }}
             >
-              <SelectTrigger className="h-9 w-40" aria-label={filter.label}>
+              <SelectTrigger className="h-9 w-full sm:w-40" aria-label={filter.label}>
                 <SelectValue placeholder={filter.label} />
               </SelectTrigger>
               <SelectContent>
@@ -255,12 +265,16 @@ export function DataTable<T>({
             </Button>
           )}
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="h-9">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-9 min-h-11 flex-1 sm:min-h-9 sm:flex-none"
+                >
                   <Columns3 className="size-4" aria-hidden="true" />
-                  Columns
+                  <span className="max-sm:sr-only">Columns</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
@@ -286,11 +300,11 @@ export function DataTable<T>({
             <Button
               variant="outline"
               size="sm"
-              className="h-9"
+              className="h-9 min-h-11 flex-1 sm:min-h-9 sm:flex-none"
               onClick={() => toast.info("Export will be available once the backend is connected.")}
             >
               <Download className="size-4" aria-hidden="true" />
-              Export
+              <span className="max-sm:sr-only">Export</span>
             </Button>
           </div>
         </div>
@@ -317,7 +331,7 @@ export function DataTable<T>({
         </div>
       )}
 
-      <div className={cn("overflow-x-auto", renderMobileCard && "max-md:hidden")}>
+      <div className="hidden overflow-x-auto md:block">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -477,46 +491,89 @@ export function DataTable<T>({
         </Table>
       </div>
 
-      {renderMobileCard && (
-        <div className="md:hidden">
-          {loading && (
-            <div className="space-y-2 p-3">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={`m-skeleton-${i}`} className="h-20 w-full" />
-              ))}
-            </div>
-          )}
-          {!loading && pageRows.length === 0 && (
-            <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
-          )}
-          {!loading && (
-            <ul className="divide-y divide-border">
-              {pageRows.map((row) => {
-                const id = getRowId(row);
-                return (
-                  <li key={id}>
+      <div className="md:hidden">
+        {loading && (
+          <div className="space-y-2 p-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={`m-skeleton-${i}`} className="h-24 w-full" />
+            ))}
+          </div>
+        )}
+        {!loading && pageRows.length === 0 && (
+          <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
+        )}
+        {!loading && (
+          <ul className="divide-y divide-border">
+            {pageRows.map((row) => {
+              const id = getRowId(row);
+              const body = mobileCardRenderer(row);
+              return (
+                <li key={id} className="flex items-stretch gap-1">
+                  <div
+                    className="flex shrink-0 items-start px-2 pt-3"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Checkbox
+                      checked={selected.has(id)}
+                      onCheckedChange={() => toggleRow(id)}
+                      aria-label={`Select row ${id}`}
+                      className="size-5"
+                    />
+                  </div>
+                  {onRowClick ? (
                     <button
                       type="button"
-                      onClick={onRowClick ? () => onRowClick(row) : undefined}
-                      className="focus-visible:ring-ring/50 w-full px-3 py-3 text-left transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:outline-none"
+                      onClick={() => onRowClick(row)}
+                      className="focus-visible:ring-ring/50 min-w-0 flex-1 px-1 py-3 text-left transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:outline-none"
                     >
-                      {renderMobileCard(row)}
+                      {body}
                     </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      )}
+                  ) : (
+                    <div className="min-w-0 flex-1 px-1 py-3">{body}</div>
+                  )}
+                  {rowActions.length > 0 && (
+                    <div className="flex shrink-0 items-start pr-1 pt-2">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-11 shrink-0"
+                            aria-label="Row actions"
+                          >
+                            <MoreHorizontal className="size-4" aria-hidden="true" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {rowActions.map((action) => (
+                            <DropdownMenuItem
+                              key={action.label}
+                              onSelect={() => action.onSelect(row)}
+                              className={cn(
+                                action.destructive && "text-destructive focus:text-destructive",
+                              )}
+                            >
+                              {action.label}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-border px-3 py-2 text-sm text-muted-foreground">
+      <div className="flex flex-col gap-3 border-t border-border px-3 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:py-2">
         <span className="tabular">
           {processed.length === 0
             ? "0 results"
             : `${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, processed.length)} of ${processed.length}`}
         </span>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
           <Select
             value={String(pageSize)}
             onValueChange={(value) => {
@@ -524,7 +581,10 @@ export function DataTable<T>({
               setPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-28" aria-label="Rows per page">
+            <SelectTrigger
+              className="h-10 w-full min-w-28 sm:h-8 sm:w-28"
+              aria-label="Rows per page"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -538,19 +598,19 @@ export function DataTable<T>({
           <Button
             variant="outline"
             size="sm"
-            className="h-8"
+            className="min-h-11 flex-1 sm:min-h-8 sm:flex-none"
             disabled={currentPage <= 1}
             onClick={() => setPage(currentPage - 1)}
           >
             Previous
           </Button>
-          <span className="tabular">
+          <span className="w-full text-center tabular sm:w-auto">
             Page {currentPage} / {pageCount}
           </span>
           <Button
             variant="outline"
             size="sm"
-            className="h-8"
+            className="min-h-11 flex-1 sm:min-h-8 sm:flex-none"
             disabled={currentPage >= pageCount}
             onClick={() => setPage(currentPage + 1)}
           >
