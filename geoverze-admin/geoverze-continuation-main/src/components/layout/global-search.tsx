@@ -48,7 +48,6 @@ const resourceMeta: Record<SearchResourceType, { label: string; icon: LucideIcon
 
 const recentSearches = ["suspended users", "refunded orders", "open reports", "library creators"];
 
-
 export interface GlobalSearchProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -81,23 +80,24 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="top-[12%] max-w-2xl translate-y-0 gap-0 overflow-hidden p-0">
+      <DialogContent className="top-[max(0.75rem,env(safe-area-inset-top))] flex max-h-[min(92dvh,calc(100%-1rem))] w-[calc(100%-1rem)] max-w-2xl translate-y-0 flex-col gap-0 overflow-hidden p-0 sm:top-[12%] sm:max-h-[min(88vh,720px)] sm:w-full">
         <DialogTitle className="sr-only">Global search</DialogTitle>
         <DialogDescription className="sr-only">
           Search users, creators, quizzes, questions, articles, orders and reports.
         </DialogDescription>
 
-        <div className="border-b border-border p-3">
+        <div className="shrink-0 border-b border-border p-3">
           <SearchBar
             autoFocus
             value={query}
             onChange={setQuery}
             label="Global search"
             placeholder="Search across the platform…"
+            className="[&_input]:min-h-11 [&_input]:text-base sm:[&_input]:min-h-9 sm:[&_input]:text-sm"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-3 py-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 overflow-x-auto border-b border-border px-3 py-2 [-webkit-overflow-scrolling:touch]">
           <TypeChip active={type === "all"} onClick={() => setType("all")}>
             All
           </TypeChip>
@@ -108,7 +108,7 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
           ))}
         </div>
 
-        <div className="max-h-[52vh] overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {query.trim() === "" ? (
             <div className="p-3">
               <p className="px-1 pb-2 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
@@ -170,9 +170,11 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
-          <span>Live search across users, creators, quizzes, library, orders and reports.</span>
-          <span className="hidden sm:inline">Esc to close</span>
+        <div className="flex shrink-0 flex-col gap-1 border-t border-border px-3 py-2 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <span className="min-w-0">
+            Live search across users, creators, quizzes, library, orders and reports.
+          </span>
+          <span className="shrink-0 sm:inline">Esc to close</span>
         </div>
       </DialogContent>
     </Dialog>
@@ -194,7 +196,7 @@ function TypeChip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "focus-visible:ring-ring/50 rounded-md border px-2 py-1 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none",
+        "focus-visible:ring-ring/50 min-h-9 shrink-0 rounded-md border px-2.5 py-1.5 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none",
         active
           ? "border-primary/40 bg-primary/10 text-foreground"
           : "border-border text-muted-foreground hover:text-foreground",

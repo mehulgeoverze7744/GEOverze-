@@ -358,3 +358,8 @@ body {
     display: block;
   }
 }
+
+.admin-top-bar {
+  max-width: 100%;
+  overflow-x: clip;
+}
