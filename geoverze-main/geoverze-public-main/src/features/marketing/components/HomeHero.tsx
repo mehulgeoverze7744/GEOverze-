@@ -370,9 +370,12 @@ export function HomeHero() {
         <h1 className="home-hero-intro__headline max-w-full break-words font-semibold tracking-tight text-foreground">
           Play Games. Earn Rewards. Shop Culture.
         </h1>
-        <p className="mt-5 max-w-lg text-[0.9rem] font-light leading-[1.65] text-foreground/65 md:mt-7 md:text-base md:leading-[1.7]">
-          Explore. Play. Create. Earn. From thrilling geography challenges to exclusive fashion
-          rewards and creative experiences, your world of discovery starts here.
+        <p className="home-hero-intro__subheading mt-5 max-w-lg font-light text-foreground/65 md:hidden">
+          Built by Gen Z, for Gen Z
+        </p>
+        <p className="home-hero-intro__subheading mt-5 hidden max-w-lg font-light text-foreground/65 md:mt-7 md:block">
+          Built by Gen Z, for Gen Z - play games, take on challenges, earn rewards, and explore
+          streetwear fashion and culture.
         </p>
         <div
           data-hero-cta-row

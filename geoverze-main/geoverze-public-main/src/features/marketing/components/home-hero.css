@@ -127,6 +127,21 @@
   }
 }
 
+.home-hero-intro__subheading {
+  font-size: clamp(0.88rem, 3.5vw, 0.95rem);
+  line-height: 1.62;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .home-hero-intro__subheading {
+    font-size: 1rem;
+    line-height: 1.72;
+    max-width: 34rem;
+  }
+}
+
 /* Hero scroll cue — replaces the legacy “Scroll” label */
 .home-hero-scroll-cue {
   display: flex;
@@ -280,8 +295,8 @@
     margin-top: 0;
   }
 
-  #home-hero .home-hero-intro p:not(.eyebrow) {
-    margin-top: 0.6rem;
+  #home-hero .home-hero-intro .home-hero-intro__subheading {
+    margin-top: 0.65rem;
   }
 
   #home-hero .home-hero-intro-ctas {
