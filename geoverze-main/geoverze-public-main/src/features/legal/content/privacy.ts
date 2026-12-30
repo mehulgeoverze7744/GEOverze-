@@ -139,7 +139,7 @@ export const privacySections: LegalSection[] = [
     blocks: [
       {
         kind: "p",
-        text: "Prize-based competitive modes are limited to users who confirm they are 18 or older. Educational quizzes, the library, and much of the platform remain available without that confirmation. We do not routinely collect a full date of birth at registration.",
+        text: "Educational quizzes, the library, and much of the platform remain available without that confirmation. We do not routinely collect a full date of birth at registration.",
       },
       {
         kind: "p",
