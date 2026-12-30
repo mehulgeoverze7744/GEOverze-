@@ -95,7 +95,7 @@ export const navigation: NavGroup[] = [
         title: "GVRZE Store",
         url: "/store",
         icon: ShoppingBag,
-        keywords: "orders products shipping logistics fulfilment",
+        keywords: "orders products shipping logistics fulfilment coupons discounts",
       },
       {
         title: "Subscriptions",

@@ -8,6 +8,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import { GST_CONFIG, calcGst } from "@/features/pricing/lib/gstConfig";
+import { quoteGvrzeCoupon, reserveGvrzeCoupon } from "@/lib/coupons/couponService.server";
 import { assertRateLimit } from "./paymentRateLimit";
 import { evaluateMembershipCheckoutIntent } from "@/features/pricing/lib/membershipCheckoutGuard";
 import { loadMembershipForCheckout } from "@/features/pricing/lib/loadMembershipForCheckout";
@@ -265,7 +266,25 @@ export const createMembershipCheckoutFn = createServerFn({ method: "POST" })
       };
     }
 
-    const amounts = await catalogChargePaise(data.plan_tier, data.billing_interval);
+    let amounts = await catalogChargePaise(data.plan_tier, data.billing_interval);
+    const { data: userResEarly } = await sb.auth.getUser();
+    let cashfreeCouponQuote: Awaited<ReturnType<typeof quoteGvrzeCoupon>> | null = null;
+    if (data.coupon_code?.trim() && intent.action !== "upgrade") {
+      cashfreeCouponQuote = await quoteGvrzeCoupon({
+        code: data.coupon_code,
+        checkoutType: "membership",
+        amountMinor: amounts.chargeMinor,
+        redeemerUserId: userResEarly.user?.id ?? null,
+      });
+      if ("error" in cashfreeCouponQuote) throw new Error(cashfreeCouponQuote.error);
+      const gst = calcGst(cashfreeCouponQuote.payableMinor / 100, GST_CONFIG);
+      amounts = {
+        catalogRupees: amounts.catalogRupees,
+        baseMinor: Math.round(gst.baseRupees * 100),
+        gstMinor: Math.round(gst.gstRupees * 100),
+        chargeMinor: cashfreeCouponQuote.payableMinor,
+      };
+    }
     const idempotencyKey = checkoutIdempotencyKey({
       provider: "cashfree",
       purpose: data.plan_tier === existingRow?.plan_tier ? "SUBSCRIPTION" : "SUBSCRIPTION",
@@ -294,6 +313,7 @@ export const createMembershipCheckoutFn = createServerFn({ method: "POST" })
     let recurringCreated = false;
 
     if (
+      !cashfreeCouponQuote &&
       !isOneTimeMembershipPlan(data.plan_tier) &&
       intent.action !== "upgrade" &&
       billingPath === "automatic"
@@ -418,6 +438,20 @@ export const createMembershipCheckoutFn = createServerFn({ method: "POST" })
       throw new Error(friendlyMembershipRpcError(error?.message, "subscription"));
     }
     const result = rpcResult as { subscription_id: string };
+    if (cashfreeCouponQuote && !("error" in cashfreeCouponQuote)) {
+      const { data: payRow } = await makeServiceClient()
+        .from("billing_payments")
+        .select("id")
+        .eq("subscription_id", result.subscription_id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      await reserveGvrzeCoupon({
+        quote: cashfreeCouponQuote,
+        redeemerUserId: userRes.user?.id ?? userResEarly.user?.id ?? null,
+        billingPaymentId: (payRow as { id?: string } | null)?.id ?? null,
+      });
+    }
     const price_label = membershipCheckoutPriceLabel({
       chargeMinor: amounts.chargeMinor,
       planTier: data.plan_tier,
@@ -454,7 +488,7 @@ export const createMembershipCheckoutFn = createServerFn({ method: "POST" })
       gst_rate_percent: GST_CONFIG.ratePercent,
       gst_label: GST_CONFIG.taxLabel,
       price_label,
-      promotion_applied: false,
+      promotion_applied: Boolean(cashfreeCouponQuote),
       test_mode: true,
       cashfree_mode: getCashfreeEnvironmentName(),
     };

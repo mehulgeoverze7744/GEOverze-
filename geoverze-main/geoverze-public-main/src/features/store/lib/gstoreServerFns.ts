@@ -56,6 +56,7 @@ import {
   GSTORE_PAYMENT_OPTION_KEY,
 } from "./gstoreDualPricing";
 import { computeMembershipDiscountMinor } from "./membershipDiscount";
+import { quoteGvrzeCoupon, reserveGvrzeCoupon } from "@/lib/coupons/couponService.server";
 import {
   mapCustomerShipmentEvents,
   type GstoreCustomerShipmentDetail,
@@ -300,6 +301,7 @@ const CreateOrderSchema = z.object({
   }),
   idempotency_key: z.string().min(1).max(256),
   provider: z.enum(["cashfree", "razorpay"]).optional(),
+  coupon_code: z.string().max(64).optional(),
 });
 
 export type CreateGstoreOrderInput  = z.infer<typeof CreateOrderSchema>;
@@ -311,6 +313,9 @@ export type CreateGstoreOrderResult = {
   total_minor:      number;
   discount_minor?:  number;
   discount_bps?:    number;
+  coupon_code?:     string;
+  coupon_percent?:  number;
+  coupon_discount_minor?: number;
   currency:         string;
   /** Razorpay order ID — present when Razorpay is configured. */
   rzp_order_id?:    string | null;
@@ -389,7 +394,28 @@ export const createGstoreOrderFn = createServerFn({ method: "POST" })
     );
     const sb = makeSupabaseClient(access_token);
     const membershipDiscount = await quoteMembershipDiscount(sb, subtotalMinor);
-    const discountMinor = membershipDiscount.discountMinor;
+    const sessionUser = await sb.auth.getUser(access_token);
+    const redeemerUserId = sessionUser.data.user?.id ?? membershipDiscount.userId;
+
+    let couponDiscountMinor = 0;
+    let couponCode: string | undefined;
+    let couponPercent: number | undefined;
+    let couponQuote: Awaited<ReturnType<typeof quoteGvrzeCoupon>> | null = null;
+    const requestedCoupon = data.coupon_code?.trim();
+    if (requestedCoupon) {
+      couponQuote = await quoteGvrzeCoupon({
+        code: requestedCoupon,
+        checkoutType: "gstore",
+        amountMinor: subtotalMinor,
+        redeemerUserId: redeemerUserId ?? null,
+      });
+      if ("error" in couponQuote) throw new Error(couponQuote.error);
+      couponDiscountMinor = couponQuote.discountMinor;
+      couponCode = couponQuote.code;
+      couponPercent = couponQuote.percent;
+    }
+
+    const discountMinor = Math.min(subtotalMinor, membershipDiscount.discountMinor + couponDiscountMinor);
     const discountedSubtotal = Math.max(0, subtotalMinor - discountMinor);
     const taxMinor   = computeTaxMinor(discountedSubtotal, shippingMinor);
     const totalMinor = computeOrderTotalMinor(subtotalMinor, shippingMinor, discountMinor);
@@ -450,8 +476,21 @@ export const createGstoreOrderFn = createServerFn({ method: "POST" })
       planTier: membershipDiscount.planTier,
       discountBps: membershipDiscount.discountBps,
       subtotalMinor,
-      discountMinor,
+      discountMinor: membershipDiscount.discountMinor,
     });
+
+    if (couponQuote && !("error" in couponQuote) && couponDiscountMinor > 0 && !result.idempotent) {
+      const service = makeServiceRoleClient();
+      await service
+        .from("gstore_orders")
+        .update({ coupon_code: couponQuote.code, coupon_percent: couponQuote.percent })
+        .eq("id", result.order_id);
+      await reserveGvrzeCoupon({
+        quote: couponQuote,
+        redeemerUserId: redeemerUserId ?? null,
+        gstoreOrderId: result.order_id,
+      });
+    }
 
     // ── Mock mode: skip Razorpay ──────────────────────────────────────────
     if (mock) {
@@ -462,6 +501,9 @@ export const createGstoreOrderFn = createServerFn({ method: "POST" })
         total_minor:  totalMinor,
         discount_minor: discountMinor,
         discount_bps: membershipDiscount.discountBps,
+        ...(couponCode ? { coupon_code: couponCode } : {}),
+        ...(couponPercent != null ? { coupon_percent: couponPercent } : {}),
+        ...(couponDiscountMinor > 0 ? { coupon_discount_minor: couponDiscountMinor } : {}),
         currency:     "INR",
         rzp_key_id:   "",
         mock_enabled: true,
@@ -976,6 +1018,7 @@ const GuestOrderSchema = z.object({
   }),
   idempotency_key: z.string().min(1).max(256),
   provider: z.enum(["cashfree", "razorpay"]).optional(),
+  coupon_code: z.string().max(64).optional(),
 });
 
 export type CreateGstoreGuestOrderResult = {
@@ -1071,8 +1114,20 @@ export const createGstoreGuestOrderFn = createServerFn({ method: "POST" })
       hasPhysical,
       hasStickers,
     );
-    const taxMinor      = computeTaxMinor(subtotalMinor, shippingMinor);
-    const totalMinor    = computeOrderTotalMinor(subtotalMinor, shippingMinor, 0);
+    let couponDiscountMinor = 0;
+    let guestCouponQuote: Awaited<ReturnType<typeof quoteGvrzeCoupon>> | null = null;
+    if (data.coupon_code?.trim()) {
+      guestCouponQuote = await quoteGvrzeCoupon({
+        code: data.coupon_code,
+        checkoutType: "gstore",
+        amountMinor: subtotalMinor,
+        redeemerUserId: null,
+      });
+      if ("error" in guestCouponQuote) throw new Error(guestCouponQuote.error);
+      couponDiscountMinor = guestCouponQuote.discountMinor;
+    }
+    const taxMinor      = computeTaxMinor(Math.max(0, subtotalMinor - couponDiscountMinor), shippingMinor);
+    const totalMinor    = computeOrderTotalMinor(subtotalMinor, shippingMinor, couponDiscountMinor);
 
     // 2. Create DB order via service role (no auth.uid() needed for guests)
     const serviceClient = makeServiceRoleClient();
@@ -1093,7 +1148,7 @@ export const createGstoreGuestOrderFn = createServerFn({ method: "POST" })
         p_subtotal_minor:   subtotalMinor,
         p_shipping_minor:   shippingMinor,
         p_tax_minor:        taxMinor,
-        p_discount_minor:   0,
+        p_discount_minor:   couponDiscountMinor,
         p_total_minor:      totalMinor,
         p_shipping_method:  data.details.shippingMethod ?? "standard",
         p_items:            itemRows,
@@ -1107,6 +1162,18 @@ export const createGstoreGuestOrderFn = createServerFn({ method: "POST" })
     }
 
     const r = rpcResult as { order_id: string; order_number: string; payment_id: string; guest_token: string; idempotent: boolean };
+
+    if (guestCouponQuote && !("error" in guestCouponQuote) && couponDiscountMinor > 0 && !r.idempotent) {
+      await serviceClient
+        .from("gstore_orders")
+        .update({ coupon_code: guestCouponQuote.code, coupon_percent: guestCouponQuote.percent })
+        .eq("id", r.order_id);
+      await reserveGvrzeCoupon({
+        quote: guestCouponQuote,
+        redeemerUserId: null,
+        gstoreOrderId: r.order_id,
+      });
+    }
 
     // 3. If mock mode, skip Razorpay
     if (mockEnabled) {

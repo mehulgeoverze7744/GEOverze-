@@ -104,6 +104,7 @@ import { isSlugAvailableForSale } from "../data/catalogAvailability";
 import { productImageForSlug } from "../data/productImages";
 import { checkoutSizeForProduct } from "../storefront/sizeGuide";
 import { gstUiEnabled } from "@/lib/gst/gstEnabled.ts";
+import { quoteGvrzeCouponFn } from "@/lib/coupons/quoteCoupon.server";
 import { CheckoutPaymentLogos } from "../components/CheckoutPaymentLogos";
 import { MockPaymentGateway } from "../components/MockPaymentGateway";
 import {
@@ -448,9 +449,24 @@ export function GstoreCheckoutScreen() {
   // Payable = catalog subtotal + shipping − membership discount. GST is not added.
   const shippingBreakdown = computeShippingBreakdown(shippingMethod, hasPhysical, hasStickers);
   const shippingMinor = shippingBreakdown.totalMinor;
-  const discountMinor = user
+  const membershipDiscountMinor = user
     ? computeMembershipDiscountMinor(subtotalMinor, gstoreDiscountBps)
     : 0;
+  const [couponInput, setCouponInput] = useState("");
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [couponQuote, setCouponQuote] = useState<{
+    code: string;
+    percent: number;
+    discount_minor: number;
+    message: string;
+  } | null>(null);
+  useEffect(() => {
+    setCouponQuote(null);
+    setCouponError(null);
+  }, [subtotalMinor]);
+
+  const couponDiscountMinor = creditsCheckout ? 0 : (couponQuote?.discount_minor ?? 0);
+  const discountMinor = Math.min(subtotalMinor, membershipDiscountMinor + couponDiscountMinor);
   const inrDueMinor = creditsCheckout
     ? shippingMinor
     : computeOrderTotalMinor(subtotalMinor, shippingMinor, discountMinor);
@@ -791,6 +807,38 @@ export function GstoreCheckoutScreen() {
     }
   }
 
+  async function applyGstoreCoupon() {
+    const code = couponInput.trim();
+    if (!code || creditsCheckout) return;
+    setCouponError(null);
+    try {
+      const { data: { session: authSession } } = await supabase.auth.getSession();
+      const result = await quoteGvrzeCouponFn({
+        data: {
+          code,
+          checkout_type: "gstore",
+          amount_minor: subtotalMinor,
+          ...(authSession?.access_token ? { access_token: authSession.access_token } : {}),
+        },
+      });
+      if (!result.valid) {
+        setCouponQuote(null);
+        setCouponError(result.error);
+        return;
+      }
+      setCouponQuote({
+        code: result.code,
+        percent: result.percent,
+        discount_minor: result.discount_minor,
+        message: result.message,
+      });
+      setCouponError(null);
+    } catch (error) {
+      setCouponQuote(null);
+      setCouponError(error instanceof Error ? error.message : "Could not apply this coupon.");
+    }
+  }
+
   async function handleCheckout() {
     return handleCheckoutWithMockCapture();
   }
@@ -828,6 +876,7 @@ export function GstoreCheckoutScreen() {
             details,
             idempotency_key: idempotencyKey.current,
             ...(selectedGateway ? { provider: selectedGateway } : {}),
+            ...(couponQuote?.code ? { coupon_code: couponQuote.code } : {}),
           },
         });
         orderId          = result.order_id;
@@ -849,6 +898,7 @@ export function GstoreCheckoutScreen() {
             access_token:    authSession?.access_token ?? "",
             idempotency_key: idempotencyKey.current,
             ...(selectedGateway ? { provider: selectedGateway } : {}),
+            ...(couponQuote?.code ? { coupon_code: couponQuote.code } : {}),
           },
         });
         orderId          = result.order_id;
@@ -1814,6 +1864,60 @@ export function GstoreCheckoutScreen() {
 
             <hr className="border-[#E5E7EB] mb-4" />
 
+            {!creditsCheckout ? (
+              <div className="mb-4 space-y-2">
+                <label htmlFor="gstore-coupon" className="text-xs font-medium uppercase tracking-wide text-[#6B7280]">
+                  Coupon code
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="gstore-coupon"
+                    value={couponInput}
+                    maxLength={40}
+                    autoComplete="off"
+                    placeholder="USERNAME20"
+                    readOnly={Boolean(couponQuote)}
+                    onChange={(event) => {
+                      setCouponInput(event.target.value.toUpperCase());
+                      setCouponError(null);
+                    }}
+                    className="h-11 min-w-0 flex-1 rounded-lg border border-[#E5E7EB] px-3 text-sm"
+                  />
+                  {couponQuote ? (
+                    <button
+                      type="button"
+                      className="h-11 shrink-0 rounded-lg border border-[#E5E7EB] px-3 text-sm font-medium"
+                      onClick={() => {
+                        setCouponQuote(null);
+                        setCouponError(null);
+                      }}
+                    >
+                      Remove
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="h-11 shrink-0 rounded-lg bg-[#111827] px-3 text-sm font-medium text-white disabled:opacity-40"
+                      disabled={!couponInput.trim() || status !== "idle"}
+                      onClick={() => void applyGstoreCoupon()}
+                    >
+                      Apply
+                    </button>
+                  )}
+                </div>
+                {couponQuote ? (
+                  <p className="text-xs text-emerald-700" role="status">
+                    {couponQuote.message}
+                  </p>
+                ) : null}
+                {couponError ? (
+                  <p className="text-xs text-[#b91c1c]" role="alert">
+                    {couponError}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
             {/* ── Totals ── */}
             <div className="space-y-2.5 text-sm mb-5">
               {launchOfferSavingsMinor > 0 ? (
@@ -1834,13 +1938,23 @@ export function GstoreCheckoutScreen() {
                   {creditsCheckout ? `${creditsDue} credits` : formatInrPaise(subtotalMinor)}
                 </span>
               </div>
-              {discountMinor > 0 ? (
+              {membershipDiscountMinor > 0 ? (
                 <div className="flex justify-between">
                   <span className="text-emerald-700">
                     {membershipDiscountLabel(gstoreDiscountBps) ?? "Member discount"}
                   </span>
                   <span className="font-medium text-emerald-700">
-                    −{formatInrPaise(discountMinor)}
+                    −{formatInrPaise(membershipDiscountMinor)}
+                  </span>
+                </div>
+              ) : null}
+              {couponQuote ? (
+                <div className="flex justify-between">
+                  <span className="text-emerald-700">
+                    Coupon {couponQuote.code} ({couponQuote.percent}%)
+                  </span>
+                  <span className="font-medium text-emerald-700">
+                    −{formatInrPaise(couponQuote.discount_minor)}
                   </span>
                 </div>
               ) : null}

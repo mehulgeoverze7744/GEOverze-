@@ -27,6 +27,8 @@ export const adminKeys = {
   inbox: ["admin", "inbox"] as const,
   auditLogs: ["admin", "audit-logs"] as const,
   settings: ["admin", "settings"] as const,
+  coupons: ["admin", "coupons"] as const,
+  couponRedemptions: ["admin", "coupon-redemptions"] as const,
   roles: ["admin", "roles"] as const,
   rewards: ["admin", "rewards"] as const,
   entitlements: ["admin", "entitlements"] as const,

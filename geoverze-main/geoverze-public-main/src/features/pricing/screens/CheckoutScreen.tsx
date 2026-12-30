@@ -96,6 +96,7 @@ import {
   type MockSession,
 } from "../lib/mock-payment";
 import { formatInrRupees } from "../lib/formatInr";
+import { quoteGvrzeCouponFn } from "@/lib/coupons/quoteCoupon.server";
 import { GST_CONFIG, calcGst, subscriptionGstUiEnabled } from "../lib/gstConfig";
 import {
   calcClientProration,
@@ -202,6 +203,11 @@ export function CheckoutScreen() {
   const [coupon, setCoupon] = useState("");
   const [couponApplied, setCouponApplied] = useState<string | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
+  const [couponQuote, setCouponQuote] = useState<{
+    percent: number;
+    discount_minor: number;
+    payable_minor: number;
+  } | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
@@ -311,7 +317,11 @@ export function CheckoutScreen() {
     ? proration.upgradeRupees
     : approxRupees;
   const gst = calcGst(effectiveRupees);
-  const displayTotal = gst.totalRupees > 0 ? gst.totalRupees : effectiveRupees;
+  const displayTotal = couponQuote
+    ? couponQuote.payable_minor / 100
+    : gst.totalRupees > 0
+      ? gst.totalRupees
+      : effectiveRupees;
 
   /* Annual savings label */
   const annualSavingLabel = (() => {
@@ -335,11 +345,38 @@ export function CheckoutScreen() {
     }
   }
 
-  function handleApplyCoupon() {
+  async function handleApplyCoupon() {
     const code = coupon.trim().toUpperCase();
     if (!code) return;
-    setCouponApplied(`Code "${code}" saved — discount will be applied at payment.`);
     setCouponError(null);
+    try {
+      const { data: { session: authSession } } = await supabase.auth.getSession();
+      const result = await quoteGvrzeCouponFn({
+        data: {
+          code,
+          checkout_type: "membership",
+          amount_minor: Math.round(effectiveRupees * 100),
+          ...(authSession?.access_token ? { access_token: authSession.access_token } : {}),
+        },
+      });
+      if (!result.valid) {
+        setCouponApplied(null);
+        setCouponQuote(null);
+        setCouponError(result.error);
+        return;
+      }
+      setCouponQuote({
+        percent: result.percent,
+        discount_minor: result.discount_minor,
+        payable_minor: result.payable_minor,
+      });
+      setCouponApplied(result.message);
+      setCouponError(null);
+    } catch (error) {
+      setCouponApplied(null);
+      setCouponQuote(null);
+      setCouponError(error instanceof Error ? error.message : "Could not apply this coupon.");
+    }
   }
 
   /* Shared pre-payment validation */
@@ -415,9 +452,9 @@ export function CheckoutScreen() {
       const session = await beginMockSubscription({
         plan_tier:            plan.id,
         billing_interval:     cycle,
-        base_amount_minor:    Math.round(gst.baseRupees * 100),
-        gst_amount_minor:     Math.round(gst.gstRupees * 100),
-        charge_amount_minor:  Math.round(gst.totalRupees * 100),
+        base_amount_minor:    couponQuote ? couponQuote.payable_minor : Math.round(gst.baseRupees * 100),
+        gst_amount_minor:     couponQuote ? 0 : Math.round(gst.gstRupees * 100),
+        charge_amount_minor:  couponQuote ? couponQuote.payable_minor : Math.round(gst.totalRupees * 100),
         idempotency_key:      idempotencyKey,
       });
       setMockSession(session);
@@ -879,9 +916,27 @@ export function CheckoutScreen() {
                   {price?.compareAt && !isUpgrade ? (
                     <span className="checkout-summary__compare-at">{price.compareAt}</span>
                   ) : null}
-                  <span className="checkout-summary__price-amount">{price?.amount}</span>
+                  <span className="checkout-summary__price-amount">
+                    {couponQuote ? formatInrRupees(couponQuote.payable_minor / 100) : price?.amount}
+                  </span>
                   <span className="checkout-summary__price-cadence">{price?.cadence}</span>
                 </div>
+                {couponQuote && !isUpgrade ? (
+                  <div className="checkout-gst-table" aria-label="Coupon discount">
+                    <div className="checkout-gst-row">
+                      <span>Original</span>
+                      <span>{formatInrRupees(effectiveRupees)}</span>
+                    </div>
+                    <div className="checkout-gst-row">
+                      <span>Coupon {coupon.trim().toUpperCase()} ({couponQuote.percent}%)</span>
+                      <span>−{formatInrRupees(couponQuote.discount_minor / 100)}</span>
+                    </div>
+                    <div className="checkout-gst-row checkout-gst-row--total">
+                      <span>Payable today</span>
+                      <strong>{formatInrRupees(couponQuote.payable_minor / 100)}</strong>
+                    </div>
+                  </div>
+                ) : null}
 
                 {/* ── Upgrade proration breakdown ─────────────────────────── */}
                 {isUpgrade && proration ? (
@@ -1018,7 +1073,13 @@ export function CheckoutScreen() {
                           type="button"
                           className="checkout-cycle-tab"
                           aria-pressed={cycle === c}
-                          onClick={() => { setCycle(c); setPaymentError(null); }}
+                          onClick={() => {
+                            setCycle(c);
+                            setPaymentError(null);
+                            setCouponQuote(null);
+                            setCouponApplied(null);
+                            setCouponError(null);
+                          }}
                         >
                           {c === "monthly" ? "Monthly" : "Annual"}
                         </button>
@@ -1030,31 +1091,41 @@ export function CheckoutScreen() {
                   </div>
                 </div>
 
-                {/* Promo code */}
+                {/* Promo code — upgrades keep catalog/proration pricing */}
+                {!isUpgrade ? (
                 <div>
                   <div className="checkout-coupon-row">
                     <GeoInput
                       id="checkout-coupon"
                       label="Promo code (optional)"
-                      placeholder="GVRZE2024"
+                      placeholder="USERNAME20"
                       value={coupon}
                       maxLength={32}
                       autoComplete="off"
                       onChange={(e) => {
                         setCoupon(e.target.value.toUpperCase());
                         setCouponApplied(null);
+                        setCouponQuote(null);
                         setCouponError(null);
                       }}
                     />
                     <button
                       type="button"
                       className="checkout-coupon-apply-btn"
-                      disabled={!coupon.trim() || loading}
-                      onClick={handleApplyCoupon}
-                      aria-label="Apply promo code"
+                      disabled={(!coupon.trim() && !couponQuote) || loading}
+                      onClick={() => {
+                        if (couponQuote) {
+                          setCouponQuote(null);
+                          setCouponApplied(null);
+                          setCouponError(null);
+                          return;
+                        }
+                        void handleApplyCoupon();
+                      }}
+                      aria-label={couponQuote ? "Remove coupon" : "Apply promo code"}
                     >
                       <Tag size={12} aria-hidden />
-                      Apply
+                      {couponQuote ? "Remove" : "Apply"}
                     </button>
                   </div>
                   {couponApplied ? (
@@ -1068,6 +1139,7 @@ export function CheckoutScreen() {
                     </p>
                   ) : null}
                 </div>
+                ) : null}
 
                 {/* Billing address */}
                 <div className="checkout-billing-section">

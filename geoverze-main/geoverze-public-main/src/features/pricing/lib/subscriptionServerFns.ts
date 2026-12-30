@@ -20,6 +20,7 @@ import {
   membershipCheckoutPriceLabel,
   shouldCreateRazorpayRecurringSubscription,
 } from "./membershipPaymentModel";
+import { quoteGvrzeCoupon, reserveGvrzeCoupon } from "@/lib/coupons/couponService.server";
 
 function makeUserClient(accessToken: string): SupabaseClient {
   const url = process.env["VITE_SUPABASE_URL"];
@@ -302,11 +303,31 @@ export const createRazorpaySubscriptionFn = createServerFn({ method: "POST" })
       };
     }
 
-    const amounts = await catalogChargePaise(data.plan_tier, data.billing_interval);
+    let amounts = await catalogChargePaise(data.plan_tier, data.billing_interval);
+    const { data: payer } = await sb.auth.getUser();
+    const redeemerUserId = payer.user?.id ?? null;
+    let couponQuote: Awaited<ReturnType<typeof quoteGvrzeCoupon>> | null = null;
+    if (data.coupon_code?.trim()) {
+      couponQuote = await quoteGvrzeCoupon({
+        code: data.coupon_code,
+        checkoutType: "membership",
+        amountMinor: amounts.chargeMinor,
+        redeemerUserId,
+      });
+      if ("error" in couponQuote) throw new Error(couponQuote.error);
+      const gst = calcGst(couponQuote.payableMinor / 100, GST_CONFIG);
+      amounts = {
+        catalogRupees: amounts.catalogRupees,
+        baseMinor: Math.round(gst.baseRupees * 100),
+        gstMinor: Math.round(gst.gstRupees * 100),
+        chargeMinor: couponQuote.payableMinor,
+      };
+    }
     const planId = await rzp.resolveRazorpayPlanId(data.plan_tier, data.billing_interval, amounts.chargeMinor);
     const totalCount = data.billing_interval === "annual" ? 10 : 120;
     const diag = rzp.getSubscriptionRazorpayDiagnostics();
-    const allowRecurringSubscription = shouldCreateRazorpayRecurringSubscription(data.plan_tier);
+    const allowRecurringSubscription =
+      !couponQuote && shouldCreateRazorpayRecurringSubscription(data.plan_tier);
 
     let checkoutMode: "subscription" | "order" = "order";
     let rzpSubId = "";
@@ -362,6 +383,22 @@ export const createRazorpaySubscriptionFn = createServerFn({ method: "POST" })
     }
     const result = rpcResult as { subscription_id: string };
 
+    if (couponQuote && !("error" in couponQuote)) {
+      const svc = makeServiceClient();
+      const { data: payRow } = await svc
+        .from("billing_payments")
+        .select("id")
+        .eq("subscription_id", result.subscription_id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      await reserveGvrzeCoupon({
+        quote: couponQuote,
+        redeemerUserId,
+        billingPaymentId: (payRow as { id?: string } | null)?.id ?? null,
+      });
+    }
+
     if (rzpOrderId && result.subscription_id) {
       try {
         await rzp.updateRazorpayOrderNotes(rzpOrderId, {
@@ -415,7 +452,7 @@ export const createRazorpaySubscriptionFn = createServerFn({ method: "POST" })
       gst_rate_percent: GST_CONFIG.ratePercent,
       gst_label: GST_CONFIG.taxLabel,
       price_label,
-      promotion_applied: false,
+      promotion_applied: Boolean(couponQuote),
       test_mode: rzp.getRazorpayMode() === "test",
       diagnostics: {
         keyIdPrefix: diag.keyIdPrefix,
@@ -586,13 +623,21 @@ export const verifyRazorpaySubscriptionFn = createServerFn({ method: "POST" })
       throw new Error("Payment does not match this membership checkout.");
     }
 
+    const { data: payRow } = await sb
+      .from("billing_payments")
+      .select("charge_amount_minor")
+      .eq("subscription_id", data.subscription_id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
     const amounts = await catalogChargePaise(subRow.plan_tier, subRow.billing_interval);
+    const expectedAmountMinor = Number(payRow?.charge_amount_minor) || amounts.chargeMinor;
     if (storedProviderId.startsWith("order_")) {
       await rzp.verifyCapturedOrderPayment({
         rzpOrderId: storedProviderId,
         rzpPaymentId: data.rzp_payment_id,
         rzpSignature: data.rzp_signature,
-        expectedAmountMinor: amounts.chargeMinor,
+        expectedAmountMinor,
       });
     } else if (storedProviderId.startsWith("sub_")) {
       const checkoutVerification = await rzp.verifyRazorpaySubscriptionCheckout({
