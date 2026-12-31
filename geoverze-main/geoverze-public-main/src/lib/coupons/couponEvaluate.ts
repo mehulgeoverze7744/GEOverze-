@@ -20,6 +20,13 @@ export type CouponEvaluateInput = {
   capturedByRedeemer: number;
   reservedByRedeemer: number;
   ownerDisabled: boolean;
+  /** When true, any signed-in or guest customer may redeem (configured promo codes). */
+  sharedPromo?: boolean;
+  promoCheckoutTypes?: GvrzeCouponCheckoutType[];
+  promoStartsAt?: string | null;
+  promoExpiresAt?: string | null;
+  promoMaxTotalRedemptions?: number | null;
+  promoMaxRedemptionsPerUser?: number | null;
   now?: Date;
 };
 
@@ -32,7 +39,7 @@ export function evaluateGvrzeCoupon(
   if (!settings.enabled) {
     return { error: "Coupons are currently disabled." };
   }
-  if (input.ownerDisabled) {
+  if (!input.sharedPromo && input.ownerDisabled) {
     return { error: "This coupon is disabled." };
   }
   if (checkoutType === "gstore" && !settings.gstoreEnabled) {
@@ -41,13 +48,20 @@ export function evaluateGvrzeCoupon(
   if (checkoutType === "membership" && !settings.membershipEnabled) {
     return { error: "Coupons are not available for membership checkout." };
   }
-  if (!settings.eligibleCheckoutTypes.includes(checkoutType)) {
+  if (input.promoCheckoutTypes) {
+    if (!input.promoCheckoutTypes.includes(checkoutType)) {
+      return { error: "This coupon cannot be used on this checkout." };
+    }
+  } else if (!settings.eligibleCheckoutTypes.includes(checkoutType)) {
     return { error: "This coupon cannot be used on this checkout." };
   }
-  if (settings.startsAt && now < new Date(settings.startsAt)) {
+
+  const startsAt = input.promoStartsAt ?? settings.startsAt;
+  const expiresAt = input.promoExpiresAt ?? settings.expiresAt;
+  if (startsAt && now < new Date(startsAt)) {
     return { error: "This coupon is not active yet." };
   }
-  if (settings.expiresAt && now > new Date(settings.expiresAt)) {
+  if (expiresAt && now > new Date(expiresAt)) {
     return { error: "This coupon has expired." };
   }
   if (!Number.isInteger(percent) || percent <= 0) {
@@ -69,7 +83,11 @@ export function evaluateGvrzeCoupon(
     return { error: "This coupon is only for existing customers." };
   }
 
-  if (settings.usernameSpecificEnabled && !settings.sharedCouponsEnabled) {
+  if (
+    !input.sharedPromo &&
+    settings.usernameSpecificEnabled &&
+    !settings.sharedCouponsEnabled
+  ) {
     if (!input.redeemerUserId) {
       return { error: "Sign in to use your personal coupon." };
     }
@@ -79,11 +97,15 @@ export function evaluateGvrzeCoupon(
   }
 
   const usageTotal = input.capturedCount + input.reservedCount;
-  if (settings.maxTotalRedemptions != null && usageTotal >= settings.maxTotalRedemptions) {
+  const maxTotal =
+    input.promoMaxTotalRedemptions ?? settings.maxTotalRedemptions;
+  if (maxTotal != null && usageTotal >= maxTotal) {
     return { error: "This coupon has reached its redemption limit." };
   }
   const perUser = input.capturedByRedeemer + input.reservedByRedeemer;
-  if (settings.maxRedemptionsPerUser > 0 && perUser >= settings.maxRedemptionsPerUser) {
+  const maxPerUser =
+    input.promoMaxRedemptionsPerUser ?? settings.maxRedemptionsPerUser;
+  if (maxPerUser != null && maxPerUser > 0 && perUser >= maxPerUser) {
     return { error: "You have already used this coupon." };
   }
 

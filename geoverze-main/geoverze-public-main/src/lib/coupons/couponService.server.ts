@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-import { matchCouponToOwners } from "./couponCode.ts";
+import { matchCouponToOwners, normalizeCouponCode } from "./couponCode.ts";
 import { evaluateGvrzeCoupon } from "./couponEvaluate.ts";
 import {
   DEFAULT_GVRZE_COUPON_SETTINGS,
@@ -142,6 +142,39 @@ async function usageCounts(
   };
 }
 
+type PromoCouponRow = {
+  code: string;
+  discount_percent: number;
+  active: boolean;
+  checkout_types: string[] | null;
+  username_key: string;
+  owner_user_id: string;
+  success_message: string | null;
+  max_total_redemptions: number | null;
+  max_redemptions_per_user: number | null;
+  starts_at: string | null;
+  expires_at: string | null;
+};
+
+async function loadPromoCoupon(
+  client: SupabaseClient,
+  rawCode: string,
+): Promise<PromoCouponRow | null> {
+  const code = normalizeCouponCode(rawCode);
+  if (!code) return null;
+  const { data, error } = await client
+    .from("gvrze_promo_coupons")
+    .select(
+      "code, discount_percent, active, checkout_types, username_key, owner_user_id, success_message, max_total_redemptions, max_redemptions_per_user, starts_at, expires_at",
+    )
+    .eq("code", code)
+    .maybeSingle();
+  if (error) {
+    throw new Error(`Failed to load promo coupon: ${error.message}`);
+  }
+  return (data as PromoCouponRow | null) ?? null;
+}
+
 export async function quoteGvrzeCoupon(input: {
   code: string;
   checkoutType: GvrzeCouponCheckoutType;
@@ -150,6 +183,47 @@ export async function quoteGvrzeCoupon(input: {
 }): Promise<GvrzeCouponQuote | { error: string }> {
   const client = makeServiceClient();
   const settings = await loadGvrzeCouponSettings(client);
+
+  const promo = await loadPromoCoupon(client, input.code);
+  if (promo) {
+    if (!promo.active) {
+      return { error: "This coupon is no longer active." };
+    }
+    const promoCheckout = (promo.checkout_types ?? ["gstore", "membership"]).filter(
+      (value): value is GvrzeCouponCheckoutType => value === "gstore" || value === "membership",
+    );
+    const code = normalizeCouponCode(input.code);
+    const usage = await usageCounts(client, code, input.redeemerUserId);
+    const newCustomer = await isNewCustomer(client, input.redeemerUserId);
+    const evaluated = evaluateGvrzeCoupon({
+      settings,
+      checkoutType: input.checkoutType,
+      code,
+      username: promo.username_key,
+      ownerUserId: promo.owner_user_id,
+      percent: promo.discount_percent,
+      amountMinor: input.amountMinor,
+      redeemerUserId: input.redeemerUserId,
+      isNewCustomer: newCustomer,
+      capturedCount: usage.captured,
+      reservedCount: usage.reserved,
+      capturedByRedeemer: usage.capturedByRedeemer,
+      reservedByRedeemer: usage.reservedByRedeemer,
+      ownerDisabled: false,
+      sharedPromo: true,
+      promoCheckoutTypes: promoCheckout,
+      promoStartsAt: promo.starts_at,
+      promoExpiresAt: promo.expires_at,
+      promoMaxTotalRedemptions: promo.max_total_redemptions,
+      promoMaxRedemptionsPerUser: promo.max_redemptions_per_user,
+    });
+    if ("error" in evaluated) return evaluated;
+    const successMessage =
+      promo.success_message?.trim() ||
+      `${code} applied – ${promo.discount_percent}% discount unlocked!`;
+    return { ...evaluated, message: successMessage };
+  }
+
   const { data: ownerRows, error: ownerError } = await client.rpc("resolve_gvrze_coupon_owner", {
     _code: input.code,
   });

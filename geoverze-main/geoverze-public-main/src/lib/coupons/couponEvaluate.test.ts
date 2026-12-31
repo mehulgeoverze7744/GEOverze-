@@ -157,6 +157,25 @@ test("shared coupons allow another registered customer", () => {
   assert.equal("error" in result, false);
 });
 
+test("configured promo coupons bypass personal username-only restrictions", () => {
+  const result = evaluateGvrzeCoupon({
+    ...base,
+    code: "MEHUL10",
+    percent: 10,
+    redeemerUserId: "another-user",
+    sharedPromo: true,
+    promoCheckoutTypes: ["gstore", "membership"],
+    settings: {
+      ...DEFAULT_GVRZE_COUPON_SETTINGS,
+      sharedCouponsEnabled: false,
+      usernameSpecificEnabled: true,
+    },
+  });
+  assert.equal("error" in result, false);
+  if ("error" in result) return;
+  assert.equal(result.discountMinor, 25_000);
+});
+
 test("caps the discount at the admin maximum amount", () => {
   const result = evaluateGvrzeCoupon({
     ...base,

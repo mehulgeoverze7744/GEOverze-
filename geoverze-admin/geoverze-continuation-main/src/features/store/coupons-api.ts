@@ -88,6 +88,37 @@ export async function setCouponUserOverride(userId: string, disabled: boolean, n
   if (error) throw new Error(error.message);
 }
 
+export type PromoCouponRow = {
+  id: string;
+  code: string;
+  discount_percent: number;
+  active: boolean;
+  checkout_types: string[];
+  username_key: string;
+  owner_user_id: string;
+  label: string | null;
+  success_message: string | null;
+  max_total_redemptions: number | null;
+  max_redemptions_per_user: number | null;
+  starts_at: string | null;
+  expires_at: string | null;
+  updated_at: string;
+};
+
+export async function fetchPromoCoupons(): Promise<PromoCouponRow[]> {
+  const { data, error } = await couponDb.rpc("admin_list_promo_coupons");
+  if (error) throw new Error(error.message);
+  return (data ?? []) as PromoCouponRow[];
+}
+
+export async function upsertPromoCoupon(
+  patch: Record<string, unknown>,
+): Promise<PromoCouponRow> {
+  const { data, error } = await couponDb.rpc("admin_upsert_promo_coupon", { _patch: patch });
+  if (error || !data) throw new Error(error?.message ?? "Failed to save promo coupon");
+  return data as PromoCouponRow;
+}
+
 export function couponStats(rows: CouponRedemptionRow[]) {
   const captured = rows.filter((row) => row.status === "captured");
   return {

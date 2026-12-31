@@ -14,10 +14,13 @@ import {
   couponStats,
   fetchCouponRedemptions,
   fetchCouponSettings,
+  fetchPromoCoupons,
   setCouponUserOverride,
   updateCouponSettings,
+  upsertPromoCoupon,
   type CouponRedemptionRow,
   type CouponSettingsRow,
+  type PromoCouponRow,
 } from "@/features/store/coupons-api";
 import { fetchUsers } from "@/features/users/api";
 import { adminKeys } from "@/lib/admin/keys";
@@ -100,6 +103,7 @@ function redemptionColumns(): DataTableColumn<CouponRedemptionRow>[] {
 
 function CouponManagementPage() {
   const settingsQuery = useAdminQuery(adminKeys.coupons, fetchCouponSettings);
+  const promoQuery = useAdminQuery([...adminKeys.coupons, "promo"], fetchPromoCoupons);
   const redemptionsQuery = useAdminQuery(adminKeys.couponRedemptions, fetchCouponRedemptions);
   const usersQuery = useAdminQuery(adminKeys.users, fetchUsers);
   const settings = settingsQuery.data;
@@ -183,6 +187,12 @@ function CouponManagementPage() {
         ) : (
           <p className="text-sm text-muted-foreground">Loading coupon settings…</p>
         )}
+
+        <PromoCouponsCard
+          rows={promoQuery.data ?? []}
+          loading={promoQuery.isLoading}
+          onSaved={() => void promoQuery.refetch()}
+        />
 
         <SettingsCard
           title="Disable a customer coupon"
@@ -422,6 +432,107 @@ function DiscountSettingsCard({
           defaultValue={settings.eligible_checkout_types.join(", ")}
         />
       </SettingsField>
+    </SettingsCard>
+  );
+}
+
+function PromoCouponsCard({
+  rows,
+  loading,
+  onSaved,
+}: {
+  rows: PromoCouponRow[];
+  loading: boolean;
+  onSaved: () => void;
+}) {
+  const mehul = rows.find((row) => row.code === "MEHUL10") ?? rows[0];
+
+  return (
+    <SettingsCard
+      title="Configured promo codes"
+      description="Explicit codes such as MEHUL10. Discount percentages and checkout scope are stored in the database — checkout reads these values server-side."
+      saveLabel="Save promo coupon"
+      onSave={async (form) => {
+        const data = new FormData(form);
+        const types = String(data.get("checkout_types") ?? "gstore,membership")
+          .split(",")
+          .map((part) => part.trim())
+          .filter(Boolean);
+        await upsertPromoCoupon({
+          ...(mehul?.id ? { id: mehul.id } : {}),
+          code: String(data.get("code") ?? "").toUpperCase(),
+          discount_percent: Number(data.get("discount_percent")),
+          active: data.get("active") === "on",
+          checkout_types: types,
+          label: String(data.get("label") ?? ""),
+          success_message: String(data.get("success_message") ?? ""),
+        });
+        toast.success("Promo coupon saved.");
+        onSaved();
+      }}
+    >
+      {loading ? <p className="text-sm text-muted-foreground">Loading promo coupons…</p> : null}
+      <SettingsField label="Code" htmlFor="promo-code">
+        <Input
+          id="promo-code"
+          name="code"
+          defaultValue={mehul?.code ?? "MEHUL10"}
+          placeholder="MEHUL10"
+        />
+      </SettingsField>
+      <SettingsField label="Discount %" htmlFor="promo-percent">
+        <Input
+          id="promo-percent"
+          name="discount_percent"
+          type="number"
+          min={1}
+          max={90}
+          defaultValue={mehul?.discount_percent ?? 10}
+        />
+      </SettingsField>
+      <SettingsField
+        label="Eligible checkouts"
+        htmlFor="promo-checkouts"
+        hint="Comma-separated: gstore, membership"
+      >
+        <Input
+          id="promo-checkouts"
+          name="checkout_types"
+          defaultValue={(mehul?.checkout_types ?? ["gstore", "membership"]).join(", ")}
+        />
+      </SettingsField>
+      <SettingsField label="Label (internal)" htmlFor="promo-label">
+        <Input id="promo-label" name="label" defaultValue={mehul?.label ?? "MEHUL10 test coupon"} />
+      </SettingsField>
+      <SettingsField label="Checkout success message" htmlFor="promo-success">
+        <Input
+          id="promo-success"
+          name="success_message"
+          defaultValue={
+            mehul?.success_message ?? "MEHUL10 applied – 10% discount unlocked!"
+          }
+        />
+      </SettingsField>
+      <label className="flex cursor-pointer items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          name="active"
+          defaultChecked={mehul?.active ?? true}
+          className="mt-0.5"
+        />
+        <span>
+          <span className="font-medium">Active</span>
+          <span className="mt-0.5 block text-xs text-muted-foreground">
+            Inactive codes are rejected at checkout.
+          </span>
+        </span>
+      </label>
+      {rows.length > 0 ? (
+        <p className="text-xs text-muted-foreground">
+          {rows.length} configured code{rows.length === 1 ? "" : "s"} in the database. Editing saves
+          the selected row (MEHUL10 when present).
+        </p>
+      ) : null}
     </SettingsCard>
   );
 }
