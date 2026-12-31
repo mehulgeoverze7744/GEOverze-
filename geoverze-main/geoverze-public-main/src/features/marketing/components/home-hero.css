@@ -115,6 +115,7 @@
 /* Intro headline — larger type; breakpoint-specific breaks keep exactly two lines */
 .home-hero-intro__headline {
   font-size: clamp(2.1rem, 8.5vw, 2.85rem);
+  font-weight: 800;
   line-height: 1.11;
   letter-spacing: -0.026em;
   text-wrap: wrap;
