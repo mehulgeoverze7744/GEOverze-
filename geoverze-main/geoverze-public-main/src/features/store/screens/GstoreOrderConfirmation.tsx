@@ -9,12 +9,13 @@
 
 import {
   AlertCircle,
-  CheckCircle2,
   Clock,
   Package,
   ShoppingBag,
   Truck,
 } from "lucide-react";
+
+import { ConfirmationSuccessGif } from "@/components/ConfirmationSuccessGif";
 import { useEffect, useState } from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -62,7 +63,11 @@ function ConfirmationHeader({
         }`}
       >
         {paid ? (
-          <CheckCircle2 className="h-8 w-8 text-green-600" />
+          <ConfirmationSuccessGif
+            alt="Order confirmed"
+            size={32}
+            className="h-8 w-8 object-contain"
+          />
         ) : failed ? (
           <AlertCircle className="h-8 w-8 text-red-600" />
         ) : (

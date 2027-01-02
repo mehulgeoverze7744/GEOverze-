@@ -5,7 +5,9 @@
  * user's actual user_subscriptions / billing_payments rows.
  */
 
-import { ArrowLeft, CheckCircle2, Clock, FlaskConical, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
+import { ArrowLeft, Clock, FlaskConical, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
+
+import { ConfirmationSuccessGif } from "@/components/ConfirmationSuccessGif";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -323,7 +325,6 @@ export function PaymentResultScreen() {
   body = isBasicOneTime
       ? `Your one-time ${planName} payment succeeded.${accessUntil ? ` Access is active until ${accessUntil}.` : ""} Credits are in your wallet. Redirecting to billing…`
       : `Your ${planName} plan is active. Credits are available in your wallet. Redirecting to billing…`;
-    Icon = CheckCircle2;
     iconRingClass = "pr-icon-ring pr-icon-ring--success";
     primaryLabel = "Go to Billing Dashboard";
     primaryTo = BILLING_PATH;
@@ -412,8 +413,14 @@ export function PaymentResultScreen() {
         ) : null}
 
         <article className="pr-card" role="main" aria-label={`Payment ${kind}`}>
-          <div className={iconRingClass} aria-hidden="true">
-            {kind === "pending" && !timedOut ? (
+          <div className={iconRingClass} aria-hidden={kind === "confirmed" ? undefined : "true"}>
+            {kind === "confirmed" ? (
+              <ConfirmationSuccessGif
+                alt="Payment successful"
+                size={28}
+                className="h-7 w-7 object-contain"
+              />
+            ) : kind === "pending" && !timedOut ? (
               <RefreshCw size={28} strokeWidth={1.6} />
             ) : (
               <Icon size={kind === "cancelled" ? 24 : 28} strokeWidth={1.6} />
