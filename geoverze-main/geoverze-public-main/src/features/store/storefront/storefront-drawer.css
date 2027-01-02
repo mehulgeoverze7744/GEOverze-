@@ -253,8 +253,13 @@ body:has(.sf-cart-drawer[data-state="open"]) {
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   scroll-snap-type: x proximity;
-  padding-bottom: 4px;
-  scrollbar-width: thin;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sf-cart-recs::-webkit-scrollbar {
+  display: none;
 }
 
 .sf-cart-recs__thumb {
@@ -272,6 +277,11 @@ body:has(.sf-cart-drawer[data-state="open"]) {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  object-position: center center;
+}
+
+.sf-cart-recs__thumb img[data-fit="cover"] {
   object-fit: cover;
 }
 
@@ -281,6 +291,7 @@ body:has(.sf-cart-drawer[data-state="open"]) {
 }
 
 .sf-cart-collection__banner {
+  position: relative;
   display: block;
   overflow: hidden;
   width: 100%;
@@ -289,12 +300,73 @@ body:has(.sf-cart-drawer[data-state="open"]) {
   background: #111;
 }
 
-.sf-cart-collection__banner img {
-  display: block;
+.sf-cart-collection__photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  pointer-events: none;
+}
+
+.sf-cart-collection__title {
+  position: absolute;
+  z-index: 1;
+  height: auto;
+  max-height: 56%;
+  width: auto;
+  max-width: 52%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.sf-cart-collection__banner--tees {
+  background: #d7162d;
+}
+
+.sf-cart-collection__banner--tees .sf-cart-collection__photo {
+  object-position: 78% 42%;
+}
+
+.sf-cart-collection__banner--tees .sf-cart-collection__title {
+  left: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 42%;
+  max-height: 48%;
+}
+
+.sf-cart-collection__banner--hoodies {
+  background: #f4f4f4;
+}
+
+.sf-cart-collection__banner--hoodies .sf-cart-collection__photo {
+  object-position: 18% 42%;
+}
+
+.sf-cart-collection__banner--hoodies .sf-cart-collection__title {
+  right: 6%;
+  left: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 52%;
+  max-height: 64%;
+}
+
+.sf-cart-collection__banner--accessories {
+  background: #1a3a6b;
+}
+
+.sf-cart-collection__banner--accessories .sf-cart-collection__photo {
+  object-position: center center;
+}
+
+.sf-cart-collection__banner--accessories .sf-cart-collection__title {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 58%;
+  max-height: 52%;
 }
 
 .sf-cart-collection__banner[aria-disabled="true"] {

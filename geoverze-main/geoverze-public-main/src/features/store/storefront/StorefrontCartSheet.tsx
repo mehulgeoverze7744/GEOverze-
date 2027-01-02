@@ -23,7 +23,6 @@ import { useStoreCredits } from "../lib/useStoreCredits";
 import { useStoreActions } from "../lib/useStoreActions";
 import { cartDrawerRecommendedTees } from "./cartDrawerRecommendations";
 import { GstoreWishlistBookmark } from "./GstoreWishlistBookmark";
-import { SF_ASSETS } from "./storefront-assets";
 import { SF_STORE_CTA_BUTTON, SF_UI_FONT } from "./storefront-ui";
 
 const checkoutSearch = {
@@ -38,14 +37,36 @@ const checkoutSearch = {
   Payment: undefined,
 } as const;
 
+const CART_COLLECTION_ASSET_BASE = "/assets/gstore/cart-collections";
+
 const COLLECTION_BANNERS: readonly {
   id: StoreCategoryId;
   label: string;
-  asset: { src: string; width: number; height: number };
+  variant: "tees" | "hoodies" | "accessories";
+  photo: string;
+  title: string;
 }[] = [
-  { id: "tshirts", label: "Tees", asset: SF_ASSETS.cartCollectionTees },
-  { id: "hoodies", label: "Hoodies and Sweatshirts", asset: SF_ASSETS.cartCollectionHoodies },
-  { id: "accessories", label: categoryLabel("accessories"), asset: SF_ASSETS.cartCollectionAccessories },
+  {
+    id: "tshirts",
+    label: "Tees",
+    variant: "tees",
+    photo: `${CART_COLLECTION_ASSET_BASE}/tees-model.png`,
+    title: `${CART_COLLECTION_ASSET_BASE}/tees-title.png`,
+  },
+  {
+    id: "hoodies",
+    label: "Hoodies and Sweatshirts",
+    variant: "hoodies",
+    photo: `${CART_COLLECTION_ASSET_BASE}/hoodies-model.png`,
+    title: `${CART_COLLECTION_ASSET_BASE}/hoodies-title.png`,
+  },
+  {
+    id: "accessories",
+    label: categoryLabel("accessories"),
+    variant: "accessories",
+    photo: `${CART_COLLECTION_ASSET_BASE}/accessories-background.png`,
+    title: `${CART_COLLECTION_ASSET_BASE}/accessories-title.png`,
+  },
 ];
 
 function cartLineTitle(name: string, options: Record<string, string>): string {
@@ -168,20 +189,30 @@ function RecommendedProducts({
         Products you may like
       </h2>
       <div className="sf-cart-recs mt-3" tabIndex={0} aria-label="Recommended products">
-        {recommended.map((tee) => (
-          <div key={tee.id} className="sf-cart-recs__thumb relative shrink-0">
-            <Link
-              to="/gstore/product/$slug"
-              params={{ slug: tee.id }}
-              onClick={onNavigate}
-              aria-label={tee.name}
-              className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25"
-            >
-              <img src={tee.image.src} alt="" />
-            </Link>
-            <GstoreWishlistBookmark slug={tee.id} productName={tee.name} size="compact" />
-          </div>
-        ))}
+        {recommended.map((tee) => {
+          const imageMeta = productImageForSlug(tee.id);
+          const objectPosition = imageMeta?.objectPosition;
+          const fit = objectPosition ? "cover" : "contain";
+          return (
+            <div key={tee.id} className="sf-cart-recs__thumb relative shrink-0">
+              <Link
+                to="/gstore/product/$slug"
+                params={{ slug: tee.id }}
+                onClick={onNavigate}
+                aria-label={tee.name}
+                className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25"
+              >
+                <img
+                  src={tee.image.src}
+                  alt=""
+                  data-fit={fit}
+                  style={objectPosition ? { objectPosition } : undefined}
+                />
+              </Link>
+              <GstoreWishlistBookmark slug={tee.id} productName={tee.name} size="compact" />
+            </div>
+          );
+        })}
       </div>
     </section>
   );
@@ -199,24 +230,27 @@ function CollectionBanners({ onNavigate }: { onNavigate: () => void }) {
       <div className="sf-cart-collection mt-3">
         {COLLECTION_BANNERS.map((banner) => {
           const soon = isComingSoonCategory(banner.id);
-          const image = (
-            <img
-              src={banner.asset.src}
-              width={banner.asset.width}
-              height={banner.asset.height}
-              alt=""
-            />
+          const layers = (
+            <>
+              <img className="sf-cart-collection__photo" src={banner.photo} alt="" />
+              <img className="sf-cart-collection__title" src={banner.title} alt="" />
+            </>
+          );
+          const className = cn(
+            "sf-cart-collection__banner",
+            `sf-cart-collection__banner--${banner.variant}`,
+            !soon && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25",
           );
           if (soon) {
             return (
               <div
                 key={banner.id}
-                className="sf-cart-collection__banner"
+                className={className}
                 role="group"
                 aria-disabled="true"
                 aria-label={`${banner.label}, coming soon`}
               >
-                {image}
+                {layers}
               </div>
             );
           }
@@ -227,9 +261,9 @@ function CollectionBanners({ onNavigate }: { onNavigate: () => void }) {
               params={{ slug: banner.id }}
               onClick={onNavigate}
               aria-label={banner.label}
-              className="sf-cart-collection__banner focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25"
+              className={className}
             >
-              {image}
+              {layers}
             </Link>
           );
         })}
