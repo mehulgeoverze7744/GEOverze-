@@ -11,7 +11,7 @@ import { GSTORE_FLOATING_CART_ID, GSTORE_NAV_CART_ID } from "../lib/gstoreTshirt
 import { SF_UI_FONT } from "./storefront-ui";
 
 const AUTO_DISMISS_MS = 5000;
-const POPUP_HEIGHT_FALLBACK = 200;
+const POPUP_HEIGHT_FALLBACK = 168;
 const GSTORE_GREEN = "#078e00";
 const GSTORE_GREEN_BORDER = "#08a800";
 
@@ -22,16 +22,18 @@ function storefrontNavBottom(): number {
   return 72;
 }
 
-function popupPosition(): { top: number; right: number } {
+function popupPosition(): { top: number; left: number } {
   const top = Math.max(
     12,
     Math.min(
-      storefrontNavBottom() + 14,
+      storefrontNavBottom() + 12,
       window.innerHeight - POPUP_HEIGHT_FALLBACK - 12,
     ),
   );
-  const right = Math.max(12, Math.min(24, window.innerWidth * 0.035));
-  return { top, right };
+  const preferred = Math.max(16, Math.min(24, window.innerWidth * 0.03));
+  const popupWidth = Math.min(window.innerWidth - 24, 360);
+  const maxLeft = Math.max(8, window.innerWidth - popupWidth - 8);
+  return { top, left: Math.min(preferred, maxLeft) };
 }
 
 function quantityLabel(quantity: number): string {
@@ -47,7 +49,7 @@ export function GstoreAddedToCartPopup() {
   const notice = useGstoreAddToCartUi((s) => s.notice);
   const hide = useGstoreAddToCartUi((s) => s.hideAddedNotice);
   const setCartDrawerOpen = useCartStore((s) => s.setCartDrawerOpen);
-  const [coords, setCoords] = useState<{ top: number; right: number } | null>(null);
+  const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const hovering = useRef(false);
   const timer = useRef<number | null>(null);
@@ -129,41 +131,41 @@ export function GstoreAddedToCartPopup() {
       className="gstore-added-popup gstore-added-popup-card fixed z-[60]"
       style={{
         top: coords.top,
-        right: coords.right,
-        transformOrigin: "top right",
+        left: coords.left,
+        transformOrigin: "top left",
       }}
     >
-      <div className="flex gap-3.5 p-4 sm:gap-4 sm:p-[1.15rem]">
+      <div className="flex gap-2.5 px-3 pb-2 pt-2.5 sm:gap-3 sm:px-3.5 sm:pb-2.5 sm:pt-3">
         {notice.image ? (
           <img
             src={notice.image}
             alt=""
-            className="gstore-added-popup-media h-[7.75rem] w-[4.85rem] shrink-0 rounded-[11px] object-cover sm:h-[9.7rem] sm:w-[7.6rem]"
+            className="gstore-added-popup-media h-[4.75rem] w-[3.65rem] shrink-0 rounded-[8px] object-cover sm:h-[5.25rem] sm:w-[4rem]"
           />
         ) : (
-          <div className="gstore-added-popup-media h-[7.75rem] w-[4.85rem] shrink-0 rounded-[11px] bg-[#ececec] sm:h-[9.7rem] sm:w-[7.6rem]" />
+          <div className="gstore-added-popup-media h-[4.75rem] w-[3.65rem] shrink-0 rounded-[8px] bg-[#ececec] sm:h-[5.25rem] sm:w-[4rem]" />
         )}
 
-        <div className="min-w-0 flex-1 pt-0.5">
+        <div className="min-w-0 flex-1">
           <p
             className={cn(
-              "flex items-center gap-2 text-[14px] font-medium sm:text-[16px]",
+              "flex items-center gap-1.5 text-[12px] font-medium sm:text-[13px]",
               SF_UI_FONT,
             )}
             style={{ color: GSTORE_GREEN }}
           >
             <CheckCircle2
-              className="h-[18px] w-[18px] shrink-0 sm:h-5 sm:w-5"
+              className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
               strokeWidth={2}
               aria-hidden
             />
             Added to Cart
           </p>
 
-          <div className="mt-2.5 flex items-start justify-between gap-3">
+          <div className="mt-1 flex items-start justify-between gap-2">
             <p
               className={cn(
-                "min-w-0 text-[14px] font-medium leading-snug text-black sm:text-[17px] sm:leading-tight",
+                "min-w-0 truncate text-[13px] font-medium leading-snug text-black sm:text-[14px]",
                 SF_UI_FONT,
               )}
             >
@@ -171,7 +173,7 @@ export function GstoreAddedToCartPopup() {
             </p>
             <span
               className={cn(
-                "shrink-0 text-[14px] font-medium text-black sm:text-[17px]",
+                "shrink-0 text-[12px] font-medium text-black sm:text-[13px]",
                 SF_UI_FONT,
               )}
             >
@@ -181,7 +183,7 @@ export function GstoreAddedToCartPopup() {
 
           <p
             className={cn(
-              "mt-1.5 text-[14px] font-medium text-[#7c7c7c] sm:text-[17px]",
+              "mt-0.5 text-[12px] font-medium text-[#7c7c7c] sm:text-[13px]",
               SF_UI_FONT,
             )}
           >
@@ -190,9 +192,9 @@ export function GstoreAddedToCartPopup() {
         </div>
       </div>
 
-      <div className="mx-4 h-px bg-black/12 sm:mx-[1.15rem]" role="presentation" />
+      <div className="mx-3 h-px bg-black/10 sm:mx-3.5" role="presentation" />
 
-      <div className="flex flex-wrap gap-2.5 px-4 pb-4 pt-3 sm:gap-3 sm:px-[1.15rem] sm:pb-[1.15rem]">
+      <div className="flex gap-2 px-3 py-2.5 sm:gap-2.5 sm:px-3.5 sm:py-3">
         <button
           type="button"
           onClick={() => {
@@ -200,7 +202,7 @@ export function GstoreAddedToCartPopup() {
             setCartDrawerOpen(true);
           }}
           className={cn(
-            "inline-flex h-11 min-w-[7.5rem] flex-1 items-center justify-center rounded-[26px] border border-black bg-white px-4 text-[12px] font-bold uppercase tracking-[0.04em] text-black transition-colors hover:bg-[#f7f7f7]",
+            "inline-flex h-8 min-w-0 flex-1 items-center justify-center rounded-full border border-black bg-white px-2.5 text-[10px] font-bold uppercase tracking-[0.06em] text-black transition-colors hover:bg-[#f7f7f7] sm:h-9 sm:text-[11px]",
             SF_UI_FONT,
           )}
         >
@@ -224,7 +226,7 @@ export function GstoreAddedToCartPopup() {
             setCartDrawerOpen(false);
           }}
           className={cn(
-            "inline-flex h-11 min-w-[7.5rem] flex-1 items-center justify-center rounded-[26px] border px-4 text-[12px] font-bold uppercase tracking-[0.04em] text-white transition-colors hover:brightness-105",
+            "inline-flex h-8 min-w-0 flex-1 items-center justify-center rounded-full border px-2.5 text-[10px] font-bold uppercase tracking-[0.06em] text-white transition-colors hover:brightness-105 sm:h-9 sm:text-[11px]",
             SF_UI_FONT,
           )}
           style={{
