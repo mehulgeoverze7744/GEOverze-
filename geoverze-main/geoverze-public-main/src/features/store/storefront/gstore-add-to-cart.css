@@ -71,10 +71,42 @@
   font-size: 0.875rem;
 }
 
+/* Added-to-cart confirmation — upper-right floating card (Figma 202-40). */
+.gstore-added-popup-card {
+  width: min(calc(100vw - 1.5rem), 29.5625rem);
+  border-radius: 30px;
+  border: 1px solid rgb(255 255 255 / 0.65);
+  background: rgb(255 255 255 / 0.51);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow:
+    0 20px 43px rgb(0 0 0 / 0.1),
+    0 78px 78px -24px rgb(0 0 0 / 0.09),
+    0 4px 4px rgb(0 0 0 / 0.06);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gstore-added-popup-card {
+    background: rgb(255 255 255 / 0.96);
+  }
+}
+
+@media (max-width: 479px) {
+  .gstore-added-popup-card {
+    width: min(calc(100vw - 1rem), 29.5625rem);
+    border-radius: 22px;
+  }
+
+  .gstore-added-popup-media {
+    height: 6.5rem !important;
+    width: 4.25rem !important;
+  }
+}
+
 @keyframes gstore-added-popup-in {
   from {
     opacity: 0;
-    transform: translateY(-8px) scale(0.92);
+    transform: translateY(-10px) scale(0.96);
   }
   to {
     opacity: 1;
@@ -83,7 +115,7 @@
 }
 
 .gstore-added-popup {
-  animation: gstore-added-popup-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: gstore-added-popup-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

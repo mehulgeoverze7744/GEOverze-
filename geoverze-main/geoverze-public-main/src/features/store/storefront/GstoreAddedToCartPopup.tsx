@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, X } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/stores/cartStore";
@@ -11,23 +11,36 @@ import { GSTORE_FLOATING_CART_ID, GSTORE_NAV_CART_ID } from "../lib/gstoreTshirt
 import { SF_UI_FONT } from "./storefront-ui";
 
 const AUTO_DISMISS_MS = 5000;
-const POPUP_HEIGHT_FALLBACK = 210;
+const POPUP_HEIGHT_FALLBACK = 200;
+const GSTORE_GREEN = "#078e00";
+const GSTORE_GREEN_BORDER = "#08a800";
 
-function cartAnchorRect(): DOMRect | null {
-  const el =
-    document.getElementById(GSTORE_NAV_CART_ID) ?? document.getElementById(GSTORE_FLOATING_CART_ID);
-  return el?.getBoundingClientRect() ?? null;
+function storefrontNavBottom(): number {
+  const header = document.getElementById("gvrze-storefront")?.querySelector("header");
+  const rect = header?.getBoundingClientRect();
+  if (rect && rect.bottom > 0) return rect.bottom;
+  return 72;
 }
 
 function popupPosition(): { top: number; right: number } {
-  const width = Math.min(window.innerWidth - 24, 392);
-  const rect = cartAnchorRect();
-  const top = rect
-    ? Math.max(8, Math.min(rect.bottom + 10, window.innerHeight - POPUP_HEIGHT_FALLBACK))
-    : 72;
-  const preferredRight = rect ? Math.max(12, window.innerWidth - rect.right) : 16;
-  const maxRight = Math.max(12, window.innerWidth - width - 12);
-  return { top, right: Math.min(preferredRight, maxRight) };
+  const top = Math.max(
+    12,
+    Math.min(
+      storefrontNavBottom() + 14,
+      window.innerHeight - POPUP_HEIGHT_FALLBACK - 12,
+    ),
+  );
+  const right = Math.max(12, Math.min(24, window.innerWidth * 0.035));
+  return { top, right };
+}
+
+function quantityLabel(quantity: number): string {
+  return quantity === 1 ? "1 Item" : `${quantity} Items`;
+}
+
+function productLineLabel(name: string, size: string): string {
+  const trimmed = size.trim();
+  return trimmed ? `${name} (${trimmed})` : name;
 }
 
 export function GstoreAddedToCartPopup() {
@@ -113,60 +126,73 @@ export function GstoreAddedToCartPopup() {
       onBlurCapture={() => {
         hovering.current = false;
       }}
-      className="gstore-added-popup fixed z-[60] w-[min(calc(100vw-1.5rem),24.5rem)] overflow-hidden rounded-[30px] bg-white/92 shadow-[0px_4px_4px_0px_#00000040,0px_8px_18px_-6px_#18274b1f] backdrop-blur-[20px]"
+      className="gstore-added-popup gstore-added-popup-card fixed z-[60]"
       style={{
         top: coords.top,
         right: coords.right,
         transformOrigin: "top right",
       }}
     >
-      <button
-        type="button"
-        onClick={hide}
-        aria-label="Dismiss"
-        className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full text-black/40 hover:bg-black/5"
-      >
-        <X className="h-3.5 w-3.5" />
-      </button>
-
-      <div className="flex gap-3 p-3.5 pr-10 sm:p-4 sm:pr-11">
+      <div className="flex gap-3.5 p-4 sm:gap-4 sm:p-[1.15rem]">
         {notice.image ? (
           <img
             src={notice.image}
             alt=""
-            className="h-[72px] w-[72px] shrink-0 rounded-[14px] object-cover"
+            className="gstore-added-popup-media h-[7.75rem] w-[4.85rem] shrink-0 rounded-[11px] object-cover sm:h-[9.7rem] sm:w-[7.6rem]"
           />
         ) : (
-          <div className="h-[72px] w-[72px] shrink-0 rounded-[14px] bg-[#ececec]" />
+          <div className="gstore-added-popup-media h-[7.75rem] w-[4.85rem] shrink-0 rounded-[11px] bg-[#ececec] sm:h-[9.7rem] sm:w-[7.6rem]" />
         )}
-        <div className="min-w-0 flex-1">
+
+        <div className="min-w-0 flex-1 pt-0.5">
           <p
             className={cn(
-              "flex items-center gap-1.5 text-[13px] font-semibold text-[#16a34a]",
+              "flex items-center gap-2 text-[14px] font-medium sm:text-[16px]",
+              SF_UI_FONT,
+            )}
+            style={{ color: GSTORE_GREEN }}
+          >
+            <CheckCircle2
+              className="h-[18px] w-[18px] shrink-0 sm:h-5 sm:w-5"
+              strokeWidth={2}
+              aria-hidden
+            />
+            Added to Cart
+          </p>
+
+          <div className="mt-2.5 flex items-start justify-between gap-3">
+            <p
+              className={cn(
+                "min-w-0 text-[14px] font-medium leading-snug text-black sm:text-[17px] sm:leading-tight",
+                SF_UI_FONT,
+              )}
+            >
+              {productLineLabel(notice.name, notice.size)}
+            </p>
+            <span
+              className={cn(
+                "shrink-0 text-[14px] font-medium text-black sm:text-[17px]",
+                SF_UI_FONT,
+              )}
+            >
+              {quantityLabel(notice.quantity)}
+            </span>
+          </div>
+
+          <p
+            className={cn(
+              "mt-1.5 text-[14px] font-medium text-[#7c7c7c] sm:text-[17px]",
               SF_UI_FONT,
             )}
           >
-            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#16a34a] text-white">
-              <Check className="h-2.5 w-2.5" strokeWidth={3} />
-            </span>
-            Added to Cart
+            {notice.priceLabel}
           </p>
-          <div className="mt-1 flex items-start justify-between gap-3">
-            <p className={cn("min-w-0 truncate text-[14px] font-semibold text-[#111]", SF_UI_FONT)}>
-              {notice.name}
-            </p>
-            <span className="shrink-0 text-[13px] font-semibold text-[#111]">
-              {notice.priceLabel}
-            </span>
-          </div>
-          <div className="mt-1.5 flex items-start justify-between gap-3 text-[12px] text-black/55">
-            <span>{notice.quantity} Item(s)</span>
-            {notice.size ? <span className="shrink-0">Size: {notice.size}</span> : null}
-          </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 px-3.5 pb-3.5 sm:px-4 sm:pb-4">
+      <div className="mx-4 h-px bg-black/12 sm:mx-[1.15rem]" role="presentation" />
+
+      <div className="flex flex-wrap gap-2.5 px-4 pb-4 pt-3 sm:gap-3 sm:px-[1.15rem] sm:pb-[1.15rem]">
         <Link
           to="/gstore/cart"
           onClick={() => {
@@ -174,7 +200,7 @@ export function GstoreAddedToCartPopup() {
             setCartDrawerOpen(false);
           }}
           className={cn(
-            "inline-flex h-10 items-center justify-center rounded-full border border-black/12 bg-white text-[12px] font-semibold text-[#111]",
+            "inline-flex h-11 min-w-[7.5rem] flex-1 items-center justify-center rounded-[26px] border border-black bg-white px-4 text-[12px] font-bold uppercase tracking-[0.04em] text-black transition-colors hover:bg-[#f7f7f7]",
             SF_UI_FONT,
           )}
         >
@@ -198,9 +224,13 @@ export function GstoreAddedToCartPopup() {
             setCartDrawerOpen(false);
           }}
           className={cn(
-            "inline-flex h-10 items-center justify-center rounded-full bg-[#16a34a] text-[12px] font-semibold text-white hover:bg-[#15803d]",
+            "inline-flex h-11 min-w-[7.5rem] flex-1 items-center justify-center rounded-[26px] border px-4 text-[12px] font-bold uppercase tracking-[0.04em] text-white transition-colors hover:brightness-105",
             SF_UI_FONT,
           )}
+          style={{
+            backgroundColor: GSTORE_GREEN,
+            borderColor: GSTORE_GREEN_BORDER,
+          }}
         >
           Checkout
         </Link>
