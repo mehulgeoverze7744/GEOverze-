@@ -1,6 +1,18 @@
 /*
  * Gstore quick-view (size selection) + added-to-cart popup.
+ *
+ * Shared right inset: clamp(16px, 3vw, 24px) — the same formula the
+ * Added to Cart popup used in JS. Both overlays must stay flush to this edge.
  */
+:root {
+  --gstore-overlay-right-offset: clamp(16px, 3vw, 24px);
+  --gstore-overlay-bottom-offset: clamp(16px, 3vw, 24px);
+}
+
+.gstore-overlay-right {
+  left: auto !important;
+  right: max(var(--gstore-overlay-right-offset), env(safe-area-inset-right, 0px)) !important;
+}
 
 /* Lighter scrim so the product page stays visible behind quick-view. */
 .overlay-scrim:has(+ .gstore-quick-view-shell) {
@@ -11,32 +23,26 @@
 
 .gstore-quick-view-shell {
   position: fixed !important;
-  inset: auto max(3.5vw, env(safe-area-inset-right, 0px))
-    max(4vw, env(safe-area-inset-bottom, 0px)) auto !important;
-  left: auto !important;
   top: auto !important;
+  left: auto !important;
+  right: max(var(--gstore-overlay-right-offset), env(safe-area-inset-right, 0px)) !important;
+  bottom: max(var(--gstore-overlay-bottom-offset), env(safe-area-inset-bottom, 0px)) !important;
   transform: none !important;
   translate: 0 !important;
   width: 477px !important;
-  max-width: min(477px, calc(100vw - 1.5rem)) !important;
+  max-width: min(
+    477px,
+    calc(
+      100vw - max(var(--gstore-overlay-right-offset), env(safe-area-inset-right, 0px)) -
+        max(var(--gstore-overlay-right-offset), env(safe-area-inset-left, 0px))
+    )
+  ) !important;
   margin: 0 !important;
   padding: 0 !important;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
   z-index: 55 !important;
-}
-
-@media (max-width: 767px) {
-  .gstore-quick-view-shell {
-    inset: auto max(0.75rem, env(safe-area-inset-right, 0px))
-      max(0.75rem, env(safe-area-inset-bottom, 0px))
-      max(0.75rem, env(safe-area-inset-left, 0px)) !important;
-    width: auto !important;
-    max-width: none !important;
-    transform: none !important;
-    translate: 0 !important;
-  }
 }
 
 /* Figma node 202:102 — 477×295 outer backing, 458×274 inner card, 31px radius. */
@@ -63,7 +69,11 @@
   -webkit-backdrop-filter: blur(10px);
   padding: 1.15rem 1.15rem 1.25rem;
   padding-top: 1.35rem;
-  max-height: min(78dvh, 32rem);
+  max-height: min(
+    78dvh,
+    32rem,
+    calc(100dvh - var(--gstore-overlay-bottom-offset) - 12px)
+  );
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }

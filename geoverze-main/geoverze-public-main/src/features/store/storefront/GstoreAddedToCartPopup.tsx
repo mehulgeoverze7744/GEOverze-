@@ -22,7 +22,7 @@ function storefrontNavBottom(): number {
   return 72;
 }
 
-function popupPosition(): { top: number; right: number } {
+function popupPosition(): { top: number } {
   const top = Math.max(
     12,
     Math.min(
@@ -30,8 +30,7 @@ function popupPosition(): { top: number; right: number } {
       window.innerHeight - POPUP_HEIGHT_FALLBACK - 12,
     ),
   );
-  const preferred = Math.max(16, Math.min(24, window.innerWidth * 0.03));
-  return { top, right: preferred };
+  return { top };
 }
 
 function quantityLabel(quantity: number): string {
@@ -47,7 +46,7 @@ export function GstoreAddedToCartPopup() {
   const notice = useGstoreAddToCartUi((s) => s.notice);
   const hide = useGstoreAddToCartUi((s) => s.hideAddedNotice);
   const setCartDrawerOpen = useCartStore((s) => s.setCartDrawerOpen);
-  const [coords, setCoords] = useState<{ top: number; right: number } | null>(null);
+  const [coords, setCoords] = useState<{ top: number } | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const hovering = useRef(false);
   const timer = useRef<number | null>(null);
@@ -126,11 +125,9 @@ export function GstoreAddedToCartPopup() {
       onBlurCapture={() => {
         hovering.current = false;
       }}
-      className="gstore-added-popup gstore-added-popup-card fixed z-[60]"
+      className="gstore-added-popup gstore-added-popup-card gstore-overlay-right fixed z-[60]"
       style={{
         top: coords.top,
-        right: coords.right,
-        left: "auto",
         transformOrigin: "top right",
       }}
     >
