@@ -82,8 +82,13 @@ export function GstoreSizeSelectModal() {
           showCloseButton={false}
           className={cn(
             "gstore-quick-view-shell gap-0 border-0 bg-transparent p-0 shadow-none duration-0",
+            /* Override DialogContent’s default centre placement (left-50% / top-50% / -translate). */
+            "left-auto top-auto right-[3.5%] bottom-[4%] translate-x-0 translate-y-0 origin-bottom-right",
+            "w-auto max-w-none sm:rounded-[31px]",
+            "max-md:left-3 max-md:right-3 max-md:bottom-3 max-md:translate-x-0 max-md:translate-y-0",
             "data-[state=open]:animate-in data-[state=closed]:animate-out",
             "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+            "data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100",
             "data-[state=closed]:slide-out-to-bottom-4 data-[state=open]:slide-in-from-bottom-4",
             "max-md:data-[state=closed]:slide-out-to-bottom-8 max-md:data-[state=open]:slide-in-from-bottom-8",
           )}

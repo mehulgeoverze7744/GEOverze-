@@ -11,13 +11,14 @@
 
 .gstore-quick-view-shell {
   position: fixed !important;
+  inset: auto max(3.5vw, env(safe-area-inset-right, 0px))
+    max(4vw, env(safe-area-inset-bottom, 0px)) auto !important;
   left: auto !important;
   top: auto !important;
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: max(1rem, env(safe-area-inset-bottom));
   transform: none !important;
-  width: min(calc(100vw - 1.5rem), 28.625rem);
-  max-width: none !important;
+  translate: 0 !important;
+  width: 477px !important;
+  max-width: min(477px, calc(100vw - 1.5rem)) !important;
   margin: 0 !important;
   padding: 0 !important;
   background: transparent !important;
@@ -28,16 +29,22 @@
 
 @media (max-width: 767px) {
   .gstore-quick-view-shell {
-    right: max(0.75rem, env(safe-area-inset-right));
-    left: max(0.75rem, env(safe-area-inset-left));
-    bottom: max(0.75rem, env(safe-area-inset-bottom));
-    width: auto;
+    inset: auto max(0.75rem, env(safe-area-inset-right, 0px))
+      max(0.75rem, env(safe-area-inset-bottom, 0px))
+      max(0.75rem, env(safe-area-inset-left, 0px)) !important;
+    width: auto !important;
+    max-width: none !important;
+    transform: none !important;
+    translate: 0 !important;
   }
 }
 
-/* Figma-style outer frame + inner card */
+/* Figma node 202:102 — 477×295 outer backing, 458×274 inner card, 31px radius. */
 .gstore-quick-view-frame {
-  padding: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 295px;
+  padding: 10px;
   border-radius: 31px;
   background: #d9d9d9;
   box-shadow:
@@ -47,9 +54,11 @@
 
 .gstore-quick-view-modal {
   position: relative;
-  border-radius: 25px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 274px;
+  border-radius: 31px;
   background: #ffffff;
-  border: 1px solid rgb(0 0 0 / 0.06);
   padding: 1.15rem 1.15rem 1.25rem;
   padding-top: 1.35rem;
   max-height: min(78dvh, 32rem);
