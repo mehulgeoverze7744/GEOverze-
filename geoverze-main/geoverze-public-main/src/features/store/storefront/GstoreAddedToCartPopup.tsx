@@ -22,7 +22,7 @@ function storefrontNavBottom(): number {
   return 72;
 }
 
-function popupPosition(): { top: number; left: number } {
+function popupPosition(): { top: number; right: number } {
   const top = Math.max(
     12,
     Math.min(
@@ -31,9 +31,7 @@ function popupPosition(): { top: number; left: number } {
     ),
   );
   const preferred = Math.max(16, Math.min(24, window.innerWidth * 0.03));
-  const popupWidth = Math.min(window.innerWidth - 24, 360);
-  const maxLeft = Math.max(8, window.innerWidth - popupWidth - 8);
-  return { top, left: Math.min(preferred, maxLeft) };
+  return { top, right: preferred };
 }
 
 function quantityLabel(quantity: number): string {
@@ -49,7 +47,7 @@ export function GstoreAddedToCartPopup() {
   const notice = useGstoreAddToCartUi((s) => s.notice);
   const hide = useGstoreAddToCartUi((s) => s.hideAddedNotice);
   const setCartDrawerOpen = useCartStore((s) => s.setCartDrawerOpen);
-  const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
+  const [coords, setCoords] = useState<{ top: number; right: number } | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const hovering = useRef(false);
   const timer = useRef<number | null>(null);
@@ -131,8 +129,9 @@ export function GstoreAddedToCartPopup() {
       className="gstore-added-popup gstore-added-popup-card fixed z-[60]"
       style={{
         top: coords.top,
-        left: coords.left,
-        transformOrigin: "top left",
+        right: coords.right,
+        left: "auto",
+        transformOrigin: "top right",
       }}
     >
       <div className="flex gap-2.5 px-3 pb-2 pt-2.5 sm:gap-3 sm:px-3.5 sm:pb-2.5 sm:pt-3">
