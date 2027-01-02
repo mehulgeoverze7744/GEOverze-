@@ -46,7 +46,7 @@
   min-height: 295px;
   padding: 10px;
   border-radius: 31px;
-  background: #d9d9d9;
+  background: rgb(217 217 217 / 0.42);
   box-shadow:
     0 4px 4px rgb(0 0 0 / 0.12),
     0 16px 40px -12px rgb(23 35 56 / 0.22);
@@ -58,12 +58,20 @@
   width: 100%;
   min-height: 274px;
   border-radius: 31px;
-  background: #ffffff;
+  background: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   padding: 1.15rem 1.15rem 1.25rem;
   padding-top: 1.35rem;
   max-height: min(78dvh, 32rem);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gstore-quick-view-modal {
+    background: rgb(255 255 255 / 0.96);
+  }
 }
 
 .gstore-quick-view-qty-btn {
