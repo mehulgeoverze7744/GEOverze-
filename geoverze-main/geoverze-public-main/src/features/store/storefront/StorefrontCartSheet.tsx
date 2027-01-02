@@ -269,10 +269,14 @@ export function StorefrontCartSheet() {
 
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
+    const html = document.documentElement;
+    const prevBody = document.body.style.overflow;
+    const prevHtml = html.style.overflow;
     document.body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = prev;
+      document.body.style.overflow = prevBody;
+      html.style.overflow = prevHtml;
     };
   }, [open]);
 
@@ -281,13 +285,14 @@ export function StorefrontCartSheet() {
       <SheetContent
         side="right"
         className={cn(
-          "sf-cart-drawer z-[70] flex h-[100dvh] w-full max-w-full flex-col gap-0 p-0",
+          "sf-cart-drawer z-[70] flex h-[100dvh] max-h-[100dvh] w-[min(420px,90vw)] max-w-[min(420px,90vw)] flex-col gap-0 overflow-hidden p-0",
+          "sm:max-w-[min(420px,90vw)]",
           "transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-[350ms]",
           SF_UI_FONT,
         )}
         overlayClassName="sf-glass-drawer-overlay sf-cart-drawer-overlay z-[70] overlay-scrim bg-[rgb(23_35_53/0.24)] backdrop-blur-[18px] backdrop-saturate-150"
       >
-        <SheetHeader className="sf-cart-drawer__header flex-row items-center justify-between space-y-0 border-b border-[#ececec] px-4 py-3.5 text-left sm:px-5 sm:py-4">
+        <SheetHeader className="sf-cart-drawer__header shrink-0 flex-row items-center justify-between space-y-0 border-b border-[#ececec] px-5 py-3.5 text-left sm:px-6">
           <div className="min-w-0 flex-1">
             <SheetTitle
               className={cn(
@@ -309,17 +314,17 @@ export function StorefrontCartSheet() {
           </button>
         </SheetHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-5 sm:py-5">
+        <div className="sf-cart-drawer__body px-5 py-5 sm:px-6">
           {lines.length === 0 ? (
             <>
-              <div className="flex flex-col items-center px-1 pt-4 text-center sm:pt-6">
+              <div className="flex flex-col items-center px-2 pt-4 text-center sm:pt-6">
                 <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#f4f4f4] text-[#8a8a8a] sm:mb-5 sm:h-[52px] sm:w-[52px]">
                   <ShoppingBag className="h-5 w-5 sm:h-[22px] sm:w-[22px]" strokeWidth={1.35} aria-hidden />
                 </span>
                 <p className={cn("text-[15px] font-semibold text-black", SF_UI_FONT)}>
                   Your cart is empty
                 </p>
-                <p className="mt-2 max-w-[15rem] text-[12px] leading-relaxed text-[#7c7c7c] sm:text-[13px]">
+                <p className="mt-2 max-w-[18rem] text-[13px] leading-relaxed text-[#7c7c7c]">
                   Explore the collection and add something worth carrying.
                 </p>
                 <Link
@@ -327,7 +332,7 @@ export function StorefrontCartSheet() {
                   onClick={close}
                   className={cn(
                     SF_STORE_CTA_BUTTON,
-                    "mt-6 h-10 w-full max-w-[15.5rem] text-[11px] tracking-[0.14em] sm:mt-7",
+                    "mt-6 h-10 w-full max-w-[18rem] text-[11px] tracking-[0.14em] sm:mt-7",
                   )}
                 >
                   BROWSE THE CATALOGUE
@@ -353,7 +358,7 @@ export function StorefrontCartSheet() {
         </div>
 
         {lines.length > 0 ? (
-          <div className="sf-cart-drawer__footer shrink-0 border-t border-[#ececec] px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5">
+          <div className="sf-cart-drawer__footer shrink-0 border-t border-[#ececec] px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between text-[#4b5563]">
                 <dt>Subtotal</dt>
