@@ -43,10 +43,15 @@ const COLLECTION_BANNERS: readonly {
   label: string;
   asset: { src: string; width: number; height: number };
 }[] = [
-  { id: "tshirts", label: categoryLabel("tshirts"), asset: SF_ASSETS.cartCollectionTees },
-  { id: "hoodies", label: "Hoodies", asset: SF_ASSETS.cartCollectionHoodies },
-  { id: "accessories", label: "Accessories", asset: SF_ASSETS.cartCollectionAccessories },
+  { id: "tshirts", label: "Tees", asset: SF_ASSETS.cartCollectionTees },
+  { id: "hoodies", label: "Hoodies and Sweatshirts", asset: SF_ASSETS.cartCollectionHoodies },
+  { id: "accessories", label: categoryLabel("accessories"), asset: SF_ASSETS.cartCollectionAccessories },
 ];
+
+function cartLineTitle(name: string, options: Record<string, string>): string {
+  const size = options.Size ?? options.size;
+  return size?.trim() ? `${name} (${size.trim()})` : name;
+}
 
 function CartDrawerLine({
   line,
@@ -63,8 +68,11 @@ function CartDrawerLine({
   const image = productImageForSlug(display.slug);
   const lineTotal = line.unitAmount !== null ? line.unitAmount * line.quantity : null;
   const optionSummary = Object.entries(display.options)
+    .filter(([key]) => key !== "Size" && key !== "size")
     .map(([k, v]) => `${k}: ${v}`)
     .join(" · ");
+  const unitPrice =
+    line.unitAmount !== null ? money(line.unitAmount) : line.unitCredits != null ? `${line.unitCredits} credits` : "—";
 
   return (
     <div className="flex w-full gap-3">
@@ -83,12 +91,14 @@ function CartDrawerLine({
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-[#111827]">{display.name}</p>
+            <p className="truncate text-sm font-medium text-[#111827]">
+              {cartLineTitle(display.name, display.options)}
+            </p>
             {optionSummary ? (
               <p className="mt-0.5 text-[11px] text-[#6b7280]">{optionSummary}</p>
             ) : null}
             <p className="mt-1 text-sm font-medium text-[#111827]">
-              {lineTotal !== null ? money(lineTotal) : "—"}
+              {lineTotal !== null ? money(lineTotal) : unitPrice}
             </p>
           </div>
           <button
@@ -157,9 +167,9 @@ function RecommendedProducts({
       >
         Products you may like
       </h2>
-      <div className="sf-cart-recs mt-3">
+      <div className="sf-cart-recs mt-3" tabIndex={0} aria-label="Recommended products">
         {recommended.map((tee) => (
-          <div key={tee.id} className="sf-cart-recs__thumb relative">
+          <div key={tee.id} className="sf-cart-recs__thumb relative shrink-0">
             <Link
               to="/gstore/product/$slug"
               params={{ slug: tee.id }}
@@ -271,16 +281,21 @@ export function StorefrontCartSheet() {
       <SheetContent
         side="right"
         className={cn(
-          "sf-cart-drawer flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-[365px]",
+          "sf-cart-drawer z-[70] flex h-[100dvh] w-full max-w-full flex-col gap-0 p-0",
           "transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-[350ms]",
           SF_UI_FONT,
         )}
-        overlayClassName="sf-glass-drawer-overlay overlay-scrim bg-[rgb(23_35_53/0.28)] backdrop-blur-[16px] backdrop-saturate-150"
+        overlayClassName="sf-glass-drawer-overlay sf-cart-drawer-overlay z-[70] overlay-scrim bg-[rgb(23_35_53/0.24)] backdrop-blur-[18px] backdrop-saturate-150"
       >
-        <SheetHeader className="flex-row items-center justify-between space-y-0 border-b border-[#ececec] px-5 py-4 text-left">
+        <SheetHeader className="sf-cart-drawer__header flex-row items-center justify-between space-y-0 border-b border-[#ececec] px-4 py-3.5 text-left sm:px-5 sm:py-4">
           <div className="min-w-0 flex-1">
-            <SheetTitle className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#111827]">
-              YOUR BAG
+            <SheetTitle
+              className={cn(
+                "text-[15px] font-semibold normal-case tracking-normal text-black sm:text-[16px]",
+                SF_UI_FONT,
+              )}
+            >
+              Your bag
             </SheetTitle>
             <SheetDescription className="sr-only">Cart items and checkout</SheetDescription>
           </div>
@@ -294,29 +309,35 @@ export function StorefrontCartSheet() {
           </button>
         </SheetHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-5">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-5 sm:py-5">
           {lines.length === 0 ? (
-            <div className="flex flex-col items-center px-2 pt-6 text-center">
-              <span className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-full border border-[#e5e7eb] bg-[#f9fafb] text-[#6b7280]">
-                <ShoppingBag className="h-6 w-6" strokeWidth={1.4} aria-hidden />
-              </span>
-              <p className="text-base font-medium text-[#111827]">Your cart is empty.</p>
-              <p className="mt-2 max-w-[240px] text-sm leading-relaxed text-[#6b7280]">
-                Explore the collection and add something worth carrying.
-              </p>
-              <Link
-                to="/gstore/browse"
-                onClick={close}
-                className={cn(
-                  SF_STORE_CTA_BUTTON,
-                  "mt-8 h-10 max-w-[248px] text-[12px] tracking-[0.16em]",
-                )}
-              >
-                BROWSE THE CATALOGUE
-              </Link>
-            </div>
+            <>
+              <div className="flex flex-col items-center px-1 pt-4 text-center sm:pt-6">
+                <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#f4f4f4] text-[#8a8a8a] sm:mb-5 sm:h-[52px] sm:w-[52px]">
+                  <ShoppingBag className="h-5 w-5 sm:h-[22px] sm:w-[22px]" strokeWidth={1.35} aria-hidden />
+                </span>
+                <p className={cn("text-[15px] font-semibold text-black", SF_UI_FONT)}>
+                  Your cart is empty
+                </p>
+                <p className="mt-2 max-w-[15rem] text-[12px] leading-relaxed text-[#7c7c7c] sm:text-[13px]">
+                  Explore the collection and add something worth carrying.
+                </p>
+                <Link
+                  to="/gstore/browse"
+                  onClick={close}
+                  className={cn(
+                    SF_STORE_CTA_BUTTON,
+                    "mt-6 h-10 w-full max-w-[15.5rem] text-[11px] tracking-[0.14em] sm:mt-7",
+                  )}
+                >
+                  BROWSE THE CATALOGUE
+                </Link>
+              </div>
+              <RecommendedProducts excludeSlugs={excludeSlugs} onNavigate={close} />
+              <CollectionBanners onNavigate={close} />
+            </>
           ) : (
-            <ul className="divide-y divide-[#e5e7eb]">
+            <ul className="divide-y divide-[#ececec]">
               {lines.map((line) => (
                 <li key={line.id} className="py-4 first:pt-0">
                   <CartDrawerLine
@@ -329,13 +350,10 @@ export function StorefrontCartSheet() {
               ))}
             </ul>
           )}
-
-          <RecommendedProducts excludeSlugs={excludeSlugs} onNavigate={close} />
-          <CollectionBanners onNavigate={close} />
         </div>
 
         {lines.length > 0 ? (
-          <div className="shrink-0 border-t border-[#e5e7eb] px-5 py-4">
+          <div className="sf-cart-drawer__footer shrink-0 border-t border-[#ececec] px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5">
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between text-[#4b5563]">
                 <dt>Subtotal</dt>
@@ -371,7 +389,7 @@ export function StorefrontCartSheet() {
               to="/gstore/checkout"
               search={checkoutSearch}
               onClick={close}
-              className={cn(SF_STORE_CTA_BUTTON, "mt-4")}
+              className={cn(SF_STORE_CTA_BUTTON, "mt-4 text-[12px] tracking-[0.12em]")}
             >
               Checkout
             </Link>

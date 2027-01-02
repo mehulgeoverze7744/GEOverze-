@@ -193,11 +193,11 @@ export function GstoreAddedToCartPopup() {
       <div className="mx-4 h-px bg-black/12 sm:mx-[1.15rem]" role="presentation" />
 
       <div className="flex flex-wrap gap-2.5 px-4 pb-4 pt-3 sm:gap-3 sm:px-[1.15rem] sm:pb-[1.15rem]">
-        <Link
-          to="/gstore/cart"
+        <button
+          type="button"
           onClick={() => {
             hide();
-            setCartDrawerOpen(false);
+            setCartDrawerOpen(true);
           }}
           className={cn(
             "inline-flex h-11 min-w-[7.5rem] flex-1 items-center justify-center rounded-[26px] border border-black bg-white px-4 text-[12px] font-bold uppercase tracking-[0.04em] text-black transition-colors hover:bg-[#f7f7f7]",
@@ -205,7 +205,7 @@ export function GstoreAddedToCartPopup() {
           )}
         >
           View Cart
-        </Link>
+        </button>
         <Link
           to="/gstore/checkout"
           search={{
