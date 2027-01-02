@@ -1,43 +1,74 @@
 /*
- * Size-selection modal glass — matches Gstore Search (geostore-search.css):
- * rgb(255 255 255 / 0.51) + blur(20px) saturate(1.2). Overlay stays the
- * existing Dialog scrim; do not copy Search’s page-blur treatment.
- *
- * Glass lives on an inner panel so Dialog’s centering transform does not
- * disable backdrop-filter in Chromium.
+ * Gstore quick-view (size selection) + added-to-cart popup.
  */
-.gstore-size-shell {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
+
+/* Lighter scrim so the product page stays visible behind quick-view. */
+.overlay-scrim:has(+ .gstore-quick-view-shell) {
+  background: rgb(23 35 53 / 0.16) !important;
+  backdrop-filter: blur(10px) saturate(1.05);
+  -webkit-backdrop-filter: blur(10px) saturate(1.05);
 }
 
-.gstore-size-modal {
-  background: rgb(255 255 255 / 0.51);
-  background-color: rgb(255 255 255 / 0.51);
-  background-image: none;
-  border: 1px solid rgb(255 255 255 / 0.58);
-  border-radius: 22px;
-  box-shadow:
-    0 4px 4px rgb(0 0 0 / 0.25),
-    0 8px 18px -6px rgb(24 39 75 / 0.12);
-  backdrop-filter: blur(20px) saturate(1.2);
-  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+.gstore-quick-view-shell {
+  position: fixed !important;
+  left: auto !important;
+  top: auto !important;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  transform: none !important;
+  width: min(calc(100vw - 1.5rem), 28.625rem);
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  z-index: 55 !important;
 }
 
 @media (max-width: 767px) {
-  .gstore-size-modal {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
+  .gstore-quick-view-shell {
+    right: max(0.75rem, env(safe-area-inset-right));
+    left: max(0.75rem, env(safe-area-inset-left));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    width: auto;
   }
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .gstore-size-modal {
-    background: rgb(255 255 255 / 0.94) !important;
-    background-color: rgb(255 255 255 / 0.94) !important;
-  }
+/* Figma-style outer frame + inner card */
+.gstore-quick-view-frame {
+  padding: 6px;
+  border-radius: 31px;
+  background: #d9d9d9;
+  box-shadow:
+    0 4px 4px rgb(0 0 0 / 0.12),
+    0 16px 40px -12px rgb(23 35 56 / 0.22);
+}
+
+.gstore-quick-view-modal {
+  position: relative;
+  border-radius: 25px;
+  background: #ffffff;
+  border: 1px solid rgb(0 0 0 / 0.06);
+  padding: 1.15rem 1.15rem 1.25rem;
+  padding-top: 1.35rem;
+  max-height: min(78dvh, 32rem);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gstore-quick-view-qty-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.125rem;
+}
+
+.gstore-quick-view-qty-value {
+  min-width: 2rem;
+  font-size: 0.875rem;
 }
 
 @keyframes gstore-added-popup-in {

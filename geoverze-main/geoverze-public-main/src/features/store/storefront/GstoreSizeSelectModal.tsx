@@ -1,18 +1,25 @@
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { Ruler } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { useGstoreAddToCartUi } from "@/stores/gstoreAddToCartUi";
 
-import { productImageForSlug } from "../data/productImages";
 import { money } from "../lib/format";
+import {
+  gstoreTeeCompareAtMinorForSlug,
+  getProductPrice,
+} from "../lib/gstoreProductPrices";
 import { isTshirtSizeAvailable, tshirtSizeOptionValues } from "../lib/gstoreTshirtAddToCart";
-import { getProductPrice } from "../lib/gstoreProductPrices";
 import { resolveStoreProduct } from "../lib/resolveStoreProduct";
 import { useStoreActions } from "../lib/useStoreActions";
-
+import { gstoreQuickViewSpecChips } from "./gstoreQuickViewProductMeta";
+import { SizeGuideDialog } from "./SizeGuideDialog";
+import { storefrontTeeCollectionLine } from "./storefront-product-data";
+import { StorefrontLaunchOfferPrice } from "./StorefrontLaunchOfferPrice";
 import { SF_UI_FONT } from "./storefront-ui";
+
+const MAX_QUANTITY = 10;
 
 export function GstoreSizeSelectModal() {
   const request = useGstoreAddToCartUi((s) => s.sizeModal);
@@ -20,14 +27,19 @@ export function GstoreSizeSelectModal() {
   const submitting = useGstoreAddToCartUi((s) => s.submitting);
   const setSubmitting = useGstoreAddToCartUi((s) => s.setSubmitting);
   const { addProduct } = useStoreActions();
+
   const [selected, setSelected] = useState<string>("");
+  const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState<string>("");
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
 
   const product = request ? resolveStoreProduct(request.slug) : null;
 
   useEffect(() => {
     setSelected("");
+    setQuantity(1);
     setError("");
+    setSizeGuideOpen(false);
   }, [request?.slug]);
 
   useEffect(() => {
@@ -37,9 +49,10 @@ export function GstoreSizeSelectModal() {
   if (!request || !product) return null;
 
   const sizes = tshirtSizeOptionValues(product);
-  const image = productImageForSlug(product.slug);
-  const priceMinor = getProductPrice(product.slug)?.priceMinor ?? product.price;
-  const priceLabel = money(priceMinor);
+  const sellingMinor = getProductPrice(product.slug)?.priceMinor ?? product.price ?? 0;
+  const mrpMinor = gstoreTeeCompareAtMinorForSlug(product.slug);
+  const specChips = gstoreQuickViewSpecChips(product);
+  const collectionLine = storefrontTeeCollectionLine(product.slug);
 
   function handleAdd() {
     if (!request || !product || submitting) return;
@@ -55,7 +68,7 @@ export function GstoreSizeSelectModal() {
     const added = addProduct(
       product,
       { ...request.extraOptions, Size: selected },
-      request.quantity,
+      quantity,
       request.hybridPayment,
       { feedback: "popup" },
     );
@@ -63,113 +76,181 @@ export function GstoreSizeSelectModal() {
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && close()}>
-      <DialogContent
-        showCloseButton={false}
-        className={cn(
-          "gstore-size-shell gap-0 border-0 bg-transparent p-0 shadow-none duration-0",
-          "data-[state=open]:animate-none data-[state=closed]:animate-none",
-          "w-[calc(100%-1.25rem)] max-w-[420px]",
-          "max-md:top-auto max-md:bottom-0 max-md:left-1/2 max-md:max-h-[min(92dvh,720px)] max-md:translate-x-[-50%] max-md:translate-y-0",
-        )}
-        onOpenAutoFocus={(event) => event.preventDefault()}
-      >
-        <div className="gstore-size-modal">
-          <DialogTitle className={cn("sr-only", SF_UI_FONT)}>Choose a size</DialogTitle>
-          <DialogDescription className="sr-only">
-            Select a size for {product.name} before adding it to your cart.
-          </DialogDescription>
+    <>
+      <Dialog open onOpenChange={(open) => !open && close()}>
+        <DialogContent
+          showCloseButton={false}
+          className={cn(
+            "gstore-quick-view-shell gap-0 border-0 bg-transparent p-0 shadow-none duration-0",
+            "data-[state=open]:animate-in data-[state=closed]:animate-out",
+            "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+            "data-[state=closed]:slide-out-to-bottom-4 data-[state=open]:slide-in-from-bottom-4",
+            "max-md:data-[state=closed]:slide-out-to-bottom-8 max-md:data-[state=open]:slide-in-from-bottom-8",
+          )}
+          onOpenAutoFocus={(event) => event.preventDefault()}
+        >
+          <div className="gstore-quick-view-frame">
+            <div className="gstore-quick-view-modal">
+              <DialogTitle className={cn("sr-only", SF_UI_FONT)}>
+                Quick view — {product.name}
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                Select size and quantity for {product.name} before adding to your cart.
+              </DialogDescription>
 
-          <div className="flex items-start gap-3 border-b border-black/10 p-4 sm:p-5">
-            {image?.src ? (
-              <img
-                src={image.src}
-                alt=""
-                className="h-16 w-16 shrink-0 rounded-[12px] object-cover"
-              />
-            ) : (
-              <div className="h-16 w-16 shrink-0 rounded-[12px] bg-[#ececec]" />
-            )}
-            <div className="min-w-0 flex-1 pt-0.5">
-              <p className={cn("truncate text-[15px] font-semibold text-[#111]", SF_UI_FONT)}>
-                {product.name}
+              <div className="flex items-start justify-between gap-3">
+                <p
+                  className={cn(
+                    "min-w-0 flex-1 truncate pr-2 text-[15px] font-semibold leading-snug text-black sm:text-[16px]",
+                    SF_UI_FONT,
+                  )}
+                >
+                  {product.name}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSizeGuideOpen(true)}
+                  className={cn(
+                    "inline-flex h-[29px] shrink-0 items-center gap-1.5 rounded-lg border border-[#e0e0e0] bg-white px-2.5 text-[12px] font-medium text-black transition-colors hover:border-black/30",
+                    SF_UI_FONT,
+                  )}
+                >
+                  <Ruler className="h-3.5 w-3.5 rotate-[8deg]" strokeWidth={2} aria-hidden />
+                  Size Guide
+                </button>
+              </div>
+
+              <div className="mt-2">
+                {sellingMinor > 0 ? (
+                  <StorefrontLaunchOfferPrice
+                    variant="related"
+                    sellingMinor={sellingMinor}
+                    mrpMinor={mrpMinor}
+                    hideLaunchBadge
+                  />
+                ) : (
+                  <p className="text-[14px] font-medium text-black">{money(sellingMinor)}</p>
+                )}
+              </div>
+
+              {specChips.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {specChips.map((chip) => (
+                    <span
+                      key={chip}
+                      className={cn(
+                        "inline-flex max-w-full items-center rounded-full border border-[#e6e6e6] bg-[#f7f7f7] px-2.5 py-1 text-[11px] font-medium text-[#333]",
+                        SF_UI_FONT,
+                      )}
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+
+              <p
+                className={cn(
+                  "mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-black/45",
+                  SF_UI_FONT,
+                )}
+              >
+                Size
               </p>
-              <p className="mt-1 text-[13px] text-black/55">{priceLabel}</p>
-            </div>
-            <button
-              type="button"
-              onClick={close}
-              aria-label="Close"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-black/55 hover:bg-black/5"
-            >
-              <X className="h-4 w-4" strokeWidth={2} />
-            </button>
-          </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {sizes.map((size) => {
+                  const available = isTshirtSizeAvailable(product, size);
+                  const active = selected === size;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      disabled={!available}
+                      aria-pressed={active}
+                      onClick={() => {
+                        if (!available) return;
+                        setSelected(size);
+                        setError("");
+                      }}
+                      className={cn(
+                        "inline-flex h-9 min-w-9 items-center justify-center rounded-full px-2.5 text-[12px] font-semibold",
+                        active
+                          ? "bg-black text-white"
+                          : "border border-[#d0d0d0] bg-white text-black hover:border-black",
+                        !available &&
+                          "cursor-not-allowed border-[#e8e8e8] bg-[#f5f5f5] text-[#b0b0b0] line-through hover:border-[#e8e8e8]",
+                      )}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
+              </div>
 
-          <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5">
-            <p
-              className={cn(
-                "text-[12px] font-semibold uppercase tracking-[0.14em] text-black/45",
-                SF_UI_FONT,
-              )}
-            >
-              Size
-            </p>
-            <div className="mt-3 flex flex-nowrap items-center justify-center gap-2 overflow-x-auto">
-              {sizes.map((size) => {
-                const available = isTshirtSizeAvailable(product, size);
-                const active = selected === size;
-                return (
-                  <button
-                    key={size}
-                    type="button"
-                    disabled={!available}
-                    aria-pressed={active}
-                    onClick={() => {
-                      if (!available) return;
-                      setSelected(size);
-                      setError("");
-                    }}
-                    className={cn(
-                      "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold",
-                      active
-                        ? "bg-black text-white"
-                        : "border border-[#d0d0d0] bg-white/90 text-black hover:border-black",
-                      !available &&
-                        "cursor-not-allowed border-[#e8e8e8] bg-[#f5f5f5] text-[#b0b0b0] line-through hover:border-[#e8e8e8]",
-                    )}
-                  >
-                    {size}
-                  </button>
-                );
-              })}
-            </div>
-            {error ? (
-              <p role="alert" className="mt-3 text-[13px] text-[#c2410c]">
-                {error}
+              <p
+                className={cn(
+                  "mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-black/45",
+                  SF_UI_FONT,
+                )}
+              >
+                Quantity
               </p>
-            ) : null}
+              <div className="gstore-quick-view-qty mt-2 inline-flex items-center rounded-full border border-[#d8dee6] bg-white">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  disabled={quantity <= 1}
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  className="gstore-quick-view-qty-btn leading-none text-[#555] transition-colors hover:text-black disabled:opacity-35"
+                >
+                  −
+                </button>
+                <span className="gstore-quick-view-qty-value text-center font-medium tabular-nums text-black">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  disabled={quantity >= MAX_QUANTITY}
+                  onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
+                  className="gstore-quick-view-qty-btn leading-none text-[#555] transition-colors hover:text-black disabled:opacity-35"
+                >
+                  +
+                </button>
+              </div>
 
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={handleAdd}
-              className={cn(
-                "mt-5 inline-flex h-12 w-full items-center justify-center rounded-[26px] border border-black/12 bg-[#ffffff] text-[13px] font-semibold uppercase tracking-[0.12em] text-[#000000]",
-                "transition-colors duration-200",
-                "hover:border-[#16a34a] hover:bg-[#16a34a] hover:text-white",
-                "active:border-[#15803d] active:bg-[#15803d] active:text-white",
-                "focus-visible:border-[#16a34a] focus-visible:bg-[#16a34a] focus-visible:text-white",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a34a]/40 focus-visible:ring-offset-2",
-                "disabled:pointer-events-none disabled:border-black/8 disabled:bg-[#f3f3f3] disabled:text-black/35",
-                SF_UI_FONT,
-              )}
-            >
-              {submitting ? "Adding…" : "Add to Cart"}
-            </button>
+              {error ? (
+                <p role="alert" className="mt-3 text-[13px] text-[#c2410c]">
+                  {error}
+                </p>
+              ) : null}
+
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={handleAdd}
+                className={cn(
+                  "mt-5 inline-flex h-11 w-full items-center justify-center rounded-full bg-black text-[12px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#222]",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2",
+                  "disabled:pointer-events-none disabled:bg-[#999]",
+                  SF_UI_FONT,
+                )}
+              >
+                {submitting ? "Adding…" : "Add to Cart"}
+              </button>
+
+            </div>
           </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+
+      <SizeGuideDialog
+        open={sizeGuideOpen}
+        onOpenChange={setSizeGuideOpen}
+        sizes={sizes}
+        categorySlug="tshirts"
+        tshirtCollectionLine={collectionLine}
+      />
+    </>
   );
 }
