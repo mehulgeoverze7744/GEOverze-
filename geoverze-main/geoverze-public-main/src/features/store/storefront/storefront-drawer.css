@@ -241,6 +241,12 @@ body:has(.sf-cart-drawer[data-state="open"]) {
   -webkit-overflow-scrolling: touch;
 }
 
+.sf-cart-drawer__footer {
+  flex-shrink: 0;
+  z-index: 1;
+  background-color: #fff;
+}
+
 /* Custom header close — hide the default Sheet chrome button. */
 .sf-cart-drawer > button.absolute {
   display: none;

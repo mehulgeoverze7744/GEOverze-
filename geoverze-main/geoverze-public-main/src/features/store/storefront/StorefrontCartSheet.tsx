@@ -350,31 +350,27 @@ export function StorefrontCartSheet() {
 
         <div className="sf-cart-drawer__body px-5 py-5 sm:px-6">
           {lines.length === 0 ? (
-            <>
-              <div className="flex flex-col items-center px-2 pt-4 text-center sm:pt-6">
-                <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#f4f4f4] text-[#8a8a8a] sm:mb-5 sm:h-[52px] sm:w-[52px]">
-                  <ShoppingBag className="h-5 w-5 sm:h-[22px] sm:w-[22px]" strokeWidth={1.35} aria-hidden />
-                </span>
-                <p className={cn("text-[15px] font-semibold text-black", SF_UI_FONT)}>
-                  Your cart is empty
-                </p>
-                <p className="mt-2 max-w-[18rem] text-[13px] leading-relaxed text-[#7c7c7c]">
-                  Explore the collection and add something worth carrying.
-                </p>
-                <Link
-                  to="/gstore/browse"
-                  onClick={close}
-                  className={cn(
-                    SF_STORE_CTA_BUTTON,
-                    "mt-6 h-10 w-full max-w-[18rem] text-[11px] tracking-[0.14em] sm:mt-7",
-                  )}
-                >
-                  BROWSE THE CATALOGUE
-                </Link>
-              </div>
-              <RecommendedProducts excludeSlugs={excludeSlugs} onNavigate={close} />
-              <CollectionBanners onNavigate={close} />
-            </>
+            <div className="flex flex-col items-center px-2 pt-4 text-center sm:pt-6">
+              <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#f4f4f4] text-[#8a8a8a] sm:mb-5 sm:h-[52px] sm:w-[52px]">
+                <ShoppingBag className="h-5 w-5 sm:h-[22px] sm:w-[22px]" strokeWidth={1.35} aria-hidden />
+              </span>
+              <p className={cn("text-[15px] font-semibold text-black", SF_UI_FONT)}>
+                Your cart is empty
+              </p>
+              <p className="mt-2 max-w-[18rem] text-[13px] leading-relaxed text-[#7c7c7c]">
+                Explore the collection and add something worth carrying.
+              </p>
+              <Link
+                to="/gstore/browse"
+                onClick={close}
+                className={cn(
+                  SF_STORE_CTA_BUTTON,
+                  "mt-6 h-10 w-full max-w-[18rem] text-[11px] tracking-[0.14em] sm:mt-7",
+                )}
+              >
+                BROWSE THE CATALOGUE
+              </Link>
+            </div>
           ) : (
             <ul className="divide-y divide-[#ececec]">
               {lines.map((line) => (
@@ -389,6 +385,8 @@ export function StorefrontCartSheet() {
               ))}
             </ul>
           )}
+          <RecommendedProducts excludeSlugs={excludeSlugs} onNavigate={close} />
+          <CollectionBanners onNavigate={close} />
         </div>
 
         {lines.length > 0 ? (
